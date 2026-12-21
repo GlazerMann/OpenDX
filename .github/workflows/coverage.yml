@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+name: Report coverage and Clang readability checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 2"
+permissions:
+  contents: read
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Report coverage and Clang readability checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y bear clang-tidy gcovr
+          CFLAGS=--coverage CXXFLAGS=--coverage LDFLAGS=--coverage bear -- bash scripts/ci-linux.sh
+          gcovr -r . -f src/ --txt
+          unit=$(python3 -c 'import json; print(next(x["file"] for x in json.load(open("compile_commands.json")) if x["file"].endswith((".C",".cpp",".cc"))))')
+          clang-tidy -p . -checks="-*,readability-braces-around-statements" "$unit"
