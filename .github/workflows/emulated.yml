@@ -21,7 +21,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [ppc64le, s390x]
+        include:
+          - arch: ppc64le
+            image: debian:bookworm
+          - arch: s390x
+            image: debian:trixie
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,7 +37,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-user-static binfmt-support
           sudo update-binfmts --enable
-          docker run --rm -v "$PWD:/src:ro" --platform "linux/${{ matrix.arch }}" debian:bookworm bash -ec '
+          docker run --rm -v "$PWD:/src:ro" --platform "linux/${{ matrix.arch }}" "${{ matrix.image }}" bash -ec '
           cp -a /src /tmp/src
           cd /tmp/src
           if command -v dnf; then
