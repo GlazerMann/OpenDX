@@ -32,7 +32,8 @@ modules, omit the module commands and make the dependencies available
 through your compiler and library search paths as appropriate.
 
 Start in a directory where you want a fresh checkout. Stop if any
-step fails.
+step fails.  The configure script does not detect netcdf or 
+ImageMagick easily.  So force it with environment variables.
 
     git clone https://github.com/GlazerMann/OpenDX.git
     cd OpenDX
@@ -41,6 +42,9 @@ step fails.
 
     module purge
     module load netcdf/4.8.1-2
+    export CFLAGS="-fpic -I/usr/include/ImageMagick-6 -I/share/apps/netcdf/4.8.1-2/include -L/share/apps/netcdf/4.8.1-2/lib"
+    export CPPFLAGS="-fpic -I/usr/include/ImageMagick-6 -I/share/apps/netcdf/4.8.1-2/include -L/share/apps/netcdf/4.8.1-2/lib"
+    export LDFLAGS="-L/share/apps/netcdf/4.8.1-2/lib"
 
     # Use a consistent compiler toolchain.
     export CC=gcc CXX=g++
