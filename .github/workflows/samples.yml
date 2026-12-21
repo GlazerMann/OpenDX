@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+name: Install bundled samples
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 10 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: samples-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install bundled samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          cd dxsamples-4.4.0
+          autoreconf -fi
+          ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx
+          make -j2
+          make install
+          root="$RUNNER_TEMP/odx/dx/samples"
+          grep -q AutoColor "$root/programs/AutoColor.net"
+          test -n "$(find "$root/data" -type f -size +0c -print -quit)"
