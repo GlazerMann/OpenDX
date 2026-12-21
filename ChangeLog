@@ -1,3 +1,7 @@
+
+- Add a large number of CI runs.
+- Update autoconf from RHEL 5 to RHEL 7 version.
+
 4.5.1
 =================
 Bundled companion packages
