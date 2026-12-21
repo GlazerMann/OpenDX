@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+name: Report compiler warnings
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 12 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: warnings-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  warnings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Report compiler warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          CFLAGS="-Wall" CXXFLAGS="-Wall" bash scripts/ci-linux.sh 2>&1 | tee /tmp/build.log
+          awk '/warning:/ {n[$NF]++} END {for (k in n) print n[k], k}' /tmp/build.log | sort -rn >> "$GITHUB_STEP_SUMMARY"
