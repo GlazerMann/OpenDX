@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+name: Verify shared library installation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 17 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: shared-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shared:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify shared library installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh --enable-shared --disable-static
+          test -n "$(find "$RUNNER_TEMP/odx" -name "libDX*.so*" -print -quit)"
