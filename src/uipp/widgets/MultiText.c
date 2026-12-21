@@ -30,6 +30,11 @@
 
 #include "MultiTextP.h"
 
+#ifndef intelnt
+/* Motif exports this compatibility function but modern headers omit it. */
+extern void XmRegisterConverters(void);
+#endif
+
 #if defined(intelnt)
 /* winuser.h defines ScrollWindow which conflicts with code in this file */
 #define ScrollWindow _ScrollWindow
