@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+name: Record a build environment SBOM
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 2 * * 2"
+permissions:
+  contents: read
+concurrency:
+  group: inventory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record a build environment SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          ldd "$RUNNER_TEMP/odx/dx/bin_linux/dxexec" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'END'
+          import json, subprocess
+          rows = subprocess.check_output(["dpkg-query","-W"],text=True).splitlines()
+          parts = [dict(type="library",name=k,version=v) for k,v in (r.split("\t") for r in rows if r.strip().count("\t")==1)]
+          assert parts
+          print(json.dumps(dict(bomFormat="CycloneDX",specVersion="1.5",version=1,components=parts)))
+          END
