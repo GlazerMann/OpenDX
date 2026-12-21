@@ -2,6 +2,12 @@
 name: Build dxhdf5 and verify example data
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/hdf.yml'
+      - 'scripts/ci-linux.sh'
+      - 'scripts/ci-smoke-test.sh'
+      - 'dxhdf5/**'
   schedule:
     - cron: "23 11 * * *"
 permissions:

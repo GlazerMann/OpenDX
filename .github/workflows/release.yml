@@ -2,6 +2,14 @@
 name: Rebuild the source distribution
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'scripts/ci-linux.sh'
+      - 'scripts/ci-smoke-test.sh'
+      - 'configure.ac'
+      - 'acinclude.m4'
+      - '**/Makefile.am'
   schedule:
     - cron: "23 0 * * 2"
 permissions:

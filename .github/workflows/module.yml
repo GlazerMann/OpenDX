@@ -2,6 +2,12 @@
 name: Compile an external DX module
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/module.yml'
+      - 'scripts/ci-linux.sh'
+      - 'scripts/ci-smoke-test.sh'
+      - 'include/**'
   schedule:
     - cron: "23 19 * * *"
 permissions:
