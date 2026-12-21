@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+name: Verify Motif window startup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 16 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: gui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify Motif window startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          sudo apt-get install -y xvfb xauth xdotool
+          export DXROOT="$RUNNER_TEMP/odx/dx" LIBGL_ALWAYS_SOFTWARE=1
+          timeout 60 xvfb-run -a bash -ec '
+          "$DXROOT/bin_linux/dxui" &
+          pid=$!
+          for i in {1..40}; do
+            kill -0 "$pid"
+            if xdotool search --onlyvisible --class "[Dd][Xx]"; then break; fi
+            sleep 1
+          done
+          xdotool search --onlyvisible --class "[Dd][Xx]"
+          kill "$pid"
+          '
