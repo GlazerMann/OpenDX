@@ -248,6 +248,8 @@
 
 #include "Parse.h"
 
+int yylex(void);
+
 
 
 /* Enabling traces.  */
