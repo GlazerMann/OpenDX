@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+name: Compile an external DX module
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 19 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: module-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  module:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile an external DX module
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          cat >/tmp/module.c <<'END'
+          #include <dx/dx.h>
+          Error m_Example(Object *in, Object *out) {
+              out[0] = DXReference(in[0]);
+              return OK;
+          }
+          END
+          gcc -I"$RUNNER_TEMP/odx/dx/include" -fPIC -shared /tmp/module.c -o /tmp/example.so
+          nm -D /tmp/example.so | grep ' T m_Example'
