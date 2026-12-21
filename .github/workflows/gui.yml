@@ -2,6 +2,12 @@
 name: Verify Motif window startup
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/gui.yml'
+      - 'scripts/ci-linux.sh'
+      - 'scripts/ci-smoke-test.sh'
+      - 'src/uipp/**'
   schedule:
     - cron: "23 16 * * *"
 permissions:
