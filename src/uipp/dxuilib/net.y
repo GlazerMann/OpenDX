@@ -21,6 +21,8 @@
 
 #include "Parse.h"
 
+int yylex(void);
+
 %}
 
 %union
