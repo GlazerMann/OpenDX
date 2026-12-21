@@ -12,6 +12,7 @@
 #define DX_MEMORY_C
 
 #include <stdio.h>
+#include <limits.h>
 
 #define NO_STD_H
 #include <dx/dx.h>
@@ -286,8 +287,8 @@ acreate(char *name, ulong base, ulong size, ulong max_user,
 	int merge, int align, int shift, char *oflo)
 {
     struct arena *a;
-    int i, j, min, delta;
-    ulong l;
+    int i, j;
+    ulong min, delta, l;
 
     a = (struct arena *)get((Pointer)base,size);/* get segment for the arena */
     if (!a)				/* get access to it? */
@@ -316,8 +317,15 @@ acreate(char *name, ulong base, ulong size, ulong max_user,
     for (i=0, min=0, j=0; j<G; j++, min++, i++)
 	a->lists[i].min = min << shift;
     for (delta=1; i<NL; delta*=2)
-	for (j=0; j<G; j++, min+=delta, i++)
-	    a->lists[i].min = min << shift;
+	for (j=0; j<G; j++, i++) {
+	    /* A size class outside ulong's range cannot contain a block. */
+	    a->lists[i].min = min > (ULONG_MAX >> shift)
+			     ? ULONG_MAX : min << shift;
+	    if (min > ULONG_MAX - delta)
+		min = ULONG_MAX;
+	    else
+		min += delta;
+	}
 
     l = (ulong)a + sizeof(struct arena);	/* end of arena, */
     l = ROUND(l+USER, align)-USER;	/* aligned, */
