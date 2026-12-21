@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: MIT
+name: Build on PowerPC and s390x
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 1 * * 2"
+permissions:
+  contents: read
+concurrency:
+  group: emulated-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  emulated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ppc64le, s390x]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build on PowerPC and s390x
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support
+          sudo update-binfmts --enable
+          docker run --rm -v "$PWD:/src:ro" --platform "linux/${{ matrix.arch }}" debian:bookworm bash -ec '
+          cp -a /src /tmp/src
+          cd /tmp/src
+          if command -v dnf; then
+            dnf install -y gcc gcc-c++ make autoconf automake libtool flex bison motif-devel libXmu-devel libXpm-devel libXinerama-devel libXi-devel mesa-libGL-devel mesa-libGLU-devel libjpeg-turbo-devel zlib-devel
+          else
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential gcc g++ autoconf automake libtool flex bison pkg-config libmotif-dev libx11-dev libxt-dev libxext-dev libxmu-dev libxpm-dev libxinerama-dev libxi-dev libsm-dev libice-dev libgl1-mesa-dev libglu1-mesa-dev libjpeg-dev zlib1g-dev
+          fi
+          DX_PREPARED=1 RUNNER_TEMP=/tmp bash scripts/ci-linux.sh
+          '
