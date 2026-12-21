@@ -2,6 +2,11 @@
 name: Verify shared library installation
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/shared.yml'
+      - 'scripts/ci-linux.sh'
+      - 'scripts/ci-smoke-test.sh'
   schedule:
     - cron: "23 17 * * *"
 permissions:

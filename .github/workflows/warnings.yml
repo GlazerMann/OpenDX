@@ -2,6 +2,11 @@
 name: Report compiler warnings
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/warnings.yml'
+      - 'scripts/ci-linux.sh'
+      - 'scripts/ci-smoke-test.sh'
   schedule:
     - cron: "23 12 * * *"
 permissions:
