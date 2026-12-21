@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+name: Build dxhdf5 and verify example data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 11 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: hdf-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  hdf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build dxhdf5 and verify example data
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          sudo apt-get install -y libhdf5-dev hdf5-tools
+          prefix="$RUNNER_TEMP/odx"
+          cd dxhdf5
+          autoreconf -fi
+          CFLAGS="-fPIC -fcommon -std=gnu11" CXXFLAGS="-fPIC -std=gnu++14" ./configure --prefix="$prefix" --with-dxroot="$prefix/dx" --with-hdf5-incdir=/usr/include/hdf5/serial --with-hdf5-libdir="/usr/lib/$(gcc -dumpmachine)/hdf5/serial"
+          make -j2
+          make install
+          test -x "$prefix/bin/dxhdf5"
+          grep ImportHDF5Field "$prefix/modules_$("$prefix/bin/dx" -whicharch)/dxhdf5.mdf"
+          h5dump -H "$prefix/samples/moduleTryOut/ImportHDF5FieldUsage.h5" > /tmp/header
+          grep DATASET /tmp/header
