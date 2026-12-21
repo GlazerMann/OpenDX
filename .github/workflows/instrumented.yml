@@ -7,6 +7,7 @@ on:
       - '.github/workflows/instrumented.yml'
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
+      - 'src/exec/libdx/memory.c'
   schedule:
     - cron: "23 15 * * *"
 permissions:
