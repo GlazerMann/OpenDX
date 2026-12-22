@@ -21,7 +21,7 @@ component representing the  #!F-adobe-times-medium-i-normal--18*   n+1 #!EF vert
 Field must be consistent.  #!Lsimpl23,dxall204 f Figure 23  #!EL  illustrates the two possible parities for 
 tetrahedra. In addition, for triangles there is a convention for which 
 face is the front (using the right-hand rule). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*   
- #!Rsimpl23 #!N Graphics omitted from Online Documentation. Please see the manual. 
+ #!Rsimpl23 #!N #!Gvrtordu1.gif
 #!N #!N Figure 23. Order of Vertices in Triangles and Tetrahedra. 
 In the tetrahedron at right,  #!F-adobe-helvetica-bold-r-normal--18*    #!F-adobe-times-bold-r-normal--18*   s #!EF #!EF is 
 the point nearest the viewer; at center, the point furthest from 
@@ -36,8 +36,7 @@ referring to items in the "positions" component representing the  #!F-adobe-time
 of these vertices is illustrated in  #!Lcuboi24,dxall204 f Figure 24  #!EL  . For cubes, the 
 parity of all cubes in a given Field must be consistent. 
 In addition, for quads there is a convention that determines the 
-front face. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcuboi24 #!N #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N Figure 24. Order of 
+front face. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcuboi24 #!N #!N #!Gvrtordu2.gif #!N Figure 24. Order of
 Vertices in Quads and Cuboids #!EF #!N #!EC #!N Note:  #!Lcuboi24,dxall204 f Figure 24  #!EL  
 does not indicate the correspondence between the edges of the cubes 
 or quads and the spatial dimensions. For example, the cubes or 
@@ -49,8 +48,7 @@ grids with regular connections, the connections can be encoded compactly by
  #!F-adobe-times-medium-i-normal--18*   Path #!EF and  #!F-adobe-times-medium-i-normal--18*   Mesh #!EF Arrays, which are described 
 in  #!Larrays,dxall252 h Arrays  #!EL  and in more detail in  #!Limd,dxall618 h Importing Data: File Formats  #!EL  . #!N #!N 
  #!Lexgrid25,dxall204 f Figure 25  #!EL  illustrates the various types of grids formed with different kinds 
-of "positions" and "connections" components. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rexgrid25 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+of "positions" and "connections" components. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rexgrid25 #!N #!Ggridtype.gif #!N #!N Figure
 25. Examples of Grid Types. The three grids in the top 
 row represent surfaces; those in the bottom row, volumes. Reading from 
 left to right, the three grid types are: irregular (irregular positions, 

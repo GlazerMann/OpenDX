@@ -132,6 +132,9 @@
 /* Define to 1 if you have the 'gethostname' function. */
 #undef HAVE_GETHOSTNAME
 
+/* Define to 1 if you have the <gif_lib.h> header file. */
+#undef HAVE_GIF_LIB_H
+
 /* Define to 1 if you have the 'getlogin' function. */
 #undef HAVE_GETLOGIN
 
@@ -191,6 +194,9 @@
 
 /* Define to 1 if you have the 'gen' library (-lgen). */
 #undef HAVE_LIBGEN
+
+/* Define to 1 if you have the 'gif' library (-lgif). */
+#undef HAVE_LIBGIF
 
 /* Define to 1 if you have the 'GL' library (-lGL). */
 #undef HAVE_LIBGL

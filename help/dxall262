@@ -11,7 +11,6 @@ by index. Members cannot be retrieved by series value. Fields in
 a Series Group must all have the same data type and 
 connection element type.  #!Lseriesx36,dxall262 f Figure 36  #!EL  shows an example of a Series Group, 
 where the three members have series positions of 1.2, 2.7, and 
-8.4 respectively. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rseriesx36 #!N #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N Figure 36. Example of 
+8.4 respectively. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rseriesx36 #!N #!N #!Gsgroup.gif #!N Figure 36. Example of
 a Series Group #!EF #!N #!EC #!N #!N #!N  #!F-adobe-times-medium-i-normal--18*   Next 
 Topic #!EF #!N #!N  #!Lxmod,dxall263 h Data Explorer Execution Model  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 

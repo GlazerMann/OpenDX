@@ -27,8 +27,7 @@ of tutorial topics, which can be accessed directly. #!N #!I30 #!N
 o  #!F-adobe-times-bold-r-normal--18*   Application Comment #!EF presents a comment on the currently 
 loaded visual program (if one was supplied by the user who 
 created the program). #!N #!I0 #!N #!EF #!N #!N #!N  #!Luse2z51,dxall292 f Figure 51  #!EL  
-depicts a sample Help window. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Ruse2z51 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+depicts a sample Help window. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Ruse2z51 #!N #!Ghelpwin.gif #!N #!N Figure
 51. Sample Help Window #!EF #!N #!EC #!N #!N In addition, 
 an HTML version of the documentation is available. Point your browser 
 at /usr/lpp/dx/html/index.htm. #!CIndianRed #!N #!N #!N  #!F-adobe-times-bold-r-normal--18*   For Future Reference #!N 

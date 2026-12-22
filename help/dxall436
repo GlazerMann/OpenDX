@@ -8,7 +8,7 @@ then performs a deformation using the RubberSheet module. It is constructed
 by placing the appropriate tool icons on the VPE canvas and 
 connecting them. Note: You can also create a macro directly from 
 a visual program in the VPE window. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rmacex94 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gxmpmacro.gif #!N
 #!N Figure 94. Example of a Macro #!EF #!N #!EC See 
 "Creating Macros the Easy Way" on page  #!Lcmtew,dxall436 s CMTEW  #!EL  . #!N #!N 
 Macro's inputs and outputs are represented by the  #!F-adobe-times-bold-r-normal--18*   Input #!EF 
@@ -31,8 +31,7 @@ descriptive default value. #!N #!I0 #!N #!EF #!N #!N #!N Some
 of these values are, by default, inherited from the input tab 
 to which the  #!F-adobe-times-bold-r-normal--18*   Input #!EF tool is connected, but many 
 of them can be changed from the Configuration dialog box. #!Cbrown 
-#!N  #!F-adobe-times-medium-r-normal--18*    #!Rmaccf95 #!N Graphics omitted from Online Documentation. Please see 
-the manual. #!N #!N Figure 95. Input Configuration Dialog Box #!EF 
+#!N  #!F-adobe-times-medium-r-normal--18*    #!Rmaccf95 #!N #!Ginputcfg.gif #!N #!N Figure 95. Input Configuration Dialog Box #!EF
 #!N #!EC The fields in the Configuration dialog box for the 
  #!F-adobe-times-bold-r-normal--18*   Input #!EF tool are: #!N #!I0 #!N #!N #!I0 #!N 
  #!F-adobe-times-bold-r-normal--18*   Position #!EF #!I50 #!N Specifies the tab position this input 
@@ -96,7 +95,7 @@ default, the macro is assigned to the "Macros" category. You can
 assign the macro to a different category by typing a new 
 name in the  #!F-adobe-times-bold-r-normal--18*   Category #!EF field. The category you choose 
 can be a new or existing category. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rmacname96 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gmacrname.gif #!N
 #!N Figure 96. Macro Name Dialog Box #!EF #!N #!EC #!N 
 #!N To save the macro after it has been named, use 
 the  #!F-adobe-times-bold-r-normal--18*   Save As... #!EF option of the  #!F-adobe-times-bold-r-normal--18*   File #!EF 

@@ -11,8 +11,7 @@ select a name from the  #!F-adobe-times-bold-r-normal--18*   File Selection Dial
 #!N #!I30 #!N 2. Click on the ellipsis button again and 
 select  #!F-adobe-times-bold-r-normal--18*   Browser... #!EF . The File Browser window appears, displaying 
 the selected file (  #!Ldp618,dxall170 f Figure 18  #!EL  ). #!N #!I0 #!N #!EF #!N 
-#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rdp618 #!N Graphics omitted from Online Documentation. Please 
-see the manual. #!N #!N Figure 18. File Browser Window. This 
+#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rdp618 #!N #!Gbrwswin.gif #!N #!N Figure 18. File Browser Window. This
 window has just been opened and the cursor has not been 
 moved from its initial position at the beginning of the file. 
 No numbers will appear in the offset fields until the cursor 

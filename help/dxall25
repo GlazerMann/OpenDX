@@ -6,8 +6,7 @@ two ways: #!N #!I0 #!N  #!F-adobe-times-medium-r-normal--18*   #!N #!N #!I30 #!N
 Directly by manipulating a control point. #!N #!I30 #!N o Indirectly 
 through the  #!F-adobe-times-bold-r-normal--18*   Add Control Points #!EF dialog box. #!N #!I0 
 #!N #!EF #!N The first is quick and approximate. The second 
-is slower and precise. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcmaped9 #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N #!N Figure 9. 
+is slower and precise. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcmaped9 #!N #!Gcmaped.gif #!N #!N Figure 9.
 Colormap Editor for .../example1.net. The four image characteristics controlled by the 
 editor (hue, saturation, value, and opacity) are also listed in  #!Lcolmped1,dxall24 t Table 1  #!EL  
 . The numerical range for each is 0.0-1.0. For  #!F-adobe-times-bold-r-normal--18*   Hue 
@@ -39,8 +38,7 @@ its previous state, double click on the control point. #!N #!I0
  #!F-adobe-times-medium-r-normal--18*   #!N #!N #!I30 #!N 1. Select  #!F-adobe-times-bold-r-normal--18*   Edit #!EF in 
 the menu bar of the Colormap Editor and then select  #!F-adobe-times-bold-r-normal--18*   
 Add Control Points #!EF in the pull-down menu. A dialog box 
-appears (see  #!Laddcon10,dxall25 f Figure 10  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Raddcon10 #!N #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N Figure 10. 
+appears (see  #!Laddcon10,dxall25 f Figure 10  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Raddcon10 #!N #!N #!Gadctlpt.gif #!N Figure 10.
 Add Control Points Dialog Box. This dialog box has two interactors: 
 The first specifies the actual data value for which a corresponding 
 set of Colormap values are to be implemented. The second specifies 

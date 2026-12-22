@@ -11,7 +11,7 @@ objects, not by copying. Of course, when running in distributed mode
 or when using outboard modules, data must be sent by socket 
 since the processing may occur on another host. #!N #!N Consider 
 the example illustrated in  #!Lxmodx137,dxall264 f Figure 37  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx137 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gxmodf1.gif #!N #!N
 Figure 37. Example 1 #!EF #!N #!EC The Collect module waits 
 for inputs from the Isosurface and MapToPlane modules. Import would send 
 its results to the waiting Isosurface and MapToPlane modules. In effect, 

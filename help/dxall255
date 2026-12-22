@@ -10,8 +10,7 @@ the product, and whose origin is the sum of the origins
 of the terms. An example of a Product Array Object is 
 illustrated in  #!Lproda29,dxall255 f Figure 29  #!EL  . A Product Array can have terms that 
 are Regular Arrays, irregular Arrays, or any combination of Regular and 
-irregular Arrays. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rproda29 #!N #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N Figure 29. Example of 
+irregular Arrays. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rproda29 #!N #!N #!Gxproda.gif #!N Figure 29. Example of
 a Product Array #!EF #!N #!EC #!N #!N The example in 
  #!Lproda29,dxall255 f Figure 29  #!EL  represents (in compact form) the same information as the following 
 irregular Array: #!N [ x sub o + u sub o 

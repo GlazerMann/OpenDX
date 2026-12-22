@@ -49,8 +49,7 @@ TAB 0 TAB 11 TAB 2 TAB # 20 #!N attribute
 by edge number. Each #!N # number is the edge index 
 of where the next loop starts. #!N object "loop list" class 
 array type int rank 0 items 7 data follows #!EF #!N 
-#!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rsolidf113 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 113. Example of 
+#!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rsolidf113 #!N #!Gflesurf.gif #!N #!N Figure 113. Example of
 a Surface Using Faces, Edges, and Loops #!EF #!N #!EC #!CForestGreen 
 #!N #!N  #!F-adobe-courier-bold-r-normal--18*   #!T,26,61 #!N TAB 0 TAB # loop index 
 0 #!N TAB 3 TAB # 1 #!N TAB 6 TAB 

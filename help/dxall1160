@@ -17,7 +17,6 @@ the libDXL.a DXLink library. In addition to the executive functions, you
 can use the Data Explorer Control Panels for user interaction, and 
 the Image window with the direct interactions. The routines contained in 
 libDXL.a are listed in  #!Ldxlink,dxall1141 h DXLink Developer's Toolkit  #!EL  .  #!Larch2131,dxall1160 f Figure 131  #!EL  depicts the Data Explorer 
-architecture. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rarch2131 #!N Graphics omitted from Online Documentation. 
-Please see the manual. #!N #!N Figure 131. Data Explorer architecture 
+architecture. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rarch2131 #!N #!Garch.gif #!N #!N Figure 131. Data Explorer architecture
 #!EF #!N #!EC #!N #!N #!N  #!F-adobe-times-medium-i-normal--18*   Next Topic #!EF #!N 
 #!N  #!Ldxlap1,dxall1161 h Data Explorer Data Model Library: DXlite Routines  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 

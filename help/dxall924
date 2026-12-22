@@ -28,8 +28,7 @@ and (2) must have the following characteristics. #!N #!I0 #!N  #!F-adobe-times-m
 at [0, 0]. #!N #!I0 #!N #!EF #!N #!N #!I0 #!N 
  #!F-adobe-times-bold-r-normal--18*    #!F-adobe-times-bold-r-normal--18*   how #!EF #!EF #!I50 #!N specifies one of several 
 possible reorientations. Allowed values are 0-7 (see figure). #!I0 #!N #!N 
-#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfrornt117 #!N Graphics omitted from Online Documentation. Please 
-see the manual. #!N #!N Figure 117. Reorientation of the letter 
+#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfrornt117 #!N #!Greorient.gif #!N #!N Figure 117. Reorientation of the letter
 F. #!EF #!N #!EC #!N #!N If  #!F-adobe-times-bold-r-normal--18*   how #!EF is 
 set to 0, the image's appearance does not change. However, if 
 the origin or deltas are not in the preferred image order 

@@ -18,8 +18,7 @@ VPE, the path name appears automatically. #!N #!I30 #!N b. Set
 #!N c. Set  #!F-adobe-times-bold-r-normal--18*   format #!EF (the third field of the 
 column) to "general" unless the header file already has that as 
 its extension. #!N #!I0 #!N #!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rdp1219 
-#!N Figure 19. Import Configuration Dialog Box. #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N #!EF #!N #!EC #!N 
+#!N Figure 19. Import Configuration Dialog Box. #!N #!Gimpconf.gif #!N #!EF #!N #!EC #!N
 #!N #!I0 #!N Notes: #!N #!I30 #!N a. Header files created 
 with the Data Prompter are given this extension automatically when they 
 are saved with Save As... (Step 10 of Example 1 in 

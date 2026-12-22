@@ -16,8 +16,7 @@ o A single stepper (for integer and scalar lists), three steppers
 (for a vector list), or a text field (for string and 
 value lists). #!N #!I0 #!N #!EF #!N  #!Lveclist90,dxall421 f Figure 90  #!EL  shows an example 
 of a Vector list interactor. For the SelectorList interactor, see  #!Lselint,dxall430 h Selector and SelectorList Interactors  #!EL  
-. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rveclist90 #!N Graphics omitted from Online Documentation. 
-Please see the manual. #!N #!N Figure 90. Sample Vector List 
+. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rveclist90 #!N #!Gveclist.gif #!N #!N Figure 90. Sample Vector List
 Interactor #!EF #!N #!EC #!N #!N The top portion of the 
 list interactor shows the current list of values. If the list 
 exceeds the length of the display area, a vertical scroll bar 

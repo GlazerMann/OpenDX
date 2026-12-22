@@ -5,7 +5,7 @@ Example 1: sealevel.c #!N #!EC #!N #!N The first example which
 we will discuss is sealevel.c. This sample program starts the Data 
 Explorer user interface in  #!F-adobe-times-bold-r-normal--18*   -image #!EF mode, and then loads 
 a visual program (see  #!Lsealvl129,dxall1143 f Figure 129  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rsealvl129 #!N 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gsealevel.gif #!N
 Figure 129. sealevel.net #!EF #!N #!EC The visual program contains a 
 DXLInput tool which can receive values from the DXLink program. It 
 is named  #!F-adobe-times-bold-r-normal--18*   contour_line_value #!EF . The DXLink program sends several 

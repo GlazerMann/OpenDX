@@ -3,8 +3,7 @@
 #!CSeaGreen #!N  #!Rprts Parts #!N #!EC 
 #!N #!N The Parts routines are provided to allow easier manipulation 
 of all Fields in a Group Object without having to explicitly 
-traverse the Object. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rao6afg1125 #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N #!N Figure 125. Parts 
+traverse the Object. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rao6afg1125 #!N #!Ggrparts.gif #!N #!N Figure 125. Parts
 of a Group #!EF #!N #!EC #!N #!I0 #!N #!N #!I0 
 #!N  #!F-adobe-times-bold-r-normal--18*    #!F-adobe-times-bold-r-normal--18*   Object DXProcessParts() #!EF #!EF #!I50 #!N Applies a 
 function to every constituent Field (part) of a given Object. See 
