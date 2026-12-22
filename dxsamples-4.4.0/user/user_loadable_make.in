@@ -1,28 +1,25 @@
-# This makefile has three targets:
-#    loadablelib creates a "library" of two run-time loadable modules,
-#       makex and add
-#    hello creates a single runtime loadable executable, the hello module.
-#    all creates both of the above.
-BASE=@prefix@/dx
+BASE = @DXINST@
+include $(BASE)/lib_@DXARCH@/arch.mak
 
-include $(BASE)/lib_$(DXARCH)/arch.mak
+CC = $(DXCC)
+CPPFLAGS += -I$(BASE)/include
+CFLAGS += $(DXCFLAGS) $(DX_RTL_CFLAGS) $(filter -fPIC,$(DX_RTL_LDFLAGS))
+LDLIBS = $(DX_RTL_IMPORTS) $(DX_RTL_SYSLIBS)
 
-INC = $(BASE)/include
-BIN = $(BASE)/bin
-LIB = $(BASE)/lib
+.PHONY: all clean
+all: loadablelib hello
 
-CFLAGS = -I$(INC) -D$(ARCH) -K pic -Xa
-LDFLAGS = -G -e DXEntry
+loadablelib: user_loadable.o makex.o add.o
+	$(CC) $(DXLDFLAGS) $(LDFLAGS) $(DX_RTL_LDFLAGS) $(DX_RTL_DXENTRY) -o $@ $^ $(LDLIBS)
 
+hello: user_hello.o hello.o
+	$(CC) $(DXLDFLAGS) $(LDFLAGS) $(DX_RTL_LDFLAGS) $(DX_RTL_DXENTRY) -o $@ $^ $(LDLIBS)
 
-loadablelib: 	makex.o add.o
-		$(BIN)/mdf2c -m user_loadable.mdf > user.c
-		cc $(CFLAGS) -c user.c
-		cc $(LDFLAGS) -o loadablelib user.o makex.o add.o
+user_loadable.c: user_loadable.mdf
+	$(BASE)/bin/mdf2c -m $< > $@.tmp && mv $@.tmp $@
 
-hello: 		hello.o
-		$(BIN)/mdf2c -m hello_loadable.mdf > user.c
-		cc $(CFLAGS) -c user.c
-		cc $(LDFLAGS) -o hello user.o hello.o
+user_hello.c: hello_loadable.mdf
+	$(BASE)/bin/mdf2c -m $< > $@.tmp && mv $@.tmp $@
 
-all:		hello loadablelib
+clean:
+	rm -f user_loadable.c user_hello.c *.o loadablelib hello

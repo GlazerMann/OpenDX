@@ -1,22 +1,18 @@
+BASE = @DXINST@
+include $(BASE)/lib_@DXARCH@/arch.mak
+
+CC = $(DXCC)
+CPPFLAGS += -I$(BASE)/include
+CFLAGS += $(DXCFLAGS)
+LIBS = -L$(BASE)/lib_@DXARCH@ -lDX $(DXEXECLINKLIBS)
 FILES = user.o add.o makex.o hello.o
 
-BASE = @prefix@/dx
-include $(BASE)/lib_$(DXARCH)/arch.mak
+dxexec: $(FILES)
+	$(CC) $(DXLDFLAGS) $(LDFLAGS) @DXEXEC_EXP@ -o $@ $^ $(LIBS)
 
-CC = @CC@
+user.c: user_inboard.mdf
+	$(BASE)/bin/mdf2c $< > $@.tmp && mv $@.tmp $@
 
-CFLAGS = -O -D@ARCH@ -I$(BASE)/include @CFLAGS@
-
-LIBS   = -L$(BASE)/lib_@ARCH@ -lDX  @LIBS@
-
-LDFLAGS = @LDFLAGS@
-
-
-# make the Data Explorer executable
-dxexec:		$(FILES)
-		$(CC) $(LDFLAGS) $(FILES) $(LIBS) -o dxexec
-
-
-# make the user.c file
-user.c:		user_inboard.mdf
-		mdf2c user_inboard.mdf > user.c
+.PHONY: clean
+clean:
+	rm -f user.c *.o dxexec
