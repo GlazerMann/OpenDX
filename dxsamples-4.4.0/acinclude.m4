@@ -185,7 +185,7 @@ AC_DEFUN([DX_PROG_JAVAC],[
 AC_CHECKING([for java compiler])
 if test -n "$JAVAC"; then
   AC_MSG_WARN(JAVAC was preset)
-  AC_CHECK_PROG(JAVAC, $JAVAC)
+  AC_MSG_NOTICE([using supplied JAVAC])
 else
   AC_CHECK_PROGS(JAVAC, javac "gcj -C" guavac jikes)
 fi
@@ -234,7 +234,7 @@ AC_DEFUN([DX_PROG_JAR],[
 AC_CHECKING(for jar)
 if test -n "$JAR"; then
   AC_MSG_WARN(JAR was preset)
-  AC_CHECK_PROG(JAR, $JAR)
+  AC_MSG_NOTICE([using supplied JAR])
 else
   AC_CHECK_PROGS(JAR, jar)
 fi

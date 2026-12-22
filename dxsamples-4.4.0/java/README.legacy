@@ -1,0 +1,7 @@
+JavaDX is a historical Java applet and VRML component. Modern web browsers
+do not run these applets. The normal samples installation omits JavaDX;
+configure with --with-javadx only when working with a compatible installed
+OpenDX JavaDX runtime, JDK and optional VRML libraries.
+
+The source, HTML pages and images remain in the distribution as historical
+examples. This option does not install or configure an applet-capable browser.

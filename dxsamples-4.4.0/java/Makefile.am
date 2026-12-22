@@ -2,9 +2,10 @@
  
 javasampdir = $(prefix)/dx/java/htmlpages
 javasamp_DATA = $(WEB_FILES)
-EXTRA_DIST = $(WEB_FILES)
+EXTRA_DIST = $(WEB_FILES) README.legacy
  
 SUBDIRS = userdata usermacros nets makes @MAKE_JAVADX_SAMPLES@
+DIST_SUBDIRS = userdata usermacros nets makes samples
 
  
 WEB_FILES = \
