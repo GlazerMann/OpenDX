@@ -32,7 +32,7 @@ Release information
 4.5.1
 =================
 Bundled companion packages
-- Include the OpenDX 4.4.0 sample networks, data, and programming examples in dxsamples-4.4.0/.
+- Include the OpenDX 4.4.0 sample networks, data, and programming examples in the bundled samples directory (now dxsamples/).
 - Include the dxhdf5 0.4.5 HDF5 extension, documentation, and examples in dxhdf5/.
 - Document how to build and install both optional companion packages from the same Git checkout, after installing core OpenDX.
 - Eliminate the need to retrieve the companion source trees from separate repositories or archived downloads. The packages retain their separate build systems and versions.

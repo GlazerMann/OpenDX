@@ -2,7 +2,7 @@ Building OpenDX and the bundled companion packages
 ==================================================
 
 The Git repository contains core OpenDX (4.5.2), the OpenDX samples
-(dxsamples-4.4.0/), and the HDF5 extension (dxhdf5/, version 0.4.5).
+(dxsamples/), and the HDF5 extension (dxhdf5/, version 0.4.5).
 No separate checkout or archived source download is needed for either
 companion package.
 
@@ -70,7 +70,7 @@ From the root of the same checkout:
 
     (
         set -e
-        cd dxsamples-4.4.0
+        cd dxsamples
         autoreconf -fi
         ./configure --prefix="$PREFIX"
         make

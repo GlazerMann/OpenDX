@@ -1,0 +1,58 @@
+Unreleased
+=================
+
+Repository layout and build
+- Bundle the OpenDX 4.4.0 samples with the main repository and use the
+  version-independent source directory dxsamples/.
+- Modernize Autotools configuration and make legacy JavaDX optional
+  (disabled by default); correct JavaDX installation paths and permissions.
+- Fix staged installation and uninstallation of sample categories and
+  their relative symbolic links, including repeated installation.
+- Correct architecture selection in configured example makefiles,
+  install portable user-module makefile templates, fix the stereo build
+  target and make the outboard example safe for parallel builds.
+- Build the external data filter from portable C source instead of
+  relying on a legacy executable; modernize sample C declarations.
+
+Examples and correctness
+- Add headless batch processing, synthetic time-series visualization
+  and a Python-generated grid import example.
+- Correct DXCallModule render example exit status.
+- Fix Bio-Rad PIC handling for files without notes and Plot3D argument
+  validation, binary file handling and optional IBLANK processing.
+- Refresh the README, repair example instructions and add a sample
+  gallery.
+
+Testing and continuous integration
+- Build and install the bundled samples; validate manifests, installed
+  links, and network data and macro references.
+- Exercise representative executive scripts, modern examples, a C
+  programming example, and scientific data converters in CI.
+- Test staged installation, repeat installation and complete uninstallation.
+
+The package version remains 4.4.0 and the installed path remains
+PREFIX/dx/samples.
+
+Historical releases
+=================
+
+4.x
+-----------------------
+Updated FormatListMacro to be able to use two lists
+for concatenation purposes. Also now defaults %f
+correctly.
+
+Added PlotColumn.net sample.
+
+4.3.2
+-----------------------
+Added Makefile for Linux for dxlink samples. Minor
+cleanup of all the Makefiles for dxlink.
+
+4.3
+-----------------------
+Added BioRad PIC format
+
+4.2
+============
+No notes.

@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/samples-modern.yml'
-      - 'dxsamples-4.4.0/scripts/**'
+      - 'dxsamples/scripts/**'
       - 'scripts/ci-modern-samples.sh'
       - 'tests/samples/test_modern_grid.py'
       - 'scripts/ci-linux.sh'
@@ -25,5 +25,5 @@ jobs:
           python3 tests/samples/test_modern_grid.py
           bash scripts/ci-linux.sh
           export PATH="$RUNNER_TEMP/odx/bin:$PATH"
-          (cd dxsamples-4.4.0 && autoreconf -fi && ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx && make -j2 && make install)
+          (cd dxsamples && autoreconf -fi && ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx && make -j2 && make install)
           bash scripts/ci-modern-samples.sh "$RUNNER_TEMP/odx/dx"

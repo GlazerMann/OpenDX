@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/samples-converters.yml'
-      - 'dxsamples-4.4.0/util/**'
+      - 'dxsamples/util/**'
       - 'tests/samples/test_converters.py'
 permissions:
   contents: read

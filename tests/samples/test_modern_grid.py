@@ -3,7 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 
-GENERATOR = Path(__file__).resolve().parents[2] / "dxsamples-4.4.0/scripts/generate_grid.py"
+GENERATOR = Path(__file__).resolve().parents[2] / "dxsamples/scripts/generate_grid.py"
 
 
 class ModernGridTest(unittest.TestCase):

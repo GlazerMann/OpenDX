@@ -9,7 +9,7 @@ on:
       - 'scripts/ci-smoke-test.sh'
       - 'scripts/check-sample-manifest.py'
       - 'tests/samples/**'
-      - 'dxsamples-4.4.0/**'
+      - 'dxsamples/**'
   schedule:
     - cron: "23 10 * * *"
 permissions:
@@ -32,7 +32,7 @@ jobs:
           python3 scripts/check-sample-manifest.py
           python3 -m unittest discover -s tests/samples
           bash scripts/ci-linux.sh
-          cd dxsamples-4.4.0
+          cd dxsamples
           autoreconf -fi
           ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx
           make -j2
