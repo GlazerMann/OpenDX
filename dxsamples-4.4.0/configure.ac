@@ -20,9 +20,9 @@ AC_SUBST(C_LDARGS)
 AC_SUBST(RTL_LIBS)
 
 AC_ARG_WITH(javadx,
-              [  --with-javadx           enable JAVADX (default is yes)],
+              [AS_HELP_STRING([--with-javadx], [build and install legacy JavaDX samples (default: no)])],
               [with_javadx=$withval],
-              [with_javadx='yes'])
+              [with_javadx='no'])
 
 AC_PROG_INSTALL
 if test -z "$LN_S" ; then
@@ -34,8 +34,9 @@ DX_GET_PREFIX
 DX_GET_ARCH
 DX_ARCH_SPECIFIC
 
+AM_CONDITIONAL([BUILD_JAVADX], [test "x$with_javadx" = xyes])
 MAKE_JAVADX_SAMPLES=""
-if test "with_javadx" != 'no' ; then
+if test "x$with_javadx" = xyes ; then
   failed=0;
   passed=0;
   DX_PROG_JAVAC(passed=`expr $passed + 1`,failed=`expr $failed + 1`)
@@ -47,6 +48,11 @@ if test "with_javadx" != 'no' ; then
        MAKE_JAVADX_SAMPLES=samples
      fi
   fi
+  if test -z "$MAKE_JAVADX_SAMPLES"; then
+    AC_MSG_ERROR([JavaDX requested, but javac, jar, or the installed dx.jar is unavailable])
+  fi
+elif test "x$with_javadx" != xno; then
+  AC_MSG_ERROR([--with-javadx expects yes or no])
 fi
 
 AC_CONFIG_FILES([Makefile callmodule/Makefile callmodule/localmk

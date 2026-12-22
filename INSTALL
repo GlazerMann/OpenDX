@@ -79,8 +79,8 @@ From the root of the same checkout:
 
 The main sample networks and data are installed under "$DXROOT/samples".
 The samples' version remains 4.4.0. JavaDX samples may additionally
-require Java development tools and an OpenDX build with JavaDX support;
-use --without-javadx when configuring the samples if JavaDX is not needed.
+require Java development tools and an OpenDX build with JavaDX support.
+JavaDX samples are disabled by default; opt in with --with-javadx.
 
 Optional: dxhdf5
 ----------------
