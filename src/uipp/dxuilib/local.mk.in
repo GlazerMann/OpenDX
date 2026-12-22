@@ -1,22 +1,22 @@
-all: sequence.h imagemac.net gifmac.h dxmac.h netlex.c netyacc.c
+all: sequence.h imagemac.h gifmac.h dxmac.h vrmlmac.h netlex.c netyacc.c
 
 EditorWindow.o: sequence.h
 ImageNodeUtils.o: imagemac.h dxmac.h vrmlmac.h gifmac.h
 
 
-sequence.h: ${srcdir}/sequence.net 
+sequence.h: ${srcdir}/sequence.net ${srcdir}/seq2c
 	sh ${srcdir}/seq2c ${srcdir}/sequence.net sequence.h
 
-imagemac.h: ${srcdir}/imagemac.net
+imagemac.h: ${srcdir}/imagemac.net ${srcdir}/net2c
 	sh ${srcdir}/net2c ${srcdir}/imagemac.net imagemac.h
 
-gifmac.h:  
+gifmac.h: ${srcdir}/../java/server/macros/gifmac.net ${srcdir}/net2c
 	sh ${srcdir}/net2c ${srcdir}/../java/server/macros/gifmac.net gifmac.h
 
-vrmlmac.h:
+vrmlmac.h: ${srcdir}/../java/server/macros/vrmlmac.net ${srcdir}/net2c
 	sh ${srcdir}/net2c ${srcdir}/../java/server/macros/vrmlmac.net vrmlmac.h
 
-dxmac.h:
+dxmac.h: ${srcdir}/../java/server/macros/dxmac.net ${srcdir}/net2c
 	sh ${srcdir}/net2c ${srcdir}/../java/server/macros/dxmac.net dxmac.h
 
 netlex.c: ${srcdir}/net.lex

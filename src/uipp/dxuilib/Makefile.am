@@ -1,11 +1,10 @@
 ## Process this file with automake to produce Makefile.in
 
-INCLUDES =  -I${srcdir}/../base -I${top_srcdir}/include -I${srcdir}/../dxui -D@ARCH@
+AM_CPPFLAGS = -I$(top_builddir)/include  -I${srcdir}/../base -I${top_srcdir}/include -I${srcdir}/../dxui -D@ARCH@
 
 noinst_LIBRARIES = libDXUI.a
 
-DISTCLEANFILES = netlex.c netyacc.c lex.yy.c 
-CLEANFILES = dxmac.h gifmac.h imagemac.h vrmlmac.h
+CLEANFILES = dxmac.h gifmac.h imagemac.h vrmlmac.h netlex.c netyacc.c lex.yy.c y.tab.c
 
 BUILT_SOURCES = \
 	sequence.h \
@@ -42,7 +41,7 @@ EXTRA_DIST = \
 	moduledragmask.bm \
 	saw_sol.bm \
 	ticks_in_ins.bm \
-	local.mk \
+	local.mk.in \
 	net2c \
 	seq2c
 

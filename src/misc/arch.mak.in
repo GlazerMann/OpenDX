@@ -2,7 +2,7 @@
 # so that we can switch architectures and
 # so that we do not have to repeat configuration for samples 
 DXCC = @CC@
-DXCFLAGS = @CFLAGS@
+DXCFLAGS = @CPPFLAGS@ @CFLAGS@
 DXEXECLINKLIBS = @LIBS@
 DXEXECLINKFLAGS = 
 DXRUNTIMELOADFLAGS = 

@@ -38,8 +38,8 @@ jobs:
       CONFIGURATION: ${{ matrix.configuration }}
       CC: gcc-13
       CXX: g++-13
-      CFLAGS: "-O1 -g -std=gnu11 -fcommon"
-      CXXFLAGS: "-O1 -g -std=gnu++14"
+      CFLAGS: "-O1 -g"
+      CXXFLAGS: "-O1 -g"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,19 +61,19 @@ jobs:
       - name: Configure
         shell: bash
         run: |
-          # Git checkout timestamps are not release-tarball timestamps.
-          # Regenerate both builds with the installed Autotools rather than
-          # allowing make to invoke the obsolete aclocal-1.9/automake-1.9.
-          # The source-checks job still verifies the shipped configure script.
+          # Verify regeneration does not replace the maintained INSTALL guide.
           autoreconf -fi
+          git diff --exit-code -- INSTALL
+          mkdir build
+          cd build
           options=(--prefix=/usr/local --with-x --without-javadx
-                   --without-hdf --without-cdf --disable-dependency-tracking)
+                   --without-hdf --without-cdf)
           if [[ "$CONFIGURATION" == image-and-data-formats ]]; then
             options+=(--with-tiff --with-netcdf --with-magick)
           else
             options+=(--without-tiff --without-netcdf --without-magick)
           fi
-          if ! ./configure "${options[@]}"; then
+          if ! ../configure "${options[@]}"; then
             if [[ -f config.log ]]; then
               tail -n 200 config.log
             fi
@@ -95,10 +95,27 @@ jobs:
             fi
           fi
       - name: Build
+        working-directory: build
         run: make -j2
       - name: Run Automake checks
+        working-directory: build
         run: make check
       - name: Stage installation
-        run: make install DESTDIR="$RUNNER_TEMP/opendx-stage"
+        working-directory: build
+        run: |
+          make install DESTDIR="$RUNNER_TEMP/opendx-stage"
+          # Reinstallation must safely recreate the documentation aliases.
+          make install DESTDIR="$RUNNER_TEMP/opendx-stage"
+          test -L "$RUNNER_TEMP/opendx-stage/usr/local/dx/html/index.html"
+          test -L "$RUNNER_TEMP/opendx-stage/usr/local/dx/help/mbidx"
       - name: Run executive smoke test
         run: bash scripts/ci-smoke-test.sh "$RUNNER_TEMP/opendx-stage/usr/local/dx"
+      - name: Uninstall staged files
+        working-directory: build
+        run: |
+          make uninstall DESTDIR="$RUNNER_TEMP/opendx-stage"
+          remaining=$(find "$RUNNER_TEMP/opendx-stage" ! -type d -print)
+          if [[ -n "$remaining" ]]; then
+            printf '%s\n' "$remaining"
+            exit 1
+          fi

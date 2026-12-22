@@ -12,17 +12,17 @@ user.c:  dx.mdf
 	@echo user.c rule
 	awk -f ${top_srcdir}/lib/mdf2c.awk < dx.mdf > user.c
 
-dxcm.mdf:  ${srcdir}/dxmdf.src
+dxcm.mdf:  ${srcdir}/dxmdf.src $(top_builddir)/include/dxconfig.h
 	-rm -f dxcm.mdf
 	cp ${srcdir}/dxmdf.src tmp-dxcm.c
-	$(CPP) $(INCLUDES) $(MDF) $(DEFS) tmp-dxcm.c > dxcm.mdf
+	$(CPP) $(AM_CPPFLAGS) $(CPPFLAGS) $(MDF) $(DEFS) tmp-dxcm.c > dxcm.mdf
 	-rm -f tmp-dxcm.c
 
-dx.mdf:  ${srcdir}/dxmdf.src
+dx.mdf:  ${srcdir}/dxmdf.src $(top_builddir)/include/dxconfig.h
 	echo MYINC: $(MYINC)
 	-rm -f dx.mdf
 	cp ${srcdir}/dxmdf.src tmp-dx.c
-	$(CPP) $(INCLUDES) $(MYINC) $(MDF) $(DEFS) -DCPLUSPLUS_UI -DEXECUTIVE_MODS tmp-dx.c > dx.mdf
+	$(CPP) $(AM_CPPFLAGS) $(CPPFLAGS) $(MYINC) $(MDF) $(DEFS) -DCPLUSPLUS_UI -DEXECUTIVE_MODS tmp-dx.c > dx.mdf
 	@echo '/^ *$$/{' > stripl.sed
 	@echo 'N' >> stripl.sed
 	@echo '/^ *\\n *$$/D' >> stripl.sed

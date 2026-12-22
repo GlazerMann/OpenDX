@@ -195,4 +195,4 @@ install-data-hook:
 		$(INSTALL_DATA) AnyDX.lib $(DESTDIR)$(javalibdir)/AnyDX.lib ; \
 		$(INSTALL_DATA) AnyDX.exp $(DESTDIR)$(javalibdir)/AnyDX.exp ; \
 	fi
-	mkdir -p $(prefix)/dx/java/server/nets
+	$(MKDIR_P) "$(DESTDIR)$(prefix)/dx/java/server/nets"

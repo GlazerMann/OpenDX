@@ -10,6 +10,9 @@ on:
       - 'configure.ac'
       - 'acinclude.m4'
       - '**/Makefile.am'
+      - '**/local.mk.in'
+      - 'configure'
+      - '**/Makefile.in'
   schedule:
     - cron: "23 0 * * 2"
 permissions:
@@ -33,10 +36,12 @@ jobs:
           make dist
           archive=$(find . -maxdepth 1 -name '*.tar.gz' -print -quit)
           sha256sum "$archive" >> "$GITHUB_STEP_SUMMARY"
-          mkdir /tmp/release
-          tar -xf "$archive" -C /tmp/release --strip-components=1
-          cd /tmp/release
-          CFLAGS="-std=gnu11 -fcommon" CXXFLAGS="-std=gnu++14" ./configure --prefix=/tmp/prefix --without-javadx --without-magick --without-hdf --without-cdf
+          mkdir "$RUNNER_TEMP/release-src" "$RUNNER_TEMP/release-build"
+          tar -xf "$archive" -C "$RUNNER_TEMP/release-src" --strip-components=1
+          cd "$RUNNER_TEMP/release-build"
+          # Build the shipped configure and Makefile.in files, without autoreconf.
+          CFLAGS="-O1 -g" CXXFLAGS="-O1 -g" "$RUNNER_TEMP/release-src/configure" \
+            --prefix=/tmp/prefix --without-javadx --without-magick --without-hdf --without-cdf --without-netcdf --without-tiff
           make -j2
           make install
           bash "$GITHUB_WORKSPACE/scripts/ci-smoke-test.sh" /tmp/prefix/dx

@@ -7,6 +7,10 @@ on:
       - '.github/workflows/emulated.yml'
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
+      - 'configure.ac'
+      - 'acinclude.m4'
+      - '**/Makefile.am'
+      - '**/local.mk.in'
   schedule:
     - cron: "23 1 * * 2"
 permissions:
@@ -41,7 +45,7 @@ jobs:
           cp -a /src /tmp/src
           cd /tmp/src
           if command -v dnf; then
-            dnf install -y gcc gcc-c++ make autoconf automake libtool flex bison motif-devel libXmu-devel libXpm-devel libXinerama-devel libXi-devel mesa-libGL-devel mesa-libGLU-devel libjpeg-turbo-devel zlib-devel
+            dnf install -y gcc gcc-c++ make autoconf automake libtool flex bison pkgconf-pkg-config motif-devel libXmu-devel libXpm-devel libXinerama-devel libXi-devel mesa-libGL-devel mesa-libGLU-devel libjpeg-turbo-devel zlib-devel
           else
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential gcc g++ autoconf automake libtool flex bison pkg-config libmotif-dev libx11-dev libxt-dev libxext-dev libxmu-dev libxpm-dev libxinerama-dev libxi-dev libsm-dev libice-dev libgl1-mesa-dev libglu1-mesa-dev libjpeg-dev zlib1g-dev

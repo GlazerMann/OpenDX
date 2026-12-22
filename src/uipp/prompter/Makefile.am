@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in
 
-INCLUDES =  -I${srcdir}/../base -I${top_srcdir}/include -D@ARCH@
+AM_CPPFLAGS = -I$(top_builddir)/include  -I${srcdir}/../base -I${top_srcdir}/include -D@ARCH@
 
 dxbindir = $(prefix)/dx/bin_@ARCH@
 

@@ -19,11 +19,11 @@ if WITH_INSTALLHTML
 html_DATA = $(EXTRA_DIST)
 
 install-data-hook:
-	@-sh -c '( cd $(DESTDIR)$(htmldir) && $(LN_S) allguide.htm index.htm ; \
-		 $(LN_S) allguide.htm index.html ; \
-		 echo "cd $(DESTDIR)$(htmldir)" ; \
-		 echo "$(LN_S) allguide.htm index.htm" ; \
-		 echo "$(LN_S) allguide.htm index.html" ) \
-		'
+	cd "$(DESTDIR)$(htmldir)" && \
+	$(LN_S) -f allguide.htm index.htm && \
+	$(LN_S) -f allguide.htm index.html
+
+uninstall-hook:
+	cd "$(DESTDIR)$(htmldir)" && rm -f index.htm index.html
 
 endif # WITH_INSTALLHTML
