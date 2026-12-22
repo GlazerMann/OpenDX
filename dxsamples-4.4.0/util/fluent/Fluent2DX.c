@@ -39,7 +39,7 @@ int isfound(int *buffer, int *indices, int nindices, int *values, int nvalues)
     return 0;
 }
 
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
     char  *basefile;
     char  *unvfile;

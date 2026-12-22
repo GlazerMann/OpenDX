@@ -26,7 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
  
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
     char  *xyzfile, *qfile, *ffile;
     char  text[500];
