@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+name: Compile and test scientific data converters
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/samples-converters.yml'
+      - 'dxsamples-4.4.0/util/**'
+      - 'tests/samples/test_converters.py'
+permissions:
+  contents: read
+concurrency:
+  group: samples-converters-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile and test scientific data converters
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/samples/test_converters.py
