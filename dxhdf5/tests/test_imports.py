@@ -11,6 +11,8 @@ import unittest
 import h5py
 import numpy as np
 
+from generate_fixtures import generate
+
 PREFIX = Path(sys.argv.pop(1)).resolve()
 ARCH = subprocess.check_output([str(PREFIX / "bin/dx"), "-whicharch"], text=True).strip()
 ROOT = PREFIX / "dx"
@@ -65,6 +67,11 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(len(lines), 1, output)
         self.assertNotIn("NULL", lines[0], output)
         return [float(x) for x in NUMBER.findall(lines[0])]
+
+    def test_generated_compressed_grid(self):
+        generate(self.work)
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5", "integer")'),
+                         list(range(12)))
 
     def test_float_grid(self):
         self.field(np.array([[1, 2], [3, 4]], dtype=np.float32))
