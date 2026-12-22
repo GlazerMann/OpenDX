@@ -79,6 +79,17 @@ class ImportTests(unittest.TestCase):
             'ImportHDF5Field("grid.h5", "grid", {0 0}, {2 5}, {1 2})'),
             [0, 2, 4, 5, 7, 9])
 
+    def test_vector_grid_metadata(self):
+        self.field(np.array([[[1, 2], [3, 4]], [[5, 6], [7, 8]]], dtype=np.float32),
+                   origin=np.array([10, 20], dtype=np.float32),
+                   delta=np.array([2, 3], dtype=np.float32))
+        self.assertEqual(self.values(
+            'ImportHDF5Field("grid.h5", "grid", vectorimport=1)'),
+            [1, 2, 3, 4, 5, 6, 7, 8])
+        self.assertEqual(self.values(
+            'ImportHDF5Field("grid.h5", "grid", vectorimport=1)', "positions"),
+            [10, 20, 10, 23, 12, 20, 12, 23])
+
     def test_integer_grid(self):
         self.field(np.array([[1, -2], [3, 4]], dtype=np.int32))
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")'), [1, -2, 3, 4])

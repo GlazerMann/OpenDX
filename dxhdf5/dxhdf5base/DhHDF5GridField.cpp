@@ -12,6 +12,7 @@
 //------------------------------------------------------------------
 
 #include "DhHDF5GridField.h"
+#include <limits>
 
 DhHDF5GridField::DhHDF5GridField(DhDXDebug &_debugObj) : 
   DhGridField(_debugObj), file(_debugObj),
@@ -57,8 +58,12 @@ void DhHDF5GridField::create(const std::string &_fileName,
   // need to pass it to DhGridField::create.
   unsigned int tmpRank = file.getNdims();
   std::vector< unsigned int > fieldDims(tmpRank);
-  for(size_t i = tmpRank; i--;) 
-    fieldDims[i] = (unsigned int) (file.getDims()[i]);
+  const auto dimensions = file.getDims();
+  for (size_t i = tmpRank; i--;) {
+    if (dimensions[i] > static_cast<hsize_t>(std::numeric_limits<int>::max()))
+      throw DhDXException(ERROR_DATA_INVALID, "Grid dimension exceeds the OpenDX limit.");
+    fieldDims[i] = static_cast<unsigned int>(dimensions[i]);
+  }
 
   // We need to make copies of these elements, because we might need
   // to chop off their last elements, if (importVector).
@@ -79,6 +84,8 @@ void DhHDF5GridField::create(const std::string &_fileName,
       }
     else
       {
+        if (fieldDims.size() < 2)
+          throw DhDXException(ERROR_DATA_INVALID, "Vector imports require a grid dimension and a vector dimension.");
 	rank = 1;
 	shape = fieldDims.back();
 	fieldDims.pop_back();

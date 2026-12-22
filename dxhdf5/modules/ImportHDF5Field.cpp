@@ -162,10 +162,16 @@ extern "C" Error m_ImportHDF5Field (Object *in, Object *out) {
 
 	for (unsigned int i = lowerCorner.getValue().size(); i--;)
 	  _lowerCorner[i] = (hssize_t) lowerCorner.getValue()[i];
-	for (unsigned int i = thickness.getValue().size(); i--;)
-	  _thickness[i] = (hsize_t) thickness.getValue()[i];
-	for (unsigned int i = stride.getValue().size(); i--;)
-	  _stride[i] = (hsize_t) stride.getValue()[i];
+        for (unsigned int i = thickness.getValue().size(); i--;) {
+          if (thickness.getValue()[i] <= 0)
+            throw DhBasicException(DHH5SLAB_NONPOSITIVE_VALUE, 1);
+          _thickness[i] = static_cast<hsize_t>(thickness.getValue()[i]);
+        }
+        for (unsigned int i = stride.getValue().size(); i--;) {
+          if (stride.getValue()[i] <= 0)
+            throw DhBasicException(DHH5SLAB_NONPOSITIVE_VALUE, 2);
+          _stride[i] = static_cast<hsize_t>(stride.getValue()[i]);
+        }
 	
 	slab.set(_lowerCorner, _thickness, _stride);
       }

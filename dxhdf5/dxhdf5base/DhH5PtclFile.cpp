@@ -12,6 +12,7 @@
 //------------------------------------------------------------------
 
 #include "DhH5PtclFile.h"
+#include <limits>
 
 DhH5PtclFile::DhH5PtclFile(DhDXDebug &_debugObj) :
   debugObj(_debugObj), numSpatialDims(-1) {}
@@ -114,10 +115,14 @@ void DhH5PtclFile::getFileAttr()
 
   // get the number of dimensions of the dataset
   ndims = dataspace.getSimpleExtentNdims();
+  if (dataspace.getSimpleExtentType() != H5S_SIMPLE || ndims != 2)
+    throw DhDXException(ERROR_DATA_INVALID, "Particle datasets must be two-dimensional.");
 
   // get sizes of dimensions
   dims.resize(ndims);  
-  dataspace.getSimpleExtentDims(&(dims.front()));
+  dataspace.getSimpleExtentDims(dims.data());
+  if (dims[1] < 2 || dims[1] > static_cast<hsize_t>(std::numeric_limits<int>::max()))
+    throw DhDXException(ERROR_DATA_INVALID, "Invalid particle record width.");
 
   // read the "numSpatialDims" attribute
   try {
@@ -128,7 +133,7 @@ void DhH5PtclFile::getFileAttr()
 
     // we need a scalar
     int attrNdims = attrSpace.getSimpleExtentNdims();
-    if (attrNdims != 0)
+    if (attrNdims != 0 || attrSpace.getSimpleExtentType() != H5S_SCALAR)
       throw DhDXException(ERROR_DATA_INVALID,
 			  "The attribute 'numSpatialDim' is not "
 			  "a scalar.");
@@ -142,7 +147,9 @@ void DhH5PtclFile::getFileAttr()
 
     attr.read(H5::PredType::NATIVE_INT, &numSpatialDims);
   }
-  catch(H5::Exception &) {
+  catch(H5::AttributeIException &) {
+    if (H5Aexists(dataset.getId(), "numSpatialDims") != 0)
+      throw;
     debugObj.sendWarning("cannot open attribute 'numSpatialDims'");
     
     if (dims[1] >= 4)
@@ -154,6 +161,9 @@ void DhH5PtclFile::getFileAttr()
 			 "defaulting to " + DhToString(numSpatialDims));
   }
   
+  if (numSpatialDims <= 0 || static_cast<hsize_t>(numSpatialDims) >= dims[1])
+    throw DhDXException(ERROR_DATA_INVALID, "Particle records require coordinates and at least one data component.");
+
   debugObj.popPrefix();
 }
 

@@ -12,6 +12,8 @@
 //------------------------------------------------------------------
 
 #include "DhH5FieldFile.h"
+#include <cmath>
+#include <limits>
 
 DhH5FieldFile::DhH5FieldFile(DhDXDebug &_debugObj) : debugObj(_debugObj) {}
 
@@ -107,37 +109,40 @@ void DhH5FieldFile::getFileAttr(){
   
   // get the number of dimensions of the dataset
   ndims = dataspace.getSimpleExtentNdims();
+  if (dataspace.getSimpleExtentType() != H5S_SIMPLE || ndims <= 0)
+    throw DhDXException(ERROR_DATA_INVALID, "Field datasets must have a nonempty grid rank.");
 
   // get sizes of dimensions
   datasetDims.resize(ndims);  
 
   debugObj.sendMessage("rank = " + DhToString(datasetDims.size()));
 
-  dataspace.getSimpleExtentDims(&(datasetDims[0]));
+  dataspace.getSimpleExtentDims(datasetDims.data());
+  for (hsize_t dim : datasetDims)
+    if (!dim)
+      throw DhDXException(ERROR_DATA_INVALID, "Field dimensions must be positive.");
 
-  // read the "origin" attribute
-  try {
-    H5::Attribute originAttr = dataset.openAttribute("origin");
-    datasetOrigin = DhH5readFloatVecAttribute(originAttr);
-    for(size_t i = datasetOrigin.size(); i < (size_t)ndims; ++i) 
-	datasetOrigin.push_back(0.);
-  }
-  catch(H5::AttributeIException &) {
-    datasetOrigin = std::vector<float>(ndims, 0.0);
-    debugObj.sendWarning("origin attribute not found");
-  }
-  
-  // read the "delta" attribute
-  try {
-    H5::Attribute deltaAttr = dataset.openAttribute("delta");
-    datasetDelta = DhH5readFloatVecAttribute(deltaAttr);
-    for(size_t i = datasetDelta.size(); i < (size_t)ndims; ++i) 
-	datasetDelta.push_back(1.);
-  }
-  catch(H5::AttributeIException &) {
-    datasetDelta = std::vector<float>(ndims, 1.0);
-    debugObj.sendWarning("delta attribute not found");
-  }
+  const auto readAttribute = [&](const char *name, float fallback) {
+    const htri_t exists = H5Aexists(dataset.getId(), name);
+    if (exists < 0)
+      throw DhDXException(ERROR_DATA_INVALID, std::string("Cannot inspect attribute ") + name);
+    std::vector<float> values;
+    if (exists) {
+      H5::Attribute attr = dataset.openAttribute(name);
+      values = DhH5readFloatVecAttribute(attr);
+      if (values.size() > static_cast<size_t>(ndims))
+        throw DhDXException(ERROR_DATA_INVALID, std::string("Too many values in attribute ") + name);
+      for (float value : values)
+        if (!std::isfinite(value))
+          throw DhDXException(ERROR_DATA_INVALID, std::string("Non-finite value in attribute ") + name);
+    } else {
+      debugObj.sendWarning(std::string(name) + " attribute not found");
+    }
+    values.resize(ndims, fallback);
+    return values;
+  };
+  datasetOrigin = readAttribute("origin", 0.0f);
+  datasetDelta = readAttribute("delta", 1.0f);
 
   debugObj.popPrefix();
 }
@@ -155,8 +160,14 @@ void DhH5FieldFile::check() {
     debugObj.sendMessage("type class is H5T_FLOAT");
     break;
     
-  case H5T_INTEGER:
+  case H5T_INTEGER: {
+    const H5::IntType integer = dataset.getIntType();
+    const size_t limit = std::numeric_limits<int>::digits +
+      (integer.getSign() == H5T_SGN_2 ? 1 : 0);
+    if (integer.getPrecision() > limit)
+      throw DhDXException(ERROR_DATA_INVALID, "Integer dataset type exceeds the OpenDX integer range.");
     debugObj.sendMessage("type class is H5T_INTEGER");
+    }
     break;
 
   default:
