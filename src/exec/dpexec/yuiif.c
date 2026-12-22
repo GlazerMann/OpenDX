@@ -230,7 +230,6 @@
 
 
 /* Copy the first part of user declarations.  */
-#line 1 "./yuiif.y"
 
 /***********************************************************************/
 /* Open Visualization Data Explorer                                    */
@@ -663,7 +662,6 @@ _popInput()
 #endif
 
 #if ! defined (YYSTYPE) && ! defined (YYSTYPE_IS_DECLARED)
-#line 420 "./yuiif.y"
 typedef union YYSTYPE {
     char		c;
     int			i;
@@ -673,7 +671,6 @@ typedef union YYSTYPE {
     node		*n;
 } YYSTYPE;
 /* Line 191 of yacc.c.  */
-#line 676 "y.tab.c"
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1
 # define YYSTYPE_IS_TRIVIAL 1
@@ -685,7 +682,6 @@ typedef union YYSTYPE {
 
 
 /* Line 214 of yacc.c.  */
-#line 688 "y.tab.c"
 
 #if ! defined (yyoverflow) || YYERROR_VERBOSE
 
@@ -1974,7 +1970,6 @@ yyreduce:
   switch (yyn)
     {
         case 2:
-#line 611 "./yuiif.y"
     {
 		    _dxd_exParseTree  = NULL;
 		    _dxd_exParseMesg  = NULL;
@@ -1985,7 +1980,6 @@ yyreduce:
     break;
 
   case 3:
-#line 619 "./yuiif.y"
     {
 		    if (_dxd_exParseError)
 		    {
@@ -2004,7 +1998,6 @@ yyreduce:
     break;
 
   case 8:
-#line 641 "./yuiif.y"
     {
 		    _pushInput (yyvsp[0].s);
 		    DXFree ((Pointer) yyvsp[0].s);
@@ -2013,7 +2006,6 @@ yyreduce:
     break;
 
   case 9:
-#line 647 "./yuiif.y"
     {
                     /* needed to zero out char count here because */
                     /* parser gets a bit confused                 */
@@ -2025,7 +2017,6 @@ yyreduce:
     break;
 
   case 10:
-#line 656 "./yuiif.y"
     {
 		    *_dxd_exTerminating = TRUE;
 		    _dxf_ExVCRCommand (VCR_C_FLAG, VCR_F_LOOP, 0);
@@ -2035,7 +2026,6 @@ yyreduce:
     break;
 
   case 11:
-#line 663 "./yuiif.y"
     {
 		    /* if eof on stdin, exit cleanly */
 		    if (_popInput ())
@@ -2054,21 +2044,18 @@ yyreduce:
     break;
 
   case 12:
-#line 679 "./yuiif.y"
     {
 		    yyval.n = NULL;
 		}
     break;
 
   case 13:
-#line 683 "./yuiif.y"
     {
 		    yyval.n = NULL;
 		}
     break;
 
   case 14:
-#line 689 "./yuiif.y"
     {
 		    _dxf_ExEvaluateConstants (TRUE);
 		    _dxf_ExVCRCommand (VCR_C_TREE, (long) yyvsp[0].n, 0);
@@ -2077,7 +2064,6 @@ yyreduce:
     break;
 
   case 15:
-#line 695 "./yuiif.y"
     {
 		    _dxf_ExExecCommandStr ("kill");
 		    _dxf_ExVCRCommand (VCR_C_PAUSE, 0, 0);
@@ -2090,7 +2076,6 @@ yyreduce:
     break;
 
   case 16:
-#line 705 "./yuiif.y"
     {
 		    _dxf_ExVCRCommand (VCR_C_PLAY, 0, 0);
 		    yyval.n = NULL;
@@ -2098,7 +2083,6 @@ yyreduce:
     break;
 
   case 17:
-#line 710 "./yuiif.y"
     {
 		    _dxf_ExVCRCommand (VCR_C_STEP, 0, 0);
 		    yyval.n = NULL;
@@ -2106,7 +2090,6 @@ yyreduce:
     break;
 
   case 18:
-#line 715 "./yuiif.y"
     {
 		    _dxf_ExExecCommandStr ("kill");
 		    _dxf_ExVCRCommand (VCR_C_STOP, 0, 0);
@@ -2119,7 +2102,6 @@ yyreduce:
     break;
 
   case 19:
-#line 725 "./yuiif.y"
     {
 		    _dxf_ExVCRCommand (VCR_C_DIR, VCR_D_FORWARD, 0);
 		    yyval.n = NULL;
@@ -2127,7 +2109,6 @@ yyreduce:
     break;
 
   case 20:
-#line 730 "./yuiif.y"
     {
 		    _dxf_ExVCRCommand (VCR_C_DIR, VCR_D_BACKWARD, 0);
 		    yyval.n = NULL;
@@ -2135,7 +2116,6 @@ yyreduce:
     break;
 
   case 21:
-#line 735 "./yuiif.y"
     {
 		    _dxf_ExVCRCommand (VCR_C_FLAG, VCR_F_PALIN, yyvsp[-1].i);
 		    yyval.n = NULL;
@@ -2143,7 +2123,6 @@ yyreduce:
     break;
 
   case 22:
-#line 740 "./yuiif.y"
     {
 		    _dxf_ExVCRCommand (VCR_C_FLAG, VCR_F_LOOP, yyvsp[-1].i);
 		    yyval.n = NULL;
@@ -2151,28 +2130,24 @@ yyreduce:
     break;
 
   case 23:
-#line 747 "./yuiif.y"
     {
 		    yyval.i = TRUE;
 		}
     break;
 
   case 24:
-#line 751 "./yuiif.y"
     {
 		    yyval.i = FALSE;
 		}
     break;
 
   case 25:
-#line 758 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_INTERRUPT, yyvsp[0].i);
 	}
     break;
 
   case 26:
-#line 762 "./yuiif.y"
     {
 	    _dxf_ExExecCommandStr ("kill");
 	    _dxf_ExVCRCommand (VCR_C_STOP, 0, 0);
@@ -2182,77 +2157,66 @@ yyreduce:
     break;
 
   case 27:
-#line 770 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_SYSTEM, yyvsp[0].i);
 	}
     break;
 
   case 28:
-#line 774 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 29:
-#line 779 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_ACK, yyvsp[0].i);
 	}
     break;
 
   case 30:
-#line 783 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 31:
-#line 788 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_MACRO, yyvsp[0].i);
 	}
     break;
 
   case 32:
-#line 792 "./yuiif.y"
     {
 	    yyval.n = _dxf_ExPCreatePacket (PK_MACRO, yyvsp[-8].i, yyvsp[-4].i, yyvsp[-1].n);
 	}
     break;
 
   case 33:
-#line 797 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_FOREGROUND, yyvsp[0].i);
 	}
     break;
 
   case 34:
-#line 801 "./yuiif.y"
     {
 	    yyval.n = _dxf_ExPCreatePacket (PK_FOREGROUND, yyvsp[-8].i, yyvsp[-4].i, yyvsp[-1].n);
 	}
     break;
 
   case 35:
-#line 806 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_BACKGROUND, yyvsp[0].i);
 	}
     break;
 
   case 36:
-#line 810 "./yuiif.y"
     {
 	    yyval.n = _dxf_ExPCreatePacket (PK_BACKGROUND, yyvsp[-8].i, yyvsp[-4].i, yyvsp[-1].n);
 	}
     break;
 
   case 37:
-#line 815 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_ERROR, yyvsp[0].i);
 	    data_len = yyvsp[0].i;
@@ -2260,140 +2224,120 @@ yyreduce:
     break;
 
   case 38:
-#line 820 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 39:
-#line 825 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_MESSAGE, yyvsp[0].i);
 	}
     break;
 
   case 40:
-#line 829 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 41:
-#line 834 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_INFO, yyvsp[0].i);
 	}
     break;
 
   case 42:
-#line 838 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 43:
-#line 843 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_LINQ, yyvsp[0].i);
 	}
     break;
 
   case 44:
-#line 847 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 45:
-#line 852 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_SINQ, yyvsp[0].i);
 	}
     break;
 
   case 46:
-#line 856 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 47:
-#line 861 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_VINQ, yyvsp[0].i);
 	}
     break;
 
   case 48:
-#line 865 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 49:
-#line 870 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_LRESP, yyvsp[0].i);
 	}
     break;
 
   case 50:
-#line 874 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 51:
-#line 879 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_SRESP, yyvsp[0].i);
 	}
     break;
 
   case 52:
-#line 883 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 53:
-#line 888 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_VRESP, yyvsp[0].i);
 	}
     break;
 
   case 54:
-#line 892 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 55:
-#line 897 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_DATA, yyvsp[0].i);
 	}
     break;
 
   case 56:
-#line 901 "./yuiif.y"
     {
 	    yyval.n = NULL;
 	}
     break;
 
   case 57:
-#line 906 "./yuiif.y"
     {
 	    _dxf_ExUIPacketActive (yyvsp[-4].i, PK_IMPORT, yyvsp[0].i);
 	    data_len = yyvsp[0].i;
@@ -2401,14 +2345,12 @@ yyreduce:
     break;
 
   case 58:
-#line 911 "./yuiif.y"
     {
 	    yyval.n = _dxf_ExPCreatePacket (PK_IMPORT, yyvsp[-8].i, yyvsp[-4].i, yyvsp[-1].n);
 	}
     break;
 
   case 68:
-#line 964 "./yuiif.y"
     {
 		    _dxf_ExBackgroundCommand (BG_STATEMENT, yyvsp[0].n);
 		    yyval.n = NULL;
@@ -2416,7 +2358,6 @@ yyreduce:
     break;
 
   case 69:
-#line 969 "./yuiif.y"
     {
 		    _dxf_ExExecCommandStr ("kill");
 		    _dxf_ExVCRCommand (VCR_C_STOP, 0, 0);
@@ -2426,7 +2367,6 @@ yyreduce:
     break;
 
   case 82:
-#line 1038 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateMacro (yyvsp[-9].n, yyvsp[-7].n, yyvsp[-3].n, yyvsp[0].n);
 		    yyval.n->attr = yyvsp[-1].n;
@@ -2434,7 +2374,6 @@ yyreduce:
     break;
 
   case 83:
-#line 1044 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateMacro (yyvsp[-5].n, yyvsp[-3].n, NULL, yyvsp[0].n);
 		    yyval.n->attr = yyvsp[-1].n;
@@ -2442,7 +2381,6 @@ yyreduce:
     break;
 
   case 86:
-#line 1055 "./yuiif.y"
     {
 		    yyvsp[-1].n->attr = yyvsp[0].n;
 		    LIST_CREATE (yyvsp[-1].n);
@@ -2450,7 +2388,6 @@ yyreduce:
     break;
 
   case 87:
-#line 1060 "./yuiif.y"
     {
 		    yyvsp[-1].n->attr = yyvsp[0].n;
 		    LIST_APPEND_CHECK (yyvsp[-3].n, yyvsp[-1].n);
@@ -2460,35 +2397,30 @@ yyreduce:
     break;
 
   case 89:
-#line 1070 "./yuiif.y"
     {
 		    yyvsp[-2].n->v.id.dflt = yyvsp[0].n;
 		}
     break;
 
   case 90:
-#line 1074 "./yuiif.y"
     {
 		    yyvsp[-3].n->v.id.dflt = _dxf_ExPNegateConst (yyvsp[0].n);
 		}
     break;
 
   case 91:
-#line 1085 "./yuiif.y"
     {
 		    yyval.n = yyvsp[-1].n;
 		}
     break;
 
   case 94:
-#line 1099 "./yuiif.y"
     {
 		    LIST_CREATE (yyvsp[0].n);
 		}
     break;
 
   case 95:
-#line 1103 "./yuiif.y"
     {
 		    LIST_APPEND_CHECK (yyvsp[-1].n, yyvsp[0].n);
 		    if (! _dxd_exUIPacket)
@@ -2497,35 +2429,30 @@ yyreduce:
     break;
 
   case 97:
-#line 1116 "./yuiif.y"
     {
 		    LIST_CREATE (yyvsp[-1].n);
 		}
     break;
 
   case 98:
-#line 1120 "./yuiif.y"
     {
 		    LIST_CREATE (yyvsp[-1].n);
 		}
     break;
 
   case 101:
-#line 1135 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateAssign (yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 102:
-#line 1141 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateAssign (yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 103:
-#line 1145 "./yuiif.y"
     {
 		    node	*mm;
 		    int		val = 1;
@@ -2539,7 +2466,6 @@ yyreduce:
     break;
 
   case 104:
-#line 1156 "./yuiif.y"
     {
 		    node	*mm;
 		    int		val = 1;
@@ -2553,35 +2479,30 @@ yyreduce:
     break;
 
   case 109:
-#line 1182 "./yuiif.y"
     {
 		    yyval.n = yyvsp[-1].n;
 		}
     break;
 
   case 112:
-#line 1192 "./yuiif.y"
     {
 		    LIST_CREATE (yyvsp[0].n);
 		}
     break;
 
   case 113:
-#line 1196 "./yuiif.y"
     {
 		    LIST_APPEND_CHECK (yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 114:
-#line 1202 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateAttribute (yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 115:
-#line 1212 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateCall (yyvsp[-4].n, yyvsp[-2].n);
 		    yyval.n->attr = yyvsp[0].n;
@@ -2589,14 +2510,12 @@ yyreduce:
     break;
 
   case 118:
-#line 1227 "./yuiif.y"
     {
 		    LIST_CREATE (yyvsp[0].n);
 		}
     break;
 
   case 119:
-#line 1231 "./yuiif.y"
     {
 		    LIST_APPEND_CHECK (yyvsp[-2].n, yyvsp[0].n);
 		    if (! _dxd_exUIPacket)
@@ -2605,28 +2524,24 @@ yyreduce:
     break;
 
   case 120:
-#line 1239 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArgument (NULL, yyvsp[0].n);
 		}
     break;
 
   case 121:
-#line 1243 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArgument (yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 123:
-#line 1256 "./yuiif.y"
     {
 		    LIST_CREATE (yyvsp[0].n);
 		}
     break;
 
   case 124:
-#line 1260 "./yuiif.y"
     {
 		    LIST_APPEND_CHECK (yyvsp[-2].n, yyvsp[0].n);
 		    if (! _dxd_exUIPacket)
@@ -2635,63 +2550,54 @@ yyreduce:
     break;
 
   case 127:
-#line 1270 "./yuiif.y"
     {
 		    yyval.n = yyvsp[-1].n;
 		}
     break;
 
   case 129:
-#line 1277 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_EXP, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 130:
-#line 1281 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_TIMES, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 131:
-#line 1285 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_DIV, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 132:
-#line 1289 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_IDIV, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 133:
-#line 1293 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_MOD, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 134:
-#line 1297 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_PLUS, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 135:
-#line 1301 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateArith (AO_MINUS, yyvsp[-2].n, yyvsp[0].n);
 		}
     break;
 
   case 136:
-#line 1305 "./yuiif.y"
     {
 		    if (yyvsp[0].n->type == NT_CONSTANT)
 			yyval.n = _dxf_ExPNegateConst (yyvsp[0].n);
@@ -2701,28 +2607,24 @@ yyreduce:
     break;
 
   case 141:
-#line 1324 "./yuiif.y"
     {
 		    yyval.n = yyvsp[-1].n;
 		}
     break;
 
   case 142:
-#line 1328 "./yuiif.y"
     {
 		    yyval.n = yyvsp[-1].n;
 		}
     break;
 
   case 143:
-#line 1332 "./yuiif.y"
     {
 		    yyval.n = yyvsp[-1].n;
 		}
     break;
 
   case 144:
-#line 1336 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPDotDotList (yyvsp[-3].n, yyvsp[-1].n, NULL);
 		    _dxf_ExPDestroyNode (yyvsp[-3].n);
@@ -2731,7 +2633,6 @@ yyreduce:
     break;
 
   case 145:
-#line 1342 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPDotDotList (yyvsp[-5].n, yyvsp[-3].n, yyvsp[-1].n);
 		    _dxf_ExPDestroyNode (yyvsp[-5].n);
@@ -2741,7 +2642,6 @@ yyreduce:
     break;
 
   case 147:
-#line 1352 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-1].n, yyvsp[0].n);
 		    _dxf_ExPDestroyNode (yyvsp[0].n);
@@ -2749,14 +2649,12 @@ yyreduce:
     break;
 
   case 148:
-#line 1357 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPNegateConst (yyvsp[0].n);
 		}
     break;
 
   case 149:
-#line 1361 "./yuiif.y"
     {
 		    yyvsp[0].n = _dxf_ExPNegateConst (yyvsp[0].n);
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-2].n, yyvsp[0].n);
@@ -2765,7 +2663,6 @@ yyreduce:
     break;
 
   case 150:
-#line 1367 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-2].n, yyvsp[0].n);
 		    _dxf_ExPDestroyNode (yyvsp[0].n);
@@ -2773,7 +2670,6 @@ yyreduce:
     break;
 
   case 151:
-#line 1372 "./yuiif.y"
     {
 		    yyvsp[0].n = _dxf_ExPNegateConst (yyvsp[0].n);
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-3].n, yyvsp[0].n);
@@ -2782,21 +2678,18 @@ yyreduce:
     break;
 
   case 152:
-#line 1380 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPExtendConst (yyvsp[-1].n);
 		}
     break;
 
   case 153:
-#line 1384 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPExtendConst (yyvsp[-1].n);
 		}
     break;
 
   case 155:
-#line 1394 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-1].n, yyvsp[0].n);
 		    _dxf_ExPDestroyNode (yyvsp[0].n);
@@ -2804,14 +2697,12 @@ yyreduce:
     break;
 
   case 156:
-#line 1399 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPNegateConst (yyvsp[0].n);
 		}
     break;
 
   case 157:
-#line 1403 "./yuiif.y"
     {
 		    yyvsp[0].n = _dxf_ExPNegateConst (yyvsp[0].n);
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-2].n, yyvsp[0].n);
@@ -2820,7 +2711,6 @@ yyreduce:
     break;
 
   case 158:
-#line 1409 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-2].n, yyvsp[0].n);
 		    _dxf_ExPDestroyNode (yyvsp[0].n);
@@ -2828,7 +2718,6 @@ yyreduce:
     break;
 
   case 159:
-#line 1414 "./yuiif.y"
     {
 		    yyvsp[0].n = _dxf_ExPNegateConst (yyvsp[0].n);
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-3].n, yyvsp[0].n);
@@ -2837,7 +2726,6 @@ yyreduce:
     break;
 
   case 161:
-#line 1423 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-1].n, yyvsp[0].n);
 		    _dxf_ExPDestroyNode (yyvsp[0].n);
@@ -2845,7 +2733,6 @@ yyreduce:
     break;
 
   case 162:
-#line 1428 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExAppendConst (yyvsp[-2].n, yyvsp[0].n);
 		    _dxf_ExPDestroyNode (yyvsp[0].n);
@@ -2853,14 +2740,12 @@ yyreduce:
     break;
 
   case 167:
-#line 1441 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPNegateConst (yyvsp[0].n);
 		}
     break;
 
   case 168:
-#line 1447 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateConst (TYPE_INT,   CATEGORY_REAL,
 					1, (Pointer) &(yyvsp[0].i));
@@ -2868,7 +2753,6 @@ yyreduce:
     break;
 
   case 169:
-#line 1452 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateConst (TYPE_FLOAT, CATEGORY_REAL,
 					1, (Pointer) &(yyvsp[0].f));
@@ -2876,7 +2760,6 @@ yyreduce:
     break;
 
   case 170:
-#line 1459 "./yuiif.y"
     {
 		    int		c[2];
 
@@ -2888,7 +2771,6 @@ yyreduce:
     break;
 
   case 171:
-#line 1468 "./yuiif.y"
     {
 		    float	c[2];
 
@@ -2900,7 +2782,6 @@ yyreduce:
     break;
 
   case 172:
-#line 1477 "./yuiif.y"
     {
 		    float	c[2];
 
@@ -2912,7 +2793,6 @@ yyreduce:
     break;
 
   case 173:
-#line 1486 "./yuiif.y"
     {
 		    float	c[2];
 
@@ -2924,7 +2804,6 @@ yyreduce:
     break;
 
   case 174:
-#line 1497 "./yuiif.y"
     {
 		    int		c[4];
 
@@ -2938,7 +2817,6 @@ yyreduce:
     break;
 
   case 175:
-#line 1508 "./yuiif.y"
     {
 		    float	c[4];
 
@@ -2952,21 +2830,18 @@ yyreduce:
     break;
 
   case 177:
-#line 1522 "./yuiif.y"
     {
 		    yyval.i = - yyvsp[0].i;
 		}
     break;
 
   case 180:
-#line 1532 "./yuiif.y"
     {
 		    yyval.f = - yyvsp[0].f;
 		}
     break;
 
   case 182:
-#line 1541 "./yuiif.y"
     {
                     /* should this be TYPE_STRING eventually? */
 		    yyval.n = _dxf_ExPCreateConst (TYPE_UBYTE, CATEGORY_REAL,
@@ -2976,7 +2851,6 @@ yyreduce:
     break;
 
   case 183:
-#line 1551 "./yuiif.y"
     {
 		    if (! _dxd_exUIPacket)
 			yyerrok;
@@ -2984,7 +2858,6 @@ yyreduce:
     break;
 
   case 184:
-#line 1558 "./yuiif.y"
     {
 		    if (! _dxd_exUIPacket)
 			yyerrok;
@@ -2992,7 +2865,6 @@ yyreduce:
     break;
 
   case 185:
-#line 1565 "./yuiif.y"
     {
 		    if (! _dxd_exUIPacket)
 			yyerrok;
@@ -3000,28 +2872,24 @@ yyreduce:
     break;
 
   case 186:
-#line 1572 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateId (yyvsp[0].s);
 		}
     break;
 
   case 187:
-#line 1578 "./yuiif.y"
     {
 		    yyval.n = _dxf_ExPCreateExid (yyvsp[0].s);
 		}
     break;
 
   case 188:
-#line 1584 "./yuiif.y"
     {
 		    yyval.n = NULL;
 		}
     break;
 
   case 191:
-#line 1598 "./yuiif.y"
     {
 		    yyvsp[-1].n->attr = yyvsp[0].n;
 		    LIST_CREATE (yyvsp[-1].n);
@@ -3029,7 +2897,6 @@ yyreduce:
     break;
 
   case 192:
-#line 1603 "./yuiif.y"
     {
 		    yyvsp[-1].n->attr = yyvsp[0].n;
 		    LIST_APPEND_CHECK (yyvsp[-3].n, yyvsp[-1].n);
@@ -3037,7 +2904,6 @@ yyreduce:
     break;
 
   case 197:
-#line 1623 "./yuiif.y"
     {
 		    Pointer buffer;
 
@@ -3057,7 +2923,6 @@ yyreduce:
     break;
 
   case 198:
-#line 1642 "./yuiif.y"
     {
 		    Pointer buffer;
 
@@ -3079,7 +2944,6 @@ yyreduce:
     }
 
 /* Line 991 of yacc.c.  */
-#line 3082 "y.tab.c"
 
   yyvsp -= yylen;
   yyssp -= yylen;
@@ -3288,7 +3152,6 @@ yyreturn:
 }
 
 
-#line 1659 "./yuiif.y"
 
 
 int
