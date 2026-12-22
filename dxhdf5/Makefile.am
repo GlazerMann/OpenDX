@@ -15,7 +15,7 @@ LIBSUBDIRS = dxhdf5base
 CXXSUBDIRS = $(LIBSUBDIRS) modules
 SUBDIRS = $(CXXSUBDIRS) docs samples config
 
-EXTRA_DIST = LICENSE tests/test_imports.py tests/test_launcher.py
+EXTRA_DIST = LICENSE README.historical tests/test_imports.py tests/test_launcher.py
 
 # For printing information on how to use dxhdf5
 install-data-local:
