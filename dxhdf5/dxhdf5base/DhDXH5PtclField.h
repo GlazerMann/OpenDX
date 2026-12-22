@@ -15,6 +15,7 @@
 #include "DhH5PtclFile.h"
 #include <string.h>
 #include <stdlib.h>
+#include <random>
 
 /**
  * Data from an HDF5 file are loaded to a buffer which is called here
@@ -121,7 +122,7 @@ class DhDXH5PtclField : public DhDXPtclField, public DhH5PtclFile
   void convertConditions();    
 
   /**
-   * Calculates the value of #randThreshold from #randomValue and the
+   * Calculates the sampling probability from #randomValue and the
    * number of particles of the dataset.
    */
   void calculateRandom();
@@ -241,11 +242,8 @@ class DhDXH5PtclField : public DhDXPtclField, public DhH5PtclFile
    */
   int randomValue;
 
-  /**
-   * If the function "rand" returns a value smaller than this one, then
-   * the particle is selected.
-   */
-  int randThreshold;
+  std::mt19937 randomEngine;
+  std::bernoulli_distribution randomDistribution;
   
   /**
    * If true, stride selection of particles is done.
