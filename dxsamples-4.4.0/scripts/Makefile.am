@@ -15,4 +15,5 @@ data_DATA =  AmbientLight Append Arrange Attribute AutoAxes AutoCamera AutoColor
 	ShowPositions Slab Slice Sort Stack Statistics Streakline Streamline \
 	Supervise Switch System Text Transform Translate Transpose Tube Unmark Usage \
 	Verify WriteImage interop scriptexample
+data_DATA += HeadlessBatch SyntheticTimeSeries PythonGridImport generate_grid.py README.modern
 EXTRA_DIST = $(data_DATA)

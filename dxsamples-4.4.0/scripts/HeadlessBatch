@@ -1,0 +1,10 @@
+// Headless HPC batch example: no Display, no optional image library.
+// Run from a writable directory with dx -script or the executive stdin.
+field = Import("watermolecule");
+surface = Isosurface(field, 0.3);
+colored = Color(surface, "steelblue");
+camera = AutoCamera(colored, "off-diagonal", resolution=320);
+image = Render(colored, camera);
+WriteImage(image, "batch_surface", "rgb", frame=0);
+Export(surface, "batch_surface.dx", "dx");
+Echo("HeadlessBatch complete");
