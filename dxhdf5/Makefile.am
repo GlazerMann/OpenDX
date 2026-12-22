@@ -8,14 +8,14 @@
 ##
 ## ############################################################ 
 
-ACLOCAL_AMFLAGS = -I ./config
+ACLOCAL_AMFLAGS = -I config
 AUTOMAKE_OPTIONS = foreign
 
 LIBSUBDIRS = dxhdf5base
 CXXSUBDIRS = $(LIBSUBDIRS) modules
 SUBDIRS = $(CXXSUBDIRS) docs samples config
 
-EXTRA_DIST = LICENSE 
+EXTRA_DIST = LICENSE README.historical tests/test_imports.py tests/generate_fixtures.py tests/test_launcher.py
 
 # For printing information on how to use dxhdf5
 install-data-local:

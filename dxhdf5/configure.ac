@@ -11,11 +11,12 @@ dnl
 dnl ------------------------------------------------------------------
 
 AC_INIT([dxhdf5], [0.4.5], [dxhdf5-devel@cips.colorado.edu])
-AC_PREREQ(2.57)
-AC_CONFIG_AUX_DIR(config)
+AC_PREREQ([2.69])
+AC_CONFIG_AUX_DIR([config])
+AC_CONFIG_MACRO_DIR([config])
 AC_CONFIG_SRCDIR([./modules/dxhdf5.cpp])
 AC_CONFIG_HEADERS([config.h])
-AM_INIT_AUTOMAKE(AC_PACKAGE_TARNAME, AC_PACKAGE_VERSION)
+AM_INIT_AUTOMAKE([foreign])
 
 
 dnl ------------------------------------------------------------------
@@ -27,9 +28,7 @@ dnl ------------------------------------------------------------------
 AC_CANONICAL_HOST
 AC_PROG_CC
 AC_PROG_CXX
-AC_LIBTOOL_DLOPEN
-AC_PROG_LIBTOOL
-AM_PROG_LIBTOOL
+LT_INIT([dlopen])
 
 
 dnl ------------------------------------------------------------------
@@ -85,8 +84,8 @@ dnl ------------------------------------------------------------------
 OLD_CPPFLAGS="${CPPFLAGS}"
 OLD_LIBS="${LIBS}"
 
-CPPFLAGS="$CPPFLAGS ${HDF5_INCDIR}"
-LIBS="${HDF5_LIBDIR} -lhdf5_cpp -lhdf5 $LIBS"
+CPPFLAGS="$CPPFLAGS ${HDF5_CPPFLAGS}"
+LIBS="${HDF5_LIBS} $LIBS"
 
 AC_LANG([C++])
 AC_MSG_CHECKING(if I am able to use the HDF5 library)
@@ -122,22 +121,6 @@ DXHDF5_PREFIX
 
 dnl ------------------------------------------------------------------
 dnl
-dnl Find doxygen for C++ documentation
-dnl
-dnl ------------------------------------------------------------------
-
-AC_ARG_VAR(DOXYGEN, [points to the doxygen command])
-AC_PATH_PROG(DOXYGEN, doxygen, , [${PATH}])
-
-if test -z "$DOXYGEN"; then
-  AC_MSG_WARN([cannot find the doxygen utility.  Read the README file.])
-fi
-
-AC_SUBST([DOXYGEN])
-
-
-dnl ------------------------------------------------------------------
-dnl
 dnl Printing relevant information.
 dnl
 dnl ------------------------------------------------------------------
@@ -155,7 +138,7 @@ dnl Create output files
 dnl
 dnl ------------------------------------------------------------------
 
-AC_OUTPUT(
+AC_CONFIG_FILES([
 config/Makefile
 docs/Makefile
 docs/ImportHDF5Field.html
@@ -165,4 +148,5 @@ modules/dxhdf5.mdf.tmp
 modules/Makefile
 modules/dxhdf5
 samples/Makefile
-Makefile)
+Makefile])
+AC_OUTPUT

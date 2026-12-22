@@ -1,221 +1,64 @@
-Purpose
--------
+dxhdf5: HDF5 imports for OpenDX
+===============================
 
-This file contains instructions on installing and using the dxhdf5
-package.  If you have problems with dxhdf5, please read this file
-carefully.  If your problem is not mentioned in this file, please let
-us know.
+The dxhdf5 extension provides ImportHDF5Field (regular grids, including
+vector-valued grids) and ImportHDF5Species (particle records). It is built
+separately after installing OpenDX. It does not require the optional HDF4
+support of the core OpenDX executable.
 
+Build from Git
+--------------
 
-Building and installing the dxhdf5 package
-------------------------------------------
+Install a C++14-capable compiler, GNU make, Autoconf, Automake, Libtool,
+pkg-config, HDF5 development libraries including the C++ interface,
+and an installed OpenDX with headers and DXlite. Ubuntu/Debian packages include
+libhdf5-dev and hdf5-tools; Fedora/Rocky packages include hdf5-devel.
+On macOS, install HDF5 and the Autotools from your package manager.
+For example, from the repository root after installing OpenDX:
 
-If you got dxhdf5 from CVS, execute "autoreconf -f -i" to build the
-local autotools files first.  Don't do this if you got a distribution
-"tar.gz" file.
+    cd dxhdf5
+    autoreconf -fi
+    ./configure --with-dxroot=/path/to/odx/dx --prefix=/path/to/odx
+    make -j2
+    make install
 
-Before building the package the following must be installed:
-- GNU make,
-- HDF5 (at least v. 1.4.4) with the C++ interface,
-- OpenDX,
-- optional: Doxygen for building the API documentation.
+HDF5 is discovered through pkg-config when available. Manual overrides are
+--with-hdf5-dir, --with-hdf5-incdir, --with-hdf5-libdir, HDF5_CPPFLAGS and
+HDF5_LIBS. OpenDX overrides include --with-dxroot, --with-dx-incdir,
+--with-dx-libdir, DXEXEC and DXARCH. DXROOT must point at the directory
+containing include/dx/dx.h, usually the dx subdirectory of the core prefix.
+Keep the C++ toolchain and C++ library ABI compatible across OpenDX, HDF5,
+and dxhdf5.
 
-To build and install the package type:
-./configure (perhaps with extra options -- see below)
-make
-make install (perhaps as root, depending on the install path)
+Current compatibility is established by the HDF5 CI workflow; the original
+platform list and release-era installation instructions are archived in
+README.historical rather than treated as a modern support guarantee.
 
-IMPORTANT: Read the section "Platform specifics" to know what specific
-flags you need to set before running "./configure".
-
-Since dxhdf5 glues OpenDX and HDF5, it needs to know where OpenDX and
-HDF5 live.  Whether you built and installed OpenDX and HDF5 from
-sources, or whether you installed them from packages, dxhdf5 should
-work.  If you installed them from packages, please make sure you
-installed also the development packages (for Fedora it's dx-devel and
-hdf5-devel).
-
-If you built and installed OpenDX yourself, then tell the OpenDX
-location (it's called the OpenDX root directory) with the
-"--with-dxroot" argument to the "configure" script.  The directory
-pointed out by this argument should contain the subdirectory "include"
-among others.  The root directory isn't the one which contains only
-the "bin" and "dx" subdirectories, but instead it's this "dx"
-subdirectory.  For instance, I configured my OpenDX with
-"--prefix=/usr/local/dx-4.4.4", and therefore I should pass this
-option: "--with-dxroot=/usr/ocal/dx-4.4.4/dx".
-
-If you installed OpenDX from packages, then if necessary you should
-tell where the OpenDX include files are with the "--with-dx-incdir"
-argument, and the OpenDX libraries with the "--with-dx-libdir"
-argument.  On Fedora Core, I didn't have to pass these arguments.
-
-If you installed HDF5 from sources, then point out its location with
-the "--with-hdf5-dir" argument.  This directory should contain the
-subdirectory "include" among others.  Make sure the HDF5 library is
-installed with the C++ interface -- if it is, the subdirectory "lib"
-should contain the file "libhdf5_cpp.a".
-
-If you installed HDF5 from packages, then if necessary you should tell
-where the HDF5 include files are with the "--with-hdf5-incdir"
-argument, and the HDF5 libraries with the "--with-hdf5-libdir"
-argument.  On Fedora Core, I didn't have to pass these arguments.
-
-If you need this software to be installed in a specific directory,
-then tell the "configure" script the directory with the argument
-"--prefix".  I install dxhdf5 in my home directory, so I pass
-"--prefix=/home/ijs/local/dxhdf5".
-
-Examples and user documentation are installed in the installation path
-of dxhdf5.  The documentation gets installed in the html/modules
-subdirectory and the examples in samples/modules subdirectory.
-
-
-Example #1
-----------
-
-I configured OpenDX with "--prefix=/usr/local/dx-4.4.4", and HDF5 with
-"--prefix=/usr/local/hdf5-1.6.5", and I want dxhdf5 to be installed in
-my home directory.  Therefore I configure dxhdf5 this way:
-
-./configure --with-dxroot=/usr/local/dx-4.4.4/dx/ --with-hdf5-dir=/usr/local/hdf5-1.6.5/ --prefix=/home/ijs/local/dxhdf5
-
-
-Example #2
------------
-
-On my Fedora Core, I installed OpenDX and HDF5 from packages.  In this
-case, I configure dxhdf5 only with:
-
-./configure
-
-
-Portability
------------
-
-You need HDF5 at least v. 1.4.4, because the project does not build
-with 1.4.3 and earlier versions of HDF5.
-
-The platforms tested are: 
-- Linux/GNU 2.6.18 with gcc 4.1.1, OpenDX 4.4.4 and HDF5 1.6.5
-- Macintosh Darwin 5.5 with gcc 3.1, OpenDX 4.3.0 and HDF5 1.6.0
-- IRIX64 6.5 with MIPSpro C++ 7.3.1.3m, OpenDX 4.3.0 and HDF5 1.4.5
-- AIX 5.1 with VisualAge C++ Professional v. 6, OpenDX 4.3.0 (patched)
-  and HDF5 1.6.0
-
-
-Running OpenDX with the modules
--------------------------------
-
-During "make install", a note will be given on how to start OpenDX
-with the new modules.
-
-
-Building the API documentation
-------------------------------
-
-During the configuration of the package, the Doxygen utility will be
-looked for in directories of your PATH environment variable.  Before
-running "./configure" you can set the DOXYGEN environment variable to
-point out the exact doxygen command.  For instance in the Bash shell:
-
-export DOXYGEN=/usr/local/bin/doxygen; ./configure
-
-After the configuration step, go to the docs subdirectory and type
-"make apidocs" to build the API documentation.  The documentation will
-be created in the "./docs/cxxapi" subdirectory.
-
-
-********************************************************************
-
-
-Platform specifics
-------------------
-
-Before configuring dxhdf5 (running the "configure" script) you need to
-set some environment variables to successfully build and use dxhdf5.
-We tested dxhdf5 on SGI and IBM computers and below give the flags we
-used.  If you use dxhdf5 on a different computer and had to give some
-flags, please e-mail us your instructions.
-
-On Linux and Mac OS X there are no specific flags needed.
-
-SGI computers with the the IRIX operating system and the C++ MIPSpro
-compiler:
-     CXXFLAGS=-LANG:std
-     LDFLAGS=-lCio
-
-IBM computers with the AIX operating system and the VisualAge C++
-Professional compiler:
-     CXX=xlC
-     LDFLAGS=-Wl,-brtl
-
-
-********************************************************************
-
-While trying to run OpenDX you might get this error:
-
-> Error:
->
-> Error during Initialization 
-> getmem can't commit memory
-> cannot initialize DX library
-
-or
-
-> Error:
->
-> Connection to server failed:
->
-> Error during Initialization
-
-This can be cured by adding "-memory 1000" to the command line when
-running OpenDX.
-
-********************************************************************
-
-
-Use the same compiler
----------------------
-
-To build the package you need to use the same compiler as the one you
-used to build OpenDX and HDF5, otherwise dxhdf5 will not work.
-
-When in doubt, compile new versions of OpenDX, HDF5 and then compile
-dxhdf5.  Use the same compiler to compile OpenDX, HDF5 and dxhdf5.
-
-********************************************************************
-
-
-Use GNU make
+Run and test
 ------------
 
-You have to use GNU version of the make command, otherwise you get an
-error of this form while using some native make command:
+Run PREFIX/bin/dxhdf5 to start OpenDX with the extension.
+The module definitions are in PREFIX/modules_ARCH/dxhdf5.mdf.
+Examples are installed in PREFIX/samples/moduleTryOut, and module help in
+PREFIX/html/modules.
 
-> make: file `Makefile' line 296: Must be a separator (: or ::) for
-> rules (bu39)
+With Python 3, NumPy and h5py installed, run the installed-module regression
+tests from the dxhdf5 source directory:
 
-The error message above was produced by the SGI version of the make
-command.
+    python3 tests/test_imports.py /path/to/odx -v
 
-********************************************************************
+For scripts, file names are resolved directly and then through DXDATA for
+relative paths. If the dataset name is omitted, the file must contain
+exactly one root-level dataset; specify a full dataset path for nested groups.
 
+Field grids require positive dimensions. Thickness and stride are positive
+integers. The last dimension may be imported as vector components. Origin
+defaults to zero; delta defaults to one, including unspecified trailing
+coordinates. Integer types must be representable losslessly in OpenDX's
+integer type. Particle datasets must be two-dimensional with coordinates
+and at least one data component per row. Random is an expected count, not
+a fixed sample size; optional seed enables repeatable selection with the same
+implementation. Limit, stride and random selectors retain their documented
+OR semantics.
 
-Wish-list
----------
-
-We wish to:
-
-- add the feature "reduce dimension" to the ImportHDF5Field module and
-  an input to enable/disable it; this feature would reduce those
-  dimensions of a field (or a slab of a field) whose thickness is one
-  in grid points,
-
-********************************************************************
-
-
-FINAL NOTE
-----------
-
-All suggestions or contributions are welcome.
+See the installed module help for detailed input syntax and examples.

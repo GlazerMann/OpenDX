@@ -34,44 +34,48 @@ std::vector<float> DhH5readFloatVecAttribute(H5::Attribute &attribute) {
   if(attrDatatype.getClass() != H5T_FLOAT)
     throw DhBasicException(DHH5GENERAL_NOTFLOAT_CLASS);
 
-  attribute.read(H5::PredType::NATIVE_FLOAT, &(buffer[0]));
+  if (!buffer.empty()) attribute.read(H5::PredType::NATIVE_FLOAT, buffer.data());
   
   return buffer;
 }
 
 // ****************************************************************
 
-herr_t DhH5processDataset (hid_t group,
-			 const char *objectName,
-			 void *_sList)
-{
-  H5G_stat_t objectInfo;
-  std::list < std::string > *sList = (std::list < std::string > *) _sList;
-
-  // we look for datasets only
-  if (H5Gget_objinfo (group, objectName, 0, &objectInfo) < 0)
-    return -1;
-
-  if (objectInfo.type != H5G_DATASET)
-    return 0;
-
-  // push the name of the dataset to the list
-  sList->push_back(std::string(objectName));
-
-  return 0;
-}
-
 std::string DhH5GetDefaultDatasetName(H5::H5File &file)
 {
-  std::list < std::string > s_list;
-
-  file.iterateElems("/", NULL, DhH5processDataset, (void *) &s_list);
-  
-  if (s_list.empty())
+  H5::Group root = file.openGroup("/");
+  H5G_info_t groupInfo;
+  if (H5Gget_info(root.getId(), &groupInfo) < 0)
+    throw H5::GroupIException("DhH5GetDefaultDatasetName", "Cannot inspect root group");
+  std::string selected;
+  for (hsize_t i = 0; i < groupInfo.nlinks; ++i) {
+    const std::string name = root.getObjnameByIdx(i);
+#if H5_VERSION_GE(1, 12, 0)
+    H5L_info2_t linkInfo;
+    if (H5Lget_info2(root.getId(), name.c_str(), &linkInfo, H5P_DEFAULT) < 0)
+#else
+    H5L_info_t linkInfo;
+    if (H5Lget_info(root.getId(), name.c_str(), &linkInfo, H5P_DEFAULT) < 0)
+#endif
+      throw H5::GroupIException("DhH5GetDefaultDatasetName", "Cannot inspect root link");
+    // As previously, do not select a soft or external link implicitly.
+    if (linkInfo.type != H5L_TYPE_HARD)
+      continue;
+#if H5_VERSION_GE(1, 12, 0)
+    H5O_info2_t info;
+    if (H5Oget_info_by_name3(root.getId(), name.c_str(), &info, H5O_INFO_BASIC, H5P_DEFAULT) < 0)
+#else
+    H5O_info_t info;
+    if (H5Oget_info_by_name(root.getId(), name.c_str(), &info, H5P_DEFAULT) < 0)
+#endif
+      throw H5::GroupIException("DhH5GetDefaultDatasetName", "Cannot inspect root object");
+    if (info.type != H5O_TYPE_DATASET)
+      continue;
+    if (!selected.empty())
+      throw DhBasicException(DHH5GENERAL_TOOMANY_DATASETS);
+    selected = name;
+  }
+  if (selected.empty())
     throw DhBasicException(DHH5GENERAL_NO_DATASETS);
-
-  if (s_list.size() > 1)
-    throw DhBasicException(DHH5GENERAL_TOOMANY_DATASETS);
-  
-  return s_list.front();
+  return selected;
 }

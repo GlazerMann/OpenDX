@@ -113,14 +113,19 @@ DhDXInput< std::vector < int > >::DhDXInput(const char *_name,
 	  Type type;
 	  Array array = (Array) in[index];
 	  int n_elem;
+          int rank;
+          Category category;
 
-	  DXGetArrayInfo(array, &n_elem, &type, NULL, NULL, NULL);  
+          if (!DXGetArrayInfo(array, &n_elem, &type, &category, &rank, NULL))
+            throw DhDXException(ERROR_BAD_PARAMETER, "Unable to inspect integer-list input.");
 
 	  // if the array has integers, then finaly copy them
-	  if (type == TYPE_INT)
+	  if (type == TYPE_INT && category == CATEGORY_REAL && rank == 0)
 	    {
 	      int *data;
 	      data = (int *)DXGetArrayData(array);
+              if (n_elem && !data)
+                throw DhDXException(ERROR_BAD_PARAMETER, "Unable to read integer-list input.");
 	      value.resize(n_elem);
 	      for (;n_elem--;)
 		value[n_elem] = data[n_elem];

@@ -11,6 +11,14 @@
 //------------------------------------------------------------------
 
 #include "DhGridField.h"
+#include <limits>
+#include <memory>
+#include <type_traits>
+
+namespace {
+struct DeleteDX { void operator()(Array array) const { if (array) DXDelete((Object) array); } };
+using ArrayOwner = std::unique_ptr<typename std::remove_pointer<Array>::type, DeleteDX>;
+}
 
 DhGridField::DhGridField(DhDXDebug &_debugObj) : 
   DhField(_debugObj), debugObj(_debugObj), computed(false), created(false) {}
@@ -48,8 +56,6 @@ void DhGridField::create(Type _type, Category _category,
   createData();
   createConnections();
   createPositions();
-  complete();
-
   // set the created flag
   created = true;
   debugObj.popPrefix();
@@ -143,7 +149,12 @@ void DhGridField::compute() {
 
   // figure out the number of positions of the grid
   npoints = 1;
-  for(int i = rank; i--;) npoints *= dims[i];
+  const unsigned int limit = std::numeric_limits<int>::max();
+  for (int i = rank; i--;) {
+    if (dims[i] > limit / npoints)
+      throw DhDXException(ERROR_DATA_INVALID, "Grid point count exceeds the OpenDX limit.");
+    npoints *= dims[i];
+  }
 
   // set the "computed" flag
   computed = true;
@@ -156,6 +167,7 @@ void DhGridField::createData() {
   debugObj.pushPrefix("DhGridField::createData");
   
   Array array = DXNewArrayV(type, category, element_rank, shape);
+  ArrayOwner owner(array);
   if(array == NULL)
     throw DhDXException(ERROR_INTERNAL, 
 			"Unable to create a new DX array.");
@@ -179,6 +191,7 @@ void DhGridField::createData() {
   if(!DXSetComponentValue(field, "data", (Object) array))
     throw DhDXException(ERROR_INTERNAL,
 			"Unable to set the data component of the field.");
+  owner.release();
   debugObj.sendMessage("data added");
 
   debugObj.popPrefix();
@@ -192,6 +205,7 @@ void DhGridField::createConnections() {
 
   // create the connections component
   Array gridConnections = DXMakeGridConnectionsV(rank, &(openDXDims.front()));
+  ArrayOwner owner(gridConnections);
   if (gridConnections == NULL) 
     throw DhDXException(ERROR_INTERNAL,
 			"Unable to create an array of grid connections.");
@@ -204,6 +218,7 @@ void DhGridField::createConnections() {
 			"Unable to set the 'connections' "
 			"component of the field.");
 
+  owner.release();
   debugObj.sendMessage("grid connections added");
 
   debugObj.popPrefix();
@@ -220,6 +235,7 @@ void DhGridField::createPositions() {
 					     &(openDXDims.front()), 
 					     &(openDXOrigin.front()), 
 					     &(openDXDelta.front()));
+  ArrayOwner owner(gridPositions);
   if(gridPositions == NULL)
     throw DhDXException(ERROR_INTERNAL,
 			"Unable to create an array of grid positions.");
@@ -230,6 +246,7 @@ void DhGridField::createPositions() {
     throw DhDXException(ERROR_INTERNAL, "Unable to set the grid positions "
 			"component of the field.");
   
+  owner.release();
   debugObj.sendMessage("added the array of grid positions to the field");
 
   debugObj.popPrefix();

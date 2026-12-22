@@ -17,6 +17,8 @@ dnl ######################################################################
 AC_DEFUN([OPENDX_CHECK],
 [
 AC_ARG_VAR(DXROOT, [points to the OpenDX directory])
+AC_ARG_VAR(DXARCH, [architecture name reported by dx -whicharch])
+AC_ARG_VAR(DXEXEC, [path to the OpenDX launcher])
 AC_ARG_WITH(dxroot,
             [--with-dxroot=<location of OpenDX installation>],
             [DXROOT=$withval])
@@ -26,6 +28,9 @@ if test -z "$DXROOT"; then
   _DXROOT_FIND
 fi
 
+if test -n "$DXROOT" && test -z "$DXEXEC"; then
+  DXEXEC="$DXROOT/bin/dx"
+fi
 _DXARCH_FIND
 
 
@@ -103,7 +108,7 @@ fi
 AC_PATH_PROG(DXEXEC, dx, , ${DX_SEARCH_PATH})
 
 if test -n "$DXEXEC" ; then
-	DXROOT_TMP=`$DXEXEC -whereami | sed -n -e 's/installed in \(..*\)$/\1/p'`
+	DXROOT_TMP=`"$DXEXEC" -whereami | sed -n -e 's/installed in \(..*\)$/\1/p'`
 
 	if test -n "$DXROOT_TMP"; then
 		if test -f "${DXROOT_TMP}/dx/include/dx/dx.h"; then
@@ -130,7 +135,10 @@ AC_DEFUN([_DXARCH_FIND],
 [
 AC_MSG_CHECKING(architecture type recognized by OpenDX)
 
-if test "${DXARCH}" = "" ; then
+if test -z "$DXARCH" && test -n "$DXEXEC" && test "$cross_compiling" != yes; then
+  DXARCH=`"$DXEXEC" -whicharch 2>/dev/null` || DXARCH=
+fi
+if test -z "$DXARCH"; then
 	unameS=`uname -s`
 	unameM="`uname -m`"
 	DXARCH=unknown
@@ -158,5 +166,5 @@ fi
 
 AC_MSG_RESULT(${DXARCH})
 AC_SUBST([DXARCH])
-AC_DEFINE_UNQUOTED(${DXARCH})
+
 ])

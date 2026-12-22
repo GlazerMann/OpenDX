@@ -156,10 +156,8 @@
 	    <DD>A required argument to give the name of the file that
             contains a field to be imported.  If the name contains an
             absolute path, the file will be loaded from there,
-            otherwise the module will search for the file in the
-            working directory.  At the moment the DXDATA environment
-            variable is not used, and the directories listed there are
-   	    not searched for the given file.</DD>
+            otherwise the module searches the working directory and
+            then directories listed in DXDATA.</DD>
 		                
             <DT>&nbsp;</DT>
             
@@ -307,7 +305,7 @@
 	 of the field.  The number of elements can be smaller than the
 	 number of dimensions of the field though -- in that case the
 	 unspecified values for the remaining dimensions are set to
-	 zero.
+	 zero for origin and one for delta.
 
 	 <P>The "origin" attribute provides Cartesian coordinates of
 	 the first grid point (the grid point with coordinates {0,

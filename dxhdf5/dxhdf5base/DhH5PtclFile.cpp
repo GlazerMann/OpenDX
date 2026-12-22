@@ -12,6 +12,7 @@
 //------------------------------------------------------------------
 
 #include "DhH5PtclFile.h"
+#include <limits>
 
 DhH5PtclFile::DhH5PtclFile(DhDXDebug &_debugObj) :
   debugObj(_debugObj), numSpatialDims(-1) {}
@@ -40,47 +41,39 @@ void DhH5PtclFile::openFile()
   debugObj.pushPrefix("DhH5PtclFile::openFile");
 
     // Get the value of the DXDATA environment variable
-  std::string DXDATA = (char *)getenv("DXDATA");
+  const char *paths = getenv("DXDATA");
+  std::string DXDATA = paths ? paths : "";
   debugObj.sendMessage("DXDATA = " + DXDATA);
 
   // construct the "tryList", which lists the file names to try
   std::vector<std::string> tryList;
   tryList.push_back(fileName);
-  tryList.push_back("./" + fileName);
+
   
   // search the DXDATA for directories
   std::string::iterator i;
   while(!(DXDATA.empty())) {
     i = std::find(DXDATA.begin(), DXDATA.end(), DH_DIR_SEPARATOR);
-    tryList.push_back(std::string(DXDATA.begin(), i) + "/" + fileName);
+    if (i != DXDATA.begin() && !fileName.empty() && fileName[0] != '/')
+      tryList.push_back(std::string(DXDATA.begin(), i) + "/" + fileName);
     if (i != DXDATA.end()) i++;
     DXDATA.erase(DXDATA.begin(), i);
   }
   debugObj.sendMessage("tryList = {" + DhPrintVector(tryList) + "}");
 
-  // try every file in the tryList
-  for(std::vector<std::string>::iterator i = tryList.begin(); 
-      i != tryList.end(); i++) {
+  bool opened = false;
+  for (const auto &candidate : tryList) {
     try {
-      H5::H5File _file(*i, H5F_ACC_RDONLY);
-    }
-    catch(H5::FileIException &) {
+      file = H5::H5File(candidate, H5F_ACC_RDONLY);
+      fileName = candidate;
+      opened = true;
+      break;
+    } catch (const H5::FileIException &) {
       continue;
     }
-    
-    fileName = *i;
-    break;
   }
-  
-  // finaly open the file!
-  try {
-    H5::H5File _file(fileName, H5F_ACC_RDONLY);
-    file = _file;
-  }
-  catch(H5::FileIException &) {
-    throw DhDXException(ERROR_DATA_INVALID,
-			"cannot open file '" + fileName + "'");
-  }
+  if (!opened)
+    throw DhDXException(ERROR_DATA_INVALID, "Cannot open file '" + fileName + "'");
 
   debugObj.sendMessage("file '" + fileName + "' opened");
 
@@ -114,10 +107,14 @@ void DhH5PtclFile::getFileAttr()
 
   // get the number of dimensions of the dataset
   ndims = dataspace.getSimpleExtentNdims();
+  if (dataspace.getSimpleExtentType() != H5S_SIMPLE || ndims != 2)
+    throw DhDXException(ERROR_DATA_INVALID, "Particle datasets must be two-dimensional.");
 
   // get sizes of dimensions
   dims.resize(ndims);  
-  dataspace.getSimpleExtentDims(&(dims.front()));
+  dataspace.getSimpleExtentDims(dims.data());
+  if (dims[1] < 2 || dims[1] > static_cast<hsize_t>(std::numeric_limits<int>::max()))
+    throw DhDXException(ERROR_DATA_INVALID, "Invalid particle record width.");
 
   // read the "numSpatialDims" attribute
   try {
@@ -128,7 +125,7 @@ void DhH5PtclFile::getFileAttr()
 
     // we need a scalar
     int attrNdims = attrSpace.getSimpleExtentNdims();
-    if (attrNdims != 0)
+    if (attrNdims != 0 || attrSpace.getSimpleExtentType() != H5S_SCALAR)
       throw DhDXException(ERROR_DATA_INVALID,
 			  "The attribute 'numSpatialDim' is not "
 			  "a scalar.");
@@ -142,7 +139,9 @@ void DhH5PtclFile::getFileAttr()
 
     attr.read(H5::PredType::NATIVE_INT, &numSpatialDims);
   }
-  catch(H5::Exception &) {
+  catch(H5::AttributeIException &) {
+    if (H5Aexists(dataset.getId(), "numSpatialDims") != 0)
+      throw;
     debugObj.sendWarning("cannot open attribute 'numSpatialDims'");
     
     if (dims[1] >= 4)
@@ -154,6 +153,9 @@ void DhH5PtclFile::getFileAttr()
 			 "defaulting to " + DhToString(numSpatialDims));
   }
   
+  if (numSpatialDims <= 0 || static_cast<hsize_t>(numSpatialDims) >= dims[1])
+    throw DhDXException(ERROR_DATA_INVALID, "Particle records require coordinates and at least one data component.");
+
   debugObj.popPrefix();
 }
 
@@ -187,14 +189,14 @@ unsigned int DhH5PtclFile::read(void *ptr, H5::FloatType type,
   if ((hsize_t)begin >= (dims[0]))
     return 0;
 
-  if (dims[0] < (hsize_t)begin + length)
+  if (length > dims[0] - begin)
     length = dims[0] - begin;
 
   if (length)
     {
-      static hsize_t start[2];
-      static hsize_t block[2];
-      static hsize_t count[] = {1, 1};
+      hsize_t start[2];
+      hsize_t block[2];
+      const hsize_t count[] = {1, 1};
 
       start[0] = begin;
       start[1] = 0;
