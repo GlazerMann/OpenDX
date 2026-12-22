@@ -1,9 +1,9 @@
 BASE = @DXINST@
-include $(BASE)/lib_$(ARCH)/arch.mak
+include $(BASE)/lib_@DXARCH@/arch.mak
 
 INCLUDES  = -I$(BASE)/include
-DXLIB     = -L$(BASE)/lib_$(ARCH) -lDX
-DXLIBLITE = -L$(BASE)/lib_$(ARCH) -lDXlite
+DXLIB     = -L$(BASE)/lib_@DXARCH@ -lDX
+DXLIBLITE = -L$(BASE)/lib_@DXARCH@ -lDXlite
 
 mymodes: mymodes.c
 		$(DXCC) $(INCLUDES) $(DXCFLAGS) @C_LDARGS@ -c mymodes.c

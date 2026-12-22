@@ -14,16 +14,16 @@ FILES_AVGCELLPAR = useravgcellpar.o averagecell_parallel.o
 FILES_PICK = userpick.o showpick.o
 FILES_ALL = userall.o hello.o hello_errorchecking.o add.o add2.o makex.o makex_efficient.o averagecell.o showpick.o add_parallel.o add2invalid.o averagecell_parallel.o
 
-BASE = @prefix@/dx
-include $(BASE)/dx/lib_$(DXARCH)/arch.mak
+BASE = @DXINST@
+include $(BASE)/lib_@DXARCH@/arch.mak
 
-CC = @CC@
+CC = $(DXCC)
 
-CFLAGS = -O -D@ARCH@ -I$(BASE)/include
-LIBS       = -L$(BASE)/lib_@ARCH@  -lDX \
-	            @LIBS@
-LITELIBS   = -L$(BASE)/lib_@ARCH@ -lDXlite -lm -ldl -lnsl -lsocket -lthread
-LDLIBFLAGS    = -G -e DXEntry
+CFLAGS = -O -D@DXARCH@ -I$(BASE)/include
+LIBS       = -L$(BASE)/lib_@DXARCH@  -lDX \
+	            $(DXEXECLINKLIBS)
+LITELIBS   = -L$(BASE)/lib_@DXARCH@ -lDXlite $(DXEXECLINKLIBS)
+LDLIBFLAGS    = $(DX_RTL_LDFLAGS) $(DX_RTL_DXENTRY) $(DX_RTL_IMPORTS) $(DX_RTL_SYSLIBS)
 
 hello:		$(FILES_HELLO)
 		$(CC) $(LDFLAGS) $(FILES_HELLO) $(LIBS) -o dxexec
@@ -35,8 +35,8 @@ hello_outboard:	$(FILES_HELLOOUT)
 		$(CC) $(FILES_HELLOOUT) $(LITELIBS) -o hello_outboard
 
 hello_loadable:	$(FILES_HELLOLOAD)
-		cc -I$(BASE)/include -D$(ARCH) -K pic -Xa -c userhello_load.c
-		cc -I$(BASE)/include -D$(ARCH) -K pic -Xa -c hello.c
+		$(CC) -I$(BASE)/include $(DX_RTL_CFLAGS) -fPIC -c userhello_load.c
+		$(CC) -I$(BASE)/include $(DX_RTL_CFLAGS) -fPIC -c hello.c
 		$(CC) $(LDLIBFLAGS) -o hello_loadable userhello_load.o hello.o
 
 add:		$(FILES_ADD)
