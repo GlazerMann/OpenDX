@@ -34,7 +34,7 @@ std::vector<float> DhH5readFloatVecAttribute(H5::Attribute &attribute) {
   if(attrDatatype.getClass() != H5T_FLOAT)
     throw DhBasicException(DHH5GENERAL_NOTFLOAT_CLASS);
 
-  attribute.read(H5::PredType::NATIVE_FLOAT, &(buffer[0]));
+  if (!buffer.empty()) attribute.read(H5::PredType::NATIVE_FLOAT, buffer.data());
   
   return buffer;
 }

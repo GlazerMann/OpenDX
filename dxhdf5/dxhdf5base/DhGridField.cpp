@@ -11,6 +11,7 @@
 //------------------------------------------------------------------
 
 #include "DhGridField.h"
+#include <limits>
 
 DhGridField::DhGridField(DhDXDebug &_debugObj) : 
   DhField(_debugObj), debugObj(_debugObj), computed(false), created(false) {}
@@ -143,7 +144,12 @@ void DhGridField::compute() {
 
   // figure out the number of positions of the grid
   npoints = 1;
-  for(int i = rank; i--;) npoints *= dims[i];
+  const unsigned int limit = std::numeric_limits<int>::max();
+  for (int i = rank; i--;) {
+    if (dims[i] > limit / npoints)
+      throw DhDXException(ERROR_DATA_INVALID, "Grid point count exceeds the OpenDX limit.");
+    npoints *= dims[i];
+  }
 
   // set the "computed" flag
   computed = true;
