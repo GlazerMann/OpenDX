@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+name: Check staged sample installation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/samples-stage.yml'
+      - 'dxsamples-4.4.0/**'
+      - 'scripts/ci-samples-stage.sh'
+      - 'scripts/ci-linux.sh'
+      - 'tests/samples/test_category_install.py'
+permissions:
+  contents: read
+concurrency:
+  group: samples-stage-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check staged sample installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/samples/test_category_install.py
+          bash scripts/ci-linux.sh
+          bash scripts/ci-samples-stage.sh "$RUNNER_TEMP/odx"
