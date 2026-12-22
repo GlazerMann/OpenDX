@@ -52,6 +52,21 @@ class ConverterTest(unittest.TestCase):
         self.assertEqual([float(x) for x in density.split("object")[0].split()], [1, 3, 2, 4])
         self.assertNotEqual(subprocess.run([str(exe), "-xyz"], capture_output=True).returncode, 0)
 
+    def test_native_plot3d_ascii_conversion_with_iblank(self):
+        exe = self.build("plot3d/Plot3DtoDX.c")
+        xyz, q = self.root / "tiny.xyz", self.root / "tiny.q"
+        xyz.write_bytes(
+            struct.pack("=2i8f4i", 2, 2, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1)
+        )
+        q.write_bytes(struct.pack("=2i20f", 2, 2, 0.1, 0, 1, 0, *range(1, 17)))
+        out = subprocess.check_output(
+            [str(exe), "-xyz", str(xyz), "-q", str(q), "-dim", "2", "-ascii", "-iblank"],
+            text=True, timeout=10,
+        )
+        invalid = out.split('invalidarray0" class array type int items 4 ascii data follows\n')[1]
+        self.assertEqual([int(x) for x in invalid.split("attribute")[0].split()], [1, 1, 0, 1])
+        self.assertIn('component "iblank positions" "invalidarray0"', out)
+
     def test_pic_without_notes(self):
         exe = self.build("biorad-pic/PIC2dx.c")
         src = self.root / "tiny.pic"

@@ -262,7 +262,7 @@ int main(int argc, char *argv[])
 	    }
 	    else{
 		printf("object \"invalidarray%d\" class array type int" 
-		" items %d %s data follows\n", grid, ndim, ni*nj,
+		" items %d %s data follows\n", grid, ni*nj,
 		ascii ? "ascii":"binary msb");
 	    }
 	    if (ascii==1){
@@ -285,8 +285,8 @@ int main(int argc, char *argv[])
 		printf("\n"); 
 	    }
 	    printf("attribute \"dep\" string \"positions\"\n");
+	    free(ibuffer);
 	}
-	free(ibuffer);
 	free(vbuffer);
 	if(lt==1) fread(&extraneous,4,1,xyzinput);
     }
