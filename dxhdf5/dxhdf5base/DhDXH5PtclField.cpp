@@ -13,6 +13,7 @@
 
 #include "DhDXH5PtclField.h"
 #include <algorithm>
+#include <limits>
 
 DhDXH5PtclField::DhDXH5PtclField(DhDXDebug &_debugObj) :
   DhDXPtclField(_debugObj), DhH5PtclFile(_debugObj), debugObj(_debugObj),
@@ -39,7 +40,9 @@ void DhDXH5PtclField::create(const std::string &fileName,
   dataLength = ptclLength - positionLength;
 
   {
-    unsigned int elementSize = useFloat ? sizeof(float) : sizeof(double); 
+    size_t elementSize = useFloat ? sizeof(float) : sizeof(double);
+    if (ptclLength > std::numeric_limits<size_t>::max() / elementSize)
+      throw DhDXException(ERROR_DATA_INVALID, "Particle record is too large.");
     positionSize = positionLength * elementSize;
     dataSize = dataLength * elementSize;
   }
@@ -64,13 +67,19 @@ void DhDXH5PtclField::load()
 {
   debugObj.pushPrefix("DhDXH5PtclField::load");
 
-  std::vector < T > HDF5Buffer(HDF5_PTCL_BUFF_LENGTH * ptclLength);
-  std::vector < T > positionsBuffer(DX_PTCL_BLOCK_LENGTH * positionLength);
-  std::vector < T > dataBuffer(DX_PTCL_BLOCK_LENGTH * dataLength);
-  unsigned int numOfFreeLeft = DX_PTCL_BLOCK_LENGTH;
+  const size_t rowSize = static_cast<size_t>(ptclLength) * sizeof(T);
+  const size_t targetBytes = 4 * 1024 * 1024;
+  const unsigned int blockRows = static_cast<unsigned int>(
+    std::max<size_t>(1, std::min<size_t>(DX_PTCL_BLOCK_LENGTH, targetBytes / rowSize)));
+  const unsigned int readRows = static_cast<unsigned int>(
+    std::max<size_t>(1, std::min<size_t>(HDF5_PTCL_BUFF_LENGTH, targetBytes / rowSize)));
+  std::vector<T> HDF5Buffer(static_cast<size_t>(readRows) * ptclLength);
+  std::vector<T> positionsBuffer(static_cast<size_t>(blockRows) * positionLength);
+  std::vector<T> dataBuffer(static_cast<size_t>(blockRows) * dataLength);
+  unsigned int numOfFreeLeft = blockRows;
   T *positionsPtr = &(positionsBuffer.front());
   T *dataPtr = &(dataBuffer.front());
-  unsigned int start = 0;
+  hsize_t start = 0;
 
   while(1)
     {
@@ -79,9 +88,9 @@ void DhDXH5PtclField::load()
       numOfPtcl = read(&(HDF5Buffer.front()), (useFloat ? 
 					       H5::PredType::NATIVE_FLOAT :
 					       H5::PredType::NATIVE_DOUBLE),
-		       start, HDF5_PTCL_BUFF_LENGTH);
+		       start, readRows);
 
-      start += HDF5_PTCL_BUFF_LENGTH;
+      start += numOfPtcl;
       
       // If no particles were loaded, quit the loop.
       if (!numOfPtcl) break;
@@ -93,11 +102,11 @@ void DhDXH5PtclField::load()
 	  if (!numOfFreeLeft)
 	    {
 	      // it's full, so flush the buffer.
-	      addPtcls(DX_PTCL_BLOCK_LENGTH, 
+	      addPtcls(blockRows,
 		       (Pointer) &(positionsBuffer.front()),
 		       (Pointer) &(dataBuffer.front()));
 	      
-	      numOfFreeLeft = DX_PTCL_BLOCK_LENGTH;
+	      numOfFreeLeft = blockRows;
 	      positionsPtr = &(positionsBuffer.front());
 	      dataPtr = &(dataBuffer.front());
 	    }
@@ -121,8 +130,8 @@ void DhDXH5PtclField::load()
     }
 
   // add the selected particles that remained in the buffer
-  if (numOfFreeLeft != DX_PTCL_BLOCK_LENGTH)
-    addPtcls(DX_PTCL_BLOCK_LENGTH - numOfFreeLeft, 
+  if (numOfFreeLeft != blockRows)
+    addPtcls(blockRows - numOfFreeLeft,
 	     (Pointer) &(positionsBuffer.front()),
 	     (Pointer) &(dataBuffer.front()));
 

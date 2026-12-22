@@ -138,6 +138,14 @@ class ImportTests(unittest.TestCase):
             'ImportHDF5Species("species.h5", "particles", random=2, seed=42)'),
             [3, 4, 5, 9, 10, 11])
 
+    def test_stride_across_read_blocks(self):
+        rows = np.arange(10002, dtype=np.float32)
+        data = np.column_stack((rows, rows, rows, rows, rows, rows))
+        self.species(data, numSpatialDims=3)
+        self.assertEqual(self.values(
+            'ImportHDF5Species("species.h5", "particles", stride=10000)'),
+            [0, 0, 0, 10000, 10000, 10000])
+
     def test_particles(self):
         self.species(np.array([[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]],
                               dtype=np.float32), numSpatialDims=3)

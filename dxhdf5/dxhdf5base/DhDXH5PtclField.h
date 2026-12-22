@@ -142,7 +142,7 @@ class DhDXH5PtclField : public DhDXPtclField, public DhH5PtclFile
    * The size in bytes of the position description section of a
    * particle.  
    */
-  unsigned int positionSize;
+  size_t positionSize;
 
   /**
    * The number of elements that compose the data description.
@@ -152,7 +152,7 @@ class DhDXH5PtclField : public DhDXPtclField, public DhH5PtclFile
   /**
    * The size in bytes of the data description section of a particle.  
    */
-  unsigned int dataSize;
+  size_t dataSize;
 
   /**
    * Stores the debug object
