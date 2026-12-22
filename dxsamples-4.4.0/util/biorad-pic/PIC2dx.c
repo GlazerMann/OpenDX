@@ -222,8 +222,8 @@ main(int argc, char **argv)
 	float out_data, *od;
 	int arg;
 	int seriesSet = 0;
-	PIC_header header;
-	PIC_info info;
+	PIC_header header = {0};
+	PIC_info info = {0};
 
 	/* Determine system endianess */
 	u.l = 1;
@@ -289,8 +289,7 @@ main(int argc, char **argv)
 
 	/*  READ FILE HEADER AND SPECS FROM NOTES  */
 	PIC_read_header( PICfs, &header );
-	if( header.notes != 0)
-		PIC_getAxisInfo( PICfs, &header, &info );
+	PIC_getAxisInfo( PICfs, &header, &info );
 
 	/* My code starts here. --------------------------------------*/
 
@@ -487,7 +486,7 @@ void PIC_read_header( FILE *PICfs, PIC_header *header )
 	bytes_to_short(&header->color1, PICfs);
 	bytes_to_short(&header->file_id, PICfs);
 	if(header->file_id != 12345) {
-		printf("This does not seem to be a Bio-Rad(TM) .PIC Image File.\n");
+		fprintf(stderr, "This does not seem to be a Bio-Rad(TM) .PIC Image File.\n");
 		exit(0);
 	}
 	bytes_to_short(&header->ramp2_min, PICfs);
@@ -510,7 +509,7 @@ PIC_note *note )
 {
 	long note_offset = info->notes_offset + index * NOTE_LEN;
 
-	if ( note_offset+NOTE_LEN > info->file_size )
+	if ( !header->notes || note_offset+NOTE_LEN > info->file_size )
 		return 0;
 
 	fseek( PICfs, note_offset, SEEK_SET );
@@ -678,7 +677,8 @@ PIC_info *info )
 	fseek( PICfs, 0, SEEK_END );
 	info->file_size = ftell( PICfs );
 
-	if(info->file_size < info->notes_offset + 96) {
+	if(info->file_size < info->notes_offset ||
+	   (header->notes && info->file_size < info->notes_offset + NOTE_LEN)) {
 		fprintf(stderr, "File seems to be to small, check for corruption.\n");
 		exit (1);
 	}
@@ -688,6 +688,8 @@ PIC_info *info )
 	info->delta [0] = info->delta [1] = info->delta [2] = 1.0;
 	info->mixer_num = -1;
 	info->num_channel_files = 1;
+	if (!header->notes)
+		return;
 
 	i = 0;
 	while ((PIC_read_nth_note( PICfs, header, info, i++, &note )))

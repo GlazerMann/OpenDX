@@ -28,7 +28,7 @@
  
 int main(int argc, char *argv[])
 {
-    char  *xyzfile, *qfile, *ffile;
+    char *xyzfile = NULL, *qfile = NULL, *ffile;
     char  text[500];
     int	  ni, nj, nk, ndim, ngrid, ngridvars, nf;
     int	  composite, extraneous;
@@ -66,11 +66,12 @@ int main(int argc, char *argv[])
     mgrid=0;
     iblank=0;
     ascii=0;
+    lt=0;
     composite=0;
 
     while (argc > 1) {
 	if (!strcmp("-xyz", argv[1])) {
-	    if (argc < 2) {
+	    if (argc < 3) {
 		fprintf(stderr, "no filename given for -xyz flag\n");
 		exit(-1);
 	    }
@@ -79,7 +80,7 @@ int main(int argc, char *argv[])
 	    argv++;
 	}
 	else if (!strcmp("-q", argv[1])) {
-	    if (argc < 2) {
+	    if (argc < 3) {
 		fprintf(stderr, "no filename given for -q flag\n");
 		exit(-1);
 	    }
@@ -88,7 +89,7 @@ int main(int argc, char *argv[])
 	    argv++;
 	}
 	else if (!strcmp("-f", argv[1])) {
-	    if (argc < 2) {
+	    if (argc < 3) {
 		fprintf(stderr, "no filename given for -f flag\n");
 		exit(-1);
 	    }
@@ -97,7 +98,7 @@ int main(int argc, char *argv[])
 	    argv++;
 	}
 	else if (!strcmp("-dim", argv[1])) {
-	    if (argc < 2) {
+	    if (argc < 3) {
 		fprintf(stderr, "no filename given for -dim flag\n");
 		exit(-1);
 	    }
@@ -128,19 +129,23 @@ int main(int argc, char *argv[])
     }
 
 
-    xyzinput = fopen(xyzfile,"r");
+    if (!xyzfile || !qfile || (ndim != 2 && ndim != 3)) {
+        fprintf(stderr, "Both grid and solution files and a valid dimension are required\n");
+        return 1;
+    }
+    xyzinput = fopen(xyzfile,"rb");
     if (xyzinput == NULL){
 	    perror(xyzfile);
 	    exit(1);
     }
  
-    qinput = fopen(qfile,"r");
+    qinput = fopen(qfile,"rb");
     if (qinput == NULL){
 	    perror(qfile);
 	    exit(1);
     }
      if(strcmp("none",ffile)){
-	finput = fopen(ffile,"r");
+	finput = fopen(ffile,"rb");
 	if (finput == NULL){
 		perror(ffile);
 		exit(1);
@@ -257,7 +262,7 @@ int main(int argc, char *argv[])
 	    }
 	    else{
 		printf("object \"invalidarray%d\" class array type int" 
-		" items %d %s data follows\n", grid, ndim, ni*nj,
+		" items %d %s data follows\n", grid, ni*nj,
 		ascii ? "ascii":"binary msb");
 	    }
 	    if (ascii==1){
@@ -280,8 +285,8 @@ int main(int argc, char *argv[])
 		printf("\n"); 
 	    }
 	    printf("attribute \"dep\" string \"positions\"\n");
+	    free(ibuffer);
 	}
-	free(ibuffer);
 	free(vbuffer);
 	if(lt==1) fread(&extraneous,4,1,xyzinput);
     }
