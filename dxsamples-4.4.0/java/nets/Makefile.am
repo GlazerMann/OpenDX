@@ -19,7 +19,3 @@ NET_FILES = AutoInsurance.cfg AutoInsurance.net \
 	npvcall.cfg npvcall.net \
 	optval.cfg optval.net \
 	wacc.cfg wacc.net
-
-install-data-local:
-	$(mkinstalldirs) $(DESTDIR)$(javanetsdir)
-	chmod 777 $(DESTDIR)$(javanetsdir)
