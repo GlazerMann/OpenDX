@@ -10,53 +10,50 @@ dnl
 dnl
 
 dnl  DX_INSTALL_PATH
-dnl  Tries to find the location where dx is installed if it 
-dnl  can not then it defaults to /usr/local/dx
+dnl  Find and validate the installed OpenDX root.
 dnl  --------------------------------------------------------
 AC_DEFUN([DX_INSTALL_PATH],
 [
-AC_CACHE_CHECK([for dx install path], ac_cv_dx_install_path,
-[
-AC_MSG_RESULT(locating)
-DX_DEFAULT_INST=/usr/local/dx
-AC_CHECK_PROGS( DX, dx )
-
-DXINST=""
-if test -n "$DX" ; then
-  AC_MSG_CHECKING([for path via "dx -whereami"])
-  DXINST=`$DX -whereami | grep "installed in" | sed -e "s/installed in //"`
-  if test -z "$DXINST" ; then 
-	AC_MSG_RESULT([warning: old version of dx script in path])
-  fi
-fi
-
-if test -z "$DXINST" ; then
-  AC_MSG_CHECKING([for /usr/local/bin/dx])
-  if test -x "/usr/local/bin/dx" ; then
-     DXINST=`/usr/local/bin/dx -whereami | grep "installed in" | sed -e "s/installed in //"`
-  fi
-
-  if test -z "$DXINST" ; then
-	DXINST=$DX_DEFAULT_INST
-   	AC_MSG_RESULT([defaulting to $DXINST])
-	AC_MSG_WARN([Missing dx script--please install OpenDX first.])
-  fi
-fi
-ac_cv_dx_install_path=$DXINST
+AC_ARG_VAR([DX], [path to the installed OpenDX launcher])
+AC_ARG_WITH([dxroot],
+  [AS_HELP_STRING([--with-dxroot=DIR], [installed OpenDX root (the dx directory)])],
+  [case "$withval" in
+    yes|no|'') AC_MSG_ERROR([--with-dxroot requires a directory]);;
+   esac
+   DXINST=$withval],
+  [DXINST=])
+AS_IF([test -z "$DXINST"], [
+  AS_IF([test -z "$DX" && test "x$prefix" != xNONE &&
+         test -x "$prefix/bin/dx"], [DX=$prefix/bin/dx])
+  AC_PATH_PROG([DX], [dx])
+  AS_IF([test -n "$DX"], [
+    DXINST=$("$DX" -whereami | sed -n 's/^installed in //p')
+  ])
 ])
-DXINST=$ac_cv_dx_install_path
+AS_IF([test -z "$DXINST" || test ! -d "$DXINST/include/dx"], [
+  AC_MSG_ERROR([OpenDX installation not found; use --with-dxroot=DIR or set DX])
+])
+DXINST=$(cd "$DXINST" && pwd)
+AS_IF([test -z "$DX"], [
+  dx_parent=$(dirname "$DXINST")
+  AS_IF([test -x "$dx_parent/bin/dx"], [DX=$dx_parent/bin/dx],
+    [AC_PATH_PROG([DX], [dx])])
+])
+AC_MSG_NOTICE([OpenDX root: $DXINST])
 ])
 
-dnl DX_GET_ARCH
-dnl Finds what DX calls the platform's architecture.
-dnl (Rather than duplicate uname code everwhere we just ask dx)
-dnl  --------------------------------------------------------
-AC_DEFUN([DX_GET_ARCH],
-[
-  AC_MSG_CHECKING(for platform architecture via dx -whicharch)
-AC_CHECK_PROGS( DX, dx )
-  DXARCH=`$DX -whicharch`
-  AC_MSG_RESULT(found $DXARCH)
+dnl Determine the installed executive architecture from its launcher.
+AC_DEFUN([DX_GET_ARCH], [
+  AC_MSG_CHECKING([OpenDX architecture])
+  AS_IF([test -z "$DX" || test ! -x "$DX"], [
+    AC_MSG_ERROR([OpenDX launcher not found; set DX=/path/to/bin/dx])
+  ])
+  DXARCH=$(DXROOT="$DXINST" "$DX" -whicharch) ||
+    AC_MSG_ERROR([cannot determine OpenDX architecture])
+  AS_IF([test -z "$DXARCH" || test ! -r "$DXINST/lib_$DXARCH/arch.mak"], [
+    AC_MSG_ERROR([missing installed arch.mak for $DXARCH under $DXINST])
+  ])
+  AC_MSG_RESULT([$DXARCH])
 ])
 
 dnl
@@ -142,7 +139,7 @@ AC_DEFUN([DX_GET_PREFIX],
 DX_DEFAULT_INST=/usr/local
 if test "x${prefix}" = "xNONE" ; then
   if test -n "$DXINST" ; then
-	prefix=`echo $DXINST | sed -e "s&/dx&&"`
+	prefix=$(dirname "$DXINST")
   else
 	prefix=$DX_DEFAULT_INST
   fi
@@ -159,9 +156,6 @@ dnl  --------------------------------------------------------
 AC_DEFUN([DX_JAVADX_SETUP],
 [
 AC_MSG_CHECKING(for JavaDX files)
-if test -n "$ac_cv_dx_install_path" ; then
-  DXINST=$ac_cv_dx_install_path
-fi
 DX_JAR=""
 DX_JAVA_CLASSPATH=""
 if test -r "$DXINST/lib_$DXARCH/arch.mak" ; then
