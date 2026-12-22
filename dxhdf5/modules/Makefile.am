@@ -15,7 +15,7 @@ modulesdir = $(prefix)/modules_@DXARCH@
 bin_SCRIPTS = dxhdf5
 modules_DATA = dxhdf5.mdf all.mdf libdxhdf5.config.log
 
-INCLUDES = @HDF5_INCDIR@ @DX_INCDIR@ -I../dxhdf5base
+AM_CPPFLAGS = @HDF5_INCDIR@ @DX_INCDIR@ -I$(srcdir)/../dxhdf5base
 
 # the library to be built and installed
 modules_LTLIBRARIES = libdxhdf5.la

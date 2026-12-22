@@ -11,11 +11,12 @@ dnl
 dnl ------------------------------------------------------------------
 
 AC_INIT([dxhdf5], [0.4.5], [dxhdf5-devel@cips.colorado.edu])
-AC_PREREQ(2.57)
-AC_CONFIG_AUX_DIR(config)
+AC_PREREQ([2.69])
+AC_CONFIG_AUX_DIR([config])
+AC_CONFIG_MACRO_DIR([config])
 AC_CONFIG_SRCDIR([./modules/dxhdf5.cpp])
 AC_CONFIG_HEADERS([config.h])
-AM_INIT_AUTOMAKE(AC_PACKAGE_TARNAME, AC_PACKAGE_VERSION)
+AM_INIT_AUTOMAKE([foreign])
 
 
 dnl ------------------------------------------------------------------
@@ -27,9 +28,7 @@ dnl ------------------------------------------------------------------
 AC_CANONICAL_HOST
 AC_PROG_CC
 AC_PROG_CXX
-AC_LIBTOOL_DLOPEN
-AC_PROG_LIBTOOL
-AM_PROG_LIBTOOL
+LT_INIT([dlopen])
 
 
 dnl ------------------------------------------------------------------
@@ -155,7 +154,7 @@ dnl Create output files
 dnl
 dnl ------------------------------------------------------------------
 
-AC_OUTPUT(
+AC_CONFIG_FILES([
 config/Makefile
 docs/Makefile
 docs/ImportHDF5Field.html
@@ -165,4 +164,5 @@ modules/dxhdf5.mdf.tmp
 modules/Makefile
 modules/dxhdf5
 samples/Makefile
-Makefile)
+Makefile])
+AC_OUTPUT
