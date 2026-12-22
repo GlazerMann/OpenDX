@@ -1,3 +1,8 @@
+OpenDX 4.6.0
+------------
+Modernized core build system, restored native help illustrations, and
+updated bundled samples and HDF5 extension. See ChangeLog for details.
+
 May XX, 2003 - Version 4.3.0 released with new features and
    bug fixes.
 May 20, 2002 - Version 4.2.0 released with new features and

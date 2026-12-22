@@ -1,5 +1,9 @@
-Unreleased
+4.6.0
 =================
+OpenDX 4.6.0 modernizes the core build system, restores native help
+illustrations, and includes substantial improvements to the bundled
+sample programs and HDF5 extension.
+
 Build and compiler compatibility
 - Regenerate the core Autotools files with Autoconf 2.72, Automake 1.17,
   and Libtool 2.5.4.
@@ -10,6 +14,42 @@ Build and compiler compatibility
 - Improve out-of-tree builds, dependency tracking, generated MDF and UI
   files, staged installation and uninstall, and core release packaging.
 - Exercise out-of-tree builds and staged installation in Linux CI.
+
+Native help and documentation
+- Inventory the graphics omitted from the original native help topics and
+  restore inline illustrations using the existing HTML manual GIF assets.
+- Use optional giflib support for native rendering; retain explanatory
+  fallbacks when graphics cannot be displayed.
+- Validate the graphics inventory and assets in CI and test native GIF
+  decoding and fallback behavior.
+
+Bundled sample programs (dxsamples)
+- Use the version-independent source directory dxsamples/ without changing
+  the installed samples location; modernize the companion build system.
+- Make JavaDX samples opt-in and fix staged installation, uninstallation,
+  symbolic links, example makefiles and parallel outboard builds.
+- Add headless batch processing, synthetic time-series visualization and
+  a Python-generated grid example; improve documentation and add a gallery.
+- Fix example exit status and Bio-Rad PIC and Plot3D converter handling.
+- Expand CI coverage of sample installation, network references, executive
+  scripts, programming examples and scientific data converters.
+- See dxsamples/ChangeLog for details.
+
+HDF5 extension (dxhdf5)
+- Modernize the companion build and HDF5 discovery while retaining manual
+  dependency overrides.
+- Improve datatype, dimension, hyperslab and coordinate validation, dataset
+  discovery, resource cleanup and diagnostics; make DXDATA optional.
+- Correct particle sampling, add an optional reproducible seed, bound
+  particle buffer sizes and preserve large read offsets.
+- Preserve launcher arguments; update documentation and module help.
+- Add runtime regressions using deterministic compressed HDF5 fixtures
+  and expand compiler, ARM64 and sanitizer coverage.
+- See dxhdf5/ChangeLog for details.
+
+Release information
+- Use a common release version of 4.6.0 for OpenDX, dxsamples and dxhdf5.
+  The optional packages continue to build and install separately.
 
 4.5.2
 =================

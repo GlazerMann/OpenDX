@@ -18,8 +18,8 @@ configuring. You may also wish to disable the static libraries using
 
 Bundled companion packages:
 
-    The Git repository also includes the OpenDX 4.4.0 sample package
-    (dxsamples/) and the dxhdf5 0.4.5 HDF5 extension (dxhdf5/).
+    The Git repository also includes the OpenDX 4.6.0 sample package
+    (dxsamples/) and the dxhdf5 4.6.0 HDF5 extension (dxhdf5/).
     A single checkout provides all of the source files; no additional
     samples repository or archived dxhdf5 tarball is needed.
 

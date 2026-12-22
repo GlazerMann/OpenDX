@@ -1,5 +1,5 @@
-dxhdf5: HDF5 imports for OpenDX
-===============================
+dxhdf5 4.6.0: HDF5 imports for OpenDX
+=====================================
 
 The dxhdf5 extension provides ImportHDF5Field (regular grids, including
 vector-valued grids) and ImportHDF5Species (particle records). It is built

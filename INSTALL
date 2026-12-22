@@ -1,8 +1,8 @@
 Building OpenDX and the bundled companion packages
 ==================================================
 
-The Git repository contains core OpenDX (4.5.2), the OpenDX samples
-(dxsamples/), and the HDF5 extension (dxhdf5/, version 0.4.5).
+The Git repository contains core OpenDX, the samples (dxsamples/), and
+the HDF5 extension (dxhdf5/). All three use release version 4.6.0.
 No separate checkout or archived source download is needed for either
 companion package.
 
@@ -44,7 +44,7 @@ before C++17 and its legacy C code uses common symbols.
     git clone https://github.com/GlazerMann/OpenDX.git
     cd OpenDX
 
-    export PREFIX=/share/apps/dx/4.5.2
+    export PREFIX=/share/apps/dx/4.6.0
 
     module purge
     module load netcdf/4.8.1-2
@@ -93,8 +93,8 @@ From the root of the same checkout:
     )
 
 The main sample networks and data are installed under "$DXROOT/samples".
-The samples' version remains 4.4.0. JavaDX samples may additionally
-require Java development tools and an OpenDX build with JavaDX support.
+JavaDX samples may additionally require Java development tools and an
+OpenDX build with JavaDX support.
 JavaDX samples are disabled by default; opt in with --with-javadx.
 
 Optional: dxhdf5
