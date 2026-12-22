@@ -11,7 +11,15 @@ export CXXFLAGS="-O1 -g -std=gnu++14 ${CXXFLAGS:-}"
 autoreconf -fi
 ./configure --prefix="$RUNNER_TEMP/odx" --with-x --without-javadx --without-hdf --without-cdf --without-tiff --without-netcdf --without-magick --disable-dependency-tracking "$@"
 for feature in XM GL GLU; do grep -q "^#define HAVE_LIB$feature 1" include/dxconfig.h; done
-make -j2
+# Capture compiler invocations only, not configure, install, or runtime tests.
+if [[ ${DX_CAPTURE_COMPILATION:-0} == 1 ]]; then
+  bear -- make -j2
+else
+  make -j2
+fi
 make check
 make install
-bash scripts/ci-smoke-test.sh "$RUNNER_TEMP/odx/dx"
+# Coverage CI runs this in a separate, required step.
+if [[ ${DX_DEFER_SMOKE:-0} != 1 ]]; then
+  bash scripts/ci-smoke-test.sh "$RUNNER_TEMP/odx/dx"
+fi
