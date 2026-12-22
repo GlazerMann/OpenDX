@@ -68,6 +68,18 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.values('ImportHDF5Field("grid.h5", "grid")'),
                          [1, 2, 3, 4])
 
+    def test_lookup_without_dxdata(self):
+        self.field(np.array([[1, 2], [3, 4]], dtype=np.float32))
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5")', dxdata=None),
+                         [1, 2, 3, 4])
+
+    def test_lookup_in_dxdata(self):
+        directory = self.work / "data"
+        directory.mkdir()
+        self.field(np.array([[1., 2.], [3., 4.]]), "data/grid.h5")
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5")', dxdata=str(directory)),
+                         [1, 2, 3, 4])
+
     def test_double_grid(self):
         self.field(np.array([[0.5, 1.25], [2.5, 4.75]], dtype=np.float64))
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")'),
