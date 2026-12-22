@@ -37,48 +37,40 @@ void DhH5FieldFile::openFile() {
   debugObj.pushPrefix("DhH5FieldFile::openFile");
   
   // Get the value of the DXDATA environment variable
-  std::string DXDATA = (char *)getenv("DXDATA");
+  const char *paths = getenv("DXDATA");
+  std::string DXDATA = paths ? paths : "";
   debugObj.sendMessage("DXDATA = " + DXDATA);
 
   // construct the "tryList", which lists the file names to try
   std::vector<std::string> tryList;
   tryList.push_back(fileName);
-  tryList.push_back("./" + fileName);
+
   
   // search the DXDATA for directories
   std::string::iterator i;
   while(!(DXDATA.empty())) {
     i = std::find(DXDATA.begin(), DXDATA.end(), DH_DIR_SEPARATOR);
-    tryList.push_back(std::string(DXDATA.begin(), i) + "/" + fileName);
+    if (i != DXDATA.begin() && !fileName.empty() && fileName[0] != '/')
+      tryList.push_back(std::string(DXDATA.begin(), i) + "/" + fileName);
     if (i != DXDATA.end()) i++;
     DXDATA.erase(DXDATA.begin(), i);
   }
   debugObj.sendMessage("tryList = {" + DhPrintVector(tryList) + "}");
 
-  // try every file in the tryList
-  for(std::vector<std::string>::iterator i = tryList.begin(); 
-      i != tryList.end(); i++) {
+  bool opened = false;
+  for (const auto &candidate : tryList) {
     try {
-      H5::H5File _file(*i, H5F_ACC_RDONLY);
-    }
-    catch(H5::FileIException &) {
+      file = H5::H5File(candidate, H5F_ACC_RDONLY);
+      fileName = candidate;
+      opened = true;
+      break;
+    } catch (const H5::FileIException &) {
       continue;
     }
-    
-    fileName = *i;
-    break;
   }
-  
-  // finaly open the file!
-  try {
-    H5::H5File _file(fileName, H5F_ACC_RDONLY);
-    file = _file;
-  }
-  catch(H5::FileIException &) {
-    throw DhDXException(ERROR_DATA_INVALID,
-			"cannot open file'" + fileName + "'");
-  }
-  
+  if (!opened)
+    throw DhDXException(ERROR_DATA_INVALID, "Cannot open file '" + fileName + "'");
+
   debugObj.sendMessage("file '" + fileName + "' opened");
   
   // check if there is the name of the dataset given
