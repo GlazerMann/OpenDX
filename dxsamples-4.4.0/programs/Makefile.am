@@ -85,13 +85,9 @@ DATA2 = PickPlot.cfg PickPlot.net PickStreamline.cfg PickStreamline.net \
     VolumeRenderingSimple.cfg VolumeRenderingSimple.net WarpingPositions.cfg \
     WarpingPositions.net WindBarbs.cfg WindBarbs.net WindVorticity.cfg \
     WindVorticity.net ZipCodes.cfg ZipCodes.net
-EXTRA_DIST = $(data_DATA)
+EXTRA_DIST = $(data_DATA) category.am
 
 install-data-hook:
-	@list='$(SUBDIRS)'; \
-	for s in $$list ; do \
-		cd $$s ; \
-		$(MAKE) $(AM_MAKEFLAGS) myinstall ; \
-		cd .. ; \
+	@set -e; for s in $(SUBDIRS); do \
+	  (cd "$$s" && $(MAKE) $(AM_MAKEFLAGS) myinstall); \
 	done
-

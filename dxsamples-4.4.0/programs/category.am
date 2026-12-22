@@ -1,0 +1,24 @@
+# Shared rules for installing category links after the parent installs data.
+myinstall:
+	$(MKDIR_P) "$(DESTDIR)$(sampleprogdir)"
+	@set -e; cd "$(DESTDIR)$(sampleprogdir)"; \
+	  for name in $(LINKLIST); do \
+	    test -f "../$$name"; \
+	    if test -L "$$name" && test "$$(readlink "$$name")" = "../$$name"; then \
+	      continue; \
+	    fi; \
+	    if test -e "$$name" || test -L "$$name"; then \
+	      echo "Refusing to replace unrelated file: $$name" >&2; exit 1; \
+	    fi; \
+	    $(LN_S) "../$$name" "$$name"; \
+	  done
+
+uninstall-local:
+	@set -e; if test -d "$(DESTDIR)$(sampleprogdir)"; then \
+	  cd "$(DESTDIR)$(sampleprogdir)"; \
+	  for name in $(LINKLIST); do \
+	    if test -L "$$name" && test "$$(readlink "$$name")" = "../$$name"; then \
+	      rm -f "$$name"; \
+	    fi; \
+	  done; \
+	fi

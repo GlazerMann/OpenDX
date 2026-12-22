@@ -19,7 +19,7 @@ data_DATA =  README add.c add.cfg add.mb add.mdf add.net add2.c add2.cfg \
 EXTRA_DIST = $(data_DATA) 
 
 install-data-hook:
-	cp localmk $(DESTDIR)$(datadir)/makefile
+	$(INSTALL_DATA) localmk "$(DESTDIR)$(datadir)/makefile"
 
 uninstall-local:
-	rm $(datadir)/makefile
+	rm -f "$(DESTDIR)$(datadir)/makefile"
