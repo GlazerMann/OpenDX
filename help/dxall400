@@ -15,8 +15,7 @@ the interactor. The value can be a string, integer, scalar, vector
 or matrix. All the values must be of the same type. 
 By default, the values are integers. A value is associated with 
 a string using the  #!F-adobe-times-bold-r-normal--18*   Set Attributes... #!EF dialog box ( 
- #!Lselatt81,dxall400 f Figure 81  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rselatt81 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 81. Set Attributes 
+ #!Lselatt81,dxall400 f Figure 81  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rselatt81 #!N #!Gselattr.gif #!N #!N Figure 81. Set Attributes
 Dialog Box for a Selector Interactor #!EF #!N #!EC #!N #!N 
 You can use the Selector or SelectorList interactor for many purposes. 
 A common use is as a switch control in your visual 

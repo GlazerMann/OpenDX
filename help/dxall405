@@ -8,8 +8,7 @@ The following describes how to create Control Panel groups, restrict access
 Panel Group... #!EF dialog box. The dialog box is opened by 
 selecting the  #!F-adobe-times-bold-r-normal--18*   Control Panel Groups... #!EF option under the  #!F-adobe-times-bold-r-normal--18*   
 Options #!EF menu in the VPE window (  #!Lppromx83,dxall405 f Figure 83  #!EL  ). #!Cbrown 
-#!N  #!F-adobe-times-medium-r-normal--18*    #!Rppromx83 #!N Graphics omitted from Online Documentation. Please see 
-the manual. #!N #!N Figure 83. Control Panel Group Dialog Box 
+#!N  #!F-adobe-times-medium-r-normal--18*    #!Rppromx83 #!N #!Gctpangrp.gif #!N #!N Figure 83. Control Panel Group Dialog Box
 #!EF #!N #!EC #!N #!N The right side of the dialog 
 displays the list of Control Panels. Associated with each Control Panel 
 is a toggle button to the left and an ellipsis toggle 

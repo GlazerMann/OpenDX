@@ -552,6 +552,13 @@ AS_CASE([$ARCH], [linux|macos|freebsd], [
 dnl want to put the Xmu tests in before here!!
 DX_X_LINK_LIBS="$LIBS"
 
+# Optional GIF decoder for the native help viewer (giflib 5.1 or later).
+AC_CHECK_HEADERS([gif_lib.h])
+AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes], [
+    AC_CHECK_LIB([gif], [DGifOpenFileName])
+])
+
+
 dnl The following is set up to check for the old LessTif libraries
 dnl
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[

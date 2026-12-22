@@ -26,8 +26,7 @@ from the sum. To achieve this result using C-language statements, you
 would use a conditional with a "continue" statement: #!CForestGreen #!N #!N 
  #!F-adobe-courier-bold-r-normal--18*   #!N sum = 0; #!N for (i=1; i<=n; i++) #!N 
 { #!N if (i==x) continue; #!N sum = sum+i; #!N } 
-#!EF #!N #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx844 #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N #!N Figure 44. 
+#!EF #!N #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx844 #!N #!Gxmodf8.gif #!N #!N Figure 44.
 Example 8 #!EF #!N #!EC As illustrated in  #!Lxmodx945,dxall270 f Figure 45  #!EL  , you 
 would use Route to create this macro using Data Explorer. The 
  #!F-adobe-times-bold-r-normal--18*   selector #!EF input of Route is being controlled by the 
@@ -43,13 +42,13 @@ Unfortunately, the visual program illustrated in  #!Lxmodx945,dxall270 f Figure 
 If x equals N, the Route will cause the Sum and 
 SetLocal not to execute during the last iteration; therefore the output 
 of the macro will be a NULL. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx945 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gxmodf9.gif #!N
 #!N Figure 45. Example 9 #!EF #!N #!EC Illustrated in  #!Lxmodx1046,dxall270 f Figure 46  #!EL  
 is the fix to the problem. A Switch is included to 
 choose the correct input for the output of the macro. If 
 x equals N, the output of the GetLocal is chosen; otherwise 
 the output of Sum is chosen. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx1046 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gxmodf10.gif #!N #!N
 Figure 46. Example 10 #!EF #!N #!EC #!N #!N If you 
 want to create a loop containing an early exit in the 
 middle of the loop (a "break"), you need to use a 
@@ -60,8 +59,7 @@ that performs the equivalent function as the C-language statements: #!CForestGre
 } #!EF #!N #!N #!EC #!N #!N Data Explorer allows you 
 to have multiple Done tools in a single loop enabling you 
 to have more than one break or continue or combinations of 
-the two. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx1147 #!N #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N Figure 47. Example 11 
+the two. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx1147 #!N #!N #!Gxmodf11.gif #!N Figure 47. Example 11
 #!EF #!N #!EC #!N #!N ForEachN or ForEachMember simplify the use 
 of loops but they are not necessary for creating them. In 
 fact, Done itself is sufficient, if it is included inside a 
@@ -86,6 +84,6 @@ set of C-language statements is: #!CForestGreen #!N #!N  #!F-adobe-courier-bold-
 #!N b=1; #!N do { #!N c = b; #!N b 
 = b + a; #!N a = c; #!N } while 
 (b <= x); #!EF #!N #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx1248 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gxmodf12.gif #!N
 #!N Figure 48. Example 12 #!EF #!N #!EC #!N #!N #!N 
  #!F-adobe-times-medium-i-normal--18*   Next Topic #!EF #!N #!N  #!Lall270,dxall271 h External Asynchronous Data Sources  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 

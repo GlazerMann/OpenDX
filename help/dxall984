@@ -5,7 +5,7 @@
 functionality in a variety of ways. Depending on the task you 
 want to accomplish, the way you use the libraries will vary. 
  #!Larch118,dxall984 f Figure 118  #!EL  shows the Data Explorer architecture. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rarch118 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Garch.gif #!N #!N
 Figure 118. Data Explorer architecture #!EF #!N #!EC The Data Explorer 
 User Interface and Data Explorer Executive are the two programs you 
 use when you create and execute visual programs. Underlying the Data 

@@ -3,8 +3,7 @@
 #!CDarkGreen #!N  #!Rfselint 
 FileSelector Interactor #!N #!EC #!N #!N The FileSelector interactor can be 
 used to select a file from within the file system ( 
- #!Lfselint92,dxall431 f Figure 92  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfselint92 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 92. FileSelector Interactor 
+ #!Lfselint92,dxall431 f Figure 92  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfselint92 #!N #!Gflselint.gif #!N #!N Figure 92. FileSelector Interactor
 #!EF #!N #!EC #!N #!N The interactor consists of a text 
 field containing a string and a button labelled with an ellipses. 
 Clicking on the button causes a file selection dialog box to 
@@ -12,8 +11,7 @@ be opened. The file selection dialog box, illustrated in  #!Lfilesb93,dxall431 f
 functions in a similar manner to other file selection dialog boxes 
 (for a description on how to use file selection dialog boxes 
 see  #!Lsavervp,dxall357 h Saving and Restoring a Visual Program  #!EL  ) with the exception of the buttons at the 
-bottom of the dialog box. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfilesb93 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+bottom of the dialog box. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfilesb93 #!N #!Gflseldb.gif #!N #!N Figure
 93. File Selection Dialog Box #!EF #!N #!EC #!N #!N  #!F-adobe-times-bold-r-normal--18*   
 OK #!EF causes the file name in the Selection area to 
 be set in the text field of the FileSelector interactor and 

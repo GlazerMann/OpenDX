@@ -13,8 +13,7 @@ that are likely to be changed frequently. #!N #!N This section
 describes a typical Configuration dialog box, illustrated in  #!Lconfig69,dxall345 f Figure 69  #!EL  . The 
 Configuration dialog box for the Compute module, which is unlike the 
 other Configuration dialog boxes, is described in  #!Lcompdi,dxall351 h Using the Compute Module Configuration Dialog Box  #!EL  . #!Cbrown #!N 
- #!F-adobe-times-medium-r-normal--18*    #!Rconfig69 #!N Graphics omitted from Online Documentation. Please see the 
-manual. #!N #!N Figure 69. Typical Configuration Dialog Box #!EF #!N 
+ #!F-adobe-times-medium-r-normal--18*    #!Rconfig69 #!N #!Gconfgdb.gif #!N #!N Figure 69. Typical Configuration Dialog Box #!EF #!N
 #!EC #!N #!N You can open a Configuration dialog box in 
 one of the following ways: #!N #!I0 #!N  #!F-adobe-times-medium-r-normal--18*   #!N #!N 
 #!I30 #!N o Double-click on the rectangular portion of a tool's 

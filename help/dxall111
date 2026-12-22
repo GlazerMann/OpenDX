@@ -36,14 +36,13 @@ regular grid of connections (lines, quads, or cubes). The connections specify
 how data values should be interpolated between positions. Positions that are 
 explicitly specified (i.e., not regular) can also be connected by a 
 regular grid of connections (e.g., if the grid is deformed, or 
-warped). See  #!Lgrdtyps11,dxall111 f Figure 11  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rgrdtyps11 #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N #!N Figure 11. 
+warped). See  #!Lgrdtyps11,dxall111 f Figure 11  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rgrdtyps11 #!N #!Ggridtype.gif #!N #!N Figure 11.
 Examples of Grid Types. The three grids in the top row 
 represent surfaces; those in the bottom row, volumes. Reading from left 
 to right, the three types of grid are: irregular (irregular positions, 
 irregular connections), deformed regular (irregular positions, regular connections), and regular (regular 
 positions, regular connections), #!EF #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcoldpnd12 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gdatdpnd.gif #!N #!N
 Figure 12. Examples of Data Dependency. In the visualization on the 
 left, data correspond one-to-one with positions. Other data values (and colors) 
 are interpolated linearly between positions. In the visualization on the right, 
@@ -76,8 +75,7 @@ majority (last index varies fastest)? (See  #!Lrowcol13,dxall111 f Figure 13  #!
 file must be "skipped" when the data values are read? #!N 
 #!I0 #!N #!EF #!N #!N #!N With the answers to these 
 questions, you can now use the General Array Importer to describe 
-your data. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rrowcol13 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 13. Row- versus 
+your data. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rrowcol13 #!N #!Gmajcomp.gif #!N #!N Figure 13. Row- versus
 Column-Majority Grids. The two grids shown here are generated from the 
 same data file, consisting simply of the numbers 1, 2, 3, 
 ..., 20. The associated header files differ only in the specification 

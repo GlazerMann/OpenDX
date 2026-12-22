@@ -10,8 +10,7 @@ restrict certain Control Panel names or Control Panel groups names from
 appearing in the  #!F-adobe-times-bold-r-normal--18*   Open Control Panel by Name #!EF option 
 in the  #!F-adobe-times-bold-r-normal--18*   Windows #!EF window. #!N #!N A  #!F-adobe-times-bold-r-normal--18*   Control 
 Panel Access #!EF dialog box appears in  #!Lprogmx84,dxall406 f Figure 84  #!EL  . #!Cbrown #!N 
- #!F-adobe-times-medium-r-normal--18*    #!Rprogmx84 #!N Graphics omitted from Online Documentation. Please see the 
-manual. #!N #!N Figure 84. Control Panel Access Dialog Box #!EF 
+ #!F-adobe-times-medium-r-normal--18*    #!Rprogmx84 #!N #!Gctpanacc.gif #!N #!N Figure 84. Control Panel Access Dialog Box #!EF
 #!N #!EC Each Control Panel and Control Panel group is listed. 
 To the left of each is a toggle button. This toggle 
 button is used to select which Control Panels or groups can 

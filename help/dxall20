@@ -45,8 +45,7 @@ dialog box #!N #!I0 #!N #!EF #!N #!N #!I30 #!N 7.
 Close the  #!F-adobe-times-bold-r-normal--18*   View Control #!EF dialog box (by clicking on 
  #!F-adobe-times-bold-r-normal--18*   Close #!EF ) and the  #!F-adobe-times-bold-r-normal--18*   AutoAxes Configuration #!EF dialog 
 box (by clicking on  #!F-adobe-times-bold-r-normal--18*   Cancel #!EF ). #!N #!I0 #!N 
-#!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rvcrcont7 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 7. Sequence Control 
+#!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rvcrcont7 #!N #!Gseqctrl.gif #!N #!N Figure 7. Sequence Control
 Panel. The first two buttons at top left are Loop and 
 Palindrome. The others are: Step (<  #!F-adobe-times-bold-r-normal--18*   || #!EF >), Counter 
 (  #!F-adobe-times-bold-r-normal--18*   ... #!EF ), Back (<), Forward (>), Stop (&sqbul.), 

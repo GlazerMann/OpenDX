@@ -11,8 +11,7 @@ you are ready to run a program, you must reestablish connection
 with the server. #!N #!N To start the server connection, select 
 the  #!F-adobe-times-bold-r-normal--18*   Start Server... #!EF option from the  #!F-adobe-times-bold-r-normal--18*   Connection #!EF 
 pull-down menus in the VPE or Image window. A dialog box 
-appears (  #!Lservcon100,dxall493 f Figure 100  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rservcon100 #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N #!N Figure 100. 
+appears (  #!Lservcon100,dxall493 f Figure 100  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rservcon100 #!N #!Gstrtsrv.gif #!N #!N Figure 100.
 Start Server Dialog Box #!EF #!N #!EC #!N #!N The Hostname 
 field, by default, contains the name "localhost." If the DXHOST environment 
 variable or the  #!F-adobe-times-bold-r-normal--18*   -host #!EF argument was specified, this field 
@@ -23,8 +22,7 @@ server by clicking on the  #!F-adobe-times-bold-r-normal--18*   Connect #!EF but
 To change the options associated with starting the server, click on 
 the Options... button. This opens the  #!F-adobe-times-bold-r-normal--18*   Options... #!EF dialog box 
 (  #!Lservopt101,dxall493 f Figure 101  #!EL  ). Most of the time, it is not necessary 
-to use these options. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rservopt101 #!N #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N Figure 101. 
+to use these options. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rservopt101 #!N #!N #!Gstrtsrvo.gif #!N Figure 101.
 Start Server Options Dialog Box #!EF #!N #!EC The fields of 
 this dialog box are as follows: #!N #!I0 #!N #!N #!I0 
 #!N  #!F-adobe-times-bold-r-normal--18*   Executive #!EF #!I50 #!N Specifies the name of the 

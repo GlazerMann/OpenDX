@@ -54,6 +54,6 @@ determine the necessary input to the Switch module and 3) evaluate
 the remainder of the graph. Since dynamic inputs may themselves be 
 descended from other non-static inputs (e.g., computed in the network), this 
 process may have to be performed repeatedly. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx339 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gxmodf3.gif #!N
 #!N Figure 39. Example 3 #!EF #!N #!EC #!N #!N #!N 
  #!F-adobe-times-medium-i-normal--18*   Next Topic #!EF #!N #!N  #!Literseq,dxall267 h Iteration using the Sequencer  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 

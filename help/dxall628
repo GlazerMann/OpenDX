@@ -2,8 +2,7 @@
 #!N 
 #!CDarkGreen 
 #!N  #!Rall627 Example 3. A Warped Regular Grid #!N #!EC #!Cbrown 
-#!N  #!F-adobe-times-medium-r-normal--18*    #!Rdeform107 #!N Graphics omitted from Online Documentation. Please see 
-the manual. #!N #!N Figure 107. Warped Regular Grid Example #!EF 
+#!N  #!F-adobe-times-medium-r-normal--18*    #!Rdeform107 #!N #!Gwrpdgrid.gif #!N #!N Figure 107. Warped Regular Grid Example #!EF
 #!N #!EC #!N #!N The example file (in  #!F-adobe-times-bold-r-normal--18*   /usr/lpp/dx/samples/data/deformedregular.dx #!EF 
 ) defines a warped regular grid and shows how to imbed 
 data as text in a header section. The values of the 

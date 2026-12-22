@@ -52,8 +52,7 @@ field is created with three components: "positions", "connections", #!N # and
 "data" #!N object "regular positions regular connections" class field #!N component 
 "positions" value 1 #!N component "connections" value 2 #!N component "data" 
 value 3 #!N #!N end #!EF #!N #!N #!EC #!Cbrown #!N 
- #!F-adobe-times-medium-r-normal--18*    #!Rregreg105 #!N Graphics omitted from Online Documentation. Please see the 
-manual. #!N #!N Figure 105. Regular Grid Example. The argument "off 
+ #!F-adobe-times-medium-r-normal--18*    #!Rregreg105 #!N #!Greggrid.gif #!N #!N Figure 105. Regular Grid Example. The argument "off
 front" has been substituted for "off diagonal" in the script used 
 to generate this figure (see  #!Lxmples,dxall625 h Examples  #!EL  ). #!EF #!N #!EC #!N 
 #!N #!N  #!F-adobe-times-medium-i-normal--18*   Next Topic #!EF #!N #!N  #!Lall626,dxall627 h Example 2. A Regular Skewed Grid  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   

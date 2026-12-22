@@ -2,7 +2,7 @@
 #!N 
 #!CNavyBlue #!N 
  #!Rstates Preserving Explicit State #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx641 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gxmodf6.gif #!N #!N
 Figure 41. Example 5 #!EF #!N #!EC #!N #!N Some visualization 
 applications require the retention of state from one execution to the 
 next, which as discussed earlier, cannot be supported within the context 
@@ -94,7 +94,7 @@ provides this function, as does the  #!F-adobe-times-bold-r-normal--18*   index 
 ForEachMember.) Increment is a trivial macro consisting of a Compute where 
 the expression is set to "a+1." The  #!F-adobe-times-bold-r-normal--18*   initial #!EF values 
 to both GetLocal tools are 0. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx742 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gxmodf7.gif #!N #!N
 Figure 42. Example 6 #!EF #!N #!EC #!N #!N Illustrated in 
  #!Lxmodx1343,dxall269 f Figure 43  #!EL  is a visual program that saves the current camera settings 
 for use in the next execution of the program. The initial 
@@ -104,8 +104,7 @@ it's not a camera object, then Route is used to ensure
 that the Display module is not scheduled to run. When a 
 new camera is chosen (for example by rotating the object in 
 the Image window) the Display window will show the image using 
-the previous execution's camera settings. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx1343 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+the previous execution's camera settings. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx1343 #!N #!Gxmodf13.gif #!N #!N Figure
 43. Example 7 #!EF #!N #!EC #!N #!N As mentioned previously, 
 in a true data-flow implementation, all modules are pure functions (i.e. 
 their outputs are fully defined by their inputs). Hence, processes are 

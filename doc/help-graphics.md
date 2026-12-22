@@ -19,3 +19,15 @@ array (`mesha32`), the primary figure is `xmesha.gif`; the additional
 `txtmesh.gif` illustrates the subsequent explanatory text, not the numbered
 figure. The inventory does not cover other inline diagrams omitted without an
 explicit notice, nor does it import graphics from external PDFs.
+
+## Native rendering
+
+Native topics use `#!Gfilename.gif` to reference a GIF in the installed
+`html/images/` directory. The existing HTML manuals and GIF assets are not
+changed. The native viewer loads single-frame, opaque GIFs through giflib 5.1+
+on TrueColor X11 visuals and embeds the resulting pixmap in MultiText. Large
+figures are scaled to fit the text window when loaded. Install the giflib
+development package (e.g. `libgif-dev` on Debian/Ubuntu) before configuring,
+and leave HTML documentation installation enabled. Builds without giflib,
+unsupported visuals, or missing GIFs show an explanatory fallback; HTML help
+remains available using `DX_WEB_BROWSER`.

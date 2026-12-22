@@ -12,8 +12,7 @@ can change the default name by doing the following: #!N #!I0
 Set Interactor Label... #!EF option on the Control Panel  #!F-adobe-times-bold-r-normal--18*   Edit 
 #!EF menu. #!N #!I30 #!N 2. Enter a new name in 
 the dialog box that appears (  #!Llabel82,dxall401 f Figure 82  #!EL  ). #!N #!I0 #!N 
-#!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rlabel82 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 82. Set Interactor 
+#!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rlabel82 #!N #!Gintlabl.gif #!N #!N Figure 82. Set Interactor
 Label Dialog Box #!EF #!N #!EC #!N #!N The new name 
 can contain any number of characters, including any letter, number, symbol, 
 or space that you find on the keyboard. (If you want 

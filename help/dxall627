@@ -29,7 +29,7 @@ contains three components: "positions", "connections", and #!N # "data" #!N obje
 "regular positions regular connections" class field #!N component "positions" value 1 
 #!N component "connections" value 2 #!N component "data" value 3 #!N 
 #!N end #!EF #!N #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rregskwd106 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gskwdgrid.gif #!N #!N
 Figure 106. Regular Skewed Grid Example. The argument "off front" has 
 been substituted for "off diagonal" in the script used to generate 
 this figure (see  #!Lxmples,dxall625 h Examples  #!EL  ). #!EF #!N #!EC #!N #!N #!N 

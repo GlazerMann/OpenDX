@@ -14,7 +14,7 @@ u, v, w; #!N } Cube; #!EF #!EF #!N #!N #!EC
  #!Lvertic126,dxall1108 f Figure 126  #!EL  shows the order of vertices in each structure. For more 
 information about connections and the order of vertices, see  #!Ldatmod,dxall197 h Understanding the Data Model  #!EL  in 
 IBM Visualization Data Explorer User's Guide. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rvertic126 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gvertord.gif #!N #!N
 Figure 126. Order of Vertices in Connection Elements. In the tetrahedron 
 at right,  #!F-adobe-times-bold-r-normal--18*   s #!EF is the point nearest the viewer; 
 in the tetrahedron at center, the point furthest from the viewer. 

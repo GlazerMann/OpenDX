@@ -8,8 +8,7 @@ for each pair of interpolation elements in the two multiplicands, and
 the number of sample points in each interpolation element is the 
 product of the number of sample points in each of the 
 multiplicands' interpolation elements. An example of a Mesh Array is illustrated 
-in  #!Lmesha32,dxall257 f Figure 32  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rmesha32 #!N #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N Figure 32. Example 
+in  #!Lmesha32,dxall257 f Figure 32  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rmesha32 #!N #!N #!Gxmesha.gif #!N Figure 32. Example
 of a Mesh Array #!EF #!N #!EC This example represents (in 
 compact form) the same information as the following irregular Array: #!T,1,261,651 
 #!N #!N An important special case of the more general Mesh 

@@ -5,8 +5,7 @@ combined into  #!F-adobe-times-medium-i-normal--18*   Groups #!EF . A Group is a
 of  #!F-adobe-times-medium-i-normal--18*   members #!EF that themselves may be Fields or other 
 Groups. A member can be referred to either by name or 
 by index. An example of a Group is given in  #!Lgroup35,dxall259 f Figure 35  #!EL  
-. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rgroup35 #!N #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N Figure 35. Example of a 
+. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rgroup35 #!N #!N #!Gxgroup.gif #!N Figure 35. Example of a
 Group #!EF #!N #!EC #!N #!N This example shows a Group 
 describing a visualization scene composed of two parts. The member named 
 "pressure" is a Field of volumetric data to be volume rendered, 

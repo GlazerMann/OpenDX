@@ -20,8 +20,7 @@ to learn how to start Data Explorer, see  #!Ltstart,dxall4 h Starting Data Explo
 difficulty: #!N #!I0 #!N  #!F-adobe-times-medium-r-normal--18*   #!N #!N #!I30 #!N o Running 
 a visual program and manipulating objects in the Image window. #!N 
 #!I30 #!N o Exploring Data Explorer functions. #!N #!I0 #!N #!EF 
-#!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rvpwndw4 #!N Graphics omitted from Online Documentation. 
-Please see the manual. #!N #!N Figure 4. Visual Program Editor 
+#!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rvpwndw4 #!N #!Gexample1.gif #!N #!N Figure 4. Visual Program Editor
 Window (VPE). This window consists of two palettes and a "canvas." 
 The palettes list categories of tools (or modules, top left) and 
 individual tools in a selected category (bottom left). The canvas is 

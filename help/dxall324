@@ -4,8 +4,7 @@
 generates an axes box around an image: #!N #!N Select  #!F-adobe-times-bold-r-normal--18*   
 AutoAxes... #!EF from the  #!F-adobe-times-bold-r-normal--18*   Options #!EF pull-down menu. The  #!F-adobe-times-bold-r-normal--18*   
 AutoAxes Configuration... #!EF dialog box appears, as illustrated in  #!Laxes160,dxall324 f Figure 60  #!EL  . 
-#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Raxes160 #!N Graphics omitted from Online Documentation. Please 
-see the manual. #!N #!N Figure 60. AutoAxes Configuration dialog box 
+#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Raxes160 #!N #!Gautoax.gif #!N #!N Figure 60. AutoAxes Configuration dialog box
 #!EF #!N #!EC #!N #!N The dialog box consists of eight 
 parts: #!N #!I0 #!N #!N #!I0 #!N  #!F-adobe-times-bold-r-normal--18*   Enabled #!EF #!I50 
 #!N The first "part" consists of a single toggle button--  #!F-adobe-times-bold-r-normal--18*   
@@ -67,8 +66,7 @@ appear the next time the visual program is executed.  #!F-adobe-times-bold-r-nor
 and  #!F-adobe-times-bold-r-normal--18*   Cancel #!EF both restore values that were present when 
 you opened the dialog box or last clicked on the  #!F-adobe-times-bold-r-normal--18*   
 Apply #!EF button.  #!F-adobe-times-bold-r-normal--18*   Cancel #!EF also closes the dialog box. 
-#!I0 #!N #!N #!N #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Raxes261 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+#!I0 #!N #!N #!N #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Raxes261 #!N #!Gautoexp.gif #!N #!N Figure
 61. Expanded AutoAxes Configuration Dialog Box. The box lists seven options 
 not visible in the default version (  #!Laxes160,dxall324 f Figure 60  #!EL  ). #!EF #!N 
 #!EC #!N #!N For more details on the AutoAxes configuration, see 
