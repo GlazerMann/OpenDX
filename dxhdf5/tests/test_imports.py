@@ -89,6 +89,12 @@ class ImportTests(unittest.TestCase):
             'f = ImportHDF5Field("grid.h5", "absent"); Echo("UNEXPECTED_SUCCESS", f);', allow_error=True)
         self.assertIn("cannot open dataset", output.lower())
 
+    def test_explicit_nested_dataset(self):
+        with h5py.File(self.work / "grid.h5", "w") as f:
+            f.create_group("nested").create_dataset("grid", data=np.array([[1., 2.], [3., 4.]]))
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5", "/nested/grid")'),
+                         [1, 2, 3, 4])
+
     def test_double_grid(self):
         self.field(np.array([[0.5, 1.25], [2.5, 4.75]], dtype=np.float64))
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")'),
