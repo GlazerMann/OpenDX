@@ -1,76 +1,106 @@
-/* This simple program will read the file specified on the command line, 
-   and output a dx format file.  The program assumes a simple file format 
-   for the specified file, such that the first three integers in the file 
-   represent the number of counts in x, y, and z, the next three floating 
-   point numbers represent the origin of the coordinate system, and the 
-   next three floating point numbers represent the deltas along x, y, and z. 
-   An example data file in this particular format can be found in 
-   external.data. A visual program which imports 
-   this file using the external command syntax may be found in 
-   ImportExternalFilter.net 
-*/ 
-
+/* Convert the sample regular scalar grid into OpenDX's text format.
+ * The input contains counts, origin, deltas, then scalar values.
+ * See external.data and programs/ImportExternalFilter.net.
+ */
+#include <errno.h>
+#include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-main(argc, argv)
-   char *argv[];
+static int read_count(FILE *in, int *count)
 {
-   FILE *in1;
-   char datafile[30];
-   int numx, numy, numz, i, j, k;
-   float originx, originy, originz;
-   float deltax, deltay, deltaz;
-   float datavalue;
-
-   if (argc < 2)  {
-        printf("Usage externalfilter <filename>\n");
+    char token[128], *end;
+    long value;
+    if (fscanf(in, "%127s", token) != 1)
         return 0;
-   }
-   strcpy(datafile,argv[1]);
-   in1=fopen(datafile,"r");
+    errno = 0;
+    value = strtol(token, &end, 10);
+    if (errno || *end || value < 2 || value > INT_MAX)
+        return 0;
+    *count = (int)value;
+    return 1;
+}
 
-   /* read the number of positions in x, y, and z */
-   fscanf(in1, "%d %d %d", &numx, &numy, &numz);
+static int read_value(FILE *in, double *value)
+{
+    char token[128], *end;
+    if (fscanf(in, "%127s", token) != 1)
+        return 0;
+    errno = 0;
+    *value = strtod(token, &end);
+    return !errno && !*end && isfinite(*value);
+}
 
-   /* read the origin */
-   fscanf(in1, "%f %f %f", &originx, &originy, &originz);
+static FILE *open_input(const char *name)
+{
+    FILE *in = fopen(name, "r");
+    const char *root;
+    char *path;
+    size_t size;
+    /* The bundled network uses a path relative to the OpenDX root. */
+    if (in || strcmp(name, "samples/data/external.data") != 0)
+        return in;
+    root = getenv("DXEXECROOT");
+    if (!root || !*root)
+        root = getenv("DXROOT");
+    if (!root || !*root)
+        return NULL;
+    size = strlen(root) + strlen(name) + 2;
+    path = malloc(size);
+    if (!path)
+        return NULL;
+    snprintf(path, size, "%s/%s", root, name);
+    in = fopen(path, "r");
+    free(path);
+    return in;
+}
 
-   /* read the deltas */
-   fscanf(in1, "%f %f %f", &deltax, &deltay, &deltaz);
+int main(int argc, char **argv)
+{
+    FILE *in;
+    int nx, ny, nz, i, items;
+    double x, y, z, dx, dy, dz, value;
+    int status = EXIT_FAILURE;
 
-   /* write the positions component object to standard output */
-   printf("Object 1 class gridpositions counts %d %d %d\n", numx,numy,numz);
-   printf("  origin %f %f %f\n", originx, originy, originz);
-   printf("  delta %f 0.0 0.0\n", deltax);
-   printf("  delta 0.0 %f 0.0\n", deltay);
-   printf("  delta 0.0 0.0 %f\n", deltaz);
-
-   /* write the connections component object to standard output */
-   printf("Object 2 class gridconnections counts %d %d %d\n", numx, numy, numz);
-   printf("   attribute \"ref\" string \"positions\" \n");
-   printf("   attribute \"element type\" string \"cubes\" \n");
-
-   /* write the data component object to standard output */
-   printf("Object 3 class array type float rank 0 items %d data follows \n",
-                   numx*numy*numz);
-   for (i=0; i<numx; i++) {
-     for (j=0; j<numy; j++) {
-       for (k=0; k<numz; k++) {
-         fscanf(in1, "%f", &datavalue);
-         printf("%f   ", datavalue);
-       }
-       printf("\n");
-     }
-   }
-   printf("\n");
-   printf("   attribute \"dep\" string \"positions\" \n");
-
-   /* write the description of the field to standard output */
-   printf("Object 4 class field\n");
-   printf("  component \"positions\" 1\n");     
-   printf("  component \"connections\" 2\n");     
-   printf("  component \"data\" 3\n");     
-   fclose(in1);
-}        
-
+    if (argc != 2) {
+        fprintf(stderr, "Usage: externalfilter <filename>\n");
+        return EXIT_FAILURE;
+    }
+    in = open_input(argv[1]);
+    if (!in) {
+        perror(argv[1]);
+        return EXIT_FAILURE;
+    }
+    if (!read_count(in, &nx) || !read_count(in, &ny) || !read_count(in, &nz) ||
+        nx > INT_MAX / ny || nx * ny > INT_MAX / nz ||
+        !read_value(in, &x) || !read_value(in, &y) || !read_value(in, &z) ||
+        !read_value(in, &dx) || !read_value(in, &dy) || !read_value(in, &dz)) {
+        fprintf(stderr, "Invalid grid header\n");
+        goto done;
+    }
+    items = nx * ny * nz;
+    printf("object 1 class gridpositions counts %d %d %d\n", nx, ny, nz);
+    printf("origin %.9g %.9g %.9g\n", x, y, z);
+    printf("delta %.9g 0 0\ndelta 0 %.9g 0\ndelta 0 0 %.9g\n", dx, dy, dz);
+    printf("object 2 class gridconnections counts %d %d %d\n", nx, ny, nz);
+    printf("attribute \"ref\" string \"positions\"\n");
+    printf("attribute \"element type\" string \"cubes\"\n");
+    printf("object 3 class array type float rank 0 items %d data follows\n", items);
+    for (i = 0; i < items; ++i) {
+        if (!read_value(in, &value)) {
+            fprintf(stderr, "Invalid or missing scalar value\n");
+            goto done;
+        }
+        printf("%.9g\n", value);
+    }
+    printf("attribute \"dep\" string \"positions\"\n");
+    printf("object 4 class field\n");
+    printf("component \"positions\" 1\ncomponent \"connections\" 2\ncomponent \"data\" 3\nend\n");
+    if (fflush(stdout) == 0 && !ferror(stdout))
+        status = EXIT_SUCCESS;
+done:
+    fclose(in);
+    return status;
+}
