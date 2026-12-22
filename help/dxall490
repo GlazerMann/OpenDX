@@ -19,8 +19,7 @@ to be executed. #!N #!I0 #!N  #!F-adobe-times-bold-r-normal--18*   Pushbuttons #
 names and closes the dialog box.  #!F-adobe-times-bold-r-normal--18*   Options... #!EF opens a 
 dialog box that allows you to specify startup options (e.g., memory 
 size, or the Data Explorer executive that will be started on 
-the host. #!I0 #!N #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rpg299 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+the host. #!I0 #!N #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rpg299 #!N #!Gxgrpasgn.gif #!N #!N Figure
 99. Execution Group Assignment Dialog Box #!EF #!N #!EC #!N #!N 
 To assign an execution group to a workstation: #!N #!I0 #!N 
  #!F-adobe-times-medium-r-normal--18*   #!N #!N #!I30 #!N 1. Open the  #!F-adobe-times-bold-r-normal--18*   Execution Group 

@@ -20,11 +20,15 @@
 #include <types.h>
 #endif
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <Xm/Xm.h>
 #include "../widgets/MultiText.h"
 #include "help.h"
+#include "help_gif.h"
+
+extern const char *GetHTMLDirectory(void);
 
 #define STRCMP(a,b)  ((a) ? ((b) ? strcmp(a,b) : strcmp(a,"")) : \
 			    ((b) ? strcmp("",b) : 0))
@@ -196,6 +200,34 @@ int SendWidgetText (Widget w, FILE *infile, Bool ManPage,char *ref)
 		  default:	userdata->linkType = NOOP;		break;
 		  }
                 break;
+              case 'G':                                 /* Installed GIF figure */
+                {
+                  unsigned int width, height;
+                  Pixmap image;
+                  const char *name = buffer + TAGLEN;
+                  indentnum = atoi(indent);
+                  image = LoadHelpGif(w, GetHTMLDirectory(), name, &width, &height);
+                  if (image != None &&
+                      XmMultiTextAppendImage(w, buffer + TAGLEN,
+                          Top(userdata->fontstack), Top(userdata->colorstack),
+                          indentnum, image, width, height, NULL))
+                  {
+                    /* MultiText owns the pixmap from this point onward. */
+                  }
+                  else
+                  {
+                    if (image != None)
+                      XFreePixmap(XtDisplay(w), image);
+                    XmMultiTextAppendWord(w, "Illustration unavailable (see HTML manual).",
+                        Top(userdata->fontstack), Top(userdata->colorstack),
+                        indentnum, NULL);
+                  }
+                  if (userdata->getposition == TRUE) {
+                    userdata->getposition = FALSE;
+                    userdata->spotlist->tail->offset = XmMultiTextGetPosition(w);
+                  }
+                  break;
+                }
                case 'P':
                 psfile[strlen(buffer) - TAGLEN] = '\0';
                 strncpy(psfile,buffer+TAGLEN,strlen(buffer) - TAGLEN);

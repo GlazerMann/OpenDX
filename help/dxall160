@@ -5,8 +5,7 @@
 #!N #!N  #!F-adobe-courier-bold-r-normal--18*   #!N dx -prompter #!EF #!N #!N #!EC or 
 choose  #!F-adobe-times-bold-r-normal--18*   Import Data #!EF from the Data Explorer Startup window. 
 The initial dialog box appears (see  #!Ldp115,dxall160 f Figure 15  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*   
- #!Rdp115 #!N #!N Graphics omitted from Online Documentation. Please see the 
-manual. #!N Figure 15. Initial Data Prompter window #!EF #!N #!EC 
+ #!Rdp115 #!N #!N #!Gdatapr1.gif #!N Figure 15. Initial Data Prompter window #!EF #!N #!EC
 #!N #!N At the top of the Data Prompter initial dialog 
 is a text field into which you can enter the data 
 file to be imported. If you press the  #!F-adobe-times-bold-r-normal--18*   ... #!EF 

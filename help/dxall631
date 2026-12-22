@@ -38,8 +38,7 @@ TAB 4.1 TAB 0.9 TAB 2.0 TAB 1.0 TAB -0.9 TAB
 2.0 #!EF #!N #!N #!EC #!CForestGreen #!N #!N  #!F-adobe-courier-bold-r-normal--18*   #!N object 
 "field" class field #!N TAB component "positions" 3 #!N TAB component 
 "connections" 4 #!N TAB component "data" 5 #!N #!N end #!EF 
-#!N #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rprodar109 #!N Graphics omitted from 
-Online Documentation. Please see the manual. #!N #!N Figure 109. Product 
+#!N #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rprodar109 #!N #!Gprodarxy.gif #!N #!N Figure 109. Product
 Array Example with Irregular Points in the XY Plane #!EF #!N 
 #!EC The next data file defines a regular grid that is 
 regular in the xy plane but has irregular positions in the 
@@ -68,7 +67,6 @@ TAB 1.0 TAB -0.9 TAB 2.0 #!EF #!N #!N #!EC #!CForestGreen
 #!N #!N  #!F-adobe-courier-bold-r-normal--18*   #!T,43 #!N object "field" class field #!N TAB 
 component "positions" 3 #!N TAB component "connections" 4 #!N TAB component 
 "data" 5 #!N #!N end #!EF #!N #!N #!EC #!Cbrown #!N 
- #!F-adobe-times-medium-r-normal--18*    #!Rprod110 #!N #!N Graphics omitted from Online Documentation. Please see 
-the manual. #!N Figure 110. Product Array Example with Irregular Points 
+ #!F-adobe-times-medium-r-normal--18*    #!Rprod110 #!N #!N #!Gprodarz.gif #!N Figure 110. Product Array Example with Irregular Points
 in the Z Direction #!EF #!N #!EC #!N #!N #!N  #!F-adobe-times-medium-i-normal--18*   
 Next Topic #!EF #!N #!N  #!Lall631,dxall632 h Example 7. Series  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 

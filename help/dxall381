@@ -2,8 +2,7 @@
 #!N 
 #!CSeaGreen #!N  #!Rcpi Building Control Panels #!N #!EC 
 #!N #!N  #!Lusea79,dxall381 f Figure 79  #!EL  illustrates the organization of a Control Panel. #!Cbrown 
-#!N  #!F-adobe-times-medium-r-normal--18*    #!Rusea79 #!N Graphics omitted from Online Documentation. Please see 
-the manual. #!N #!N Figure 79. Control Panel Window #!EF #!N 
+#!N  #!F-adobe-times-medium-r-normal--18*    #!Rusea79 #!N #!Gctrlpan.gif #!N #!N Figure 79. Control Panel Window #!EF #!N
 #!EC The menu bar, discussed in  #!Lcpmenu,dxall450 h Control Panel Menu Bar  #!EL  , contains categories of 
 available menu options. The open area is called the  #!F-adobe-times-medium-i-normal--18*   layout 
 area #!EF . #!N #!N You can create any number of 

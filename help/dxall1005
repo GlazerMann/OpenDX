@@ -8,8 +8,7 @@ major sections: #!N #!I0 #!N  #!F-adobe-times-medium-r-normal--18*   #!N #!N #!I
 A  #!F-adobe-times-bold-r-normal--18*   Overall Module Description #!EF section for defining the module, 
 and #!N #!I30 #!N o An  #!F-adobe-times-bold-r-normal--18*   Individual Parameter #!EF section 
 for defining the individual input and output parameters. #!N #!I0 #!N 
-#!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!R1a121 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 121. Module Builder 
+#!EF #!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!R1a121 #!N #!Gmodbuild.gif #!N #!N Figure 121. Module Builder
 Dialog Box. In the  #!F-adobe-times-bold-r-normal--18*   Individual Parameter Information #!EF section, the 
  #!F-adobe-times-bold-r-normal--18*   Input or Output? #!EF button specifies the kind of parameter 
 being defined, and the associated  #!F-adobe-times-bold-r-normal--18*   Number #!EF setting specifies its 

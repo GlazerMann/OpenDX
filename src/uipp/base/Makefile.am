@@ -186,6 +186,7 @@ HDRS2 = \
 	XmUtility.h \
 	defines.h \
 	help.h \
+	help_gif.h \
 	helplist.h \
 	helpstack.h \
 	history.h \

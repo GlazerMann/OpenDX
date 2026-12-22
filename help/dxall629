@@ -6,7 +6,7 @@ example file (in  #!F-adobe-times-bold-r-normal--18*   /usr/lpp/dx/samples/data/
 and shows how to imbed data as text in a header 
 section. The values of the "positions" and "connections" components are irregular 
 and must be enumerated. See  #!Lirreg108,dxall629 f Figure 108  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rirreg108 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Girggrid.gif #!N
 #!N Figure 108. Irregular Grid Example #!EF #!N #!EC #!CForestGreen #!N 
 #!N  #!F-adobe-courier-bold-r-normal--18*   #!N # The irregular positions, which are 24 3-dimensional 
 points. #!N object 1 class array type float rank 1 shape 

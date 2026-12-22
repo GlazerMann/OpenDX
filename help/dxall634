@@ -87,7 +87,6 @@ rank 0 items 5 data follows #!T,16,51,86,121,156 #!N TAB 0 TAB
 TAB component "edges" TAB "edge list" #!N TAB component "loops" TAB 
 "loop list" #!N TAB component "faces" TAB "face list" #!N TAB 
 component "data" TAB "data" #!N #!N end #!EF #!N #!N #!EC 
-#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfled111 #!N Graphics omitted from Online Documentation. Please 
-see the manual. #!N #!N Figure 111. Example of Faces, Loops, 
+#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfled111 #!N #!Gflexmp.gif #!N #!N Figure 111. Example of Faces, Loops,
 and Edges #!EF #!N #!EC #!N #!N #!N  #!F-adobe-times-medium-i-normal--18*   Next Topic 
 #!EF #!N #!N  #!Lall634,dxall635 h Example 10. Faces, Loops, and Edges with a Hole  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 

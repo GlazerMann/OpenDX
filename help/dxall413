@@ -13,8 +13,7 @@ change is positive or negative. The shading is light if you
 move in a clockwise direction (positive); it is dark (negative) if 
 the movement is counterclockwise. If you click the pointer within the 
 shaded area, the dial indicator jumps to the mouse pointer location, 
-and the value changes accordingly. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rdialint86 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+and the value changes accordingly. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rdialint86 #!N #!Gdialint.gif #!N #!N Figure
 86. Dial Style #!EF #!N #!EC #!N #!N The dial indicator 
 can move clockwise or counterclockwise as many times as determined by 
 the increment values and minimum and maximum that are set. These 

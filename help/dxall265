@@ -44,8 +44,7 @@ file on disk. You may also set Import to cache  #!F-adobe-times-medium-i-normal-
 no results #!EF by using the Cache option of Import's Configuration 
 dialog box; note, however, that this will not necessarily cause Import 
 to run every time unless modules downstream from Import are also 
-set to cache no results. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx238 #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!N Figure 
+set to cache no results. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx238 #!N #!Gxmodf2.gif #!N #!N Figure
 38. Example 2 #!EF #!N #!EC Note: An asynchronous module could 
 be used to monitor a file's status and generate new outputs 
 when the file changes. #!N #!N #!N  #!F-adobe-times-medium-i-normal--18*   Next Topic #!EF 

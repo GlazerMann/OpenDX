@@ -35,8 +35,7 @@ associating each data value with a latitude-longitude position, we produce  #!F-
 position-dependent data #!EF . #!N #!N This implies that data values 
 should be interpolated between positions, using the connections (grid) if one 
 is present. Data Explorer works equally well with position-dependent and connection-dependent 
-data (see  #!Lcpdpnd20,dxall191 f Figure 20  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcpdpnd20 #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N #!N Figure 20. 
+data (see  #!Lcpdpnd20,dxall191 f Figure 20  #!EL  ). #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rcpdpnd20 #!N #!Gdatdpnd.gif #!N #!N Figure 20.
 Examples of Data Dependency #!EF #!N #!EC Generally, the decision about 
 which dependency the data has is made by you at the 
 time of data collection or simulation. (There is a simple way 

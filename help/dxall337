@@ -5,7 +5,7 @@
 Program Editor (VPE) window, in which you place and connect tools 
 and specify values for those tools.  #!Luse366,dxall337 f Figure 66  #!EL  illustrates the VPE window 
 and a sample visual program. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Ruse366 #!N #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N Figure 
+#!Gexample1.gif #!N Figure
 66. VPE Window #!EF #!N #!EC #!N #!N The title bar 
 of the VPE displays the name of the current visual program 
 file. On the left side of the window are two palettes. 
@@ -27,8 +27,7 @@ the tool palettes, if the list of categories or tools are
 too long to fit. #!N #!N When you place a tool 
 onto the canvas, it is represented by an icon.  #!Ltooli67,dxall337 f Figure 67  #!EL  illustrates 
 an example of a  #!F-adobe-times-medium-i-normal--18*   tool icon #!EF . #!Cbrown #!N 
- #!F-adobe-times-medium-r-normal--18*    #!Rtooli67 #!N Graphics omitted from Online Documentation. Please see the 
-manual. #!N #!N Figure 67. Example of a Tool Icon #!EF 
+ #!F-adobe-times-medium-r-normal--18*    #!Rtooli67 #!N #!Gexticon.gif #!N #!N Figure 67. Example of a Tool Icon #!EF
 #!N #!EC #!N #!N The tool icon, which has a highlighted 
 border when selected, consists of a rectangle displaying the name of 
 the tool, plus one or more tabs on the top, the 

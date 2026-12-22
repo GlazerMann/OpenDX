@@ -8,14 +8,12 @@ X Window system is running with Motif or the appropriate window
 manager. #!N #!I30 #!N 3. Enter on the command line: #!CForestGreen 
 #!N #!N  #!F-adobe-courier-bold-r-normal--18*   #!N dx #!EF #!N #!N #!EC The Startup 
 Data Explorer window will appear, as shown in  #!Lstartup2,dxall4 f Figure 2  #!EL  . #!Cbrown 
-#!N  #!F-adobe-times-medium-r-normal--18*    #!Rstartup2 #!N #!N Graphics omitted from Online Documentation. Please 
-see the manual. #!N Figure 2. Startup Data Explorer Window #!EF 
+#!N  #!F-adobe-times-medium-r-normal--18*    #!Rstartup2 #!N #!N #!Gstartup.gif #!N Figure 2. Startup Data Explorer Window #!EF
 #!N #!EC #!N #!N From the Startup window you can choose 
 to import data, run previously written visual programs, create or edit 
 visual programs, run the Data Explorer tutorial, or run one of 
 a set of sample programs. #!N #!I0 #!N #!EF #!N #!N 
-#!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfilesel3 #!N #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N Figure 3. File selection dialog 
+#!N #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfilesel3 #!N #!N #!Gfilesel.gif #!N Figure 3. File selection dialog
 box #!EF #!N #!EC #!CIndianRed #!N #!N #!N  #!F-adobe-times-bold-r-normal--18*   For Future 
 Reference: Context-Sensitive Help #!N #!N Context-Sensitive Help is available in the 
  #!F-adobe-times-bold-r-normal--18*   Help #!EF pull-down menu of the VPE window. Selecting this 

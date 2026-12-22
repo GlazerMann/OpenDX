@@ -34,7 +34,7 @@ For example, the "positions" component is an Array specifying the set
 of sample points; the "connections" component is an Array specifying a 
 means to interpolate between the positions; and the "data" component is 
 an Array specifying the data values. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfobj21 #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N #!N 
+#!Gfldobj.gif #!N #!N
 Figure 21. Example of a Field Object #!EF #!N #!EC #!N 
 #!N  #!Lfobj21,dxall200 f Figure 21  #!EL  shows an example of a Field Object with four 
 components. The "data" component specifies the user's data as an Array 
@@ -65,8 +65,7 @@ and so on.  #!Lfshare22,dxall200 f Figure 22  #!EL  illustrates two such Fields 
 positions and tetrahedral connections, but each of which has separate (but 
 still both position-dependent) data. The sharing is possible because the Arrays 
 are Objects with a reference count stored in the Array header. 
-#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfshare22 #!N Graphics omitted from Online Documentation. Please 
-see the manual. #!N #!N Figure 22. Shared Components among Different 
+#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rfshare22 #!N #!Gshcomps.gif #!N #!N Figure 22. Shared Components among Different
 Fields #!EF #!N #!EC #!N #!N For example, this sharing allows 
 members of a time series, defined on a fixed grid and 
 represented by two Fields, to share positions and connections while each 

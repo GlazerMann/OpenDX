@@ -20,13 +20,11 @@ of the data section) in the file. #!N #!N  #!Ldefex3104,dxall624 f Figure 104  #
 a header section and data section in the same file. The 
 header refers to the data section using a byte offset, relative 
 to the start of the data section. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rdefex1102 
-#!N Graphics omitted from Online Documentation. Please see the manual. #!N 
+#!N #!Gdinhd.gif #!N
 #!N Figure 102. Data Imbedded in a Header Section #!EF #!N 
-#!EC #!N #!N #!Cbrown  #!F-adobe-times-medium-r-normal--18*    #!Rdefex2103 #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!N Figure 103. Header Referring 
+#!EC #!N #!N #!Cbrown  #!F-adobe-times-medium-r-normal--18*    #!Rdefex2103 #!N #!Ghdrdat.gif #!N #!N Figure 103. Header Referring
 to Data in Another File #!EF #!N #!EC #!N #!N #!Cbrown 
- #!F-adobe-times-medium-r-normal--18*    #!Rdefex3104 #!N Graphics omitted from Online Documentation. Please see the 
-manual. #!N #!N Figure 104. Header and Data in the Same 
+ #!F-adobe-times-medium-r-normal--18*    #!Rdefex3104 #!N #!Ghand.gif #!N #!N Figure 104. Header and Data in the Same
 File #!EF #!N #!EC #!N #!N These configurations can be used 
 in conjunction with each other. For example, a file can contain 
 both a header and data and can refer to data both 

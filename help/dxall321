@@ -2,7 +2,7 @@
 #!N 
 #!CDarkGreen 
 #!N  #!Rprobes Using Probes (Cursors) #!N #!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rtdcurs59 
-#!N #!N Graphics omitted from Online Documentation. Please see the manual. 
+#!N #!N #!G3dcurs.gif
 #!N Figure 59. 3-D Cursor with a Selected Point #!EF #!N 
 #!EC #!N #!N A probe is a list of one or 
 more vectors that represent points in the image. You can use 

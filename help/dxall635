@@ -2,8 +2,7 @@
 #!N 
 #!CDarkGreen #!N  #!Rall634 Example 
 10. Faces, Loops, and Edges with a Hole #!N #!EC #!Cbrown 
-#!N  #!F-adobe-times-medium-r-normal--18*    #!Rfledge112 #!N Graphics omitted from Online Documentation. Please see 
-the manual. #!N #!N Figure 112. Example of Faces, Loops, and 
+#!N  #!F-adobe-times-medium-r-normal--18*    #!Rfledge112 #!N #!Gflehole.gif #!N #!N Figure 112. Example of Faces, Loops, and
 Edges with a Hole #!EF #!N #!EC #!N #!N The following 
 data file is identical to the previous data file except that 
 the third polygon has a square hole in it. The resulting 

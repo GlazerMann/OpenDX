@@ -29,8 +29,7 @@ selected area, the dialog will display steppers for "Data value" and
 "Saturation value." The value for Hue, Saturation, Value, or Opacity can 
 be a value between 0 and 1. Use the  #!F-adobe-times-bold-r-normal--18*   Add 
 #!EF button to add the control points to the selected area 
-in the Colormap Editor. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Radctpts77 #!N Graphics omitted 
-from Online Documentation. Please see the manual. #!N #!N Figure 77. 
+in the Colormap Editor. #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Radctpts77 #!N #!Gadctlpt.gif #!N #!N Figure 77.
 Colormap's Add Control Points Dialog Box #!EF #!N #!EC #!N #!N 
 #!N  #!F-adobe-times-medium-i-normal--18*   Next Topic #!EF #!N #!N  #!Lselconp,dxall368 h Selecting Control Points  #!EL  #!N  #!F-adobe-times-medium-i-normal--18*   #!N 
 

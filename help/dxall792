@@ -80,8 +80,7 @@ for the value 4 (the RGB value [0 0 0], or
 black). Data Explorer interpolates between these two colors to derive the 
 color [0 .5 .5], or dark cyan, which is then placed 
 in the "colors" component of the data field as the color 
-corresponding to the data value 3.5. #!N Graphics omitted from Online 
-Documentation. Please see the manual. #!N #!EF #!N #!EC If the 
+corresponding to the data value 3.5. #!N #!Gcolormap.gif #!N #!EF #!N #!EC If the
 colormap has connection-dependent data, then the color for any data value 
 in the data field between two values in the "positions" component 
 of the map will be constant (see  #!Lcolmap1115,dxall792 f Figure 115  #!EL  ). #!Cbrown #!N 
@@ -100,8 +99,7 @@ and for the range 3 to 4 (the RGB value [0
 0 1], or blue). Since 3.5 lies in the range 3 
 to 4, Data Explorer looks up the color [0 0 1] 
 and places it in the "colors" component of the data field 
-as the color corresponding to the data value 3.5. #!N Graphics 
-omitted from Online Documentation. Please see the manual. #!N #!EF #!N 
+as the color corresponding to the data value 3.5. #!N #!Gcolomap1.gif #!N #!EF #!N
 #!EC In either case, the "connections" component of the map should 
 be a set of lines connecting the positions. #!N #!N The 
 Colormap Editor puts out a well-formed colormap. The Construct module can 

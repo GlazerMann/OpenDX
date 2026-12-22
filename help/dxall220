@@ -23,7 +23,7 @@ of an edge is the next entry in the "edges" Array,
 except that the last edge in a loop that connects the 
 last point to the first point is not listed explicitly. This 
 is illustrated in  #!Ledarray26,dxall220 f Figure 26  #!EL  . #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Redarray26 #!N #!N 
-Graphics omitted from Online Documentation. Please see the manual. #!N Figure 
+#!Gusefle.gif #!N Figure
 26. Use of Faces, Loops, and Edge Components #!EF #!N #!EC 
 #!N #!N It is assumed that the first loop for each 
 face is the enclosing loop, and that subsequent loops, if any, 

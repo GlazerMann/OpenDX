@@ -4,8 +4,7 @@
 #!N The second example which we will discuss is maptoplane.c. This 
 sample program starts the Data Explorer user interface in  #!F-adobe-times-bold-r-normal--18*   -edit 
 #!EF mode, and then loads a visual program (see  #!Lmap2pla130,dxall1144 f Figure 130  #!EL  ). 
-#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rmap2pla130 #!N #!N Graphics omitted from Online Documentation. 
-Please see the manual. #!N Figure 130. maptoplane.net #!EF #!N #!EC 
+#!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rmap2pla130 #!N #!N #!Gmap2plan.gif #!N Figure 130. maptoplane.net #!EF #!N #!EC
 The visual program contains two DXLInput tool which can receive values 
 from the DXLink program. One is named  #!F-adobe-times-bold-r-normal--18*   file_to_import #!EF , 
 and the other is named  #!F-adobe-times-bold-r-normal--18*   maptoplane_point #!EF . The DXLink 

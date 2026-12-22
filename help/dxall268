@@ -16,8 +16,7 @@ Echo's them (the  #!F-adobe-times-bold-r-normal--18*   start #!EF and  #!F-adobe
 to ForEachN have been set to 0 and 10 respectively). This 
 is roughly equivalent to the C-language statements #!CForestGreen #!N #!N  #!F-adobe-courier-bold-r-normal--18*   
 #!N for (i=0; i<=10; i++) #!N printf("%d", i); #!EF #!N #!N 
-#!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx440 #!N Graphics omitted from Online Documentation. 
-Please see the manual. #!N #!N Figure 40. Example 4 #!EF 
+#!EC #!Cbrown #!N  #!F-adobe-times-medium-r-normal--18*    #!Rxmodx440 #!N #!Gxmodf4.gif #!N #!N Figure 40. Example 4 #!EF
 #!N #!EC #!N #!N Data Explorer provides you with two other 
 tools for control looping, Done and First. Done enables you to 
 exit a loop. Examples of its use can be found in 
