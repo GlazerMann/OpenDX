@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Exercise the installed dxhdf5 modules through the OpenDX executive."""
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import h5py
+import numpy as np
+
+PREFIX = Path(sys.argv.pop(1)).resolve()
+ARCH = subprocess.check_output([str(PREFIX / "bin/dx"), "-whicharch"], text=True).strip()
+ROOT = PREFIX / "dx"
+EXEC = ROOT / ("bin_" + ARCH) / "dxexec"
+MDF = PREFIX / ("modules_" + ARCH) / "dxhdf5.mdf"
+NUMBER = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
+
+
+class ImportTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name)
+
+    def field(self, values, name="grid.h5", dataset="grid", **attrs):
+        with h5py.File(self.work / name, "w") as f:
+            d = f.create_dataset(dataset, data=values)
+            for k, v in attrs.items():
+                d.attrs[k] = v
+
+    def species(self, values, **attrs):
+        self.field(values, "species.h5", "particles", **attrs)
+
+    def execute(self, script, *, dxdata="."):
+        env = os.environ.copy()
+        env.update(DXROOT=str(ROOT), DXEXECROOT=str(ROOT))
+        if dxdata is None:
+            env.pop("DXDATA", None)
+        else:
+            env["DXDATA"] = dxdata
+        result = subprocess.run(
+            [str(EXEC), "-p", "1", "-M", "128", "-F", str(MDF)],
+            cwd=self.work, env=env, input=script + "\n",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            timeout=90, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout)
+        return result.stdout
+
+    def values(self, invocation, component="data", **kwargs):
+        script = (
+            f'f = {invocation};\n'
+            f'a = Extract(f, "{component}");\n'
+            'Echo("HDF5_CI_VALUES", a);'
+        )
+        output = self.execute(script, **kwargs)
+        lines = [line.split("HDF5_CI_VALUES", 1)[1]
+                 for line in output.splitlines() if "HDF5_CI_VALUES" in line]
+        self.assertEqual(len(lines), 1, output)
+        self.assertNotIn("NULL", lines[0], output)
+        return [float(x) for x in NUMBER.findall(lines[0])]
+
+    def test_float_grid(self):
+        self.field(np.array([[1, 2], [3, 4]], dtype=np.float32))
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5", "grid")'),
+                         [1, 2, 3, 4])
+
+    def test_double_grid(self):
+        self.field(np.array([[0.5, 1.25], [2.5, 4.75]], dtype=np.float64))
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5")'),
+                         [0.5, 1.25, 2.5, 4.75])
+
+    def test_particles(self):
+        self.species(np.array([[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]],
+                              dtype=np.float32), numSpatialDims=3)
+        self.assertEqual(self.values('ImportHDF5Species("species.h5")', "positions"),
+                         [0, 1, 2, 6, 7, 8])
+        self.assertEqual(self.values('ImportHDF5Species("species.h5")'),
+                         [3, 4, 5, 9, 10, 11])
+
+
+if __name__ == "__main__":
+    unittest.main()

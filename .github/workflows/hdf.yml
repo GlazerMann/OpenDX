@@ -8,6 +8,11 @@ on:
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
       - 'dxhdf5/**'
+      - 'configure.ac'
+      - 'Makefile.am'
+      - 'include/**'
+      - 'src/exec/**'
+      - 'bin/**'
   schedule:
     - cron: "23 11 * * *"
 permissions:
@@ -28,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/ci-linux.sh
-          sudo apt-get install -y libhdf5-dev hdf5-tools
+          sudo apt-get install -y libhdf5-dev hdf5-tools python3-h5py
           prefix="$RUNNER_TEMP/odx"
           cd dxhdf5
           autoreconf -fi
@@ -39,3 +44,4 @@ jobs:
           grep ImportHDF5Field "$prefix/modules_$("$prefix/bin/dx" -whicharch)/dxhdf5.mdf"
           h5dump -H "$prefix/samples/moduleTryOut/ImportHDF5FieldUsage.h5" > /tmp/header
           grep DATASET /tmp/header
+          /usr/bin/python3 tests/test_imports.py "$prefix" -v
