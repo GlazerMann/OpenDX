@@ -1,4 +1,4 @@
-javaclassdir = $(DXINST)/java/htmlpages
+javaclassdir = $(prefix)/dx/java/htmlpages
 javaclass_DATA = samples.jar
 EXTRA_DIST = $(JAVA_FILES) $(WRL_USERS)
 
