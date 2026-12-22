@@ -1,8 +1,3 @@
 #!/bin/sh
-#
-# Runs OpenDX with the dxhdf5 modules.
-#
-
-dxargs="$@"
-
-@DXEXEC@ -mdf @prefix@/modules_@DXARCH@/dxhdf5.mdf $dxargs
+# Run OpenDX with the dxhdf5 modules loaded.
+exec "@DXEXEC@" -mdf "@prefix@/modules_@DXARCH@/dxhdf5.mdf" "$@"
