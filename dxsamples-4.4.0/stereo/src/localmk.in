@@ -11,5 +11,5 @@ mymodes: mymodes.c
 
 mycams:	mycams.c
 		$(DXCC) $(INCLUDES) $(DXCFLAGS) @C_LDARGS@ -c mycams.c
-		$(DXCC) $(INCLUDES) mycams.o -o mymodes @DXEXEC_IMP@ @RTL_LIBS@
+		$(DXCC) $(INCLUDES) mycams.o -o mycams @DXEXEC_IMP@ @RTL_LIBS@
 
