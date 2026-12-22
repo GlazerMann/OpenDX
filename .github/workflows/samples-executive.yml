@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+name: Run headless sample scripts
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/samples-executive.yml'
+      - 'dxsamples-4.4.0/scripts/**'
+      - 'dxsamples-4.4.0/data/**'
+      - 'scripts/ci-samples-executive.sh'
+      - 'scripts/ci-linux.sh'
+      - 'src/exec/**'
+permissions:
+  contents: read
+concurrency:
+  group: samples-executive-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run headless sample scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          export PATH="$RUNNER_TEMP/odx/bin:$PATH"
+          (cd dxsamples-4.4.0 && autoreconf -fi && ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx && make -j2 && make install)
+          bash scripts/ci-samples-executive.sh "$RUNNER_TEMP/odx/dx"
