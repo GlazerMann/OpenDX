@@ -233,7 +233,7 @@ std::vector< hsize_t > DhH5FieldFile::getDims() const {
 
 
 H5::DataType DhH5FieldFile::getDataType() const {
-  return dataset.getFloatType();
+  return dataset.getDataType();
 }
 
 
