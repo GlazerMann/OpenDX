@@ -149,7 +149,6 @@
 
 
 /* Copy the first part of user declarations.  */
-#line 10 "./_compparse.y"
 
 #include <math.h>
 #include <string.h>
@@ -179,7 +178,6 @@ PTreeNode * _dxfMakeFunCall(char *func, PTreeNode *args);
 #endif
 
 #if ! defined (YYSTYPE) && ! defined (YYSTYPE_IS_DECLARED)
-#line 27 "./_compparse.y"
 typedef union YYSTYPE {
 #define MAX_PARSE_STRING_SIZE 512
     char s[MAX_PARSE_STRING_SIZE];
@@ -189,7 +187,6 @@ typedef union YYSTYPE {
     PTreeNode *a;
 } YYSTYPE;
 /* Line 191 of yacc.c.  */
-#line 192 "y.tab.c"
 # define yystype YYSTYPE /* obsolescent; will be withdrawn */
 # define YYSTYPE_IS_DECLARED 1
 # define YYSTYPE_IS_TRIVIAL 1
@@ -204,7 +201,6 @@ typedef union YYSTYPE {
 
 
 /* Line 214 of yacc.c.  */
-#line 204 "y.tab.c"
 
 #if ! defined (yyoverflow) || YYERROR_VERBOSE
 
@@ -1190,12 +1186,10 @@ yyreduce:
   switch (yyn)
     {
         case 2:
-#line 118 "./_compparse.y"
     { _dxdparseError = 0; }
     break;
 
   case 3:
-#line 120 "./_compparse.y"
     {
 	    if (_dxdparseError)
 	    {
@@ -1212,21 +1206,18 @@ yyreduce:
     break;
 
   case 4:
-#line 137 "./_compparse.y"
     {
 	    yyval.a->next = NULL;
 	}
     break;
 
   case 5:
-#line 141 "./_compparse.y"
     {
 	    yyval.a = yyvsp[0].a;
 	}
     break;
 
   case 6:
-#line 145 "./_compparse.y"
     {
 	    PTreeNode *t = yyvsp[-2].a;
 	    while (t->next != NULL)
@@ -1237,7 +1228,6 @@ yyreduce:
     break;
 
   case 7:
-#line 153 "./_compparse.y"
     {
 	    PTreeNode *t = yyvsp[-1].a;
 	    while (t->next != NULL)
@@ -1248,21 +1238,18 @@ yyreduce:
     break;
 
   case 8:
-#line 164 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeInput(yyvsp[0].i);
 	}
     break;
 
   case 9:
-#line 168 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_PERIOD, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 10:
-#line 172 "./_compparse.y"
     {
 	    PTreeNode *pt;
 	    pt = _dxfMakeArg(NT_CONSTANT);
@@ -1289,21 +1276,18 @@ yyreduce:
     break;
 
   case 12:
-#line 197 "./_compparse.y"
     {
 	    yyval.a = yyvsp[-1].a;
 	}
     break;
 
   case 13:
-#line 201 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeList (NT_CONSTRUCT, yyvsp[-1].a);
 	}
     break;
 
   case 14:
-#line 206 "./_compparse.y"
     {
 	    /* It must be a function id */
 	    if (_dxfComputeLookupFunction (yyvsp[-3].s) == NT_ERROR) {
@@ -1323,7 +1307,6 @@ yyreduce:
     break;
 
   case 15:
-#line 224 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeFunCall("mod", yyvsp[-1].a);
 	    if (yyval.a == NULL) {
@@ -1334,7 +1317,6 @@ yyreduce:
     break;
 
   case 16:
-#line 233 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeFunCall("dot", yyvsp[-1].a);
 	    if (yyval.a == NULL) {
@@ -1345,7 +1327,6 @@ yyreduce:
     break;
 
   case 17:
-#line 242 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeFunCall("cross", yyvsp[-1].a);
 	    if (yyval.a == NULL) {
@@ -1356,175 +1337,150 @@ yyreduce:
     break;
 
   case 18:
-#line 250 "./_compparse.y"
     {
             yyval.a = _dxfMakeConditional(yyvsp[-4].a, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 19:
-#line 254 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_AND, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 20:
-#line 258 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_OR, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 21:
-#line 262 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_GT, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 22:
-#line 266 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_GE, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 23:
-#line 270 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_LT, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 24:
-#line 274 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_LE, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 25:
-#line 278 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_EQ, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 26:
-#line 282 "./_compparse.y"
     {
             yyval.a = _dxfMakeBinOp(OPER_NE, yyvsp[-2].a, yyvsp[0].a);
         }
     break;
 
   case 27:
-#line 286 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_PLUS, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 28:
-#line 290 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_MINUS, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 29:
-#line 294 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_MUL, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 30:
-#line 298 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_DIV, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 31:
-#line 302 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_MOD, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 32:
-#line 306 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_DOT, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 33:
-#line 310 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_CROSS, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 34:
-#line 314 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeBinOp(OPER_EXP, yyvsp[-2].a, yyvsp[0].a);
 	}
     break;
 
   case 35:
-#line 318 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeUnOp(OPER_MINUS, yyvsp[0].a);
 	}
     break;
 
   case 36:
-#line 322 "./_compparse.y"
     {
 	    yyval.a = yyvsp[0].a;
 	}
     break;
 
   case 37:
-#line 326 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeUnOp (OPER_NOT, yyvsp[0].a);
 	}
     break;
 
   case 38:
-#line 330 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeAssignment (yyvsp[-2].s, yyvsp[0].a);
 	}
     break;
 
   case 39:
-#line 334 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeVariable (yyvsp[0].s);
 	}
     break;
 
   case 40:
-#line 341 "./_compparse.y"
     {
 	    yyval.a = NULL;
 	}
     break;
 
   case 42:
-#line 349 "./_compparse.y"
     {
 	    yyval.a->next = NULL;
 	}
     break;
 
   case 43:
-#line 353 "./_compparse.y"
     {
 	    PTreeNode *t = yyvsp[-2].a;
 	    while (t->next != NULL)
@@ -1535,14 +1491,12 @@ yyreduce:
     break;
 
   case 44:
-#line 365 "./_compparse.y"
     { 
 	    yyval.a->next = NULL;
 	}
     break;
 
   case 45:
-#line 369 "./_compparse.y"
     {
 	    PTreeNode *t = yyvsp[-2].a;
 	    while (t->next != NULL)
@@ -1553,7 +1507,6 @@ yyreduce:
     break;
 
   case 47:
-#line 392 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeArg(NT_CONSTANT);
 	    yyval.a->metaType.items = 1;
@@ -1564,7 +1517,6 @@ yyreduce:
     break;
 
   case 48:
-#line 400 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeArg(NT_CONSTANT);
 	    yyval.a->metaType.items = 1;
@@ -1575,7 +1527,6 @@ yyreduce:
     break;
 
   case 49:
-#line 408 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeArg(NT_CONSTANT);
 	    yyval.a->metaType.items = 1;
@@ -1586,7 +1537,6 @@ yyreduce:
     break;
 
   case 50:
-#line 416 "./_compparse.y"
     {
 	    yyval.a = _dxfMakeArg(NT_CONSTANT);
 	    yyval.a->metaType.items = 1;
@@ -1602,7 +1552,6 @@ yyreduce:
     }
 
 /* Line 991 of yacc.c.  */
-#line 1602 "y.tab.c"
 
   yyvsp -= yylen;
   yyssp -= yylen;
@@ -1811,7 +1760,6 @@ yyreturn:
 }
 
 
-#line 427 "./_compparse.y"
 
 
 int yyerror(char *s)
