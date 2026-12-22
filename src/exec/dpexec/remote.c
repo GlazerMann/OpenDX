@@ -102,17 +102,20 @@ extern int _dxfHostIsLocal(char *host); /* from libdx/ */
 
 Error ExHostToFQDN( const char host[], char fqdn[MAXHOSTNAMELEN] )
 {
-    long addr;
+    struct in_addr addr;
     struct hostent *hp, *hp2;
 
     hp = gethostbyname(host);
-    if ( hp == NULL || hp->h_addr_list[0] == NULL ) {
+    if ( hp == NULL || hp->h_addrtype != AF_INET ||
+         hp->h_length != (int)sizeof(addr) || hp->h_addr_list == NULL ||
+         hp->h_addr_list[0] == NULL ) {
        DXUIMessage("WARNING", "gethostbyname returned error");
        DXUIMessage("WARNING", "it appears %s doesn't have a host entry?", host);
        DXUIMessage("WARNING", "trying localhost.");
-       addr = 0x7f000001; /* 127.0.0.1 */
-    } else 
-    	addr = *(long *)hp->h_addr_list[0];
+       addr.s_addr = htonl(INADDR_LOOPBACK);
+    } else {
+        memcpy(&addr, hp->h_addr_list[0], sizeof(addr));
+    }
 
     hp2 = gethostbyaddr((const char *)&addr, sizeof(struct in_addr),
                         AF_INET );
