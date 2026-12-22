@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 10
     env:
       CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cc == 'clang' && 'clang++' || 'g++' }}
       CFLAGS: -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
       UBSAN_OPTIONS: halt_on_error=1
       ASAN_OPTIONS: halt_on_error=1
@@ -42,3 +43,11 @@ jobs:
             timeout -k 10s 120s python3 "$test"
             echo "::endgroup::"
           done
+      - name: Verify regenerated compiler compatibility probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config
+          autoreconf -fi
+          timeout -k 10s 120s python3 tests/audit/test_35.py
