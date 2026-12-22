@@ -23,7 +23,8 @@ netlex.c: ${srcdir}/net.lex
 	$(LEX) ${srcdir}/net.lex
 	sed "/#line/d" lex.yy.c > netlex.c
 
+# Do not emit line directives referring to the temporary y.tab.c.
 netyacc.c: ${srcdir}/net.y netlex.c ${srcdir}/netyacc.awk
-	$(YACC) ${srcdir}/net.y
+	$(YACC) -l ${srcdir}/net.y
 	awk -f ${srcdir}/netyacc.awk y.tab.c > netyacc.c
 	rm -f y.tab.c

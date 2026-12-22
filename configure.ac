@@ -1324,6 +1324,22 @@ else
     AC_DEFINE(ENABLE_SMP_LINUX, 0)
 fi
 
+dnl Enable instrumentation only after all compiler and linker probes.
+dnl In particular, DX_EXEEXT must not mistake a GCC .gcno file for an
+dnl executable suffix. Keep the configured flags for the actual build.
+AC_ARG_ENABLE([coverage],
+    [AS_HELP_STRING([--enable-coverage],
+        [build with GCC-compatible coverage instrumentation])],
+    [], [enable_coverage=no])
+AS_CASE([$enable_coverage],
+    [yes], [
+        CFLAGS="$CFLAGS --coverage"
+        CXXFLAGS="$CXXFLAGS --coverage"
+        LDFLAGS="$LDFLAGS --coverage"
+    ],
+    [no], [],
+    [AC_MSG_ERROR([--enable-coverage accepts only yes or no])])
+
 AC_CONFIG_FILES([ Makefile \
 	bin/Makefile \
 	bin/dx
