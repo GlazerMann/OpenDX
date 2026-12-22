@@ -30,6 +30,7 @@ AC_ARG_WITH(javadx,
               [with_javadx=$withval],
               [with_javadx='yes'])
 
+AC_PROG_CC
 AC_PROG_INSTALL
 if test -z "$LN_S" ; then
     AC_PROG_LN_S
