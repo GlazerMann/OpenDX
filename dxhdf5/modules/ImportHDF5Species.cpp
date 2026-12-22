@@ -15,7 +15,7 @@
 #include <H5Cpp.h>
 #include <string>
 #include <vector>
-#include <time.h>
+#include <random>
 
 #define MODULE_NAME "ImportHDF5Species"
 
@@ -38,6 +38,7 @@
 
 #define I15_NAME "stride"
 #define I16_NAME "random"
+#define I17_NAME "seed"
 
 #define O1_NAME "field"
 
@@ -47,10 +48,10 @@ extern "C" Error m_ImportHDF5Species(Object *, Object *);
 void r_ImportHDF5Species()
 {
   DXAddModule(MODULE_NAME, m_ImportHDF5Species, 0,
-	      16, I1_NAME, I2_NAME, I3_NAME, I4_NAME,
+	      17, I1_NAME, I2_NAME, I3_NAME, I4_NAME,
 	      I5_NAME, I6_NAME, I7_NAME, I8_NAME,
 	      I9_NAME, I10_NAME, I11_NAME, I12_NAME,
-	      I13_NAME, I14_NAME, I15_NAME, I16_NAME,
+	      I13_NAME, I14_NAME, I15_NAME, I16_NAME, I17_NAME,
 	      1, O1_NAME);
 }
 
@@ -85,6 +86,7 @@ extern "C" Error m_ImportHDF5Species (Object *in, Object *out)
 
       DhDXIntInput stride(I15_NAME, 14, in);
       DhDXIntInput random(I16_NAME, 15, in);
+      DhDXIntInput seed(I17_NAME, 16, in);
 
       // print the gotten inputs for debugging
       debugObj.sendMessage(fileName.print());
@@ -127,12 +129,13 @@ extern "C" Error m_ImportHDF5Species (Object *in, Object *out)
       if (!u2max.isNull()) field.setUmax(2, u2max.getValue());
 
       // set random properties
-      if (!random.isNull()) 
-	{
-	  time_t ourTime;
-	  time(&ourTime);
-	  field.setRandom(random.getValue(),  (unsigned int) ourTime);
-	}
+      if (!random.isNull()) {
+        if (!seed.isNull() && seed.getValue() < 0)
+          throw DhDXException(ERROR_BAD_PARAMETER, "The sampling seed cannot be negative.");
+        const unsigned int value = seed.isNull() ? std::random_device{}()
+          : static_cast<unsigned int>(seed.getValue());
+        field.setRandom(random.getValue(), value);
+      }
       
       // set stride
       if (!stride.isNull()) field.setStride(stride.getValue());
