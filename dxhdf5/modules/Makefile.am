@@ -15,15 +15,14 @@ modulesdir = $(prefix)/modules_@DXARCH@
 bin_SCRIPTS = dxhdf5
 modules_DATA = dxhdf5.mdf all.mdf libdxhdf5.config.log
 
-AM_CPPFLAGS = @HDF5_INCDIR@ @DX_INCDIR@ -I$(srcdir)/../dxhdf5base
+AM_CPPFLAGS = @HDF5_CPPFLAGS@ @DX_INCDIR@ -I$(srcdir)/../dxhdf5base
 
 # the library to be built and installed
 modules_LTLIBRARIES = libdxhdf5.la
 
 libdxhdf5_la_SOURCES = dxhdf5.cpp ImportHDF5Field.cpp	\
 ImportHDF5Species.cpp
-libdxhdf5_la_LIBADD = ../dxhdf5base/libdxhdf5base.la @HDF5_LIBDIR@	\
--lhdf5_cpp -lhdf5
+libdxhdf5_la_LIBADD = ../dxhdf5base/libdxhdf5base.la @HDF5_LIBS@
 libdxhdf5_la_LDFLAGS = -module @AIX_IMPORT_FLAG@
 
 # for cleaning

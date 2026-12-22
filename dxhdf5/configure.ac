@@ -84,8 +84,8 @@ dnl ------------------------------------------------------------------
 OLD_CPPFLAGS="${CPPFLAGS}"
 OLD_LIBS="${LIBS}"
 
-CPPFLAGS="$CPPFLAGS ${HDF5_INCDIR}"
-LIBS="${HDF5_LIBDIR} -lhdf5_cpp -lhdf5 $LIBS"
+CPPFLAGS="$CPPFLAGS ${HDF5_CPPFLAGS}"
+LIBS="${HDF5_LIBS} $LIBS"
 
 AC_LANG([C++])
 AC_MSG_CHECKING(if I am able to use the HDF5 library)
