@@ -7,6 +7,8 @@ on:
       - '.github/workflows/samples.yml'
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
+      - 'scripts/check-sample-manifest.py'
+      - 'tests/samples/**'
       - 'dxsamples-4.4.0/**'
   schedule:
     - cron: "23 10 * * *"
@@ -27,6 +29,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 scripts/check-sample-manifest.py
+          python3 -m unittest discover -s tests/samples
           bash scripts/ci-linux.sh
           cd dxsamples-4.4.0
           autoreconf -fi
@@ -34,5 +38,6 @@ jobs:
           make -j2
           make install
           root="$RUNNER_TEMP/odx/dx/samples"
+          python3 ../scripts/check-sample-manifest.py --installed "$root"
           grep -q AutoColor "$root/programs/AutoColor.net"
           test -n "$(find "$root/data" -type f -size +0c -print -quit)"
