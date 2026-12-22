@@ -44,4 +44,5 @@ jobs:
           grep ImportHDF5Field "$prefix/modules_$("$prefix/bin/dx" -whicharch)/dxhdf5.mdf"
           h5dump -H "$prefix/samples/moduleTryOut/ImportHDF5FieldUsage.h5" > /tmp/header
           grep DATASET /tmp/header
+          /usr/bin/python3 tests/test_launcher.py -v
           /usr/bin/python3 tests/test_imports.py "$prefix" -v
