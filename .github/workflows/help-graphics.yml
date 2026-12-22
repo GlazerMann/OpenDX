@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT
+name: Verify help graphics
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'help/**'
+      - 'html/**'
+      - 'doc/help-graphics.*'
+      - 'src/uipp/base/help_gif.h'
+      - 'src/uipp/base/parse.c'
+      - 'scripts/check-help-graphics.py'
+      - 'tests/help/**'
+      - '.github/workflows/help-graphics.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'help/**'
+      - 'html/**'
+      - 'doc/help-graphics.*'
+      - 'src/uipp/base/help_gif.h'
+      - 'src/uipp/base/parse.c'
+      - 'scripts/check-help-graphics.py'
+      - 'tests/help/**'
+      - '.github/workflows/help-graphics.yml'
+permissions:
+  contents: read
+concurrency:
+  group: help-graphics-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate inventory and assets
+        run: python3 scripts/check-help-graphics.py
+      - name: Install X11 and GIF development packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc libgif-dev libxt-dev libx11-dev xvfb xauth
+      - name: Exercise image decoder and fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc -std=c11 -Wall -Wextra -Werror -DHAVE_LIBGIF=1 -DHAVE_GIF_LIB_H=1 \
+            -DEXPECT_GIF -Isrc/uipp/base tests/help/test-help-gif.c -o /tmp/help-gif \
+            -lgif -lXt -lX11
+          mapfile -t images < <(awk -F '\t' 'NR > 2 && $5 != "-" {print $5}' doc/help-graphics.tsv | sort -u)
+          test "${#images[@]}" -gt 0
+          xvfb-run -a /tmp/help-gif "$PWD/html" "${images[@]}"
+          gcc -std=c11 -Wall -Wextra -Werror -Isrc/uipp/base \
+            tests/help/test-help-gif.c -o /tmp/help-no-gif -lXt -lX11
+          xvfb-run -a /tmp/help-no-gif "$PWD/html" quikovx.gif

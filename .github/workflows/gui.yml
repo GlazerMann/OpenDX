@@ -8,6 +8,7 @@ on:
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
       - 'src/uipp/**'
+      - 'configure.ac'
   schedule:
     - cron: "23 16 * * *"
 permissions:
@@ -27,7 +28,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libgif-dev
           bash scripts/ci-linux.sh
+          grep -q "^#define HAVE_LIBGIF 1" include/dxconfig.h
           sudo apt-get install -y xvfb xauth xdotool
           export DXROOT="$RUNNER_TEMP/odx/dx" LIBGL_ALWAYS_SOFTWARE=1
           timeout 60 xvfb-run -a bash -ec '
