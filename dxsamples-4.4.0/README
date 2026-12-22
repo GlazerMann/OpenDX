@@ -1,1 +1,67 @@
-This is from https://github.com/facgure/IBM-Open-Data-Visualization/tree/master/dxsamples-4.4.0
+OpenDX sample programs (dxsamples 4.4.0)
+=======================================
+
+These examples originate from the IBM/OpenDX sample package, imported from
+https://github.com/facgure/IBM-Open-Data-Visualization/tree/master/dxsamples-4.4.0
+
+Install OpenDX core first. From this directory, with the core launcher on PATH:
+
+    autoreconf -fi
+    ./configure --prefix=/path/to/install --without-javadx
+    make
+    make install
+
+Use the prefix of the core installation, not its dx subdirectory. See the
+repository's top-level INSTALL for dependencies and more detailed commands.
+The installed collection is normally PREFIX/dx/samples. Configure and build
+from Git source using autoreconf rather than relying on historical generated
+build files.
+
+Where to start
+--------------
+
+* programs/: visual networks (.net) and control-panel settings (.cfg).
+  Open these in the Visual Program Editor; choose Execute Once. Category
+  directories organize the same examples by topic.
+* data/: sample scientific datasets and data-import demonstrations.
+* macros/: reusable visual macros. The launcher normally searches this path.
+* scripts/: examples of the executive scripting language.
+* tutorial/: short examples for learning core visualization modules.
+* callmodule/: standalone programs using the DXCallModule API.
+* dxlink/: programs that control OpenDX through DXLink.
+* program_guide/, outboard/, user/: custom-module programming examples.
+* supervise/, stereo/: specialized interaction and stereo examples.
+* util/: converters for older scientific and engineering formats.
+* java/: historical JavaDX examples; applets require a compatible legacy
+  environment and are not usable in ordinary modern browsers.
+
+Running examples
+----------------
+
+    export DXROOT=/path/to/install/dx
+    export DXDATA="$DXROOT/samples/data"
+    export DXMACROS="$DXROOT/samples/macros"
+    dx -edit -program "$DXROOT/samples/programs/AutoColor.net"
+
+In a graphical session, use the Help on Visual Program menu item to read
+the original network comments. For a noninteractive script, start in a
+writable working directory and try:
+
+    dx -script "$DXROOT/samples/scripts/Enumerate"
+
+The installed architecture-specific executive can also read DX script text
+from standard input. Some scripts use Display and require an X display;
+others such as Enumerate, Statistics and Export do not. Export writes
+output files in the working directory. Run examples on copies if modifying
+them; never write generated results into a shared installation.
+
+Programming examples
+---------------------
+
+Copy the desired installed sample directory into a writable work directory.
+Use the supplied configured makefile (where present) or consult its README.
+Some examples require Motif, OpenGL, HDF4, or other optional libraries.
+The dxhdf5 companion package in the parent repository provides separate
+HDF5 import examples. Historical architecture-specific makefiles and data
+are retained for reference and are not all expected to build on current
+systems.
