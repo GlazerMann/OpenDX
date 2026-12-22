@@ -20,7 +20,7 @@
          
          <P><FONT COLOR="#008000"><B>field = ImportHDF5Species(filename,
 	 datasetname, x0min, x0max, x1min, x1max, x2min, x2max, u0min,
-	 u0max, u1min, u1max, u2min, u2max, stride, random)</B></FONT>
+	 u0max, u1min, u1max, u2min, u2max, stride, random, seed)</B></FONT>
          
          <H2>Inputs</H2>
          
@@ -470,7 +470,7 @@
 	 <CODE>p</CODE>:
 	
 	<PRE>
-	p = random / N;
+	p = min(1, random / N);
 	</PRE>
 
 	 where:
@@ -478,6 +478,10 @@
 	 <LI> <CODE>random</CODE> is the value of the "random" input,
 	 <LI> <CODE>N</CODE> is the number of particles in the file's dataset.
 	</OL>
+         <P>Random must be nonnegative. An optional nonnegative integer
+         seed makes the probabilistic selection reproducible with the same
+         implementation. The random input is an expected count, not an exact count.
+         Empty datasets contain no candidates.</P>
 
 
 	 <P>&nbsp;
@@ -531,8 +535,9 @@
 	 <P>The attribute "numSpatialDims" must be of the dataspace
 	 H5S_SCALAR and must be of the class H5T_INTEGER.  The value
 	 of the attribute tells the number of a particle coordinates.
-	 If the attribute is not present, then the default value for
-	 this attribute is 3.
+	 If the attribute is not present, records with at least four elements
+	 are interpreted as coordinates followed by three data components.
+	 For other layouts, specify numSpatialDims explicitly.
 
 	 <P>There may be additionally dataset's attributes defined,
 	 but they are of no use for the module and therefore are

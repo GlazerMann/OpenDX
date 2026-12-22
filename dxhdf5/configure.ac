@@ -121,22 +121,6 @@ DXHDF5_PREFIX
 
 dnl ------------------------------------------------------------------
 dnl
-dnl Find doxygen for C++ documentation
-dnl
-dnl ------------------------------------------------------------------
-
-AC_ARG_VAR(DOXYGEN, [points to the doxygen command])
-AC_PATH_PROG(DOXYGEN, doxygen, , [${PATH}])
-
-if test -z "$DOXYGEN"; then
-  AC_MSG_WARN([cannot find the doxygen utility.  Read the README file.])
-fi
-
-AC_SUBST([DOXYGEN])
-
-
-dnl ------------------------------------------------------------------
-dnl
 dnl Printing relevant information.
 dnl
 dnl ------------------------------------------------------------------
