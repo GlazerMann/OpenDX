@@ -1,10 +1,11 @@
 #include "dx/dx.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #define MAX_PARAMS 21
 
 
-main()
+int main(void)
 {
     int          rcode;
     ModuleInput  minput[MAX_PARAMS];
@@ -60,5 +61,8 @@ main()
     DXDelete((Object)isosurface_out);
     if (rcode == ERROR) goto error;
 
-error: exit (-1);
+    return EXIT_SUCCESS;
+
+error:
+    return EXIT_FAILURE;
 }
