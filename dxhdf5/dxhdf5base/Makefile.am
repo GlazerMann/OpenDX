@@ -12,7 +12,26 @@
 ######################################################################
 
 # to make sure header files go into a distribution
-noinst_HEADERS = *.h
+noinst_HEADERS = Dh.h \
+	DhBasicException.h \
+	DhDX.h \
+	DhDXDebug.h \
+	DhDXException.h \
+	DhDXGeneral.h \
+	DhDXH5PtclField.h \
+	DhDXInput.h \
+	DhDXPtclField.h \
+	DhField.h \
+	DhGeneral.h \
+	DhGridField.h \
+	DhH5.h \
+	DhH5FieldFile.h \
+	DhH5General.h \
+	DhH5Hyperslab.h \
+	DhH5PtclFile.h \
+	DhH5Slab.h \
+	DhHDF5GridField.h \
+	DhOpenDX.h
 
 noinst_LTLIBRARIES = libdxhdf5base.la
 
@@ -24,4 +43,4 @@ libdxhdf5base_la_SOURCES = \
 
 libdxhdf5base_la_LDFLAGS = -static
 
-INCLUDES = @HDF5_INCDIR@ @DX_INCDIR@
+AM_CPPFLAGS = @HDF5_INCDIR@ @DX_INCDIR@
