@@ -8,7 +8,7 @@
 ##
 ## ############################################################ 
 
-ACLOCAL_AMFLAGS = -I ./config
+ACLOCAL_AMFLAGS = -I config
 AUTOMAKE_OPTIONS = foreign
 
 LIBSUBDIRS = dxhdf5base
