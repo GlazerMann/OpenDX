@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/samples-stage.yml'
-      - 'dxsamples-4.4.0/**'
+      - 'dxsamples/**'
       - 'scripts/ci-samples-stage.sh'
       - 'scripts/ci-linux.sh'
       - 'tests/samples/test_category_install.py'

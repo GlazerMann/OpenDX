@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SAMPLES = Path(__file__).resolve().parents[2] / "dxsamples-4.4.0"
+SAMPLES = Path(__file__).resolve().parents[2] / "dxsamples"
 
 
 class UserMakefilesTest(unittest.TestCase):

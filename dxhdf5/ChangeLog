@@ -1,3 +1,37 @@
+Unreleased
+=================
+
+HDF5 import correctness and reliability
+- Correct integer datatype detection and reject types that cannot be
+  represented losslessly in OpenDX integer fields.
+- Correct hyperslab strides and point counts; validate dataset dimensions,
+  supported types, vector components, coordinate attributes and selectors.
+- Make DXDATA optional, avoid duplicate file opens, improve diagnostics
+  and correct object ownership and cleanup on error paths.
+- When no dataset name is provided, accept exactly one root-level dataset;
+  require an explicit path for nested datasets or ambiguous files.
+- Correct particle random sampling and add an optional seed for repeatable
+  selection. Bound particle buffer allocations and preserve large offsets.
+- Preserve quoted, empty and wildcard-containing launcher arguments.
+
+Build and documentation
+- Modernize Autotools configuration and correct the macro directory setup;
+  discover HDF5 through pkg-config while retaining manual overrides.
+- Document current dependencies, installation, module input requirements
+  and testing; archive the historical README and update installed help.
+
+Testing and continuous integration
+- Build and install the extension with core OpenDX and check sample data.
+- Exercise installed import modules and launcher argument handling, using
+  deterministic compressed HDF5 fixtures for regression coverage.
+- Extend CI to GCC and Clang, multiple Ubuntu releases, native ARM64
+  and undefined-behavior sanitizer builds.
+
+The package version remains 0.4.5.
+
+Historical releases
+=================
+
 This is version 0.4.5 from https://web.archive.org/web/20111107091121/http://www-beams.colorado.edu/dxhdf5/
 December 13, 2004 - Now we make sure that we can link with OpenDX and HDF5
 October 2, 2003 - Using Libtool, now we support AIX

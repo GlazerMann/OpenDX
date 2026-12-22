@@ -5,7 +5,7 @@ OpenDX:  Digital Archaeology Revival of IBM’s Open Visualization Data Explorer
 
 This repository contains OpenDX 4.5.2 and two optional companion packages:
 
-- [`dxsamples-4.4.0/`](dxsamples-4.4.0/): OpenDX sample networks, data, tutorials,
+- [`dxsamples/`](dxsamples/): OpenDX sample networks, data, tutorials,
   and programming examples (version 4.4.0).
 - [`dxhdf5/`](dxhdf5/): HDF5 import modules, documentation, and examples
   (version 0.4.5).

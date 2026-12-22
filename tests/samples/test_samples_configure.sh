@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run after autoreconf -fi. No actual executive compilation is required.
 set -euo pipefail
-source_dir=$(cd "$(dirname "$0")/../../dxsamples-4.4.0" && pwd)
+source_dir=$(cd "$(dirname "$0")/../../dxsamples" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 prefix="$work/parent/dx-named-component/install"

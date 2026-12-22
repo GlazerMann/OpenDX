@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/samples-references.yml'
-      - 'dxsamples-4.4.0/**'
+      - 'dxsamples/**'
       - 'scripts/check-sample-references.py'
       - 'tests/samples/test_references.py'
 permissions:

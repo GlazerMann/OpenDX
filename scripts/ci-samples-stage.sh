@@ -7,7 +7,7 @@ if [[ $# -ne 1 ]]; then
 fi
 prefix=$(cd "$1" && pwd)
 export PATH="$prefix/bin:$PATH" DXROOT="$prefix/dx"
-source_dir=$(cd "$(dirname "$0")/../dxsamples-4.4.0" && pwd)
+source_dir=$(cd "$(dirname "$0")/../dxsamples" && pwd)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cd "$source_dir"

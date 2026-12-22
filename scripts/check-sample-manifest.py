@@ -5,7 +5,7 @@ import argparse
 import re
 from pathlib import Path
 
-SAMPLES = Path(__file__).resolve().parents[1] / "dxsamples-4.4.0"
+SAMPLES = Path(__file__).resolve().parents[1] / "dxsamples"
 DATA_DIRS = ("programs", "data", "macros", "scripts", "tutorial")
 
 

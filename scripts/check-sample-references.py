@@ -5,7 +5,7 @@ import argparse
 import re
 from pathlib import Path
 
-SAMPLES = Path(__file__).resolve().parents[1] / "dxsamples-4.4.0"
+SAMPLES = Path(__file__).resolve().parents[1] / "dxsamples"
 INCLUDE = re.compile(r'^\s*include\s+"([^"]+)"', re.MULTILINE)
 IMPORT = re.compile(r'^\s*\w+_Import_\d+_in_1\s*=\s*"([^"]+)"\s*;', re.MULTILINE)
 

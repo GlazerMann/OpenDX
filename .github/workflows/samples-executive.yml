@@ -5,8 +5,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/samples-executive.yml'
-      - 'dxsamples-4.4.0/scripts/**'
-      - 'dxsamples-4.4.0/data/**'
+      - 'dxsamples/scripts/**'
+      - 'dxsamples/data/**'
       - 'scripts/ci-samples-executive.sh'
       - 'scripts/ci-linux.sh'
       - 'src/exec/**'
@@ -29,5 +29,5 @@ jobs:
           set -euo pipefail
           bash scripts/ci-linux.sh
           export PATH="$RUNNER_TEMP/odx/bin:$PATH"
-          (cd dxsamples-4.4.0 && autoreconf -fi && ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx && make -j2 && make install)
+          (cd dxsamples && autoreconf -fi && ./configure --prefix="$RUNNER_TEMP/odx" --without-javadx && make -j2 && make install)
           bash scripts/ci-samples-executive.sh "$RUNNER_TEMP/odx/dx"
