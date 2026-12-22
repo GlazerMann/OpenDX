@@ -14,7 +14,11 @@ A core-only build does not require dxhdf5 or its HDF5 dependency.
 Prerequisites
 -------------
 
-* A C and C++ compiler, GNU make, Autoconf, Automake, and Libtool.
+* A C and C++ compiler, GNU make, flex (or lex), and bison (or yacc).
+* For regeneration from Git: Autoconf 2.69 or later, Automake, Libtool,
+  and pkg-config (or pkgconf, including its pkg.m4 macro). The shipped
+  configure script and Makefile.in files do not require regeneration
+  when building a release tarball.
 * The development headers and libraries required for core OpenDX
   (including Motif, X11, and OpenGL/Mesa; see README).
 * For dxhdf5: HDF5 development headers and libraries, including the C++
@@ -32,8 +36,10 @@ modules, omit the module commands and make the dependencies available
 through your compiler and library search paths as appropriate.
 
 Start in a directory where you want a fresh checkout. Stop if any
-step fails.  The configure script does not detect netcdf or 
-ImageMagick easily.  So force it with environment variables.
+step fails. On current GNU-compatible compilers, configure selects
+legacy C/C++ compatibility flags when needed unless the caller has
+explicitly selected alternatives. OpenDX still requires a C++ standard
+before C++17 and its legacy C code uses common symbols.
 
     git clone https://github.com/GlazerMann/OpenDX.git
     cd OpenDX
@@ -42,18 +48,27 @@ ImageMagick easily.  So force it with environment variables.
 
     module purge
     module load netcdf/4.8.1-2
-    export CFLAGS="-fpic -I/usr/include/ImageMagick-6 -I/share/apps/netcdf/4.8.1-2/include -L/share/apps/netcdf/4.8.1-2/lib"
-    export CPPFLAGS="-fpic -I/usr/include/ImageMagick-6 -I/share/apps/netcdf/4.8.1-2/include -L/share/apps/netcdf/4.8.1-2/lib"
-    export LDFLAGS="-L/share/apps/netcdf/4.8.1-2/lib"
+    export NETCDF_ROOT=/share/apps/netcdf/4.8.1-2
+    export PKG_CONFIG_PATH="$NETCDF_ROOT/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+
+    # For dependencies without usable .pc files, supply their actual paths.
+    # export CPPFLAGS="-I$NETCDF_ROOT/include"
+    # export LDFLAGS="-L$NETCDF_ROOT/lib"
 
     # Use a consistent compiler toolchain.
     export CC=gcc CXX=g++
 
     # Core OpenDX
     autoreconf -fi
-    ./configure --prefix="$PREFIX"
-    make
-    make install
+    mkdir build
+    (
+        set -e
+        cd build
+        ../configure --prefix="$PREFIX" --without-javadx
+        make -j2
+        make check
+        make install
+    )
 
     # The installation's launcher and OpenDX root directory.
     export PATH="$PREFIX/bin:$PATH"
@@ -143,4 +158,35 @@ installed, start dxhdf5 and load one of its example networks. These
 checks are manual; the companion packages are not part of the
 top-level build or automated installation procedure.
 
-For additional core build options, run ./configure --help.
+Core build options and packaging
+--------------------------------
+
+The build directory may be separate from the source tree (do not
+configure the source tree first). Use a fresh build directory to switch
+compilers or configuration options. With GCC/Clang, configure selects
+-fcommon unless either common-symbol option is explicitly supplied;
+it chooses GNU++14 when the default is C++17 or newer, and GNU C11
+when the default is C23 or newer. CFLAGS, CXXFLAGS, CPPFLAGS, LDFLAGS,
+and LIBS remain configurable.
+
+TIFF and NetCDF use pkg-config when available, with conventional library
+linker checks as a fallback. ImageMagick uses MagickCore pkg-config
+metadata or a native ImageMagick configuration helper (the legacy
+ImageMagick 6 API is required). Set PKG_CONFIG_PATH for nonstandard
+installations; supply CPPFLAGS/LDFLAGS for additional search paths.
+Missing optional formats are reported by configure and can be disabled
+explicitly with --without-tiff, --without-netcdf, or --without-magick.
+Use --without-largefiles or --disable-largefile to disable automatic
+large-file support.
+
+From a configured core build directory, make dist creates a self-contained
+core release archive, independent of the optional companion packages.
+To stage a package without writing to the final prefix, use:
+
+    make install DESTDIR=/absolute/path/to/staging
+
+The staged files retain the configured prefix beneath DESTDIR; DESTDIR
+does not change the final OpenDX installation layout.
+
+For additional core build options, run ./configure --help from the
+source directory.

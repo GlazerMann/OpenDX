@@ -33,18 +33,21 @@ Bundled companion packages:
 
 Build Instructions:
   
-    OpenDX uses the Autotools (Autoconf, Automake, Libtool) to build.
+    OpenDX uses Autoconf, Automake, Libtool and pkg-config to build.
     From a Git checkout, a quick set of steps to build core OpenDX is:
 
         autoreconf -fi
-        ./configure
-        make
+        mkdir build
+        cd build
+        ../configure --without-javadx
+        make -j2
+        make check
         make install
 
     By default, the installation will be in /usr/local/dx. To choose a
     different installation prefix, pass --prefix to configure:
 
-        ./configure --prefix=/usr/lpp
+        ../configure --prefix=/usr/lpp --without-javadx
         make
         make install
 

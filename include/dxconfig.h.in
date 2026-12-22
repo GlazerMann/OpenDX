@@ -102,7 +102,7 @@
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #undef HAVE_DLFCN_H
 
-/* Define to 1 if you don't have `vprintf' but do have `_doprnt.' */
+/* Define to 1 if you don't have 'vprintf' but do have '_doprnt.' */
 #undef HAVE_DOPRNT
 
 /* Define to 1 if you have the <errno.h> header file. */
@@ -111,10 +111,10 @@
 /* Define to 1 if you have the <fcntl.h> header file. */
 #undef HAVE_FCNTL_H
 
-/* Define to 1 if you have the `finite' function. */
+/* Define to 1 if you have the 'finite' function. */
 #undef HAVE_FINITE
 
-/* Define to 1 if you have the `fork' function. */
+/* Define to 1 if you have the 'fork' function. */
 #undef HAVE_FORK
 
 /* Define to 1 if you have the <fstream> header file. */
@@ -123,29 +123,35 @@
 /* Define to 1 if you have the <fstream.h> header file. */
 #undef HAVE_FSTREAM_H
 
-/* Define to 1 if you have the `getcwd' function. */
+/* Define to 1 if you have the 'getcwd' function. */
 #undef HAVE_GETCWD
 
-/* Define to 1 if you have the `getdtablesize' function. */
+/* Define to 1 if you have the 'getdtablesize' function. */
 #undef HAVE_GETDTABLESIZE
 
-/* Define to 1 if you have the `gethostname' function. */
+/* Define to 1 if you have the 'gethostname' function. */
 #undef HAVE_GETHOSTNAME
 
-/* Define to 1 if you have the `getlogin' function. */
+/* Define to 1 if you have the 'getlogin' function. */
 #undef HAVE_GETLOGIN
 
-/* Define to 1 if you have the `getopt' function. */
+/* Define to 1 if you have the 'getopt' function. */
 #undef HAVE_GETOPT
 
-/* Define to 1 if you have the `getpid' function. */
+/* Define to 1 if you have the 'getpid' function. */
 #undef HAVE_GETPID
 
-/* Define to 1 if you have the `gettimeofday' function. */
+/* Define to 1 if you have the 'gettimeofday' function. */
 #undef HAVE_GETTIMEOFDAY
 
 /* Define to 1 if you have the <get.h> header file. */
 #undef HAVE_GET_H
+
+/* Define to 1 if you have the <GL/glu.h> header file. */
+#undef HAVE_GL_GLU_H
+
+/* Define to 1 if you have the <GL/gl.h> header file. */
+#undef HAVE_GL_GL_H
 
 /* Define to 1 if Windows has XmInit fnct */
 #undef HAVE_HCLXMINIT
@@ -168,10 +174,10 @@
 /* Define to 1 if you have the <io.h> header file. */
 #undef HAVE_IO_H
 
-/* Define to 1 if you have the `isatty' function. */
+/* Define to 1 if you have the 'isatty' function. */
 #undef HAVE_ISATTY
 
-/* Define to 1 if you have the `isnan' function. */
+/* Define to 1 if you have the 'isnan' function. */
 #undef HAVE_ISNAN
 
 /* Define to 1 if you have the CDF libraries */
@@ -180,34 +186,34 @@
 /* Define to 1 if you have the HDF libraries */
 #undef HAVE_LIBDF
 
-/* Define to 1 if you have the `dl' library (-ldl). */
+/* Define to 1 if you have the 'dl' library (-ldl). */
 #undef HAVE_LIBDL
 
-/* Define to 1 if you have the `gen' library (-lgen). */
+/* Define to 1 if you have the 'gen' library (-lgen). */
 #undef HAVE_LIBGEN
 
-/* Define to 1 if you have the `GL' library (-lGL). */
+/* Define to 1 if you have the 'GL' library (-lGL). */
 #undef HAVE_LIBGL
 
-/* Define to 1 if you have the `GLU' library (-lGLU). */
+/* Define to 1 if you have the 'GLU' library (-lGLU). */
 #undef HAVE_LIBGLU
 
-/* Define to 1 if you have the `glwstati' library (-lglwstati). */
+/* Define to 1 if you have the 'glwstati' library (-lglwstati). */
 #undef HAVE_LIBGLWSTATI
 
-/* Define to 1 if you have the `g++' library (-lg++). */
+/* Define to 1 if you have the 'g++' library (-lg++). */
 #undef HAVE_LIBG__
 
-/* Define to 1 if you have the `hclglu' library (-lhclglu). */
+/* Define to 1 if you have the 'hclglu' library (-lhclglu). */
 #undef HAVE_LIBHCLGLU
 
-/* Define to 1 if you have the `hclglx' library (-lhclglx). */
+/* Define to 1 if you have the 'hclglx' library (-lhclglx). */
 #undef HAVE_LIBHCLGLX
 
-/* Define to 1 if you have the `ICE' library (-lICE). */
+/* Define to 1 if you have the 'ICE' library (-lICE). */
 #undef HAVE_LIBICE
 
-/* Define to 1 if you have the `m' library (-lm). */
+/* Define to 1 if you have the 'm' library (-lm). */
 #undef HAVE_LIBM
 
 /* Define to 1 if you have the ImageMagick libraries */
@@ -216,58 +222,58 @@
 /* Define to 1 if you have the NetCDF libraries */
 #undef HAVE_LIBNETCDF
 
-/* Define to 1 if you have the `nsl' library (-lnsl). */
+/* Define to 1 if you have the 'nsl' library (-lnsl). */
 #undef HAVE_LIBNSL
 
-/* Define to 1 if you have the `pthread' library (-lpthread). */
+/* Define to 1 if you have the 'pthread' library (-lpthread). */
 #undef HAVE_LIBPTHREAD
 
-/* Define to 1 if you have the `regex' library (-lregex). */
+/* Define to 1 if you have the 'regex' library (-lregex). */
 #undef HAVE_LIBREGEX
 
-/* Define to 1 if you have the `REXP' library (-lREXP). */
+/* Define to 1 if you have the 'REXP' library (-lREXP). */
 #undef HAVE_LIBREXP
 
-/* Define to 1 if you have the `SM' library (-lSM). */
+/* Define to 1 if you have the 'SM' library (-lSM). */
 #undef HAVE_LIBSM
 
-/* Define to 1 if you have the `socket' library (-lsocket). */
+/* Define to 1 if you have the 'socket' library (-lsocket). */
 #undef HAVE_LIBSOCKET
 
 /* Define to 1 if you have the TIFF libraries */
 #undef HAVE_LIBTIFF
 
-/* Define to 1 if you have the `X11' library (-lX11). */
+/* Define to 1 if you have the 'X11' library (-lX11). */
 #undef HAVE_LIBX11
 
-/* Define to 1 if you have the `Xext' library (-lXext). */
+/* Define to 1 if you have the 'Xext' library (-lXext). */
 #undef HAVE_LIBXEXT
 
-/* Define to 1 if you have the `xlib' library (-lxlib). */
+/* Define to 1 if you have the 'xlib' library (-lxlib). */
 #undef HAVE_LIBXLIB
 
-/* Define to 1 if you have the `xlibcon' library (-lxlibcon). */
+/* Define to 1 if you have the 'xlibcon' library (-lxlibcon). */
 #undef HAVE_LIBXLIBCON
 
-/* Define to 1 if you have the `Xm' library (-lXm). */
+/* Define to 1 if you have the 'Xm' library (-lXm). */
 #undef HAVE_LIBXM
 
-/* Define to 1 if you have the `xmstatic' library (-lxmstatic). */
+/* Define to 1 if you have the 'xmstatic' library (-lxmstatic). */
 #undef HAVE_LIBXMSTATIC
 
-/* Define to 1 if you have the `xmstatxt' library (-lxmstatxt). */
+/* Define to 1 if you have the 'xmstatxt' library (-lxmstatxt). */
 #undef HAVE_LIBXMSTATXT
 
-/* Define to 1 if you have the `Xmu' library (-lXmu). */
+/* Define to 1 if you have the 'Xmu' library (-lXmu). */
 #undef HAVE_LIBXMU
 
-/* Define to 1 if you have the `Xp' library (-lXp). */
+/* Define to 1 if you have the 'Xp' library (-lXp). */
 #undef HAVE_LIBXP
 
 /* Define to 1 if you have the xpm libraries */
 #undef HAVE_LIBXPM
 
-/* Define to 1 if you have the `Xt' library (-lXt). */
+/* Define to 1 if you have the 'Xt' library (-lXt). */
 #undef HAVE_LIBXT
 
 /* Define to 1 if you have the <limits.h> header file. */
@@ -279,16 +285,16 @@
 /* Define to 1 if you have the <memory.h> header file. */
 #undef HAVE_MEMORY_H
 
-/* Define to 1 if you have the `mkdir' function. */
+/* Define to 1 if you have the 'mkdir' function. */
 #undef HAVE_MKDIR
 
-/* Define to 1 if you have the `mkfifo' function. */
+/* Define to 1 if you have the 'mkfifo' function. */
 #undef HAVE_MKFIFO
 
-/* Define to 1 if you have the `mktime' function. */
+/* Define to 1 if you have the 'mktime' function. */
 #undef HAVE_MKTIME
 
-/* Define to 1 if you have the <ndir.h> header file, and it defines `DIR'. */
+/* Define to 1 if you have the <ndir.h> header file, and it defines 'DIR'. */
 #undef HAVE_NDIR_H
 
 /* Define to 1 if you have the <netdb.h> header file. */
@@ -300,40 +306,40 @@
 /* Define to 1 if you have the <net/if.h> header file. */
 #undef HAVE_NET_IF_H
 
-/* Define to 1 if you have the `opendir' function. */
+/* Define to 1 if you have the 'opendir' function. */
 #undef HAVE_OPENDIR
 
-/* Define to 1 if you have the `pclose' function. */
+/* Define to 1 if you have the 'pclose' function. */
 #undef HAVE_PCLOSE
 
-/* Define to 1 if you have the `pipe' function. */
+/* Define to 1 if you have the 'pipe' function. */
 #undef HAVE_PIPE
 
-/* Define to 1 if you have the `popen' function. */
+/* Define to 1 if you have the 'popen' function. */
 #undef HAVE_POPEN
 
 /* Define to 1 if you have the <process.h> header file. */
 #undef HAVE_PROCESS_H
 
-/* Define to 1 if you have the `putenv' function. */
+/* Define to 1 if you have the 'putenv' function. */
 #undef HAVE_PUTENV
 
 /* Define to 1 if you have the <pwd.h> header file. */
 #undef HAVE_PWD_H
 
-/* Define to 1 if you have the `rand' function. */
+/* Define to 1 if you have the 'rand' function. */
 #undef HAVE_RAND
 
-/* Define to 1 if you have the `random' function. */
+/* Define to 1 if you have the 'random' function. */
 #undef HAVE_RANDOM
 
 /* Define to 1 if RAND_MAX is in stdlib.h */
 #undef HAVE_RAND_MAX
 
-/* Define to 1 if you have the `regcmp' function. */
+/* Define to 1 if you have the 'regcmp' function. */
 #undef HAVE_REGCMP
 
-/* Define to 1 if you have the `regcomp' function. */
+/* Define to 1 if you have the 'regcomp' function. */
 #undef HAVE_REGCOMP
 
 /* Define to 1 if you have the <regexp.h> header file. */
@@ -342,16 +348,16 @@
 /* Define to 1 if you have the <regex.h> header file. */
 #undef HAVE_REGEX_H
 
-/* Define to 1 if you have the `re_comp' function. */
+/* Define to 1 if you have the 're_comp' function. */
 #undef HAVE_RE_COMP
 
-/* Define to 1 if you have the `select' function. */
+/* Define to 1 if you have the 'select' function. */
 #undef HAVE_SELECT
 
-/* Define to 1 if you have the `setsockopt' function. */
+/* Define to 1 if you have the 'setsockopt' function. */
 #undef HAVE_SETSOCKOPT
 
-/* Define to 1 if you have the `shmat' function. */
+/* Define to 1 if you have the 'shmat' function. */
 #undef HAVE_SHMAT
 
 /* Define to 1 if signal defines SIGBUS */
@@ -372,34 +378,40 @@
 /* Define to 1 if signal defines SIGQUIT */
 #undef HAVE_SIGQUIT
 
-/* Define to 1 if you have the `socket' function. */
+/* Define to 1 if you have the 'socket' function. */
 #undef HAVE_SOCKET
 
-/* Define to 1 if you have the `spawnvp' function. */
+/* Define to 1 if you have the 'spawnvp' function. */
 #undef HAVE_SPAWNVP
 
-/* Define to 1 if you have the `srand' function. */
+/* Define to 1 if you have the 'srand' function. */
 #undef HAVE_SRAND
 
-/* Define to 1 if you have the `srandom' function. */
+/* Define to 1 if you have the 'srandom' function. */
 #undef HAVE_SRANDOM
 
 /* Define to 1 if you have the <sstream> header file. */
 #undef HAVE_SSTREAM
 
+/* Define to 1 if you have the <stddef.h> header file. */
+#undef HAVE_STDDEF_H
+
 /* Define to 1 if you have the <stdint.h> header file. */
 #undef HAVE_STDINT_H
+
+/* Define to 1 if you have the <stdio.h> header file. */
+#undef HAVE_STDIO_H
 
 /* Define to 1 if you have the <stdlib.h> header file. */
 #undef HAVE_STDLIB_H
 
-/* Define to 1 if you have the `strcasecmp' function. */
+/* Define to 1 if you have the 'strcasecmp' function. */
 #undef HAVE_STRCASECMP
 
-/* Define to 1 if you have the `strcspn' function. */
+/* Define to 1 if you have the 'strcspn' function. */
 #undef HAVE_STRCSPN
 
-/* Define to 1 if you have the `strdup' function. */
+/* Define to 1 if you have the 'strdup' function. */
 #undef HAVE_STRDUP
 
 /* Define to 1 if you have the <stream> header file. */
@@ -408,10 +420,10 @@
 /* Define to 1 if you have the <stream.h> header file. */
 #undef HAVE_STREAM_H
 
-/* Define to 1 if you have the `strerror' function. */
+/* Define to 1 if you have the 'strerror' function. */
 #undef HAVE_STRERROR
 
-/* Define to 1 if you have the `stricmp' function. */
+/* Define to 1 if you have the 'stricmp' function. */
 #undef HAVE_STRICMP
 
 /* Define to 1 if you have the <strings.h> header file. */
@@ -420,13 +432,13 @@
 /* Define to 1 if you have the <string.h> header file. */
 #undef HAVE_STRING_H
 
-/* Define to 1 if you have the `strrstr' function. */
+/* Define to 1 if you have the 'strrstr' function. */
 #undef HAVE_STRRSTR
 
-/* Define to 1 if you have the `strspn' function. */
+/* Define to 1 if you have the 'strspn' function. */
 #undef HAVE_STRSPN
 
-/* Define to 1 if you have the `strstr' function. */
+/* Define to 1 if you have the 'strstr' function. */
 #undef HAVE_STRSTR
 
 /* Define to 1 if you have the <strstream.h> header file. */
@@ -435,16 +447,16 @@
 /* Define to 1 if you have the <strstrea.h> header file. */
 #undef HAVE_STRSTREA_H
 
-/* Define to 1 if you have the `strtod' function. */
+/* Define to 1 if you have the 'strtod' function. */
 #undef HAVE_STRTOD
 
-/* Define to 1 if you have the `strtol' function. */
+/* Define to 1 if you have the 'strtol' function. */
 #undef HAVE_STRTOL
 
-/* Define to 1 if you have the `strtoul' function. */
+/* Define to 1 if you have the 'strtoul' function. */
 #undef HAVE_STRTOUL
 
-/* Define to 1 if you have the `sysconf' function. */
+/* Define to 1 if you have the 'sysconf' function. */
 #undef HAVE_SYSCONF
 
 /* Define to 1 if you have systemcfg to check for ncpus */
@@ -453,13 +465,13 @@
 /* Define to 1 if you have the <sysent.h> header file. */
 #undef HAVE_SYSENT_H
 
-/* Define to 1 if you have the `sysmp' function. */
+/* Define to 1 if you have the 'sysmp' function. */
 #undef HAVE_SYSMP
 
 /* Define to 1 if you have the <sys/bsd_types.h> header file. */
 #undef HAVE_SYS_BSD_TYPES_H
 
-/* Define to 1 if you have the <sys/dir.h> header file, and it defines `DIR'.
+/* Define to 1 if you have the <sys/dir.h> header file, and it defines 'DIR'.
    */
 #undef HAVE_SYS_DIR_H
 
@@ -481,7 +493,7 @@
 /* Define to 1 if you have the <sys/m_wait.h> header file. */
 #undef HAVE_SYS_M_WAIT_H
 
-/* Define to 1 if you have the <sys/ndir.h> header file, and it defines `DIR'.
+/* Define to 1 if you have the <sys/ndir.h> header file, and it defines 'DIR'.
    */
 #undef HAVE_SYS_NDIR_H
 
@@ -536,31 +548,31 @@
 /* Define to 1 if you have the <time.h> header file. */
 #undef HAVE_TIME_H
 
-/* Define to 1 if you have the `trunc' function. */
+/* Define to 1 if you have the 'trunc' function. */
 #undef HAVE_TRUNC
 
 /* Define to 1 if you have the <types.h> header file. */
 #undef HAVE_TYPES_H
 
-/* Define to 1 if you have the `uname' function. */
+/* Define to 1 if you have the 'uname' function. */
 #undef HAVE_UNAME
 
 /* Define to 1 if you have the <unistd.h> header file. */
 #undef HAVE_UNISTD_H
 
-/* Define to 1 if you have the `unlink' function. */
+/* Define to 1 if you have the 'unlink' function. */
 #undef HAVE_UNLINK
 
 /* Define to 1 if you have the <values.h> header file. */
 #undef HAVE_VALUES_H
 
-/* Define to 1 if you have the `vfork' function. */
+/* Define to 1 if you have the 'vfork' function. */
 #undef HAVE_VFORK
 
 /* Define to 1 if you have the <vfork.h> header file. */
 #undef HAVE_VFORK_H
 
-/* Define to 1 if you have the `vprintf' function. */
+/* Define to 1 if you have the 'vprintf' function. */
 #undef HAVE_VPRINTF
 
 /* Define to 1 if you have the <wait.h> header file. */
@@ -581,14 +593,17 @@
 /* Define to 1 if you have the <winsock.h> header file. */
 #undef HAVE_WINSOCK_H
 
-/* Define to 1 if `fork' works. */
+/* Define to 1 if 'fork' works. */
 #undef HAVE_WORKING_FORK
 
-/* Define to 1 if `vfork' works. */
+/* Define to 1 if 'vfork' works. */
 #undef HAVE_WORKING_VFORK
 
 /* Define to 1 if you have the <X11/extensions/Xinerama.h> header file. */
 #undef HAVE_X11_EXTENSIONS_XINERAMA_H
+
+/* Define to 1 if you have the <X11/Intrinsic.h> header file. */
+#undef HAVE_X11_INTRINSIC_H
 
 /* Define to 1 if you have the <X11/Xmu/Editres.h> header file. */
 #undef HAVE_X11_XMU_EDITRES_H
@@ -602,38 +617,40 @@
 /* Define to 1 if your Motif can use _XmMapKeyEvents */
 #undef HAVE_XMMAPKEYEVENTS
 
+/* Define to 1 if you have the <Xm/Xm.h> header file. */
+#undef HAVE_XM_XM_H
+
 /* Define to 1 if you have the <xpm.h> header file. */
 #undef HAVE_XPM_H
 
-/* Define to 1 if you have the `_Errno' function. */
+/* Define to 1 if you have the '_Errno' function. */
 #undef HAVE__ERRNO
 
-/* Define to 1 if you have the `_findfirst' function. */
+/* Define to 1 if you have the '_findfirst' function. */
 #undef HAVE__FINDFIRST
 
-/* Define to 1 if you have the `_getpid' function. */
+/* Define to 1 if you have the '_getpid' function. */
 #undef HAVE__GETPID
 
-/* Define to 1 if you have the `_isatty' function. */
+/* Define to 1 if you have the '_isatty' function. */
 #undef HAVE__ISATTY
 
-/* Define to 1 if you have the `_pclose' function. */
+/* Define to 1 if you have the '_pclose' function. */
 #undef HAVE__PCLOSE
 
-/* Define to 1 if you have the `_pipe' function. */
+/* Define to 1 if you have the '_pipe' function. */
 #undef HAVE__PIPE
 
-/* Define to 1 if you have the `_popen' function. */
+/* Define to 1 if you have the '_popen' function. */
 #undef HAVE__POPEN
 
-/* Define to 1 if you have the `_spawnvp' function. */
+/* Define to 1 if you have the '_spawnvp' function. */
 #undef HAVE__SPAWNVP
 
-/* Define to 1 if you have the `_unlink' function. */
+/* Define to 1 if you have the '_unlink' function. */
 #undef HAVE__UNLINK
 
-/* Define to the sub-directory in which libtool stores uninstalled libraries.
-   */
+/* Define to the sub-directory where libtool stores uninstalled libraries. */
 #undef LT_OBJDIR
 
 /* Define to 1 if Using old version of lesstif */
@@ -669,9 +686,6 @@
 /* Define to 1 if gethostname needs declared */
 #undef REQUIRES_GETHOSTNAME_DECLARATION
 
-/* Define as the return type of signal handlers (`int' or `void'). */
-#undef RETSIGTYPE
-
 /* Path to the system's remote shell. */
 #undef RSH
 
@@ -690,13 +704,12 @@
 /* What is the stat struct */
 #undef STATSTRUCT
 
-/* Define to 1 if you have the ANSI C header files. */
+/* Define to 1 if all of the C89 standard headers exist (not just the ones
+   required in a freestanding environment). This macro is provided for
+   backward compatibility; new code need not use it. */
 #undef STDC_HEADERS
 
-/* Define to 1 if you can safely include both <sys/time.h> and <time.h>. */
-#undef TIME_WITH_SYS_TIME
-
-/* Define to 1 if your <sys/time.h> declares `struct tm'. */
+/* Define to 1 if your <sys/time.h> declares 'struct tm'. */
 #undef TM_IN_SYS_TIME
 
 /* Define to 1 if using bison */
@@ -723,69 +736,81 @@
 /* set to 1 if lexer adds yylineno */
 #undef YYLINENO_DEFINED
 
-/* Define to 1 if `lex' declares `yytext' as a `char *' by default, not a
-   `char[]'. */
+/* Define to 1 if 'lex' declares 'yytext' as a 'char *' by default, not a
+   'char[]'. */
 #undef YYTEXT_POINTER
 
-/* Do not define __int64 if already have type __int64 */
+/* Number of bits in a file offset, on hosts where this is settable. */
+#undef _FILE_OFFSET_BITS
+
+/* Define to 1 on platforms where this makes off_t a 64-bit type. */
+#undef _LARGE_FILES
+
+/* Number of bits in time_t, on hosts where this is settable. */
+#undef _TIME_BITS
+
+/* Define to 1 on platforms where this makes time_t a 64-bit type. */
+#undef __MINGW_USE_VC2005_COMPAT
+
+/* Define __int64 if the system does not provide it */
 #undef __int64
 
-/* Do not define byte if already have type byte */
+/* Define byte if the system does not provide it */
 #undef byte
 
-/* Do not define float32 if already have type float32 */
+/* Define float32 if the system does not provide it */
 #undef float32
 
-/* Do not define float64 if already have type float64 */
+/* Define float64 if the system does not provide it */
 #undef float64
 
-/* Do not define int16 if already have type int16 */
+/* Define int16 if the system does not provide it */
 #undef int16
 
-/* Do not define int32 if already have type int32 */
+/* Define int32 if the system does not provide it */
 #undef int32
 
-/* Do not define int64 if already have type int64 */
+/* Define int64 if the system does not provide it */
 #undef int64
 
-/* Do not define int8 if already have type int8 */
+/* Define int8 if the system does not provide it */
 #undef int8
 
-/* Define to `int' if <sys/types.h> does not define. */
+/* Define to 'int' if <sys/types.h> does not define. */
 #undef mode_t
 
-/* Define to `int' if <sys/types.h> does not define. */
+/* Define as a signed integer type capable of holding a process identifier. */
 #undef pid_t
 
-/* Do not define short if already have type short */
+/* Define short if the system does not provide it */
 #undef short
 
-/* Define to `unsigned int' if <sys/types.h> does not define. */
+/* Define as 'unsigned int' if <stddef.h> doesn't define. */
 #undef size_t
 
-/* Do not define ubyte if already have type ubyte */
+/* Define ubyte if the system does not provide it */
 #undef ubyte
 
-/* Do not define uint if already have type uint */
+/* Define uint if the system does not provide it */
 #undef uint
 
-/* Do not define uint16 if already have type uint16 */
+/* Define uint16 if the system does not provide it */
 #undef uint16
 
-/* Do not define uint32 if already have type uint32 */
+/* Define uint32 if the system does not provide it */
 #undef uint32
 
-/* Do not define uint64 if already have type uint64 */
+/* Define uint64 if the system does not provide it */
 #undef uint64
 
-/* Do not define uint8 if already have type uint8 */
+/* Define uint8 if the system does not provide it */
 #undef uint8
 
-/* Do not define ulong if already have type ulong */
+/* Define ulong if the system does not provide it */
 #undef ulong
 
-/* Do not define ushort if already have type ushort */
+/* Define ushort if the system does not provide it */
 #undef ushort
 
-/* Define as `fork' if `vfork' does not work. */
+/* Define as 'fork' if 'vfork' does not work. */
 #undef vfork

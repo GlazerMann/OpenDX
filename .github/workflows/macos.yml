@@ -25,9 +25,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          brew install autoconf automake libtool openmotif libxmu libxpm libxinerama mesa-glu
+          brew install autoconf automake libtool pkgconf flex bison openmotif libxmu libxpm libxinerama mesa-glu
           brew install --cask xquartz
-          export PATH="$(brew --prefix libtool)/libexec/gnubin:$PATH"
+          export PATH="$(brew --prefix libtool)/libexec/gnubin:$(brew --prefix flex)/bin:$(brew --prefix bison)/bin:$PATH"
           export CPPFLAGS="-I/opt/X11/include -I$(brew --prefix)/include"
           export LDFLAGS="-L/opt/X11/lib -L$(brew --prefix)/lib"
           autoreconf -fi

@@ -252,19 +252,14 @@ help_DATA = $(EXTRA_DIST)
 
 
 install-data-hook:
-	@-sh -c '( cd $(DESTDIR)$(helpdir) && $(LN_S) hlpalhtl mbidx ; \
-		 $(LN_S) hlpalhtl quikidx ; \
-		 $(LN_S) hlpalhtl svsmstrh ; \
-		 $(LN_S) hlpalhtl ugidx ; \
-		 $(LN_S) hlpalhtl usrefidx ; \
-		 $(LN_S) HelpDir GarHelpDir ; \
-		 $(LN_S) HelpDir MBHelpDir ; \
-		 echo "cd $(DESTDIR)$(helpdir)" ; \
-		 echo "$(LN_S) hlpalhtl mbidx" ; \
-		 echo "$(LN_S) hlpalhtl quikidx" ; \
-		 echo "$(LN_S) hlpalhtl svsmstrh" ; \
-		 echo "$(LN_S) hlpalhtl ugidx" ; \
-		 echo "$(LN_S) hlpalhtl usrefidx" ; \
-		 echo "$(LN_S) HelpDir GarHelpDir" ; \
-		 echo "$(LN_S) HelpDir MBHelpDir" ) \
-	'
+	cd "$(DESTDIR)$(helpdir)" && \
+	for file in mbidx quikidx svsmstrh ugidx usrefidx; do \
+		$(LN_S) -f hlpalhtl "$$file" || exit 1; \
+	done && \
+	for file in GarHelpDir MBHelpDir; do \
+		$(LN_S) -f HelpDir "$$file" || exit 1; \
+	done
+
+uninstall-hook:
+	cd "$(DESTDIR)$(helpdir)" && \
+	rm -f mbidx quikidx svsmstrh ugidx usrefidx GarHelpDir MBHelpDir

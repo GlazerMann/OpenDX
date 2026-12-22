@@ -1,15 +1,17 @@
-#include "aclocal.m4"
-
-AC_PREREQ(2.57)
+AC_PREREQ([2.69])
 dnl Start of configuration ----
 AC_INIT([dx],[4.5.2])
 
 dnl Process this file with autoconf to produce a configure script.
 AC_CONFIG_SRCDIR([include/dx/arch.h])
 AC_CONFIG_HEADERS([include/dxconfig.h])
-AM_INIT_AUTOMAKE
-AC_DISABLE_SHARED
-AC_PROG_LIBTOOL
+AM_INIT_AUTOMAKE([foreign])
+AC_CANONICAL_HOST
+AC_ARG_VAR([ARCH], [override the OpenDX platform directory name])
+AC_PROG_CC
+AC_PROG_CXX
+LT_INIT([disable-shared])
+PKG_PROG_PKG_CONFIG
 
 VERSION_STRING="04.5.2000"
 MAJOR_VERSION=4
@@ -27,14 +29,11 @@ AC_SUBST(MAJOR_VERSION)dnl
 AC_SUBST(MINOR_VERSION)dnl
 AC_SUBST(MICRO_VERSION)dnl
 
-SHELL=sh
-BUILDBASE="`pwd`"
+BUILDBASE="$ac_pwd"
 
 AC_SUBST(YACC)
 AC_SUBST(SHELL)
 AC_SUBST(ARCH)
-AC_SUBST(EXEEXT)
-AC_SUBST(OBJEXT)
 AC_SUBST(DOT_EXE_EXT)
 AC_SUBST(INSTALL_BIN_PROGRAM)
 AC_SUBST(INSTALL_BIN_SCRIPT)
@@ -64,7 +63,6 @@ AC_SUBST(DX_X_LINK_LIBS)
 AC_SUBST(DX_GL_LINK_LIBS)
 AC_SUBST(SHARED_LINK)
 AC_SUBST(MKDEP)
-AC_SUBST(JNI_CFLAGS)
 AC_SUBST(LOCALMAKE)
 
 dnl First set up all the possible configure command line options
@@ -218,7 +216,34 @@ AC_DEFINE_UNQUOTED(BSH, "$bsh_path", [Path to the system's Bourne shell.])
 dnl End of command line options configuration
 
 dnl Start DX configuration
-AC_PROG_CXX
+# Keep legacy tentative definitions working with compilers defaulting to
+# -fno-common; never override an explicitly selected common-symbol policy.
+if test "$GCC" = yes; then
+    dx_c_common_selected=no
+    dx_c_std_selected=no
+    for dx_c_arg in $CC $CFLAGS $CPPFLAGS; do
+        case "$dx_c_arg" in
+            -fcommon|-fno-common) dx_c_common_selected=yes ;;
+            -std=*|--std=*|-ansi) dx_c_std_selected=yes ;;
+        esac
+    done
+    if test "$dx_c_common_selected" = no; then
+        CFLAGS="$CFLAGS -fcommon"
+    fi
+    # The C sources predate C23 (which removes old-style declarations).
+    if test "$dx_c_std_selected" = no; then
+        AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202000L
+#error Not C23 or newer
+#endif
+        ]], [[]])], [
+            CFLAGS="$CFLAGS -std=gnu11"
+            AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [])], [],
+                [AC_MSG_ERROR([C11 compatibility mode is required; set CFLAGS explicitly])])
+        ])
+    fi
+fi
+
 # OpenDX C++ compatibility mode (begin).
 # The legacy byte macro clashes with std::byte in C++17 standard headers.
 # Respect explicit language-standard options and older compiler defaults.
@@ -230,18 +255,22 @@ if test "$GXX" = yes; then
         esac
     done
     if test "$dx_cxx_std_selected" = no; then
-        if printf '%s\n' '#if __cplusplus < 201703L' '#error Not C++17 or newer' '#endif' |
-            (eval "$CXX $CXXFLAGS $CPPFLAGS -E -x c++ -") >&5 2>&5
-        then
-            if ! printf '%s\n' '#if __cplusplus != 201402L' '#error Not C++14' '#endif' |
-                (eval "$CXX $CXXFLAGS -std=gnu++14 $CPPFLAGS -E -x c++ -") >&5 2>&5
-            then
-                echo "configure: error: C++14 compatibility mode is required; set CXXFLAGS explicitly" >&2
-                exit 1
-            fi
+        AC_LANG_PUSH([C++])
+        AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if __cplusplus < 201703L
+#error Not C++17 or newer
+#endif
+        ]], [[]])], [
             CXXFLAGS="$CXXFLAGS -std=gnu++14"
-            echo "Using GNU++14 for OpenDX compatibility"
-        fi
+            AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if __cplusplus != 201402L
+#error Not C++14
+#endif
+            ]], [[]])], [],
+                [AC_MSG_ERROR([C++14 compatibility mode is required; set CXXFLAGS explicitly])])
+            AC_MSG_NOTICE([Using GNU++14 for OpenDX compatibility])
+        ])
+        AC_LANG_POP([C++])
     fi
 fi
 # OpenDX C++ compatibility mode (end).
@@ -252,39 +281,18 @@ AC_LANG([C])
 #
 # Check for large file support
 #
-LIB_LF=''
-if test "$with_largefiles" = 'yes'
-then
-   AC_MSG_CHECKING(whether large file support needs explicit enabling)
-   result='no'
-   getconf='getconf LFS_CFLAGS'
-   if ($getconf) >/dev/null 2>&1
-   then
-      CPPFLAGS="$CPPFLAGS "`$getconf`
-      result='yes'
-   fi
-   getconf='getconf LFS_LDFLAGS'
-   if ($getconf) >/dev/null 2>&1
-   then
-      LDFLAGS="$LDFLAGS "`$getconf`
-      result='yes'
-   fi
-   getconf='getconf LFS_LIBS'
-   if ($getconf) >/dev/null 2>&1
-   then
-      LIB_LF=`$getconf`
-      LIBS="$LIB_LF $LIBS"
-      result='yes'
-   fi
-   AC_MSG_RESULT($result)
+# Retain --without-largefiles as a compatibility alias for the standard
+# Autoconf option. Do not use getconf from the build machine.
+if test "$with_largefiles" = no; then
+    enable_largefile=no
 fi
-AC_SUBST(LIB_LF)
+AC_SYS_LARGEFILE
 
 DX_ARCHITECTURE
 DX_ARCH_SPECIFIC
 
 if test "$MKDEP" = "" ; then
-    MKDEP='$(CC) -M -MG $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)'
+    MKDEP='$(CC) -M -MG $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)'
 fi
 	
 if test "$ARCH" = "intelnt" ; then
@@ -303,22 +311,9 @@ fi
 
 dnl Checks for programs.
 dnl AC_PROG_RANLIB
-AC_PROG_CXX
-if test -n "$CXXCPP" ; then
-    ac_cv_prog_CXXCPP=$CXXCPP
-fi
-
 AC_PROG_CXXCPP
-AC_PROG_CC
 AC_PROG_CPP
-DX_CYGWIN
-DX_EXEEXT
-if test -z "$EXEEXT" ; then
-	DOT_EXE_EXT="";
-	else
-	DOT_EXE_EXT=".$EXEEXT";
-fi
-DX_OBJEXT
+DOT_EXE_EXT="$EXEEXT"
 
 if test "$ARCH" = "intelnt" ; then
 	AC_CHECK_HEADERS(windows.h)
@@ -331,24 +326,22 @@ fi
 if test "$ARCH" = "sgi" ; then
     AC_MSG_CHECKING(for the target SGI ABI ...)
 AC_COMPILE_IFELSE(
-  AC_LANG_PROGRAM([[]], [[
+  [AC_LANG_PROGRAM([[]], [[
    #if defined(sgi) && _MIPS_SIM == _ABI64
    #else
    xyzz
    #endif
-   ]]
-  ),
+   ]])],
   [AC_MSG_RESULT("-64")
    AC_DEFINE(SGI_ABI, -64, [SGI specific ABI])
   ],
   [ AC_COMPILE_IFELSE(
-     AC_LANG_PROGRAM([[]], [[
+     [AC_LANG_PROGRAM([[]], [[
       #if defined(sgi) && _MIPS_SIM == _ABIO32
       #else
       xyzz
       #endif
-      ]]
-     ), 
+      ]])],
    [AC_MSG_RESULT("-32")
     AC_DEFINE(SGI_ABI,-32)], 
    [AC_MSG_RESULT("-n32")
@@ -468,15 +461,14 @@ AC_LANG([C])
 
 dnl Checks for header files.
 AC_HEADER_DIRENT
-AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 
 dnl Checks for typedefs, structures, and compiler characteristics.
 AC_TYPE_MODE_T
 AC_TYPE_PID_T
 AC_TYPE_SIZE_T
-AC_HEADER_TIME
 AC_STRUCT_TM
+AC_CHECK_HEADERS([stdlib.h stddef.h string.h memory.h strings.h inttypes.h stdint.h unistd.h sys/time.h])
 
 if test "$ARCH" = "intelnt" -o "$ARCH" = "cygwin" ; then
     ANYDX=AnyDX.dll
@@ -495,12 +487,12 @@ AC_CHECK_LIB(pthread, pthread_getspecific)
 dnl Check of X related files and set up include directories
 
 AC_PATH_X
-if test "$x_includes" != "" ; then
-    CFLAGS="$CFLAGS -I$x_includes"
-    CXXFLAGS="$CXXFLAGS -I$x_includes"
+# AC_PATH_X uses NONE when X is unavailable. Never pass -INONE/-LNONE
+# to the compiler or libtool. A path-free result is also valid.
+if test -n "$x_includes" && test "$x_includes" != NONE; then
     CPPFLAGS="$CPPFLAGS -I$x_includes"
 fi
-if test "$x_libraries" != "" ; then
+if test -n "$x_libraries" && test "$x_libraries" != NONE; then
     LIBS="-L$x_libraries $LIBS"
 fi
 
@@ -524,8 +516,6 @@ AC_CHECK_LIB(m, sqrt)
 
 DX_PATH_XM
 if test "$xm_includes" != "" ; then
-    CFLAGS="$CFLAGS -I$xm_includes"
-    CXXFLAGS="$CXXFLAGS -I$xm_includes"
     CPPFLAGS="$CPPFLAGS -I$xm_includes"
 fi
 if test "$xm_libraries" != "" ; then
@@ -537,13 +527,27 @@ AC_CHECK_LIB(GLU, gluBuild2DMipmaps)
 
 AC_CHECK_LIB(Xp, XpSetImageResolution)
 AC_CHECK_LIB(Xm, XmGetDestination)
-AC_TRY_LINK_FUNC(_XmMapKeyEvents, 
+AC_CHECK_FUNC([_XmMapKeyEvents],
 	AC_DEFINE(HAVE_XMMAPKEYEVENTS, 1,
 		[Define to 1 if your Motif can use _XmMapKeyEvents]))
-AC_TRY_LINK_FUNC(HCLXmInit, AC_DEFINE(HAVE_HCLXMINIT, 1, 
+AC_CHECK_FUNC([HCLXmInit], AC_DEFINE(HAVE_HCLXMINIT, 1,
 	[Define to 1 if Windows has XmInit fnct]))
-AC_TRY_LINK_FUNC(HCLXtInit, AC_DEFINE(HAVE_HCLXTINIT, 1, 
+AC_CHECK_FUNC([HCLXtInit], AC_DEFINE(HAVE_HCLXTINIT, 1,
 	[Define to 1 if Windows has XtInit fnct]))
+
+# Core OpenDX builds Motif and OpenGL unconditionally on these platforms.
+# Report missing prerequisites before building hundreds of objects.
+AS_CASE([$ARCH], [linux|macos|freebsd], [
+    AC_CHECK_HEADERS([X11/Intrinsic.h Xm/Xm.h GL/gl.h GL/glu.h], [],
+        [AC_MSG_ERROR([missing required header; install X11, Motif, GL and GLU development headers])])
+    AS_IF([test "$ac_cv_lib_X11_XCreateGC" != yes ||
+           test "$ac_cv_lib_Xt_XtMalloc" != yes ||
+           test "$ac_cv_lib_Xmu_XmuAddInitializer" != yes ||
+           test "$ac_cv_lib_Xm_XmGetDestination" != yes ||
+           test "$ac_cv_lib_GL_glXGetConfig" != yes ||
+           test "$ac_cv_lib_GLU_gluBuild2DMipmaps" != yes],
+        [AC_MSG_ERROR([X11, Xt, Xmu, Motif, GL and GLU development libraries are required; check CPPFLAGS and LDFLAGS])])
+])
 
 dnl want to put the Xmu tests in before here!!
 DX_X_LINK_LIBS="$LIBS"
@@ -604,30 +608,25 @@ have_tiff='no'
 LIB_TIFF=''
 if test "$with_tiff" != 'no'
 then
-    AS_MESSAGE([checking for TIFF support ......])
-    failed=0;
-    passed=0;
-    AC_CHECK_HEADER(tiff.h,passed=`expr $passed + 1`,failed=`expr $failed + 1`)
-    AC_CHECK_HEADER(tiffio.h,passed=`expr $passed + 1`,failed=`expr $failed + 1`)
-    AC_CHECK_LIB(tiff,TIFFOpen,passed=`expr $passed + 1`,failed=`expr $failed + 1`, [ -lm ] )
-    AC_MSG_CHECKING(if TIFF package is complete)
-    if test $passed -gt 0
-    then
-    if test $failed -gt 0
-    then
-	AC_MSG_RESULT(no -- some components failed test)
-	have_tiff='no (failed tests)'
-    else
-	LIB_TIFF='-ltiff'
-	LIBS="$LIB_TIFF $LIBS"
-	FMT_LIBS="$FMT_LIBS libtiff.a"
-	AC_DEFINE(HAVE_LIBTIFF, 1, [Define to 1 if you have the TIFF libraries])
-	AC_MSG_RESULT(yes)
-	have_tiff='yes'
-    fi
-    else
-    AC_MSG_RESULT(no)
-    fi
+    PKG_CHECK_MODULES([TIFF], [libtiff-4], [],
+        [TIFF_CFLAGS=; TIFF_LIBS="-ltiff -lm"])
+    tiff_save_CPPFLAGS="$CPPFLAGS"
+    tiff_save_LIBS="$LIBS"
+    CPPFLAGS="$CPPFLAGS $TIFF_CFLAGS"
+    LIBS="$TIFF_LIBS $LIBS"
+    AC_MSG_CHECKING([whether TIFF headers and libraries work together])
+    AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <tiffio.h>]],
+        [[TIFF *image = TIFFOpen("test", "r"); if (image) TIFFClose(image);]])], [
+        AC_MSG_RESULT([yes])
+        LIB_TIFF="$TIFF_LIBS"
+        FMT_LIBS="$FMT_LIBS libtiff.a"
+        AC_DEFINE([HAVE_LIBTIFF], [1], [Define to 1 if you have the TIFF libraries])
+        have_tiff=yes
+    ], [
+        AC_MSG_RESULT([no])
+        CPPFLAGS="$tiff_save_CPPFLAGS"
+        LIBS="$tiff_save_LIBS"
+    ])
 fi
 
 #
@@ -790,29 +789,25 @@ have_netcdf='no'
 LIB_NETCDF=''
 if test "$with_netcdf" != 'no'
 then
-    AS_MESSAGE([checking for NETCDF support ......])
-    failed=0;
-    passed=0;
-    AC_CHECK_HEADER(netcdf.h,passed=`expr $passed + 1`,failed=`expr $failed + 1`)
-    AC_CHECK_LIB(netcdf,nc_copy_att,passed=`expr $passed + 1`,failed=`expr $failed + 1`,)
-    AC_MSG_CHECKING(if NETCDF package is complete)
-    if test $passed -gt 0
-    then
-    if test $failed -gt 0
-    then
-	AC_MSG_RESULT(no -- some components failed test)
-        have_netcdf='no (failed tests)'
-    else
-	LIB_NETCDF='-lnetcdf'
-	LIBS="$LIB_NETCDF $LIBS"
-	FMT_LIBS="$FMT_LIBS libnetcdf.a"
-	AC_DEFINE(HAVE_LIBNETCDF, 1, [Define to 1 if you have the NetCDF libraries])
-	AC_MSG_RESULT(yes)
-        have_netcdf='yes'
-    fi
-    else
-        AC_MSG_RESULT(no)
-    fi
+    PKG_CHECK_MODULES([NETCDF], [netcdf], [],
+        [NETCDF_CFLAGS=; NETCDF_LIBS=-lnetcdf])
+    netcdf_save_CPPFLAGS="$CPPFLAGS"
+    netcdf_save_LIBS="$LIBS"
+    CPPFLAGS="$CPPFLAGS $NETCDF_CFLAGS"
+    LIBS="$NETCDF_LIBS $LIBS"
+    AC_MSG_CHECKING([whether NetCDF headers and libraries work together])
+    AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <netcdf.h>]],
+        [[return nc_copy_att(0, 0, "test", 0, 0);]])], [
+        AC_MSG_RESULT([yes])
+        LIB_NETCDF="$NETCDF_LIBS"
+        FMT_LIBS="$FMT_LIBS libnetcdf.a"
+        AC_DEFINE([HAVE_LIBNETCDF], [1], [Define to 1 if you have the NetCDF libraries])
+        have_netcdf=yes
+    ], [
+        AC_MSG_RESULT([no])
+        CPPFLAGS="$netcdf_save_CPPFLAGS"
+        LIBS="$netcdf_save_LIBS"
+    ])
 fi
 
 
@@ -831,20 +826,20 @@ then
     magick_config=''
     magick_archive=''
     if test "$ARCH" != "intelnt"; then
-        if test "$HAVE_MC" = "yes" &&
-           magick_cppflags=`MagickCore-config --cppflags` &&
-           magick_ldflags=`MagickCore-config --ldflags` &&
-           magick_libs=`MagickCore-config --libs`; then
-            magick_config=MagickCore-config
-            magick_archive=libMagickCore.a
-        elif command -v pkg-config >/dev/null 2>&1 &&
-             pkg-config --exists MagickCore &&
-             magick_cppflags=`pkg-config --cflags MagickCore` &&
-             magick_libs=`pkg-config --libs MagickCore`; then
+        if test -n "$PKG_CONFIG" &&
+             "$PKG_CONFIG" --exists MagickCore &&
+             magick_cppflags=`"$PKG_CONFIG" --cflags MagickCore` &&
+             magick_libs=`"$PKG_CONFIG" --libs MagickCore`; then
             magick_config=pkg-config
             magick_ldflags=''
             magick_archive=libMagickCore.a
-        elif command -v Magick-config >/dev/null 2>&1 &&
+        elif test "$HAVE_MC" = "yes" && test "$cross_compiling" = no &&
+             magick_cppflags=`MagickCore-config --cppflags` &&
+             magick_ldflags=`MagickCore-config --ldflags` &&
+             magick_libs=`MagickCore-config --libs`; then
+            magick_config=MagickCore-config
+            magick_archive=libMagickCore.a
+        elif test "$cross_compiling" = no && command -v Magick-config >/dev/null 2>&1 &&
              magick_cppflags=`Magick-config --cppflags` &&
              magick_ldflags=`Magick-config --ldflags` &&
              magick_libs=`Magick-config --libs`; then
@@ -947,8 +942,8 @@ AC_CHECK_FUNCS(getcwd gethostname gettimeofday mkdir mkfifo mktime \
 
 AC_MSG_CHECKING(if RAND_MAX defined)
 AC_COMPILE_IFELSE(
-   AC_LANG_PROGRAM([[#include <stdlib.h>]], 
-                  [[ int a = RAND_MAX; ]]), 
+   [AC_LANG_PROGRAM([[#include <stdlib.h>]],
+                  [[ int a = RAND_MAX; ]])],
   [AC_DEFINE(HAVE_RAND_MAX, 1, 
                   [Define to 1 if RAND_MAX is in stdlib.h])
    AC_MSG_RESULT(yes)],
@@ -1031,7 +1026,8 @@ AC_DEFINE_UNQUOTED(HAVE_SYSCONFIG_NCPUS, 1,
 
 dnl Check lexer. Look for flex first--if using lex, may be problem
 dnl with duplicate yylineno linking errors.
-AC_PROG_LEX
+m4_version_prereq([2.70], [AC_PROG_LEX([noyywrap])], [AC_PROG_LEX])
+AS_IF([test "$LEX" = :], [AC_MSG_ERROR([flex or lex is required])])
 if test "$LEX" = "flex" ; then
     AC_DEFINE(USING_FLEX, 1, [Define to 1 if using flex])
     LEX="flex -l"
@@ -1132,50 +1128,12 @@ else
 fi
 
 
-dnl The following is needed to add sys/socket.h to the default headers typically
-dnl included for checking net/if.h. Right now, this is the way it has to be done
-dnl in Autoconf 2.57, but they are working on some kind of fix to be able to 
-dnl include the default headers as well as whatever else is needed in a future 
-dnl version of Autoconf.
-AC_CHECK_HEADERS([net/if.h],[],[], 
- [#include <stdio.h>
-  #if HAVE_SYS_TYPES_H
-  # include <sys/types.h>
-  #endif
-  #if HAVE_SYS_STAT_H
-  # include <sys/stat.h>
-  #endif
-  #if STDC_HEADERS
-  # include <stdlib.h>
-  # include <stddef.h>
-  #else
-  # if HAVE_STDLIB_H
-  #  include <stdlib.h>
-  # endif
-  #endif
-  #if HAVE_STRING_H
-  # if !STDC_HEADERS && HAVE_MEMORY_H
-  #  include <memory.h>
-  # endif
-  # include <string.h>
-  #endif
-  #if HAVE_STRINGS_H
-  # include <strings.h>
-  #endif
-  #if HAVE_INTTYPES_H
-  # include <inttypes.h>
-  #else
-  # if HAVE_STDINT_H
-  #  include <stdint.h>
-  # endif
-  #endif
-  #if HAVE_UNISTD_H
-  # include <unistd.h>
-  #endif
-  #if HAVE_SYS_SOCKET_H
-  # include <sys/socket.h>
-  #endif
- ])
+AC_CHECK_HEADERS([net/if.h], [], [], [
+AC_INCLUDES_DEFAULT
+#if HAVE_SYS_SOCKET_H
+# include <sys/socket.h>
+#endif
+])
 
 AC_MSG_CHECKING(for O_RDONLY)
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1258,8 +1216,6 @@ AC_LANG([C])
 
 dnl Checks for library functions.
 AC_FUNC_MEMCMP
-AC_FUNC_SETVBUF_REVERSED
-AC_TYPE_SIGNAL
 AC_FUNC_FORK([])
 AC_FUNC_VPRINTF
 
@@ -1325,8 +1281,7 @@ else
 fi
 
 dnl Enable instrumentation only after all compiler and linker probes.
-dnl In particular, DX_EXEEXT must not mistake a GCC .gcno file for an
-dnl executable suffix. Keep the configured flags for the actual build.
+dnl Keep instrumentation out of the configure-time probes.
 AC_ARG_ENABLE([coverage],
     [AS_HELP_STRING([--enable-coverage],
         [build with GCC-compatible coverage instrumentation])],

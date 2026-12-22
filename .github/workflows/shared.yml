@@ -7,6 +7,10 @@ on:
       - '.github/workflows/shared.yml'
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
+      - 'configure.ac'
+      - 'acinclude.m4'
+      - '**/Makefile.am'
+      - '**/local.mk.in'
   schedule:
     - cron: "23 17 * * *"
 permissions:

@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in
 
-INCLUDES = -I${top_srcdir}/include -I${srcdir}/../libdx -D@ARCH@
+AM_CPPFLAGS = -I$(top_builddir)/include -I${top_srcdir}/include -I$(builddir)/../libdx -I${srcdir}/../libdx -D@ARCH@
 
 noinst_LTLIBRARIES = libDPEXEC.la libDPEXECclm.la
 
@@ -33,7 +33,7 @@ libDPEXECclm_la_SOURCES = \
 	crc.c d.c exobject.c function.c license.c loader.c macro.c \
 	dpparse.c userinter.c utils.c optarg.c sfile.c ddx.c
 
-EXTRA_DIST = local.mk dxThreadMain.cpp dxThreadMain.h tmainUtil.cpp tmainUtil.h
+EXTRA_DIST = local.mk.in dxThreadMain.cpp dxThreadMain.h tmainUtil.cpp tmainUtil.h
 
 $(OBJECTS): yuiif.c yuiif.h
 

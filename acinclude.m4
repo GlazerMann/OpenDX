@@ -1,18 +1,4 @@
 dnl
-dnl  Check for the CYGWIN environment
-dnl  -------------------------------------------------------------
-AC_DEFUN([DX_CYGWIN],
-[AC_CACHE_CHECK(for Cygwin environment, ac_cv_cygwin,
-[AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[
-#ifndef __CYGWIN__
-#define __CYGWIN__ __CYGWIN32__
-#endif
-return __CYGWIN__;]])],[ac_cv_cygwin=yes],[ac_cv_cygwin=no])
-rm -f conftest*])
-CYGWIN=
-test "$ac_cv_cygwin" = yes && CYGWIN=yes])
-
-dnl
 dnl  For intel link, list X libs
 dnl  ------------------------------------------------------------
 AC_DEFUN([DX_XLIBS],
@@ -24,76 +10,6 @@ else
       DX_XLIBS_LIST=""
 fi
 ])
-
-dnl
-dnl  If using CYGWIN, then the extensions to the filenames need to be
-dnl  different than that of UN*X. This sets that up.
-dnl
-AC_DEFUN([DX_EXEEXT],
-[AC_REQUIRE([AC_CANONICAL_HOST])[]dnl
- case $host_os in
-  *cygwin* ) CYGWIN=yes;;
-         * ) CYGWIN=no;;
- esac
-AC_MSG_CHECKING([for executable suffix])
-AC_PROVIDE([AC_EXEEXT])
-AC_CACHE_VAL(ac_cv_exeext,
-[if test "$CYGWIN" = yes || test "$MINGW32" = yes; then
-  ac_cv_exeext=.exe
-else
-  rm -f conftest*
-  echo 'int main () { return 0; }' > conftest.$ac_ext
-  ac_cv_exeext=
-  if AC_TRY_EVAL(ac_link); then
-    for file in conftest.*; do
-      case $file in
-      *.c | *.o | *.obj | *.ilk | *.pdb) ;;
-      *) ac_cv_exeext=`echo $file | sed -e s/conftest//` ;;
-      esac
-    done
-  else
-    AC_MSG_ERROR([installation or configuration problem: compiler cannot create executables.])
-  fi
-  rm -f conftest*
-  test x"${ac_cv_exeext}" = x && ac_cv_exeext=no
-fi])
-EXEEXT=""
-test x"${ac_cv_exeext}" != xno && EXEEXT=${ac_cv_exeext}
-AC_MSG_RESULT(${ac_cv_exeext})
-dnl Setting ac_exeext will implicitly change the ac_link command.
-ac_exeext=$EXEEXT
-AC_SUBST(EXEEXT)])
-
-
-dnl
-dnl  Learn what an object files extension is.
-dnl  -------------------------------------------------------------
-AC_DEFUN([DX_OBJEXT],
-[AC_MSG_CHECKING([for object file suffix])
-AC_CACHE_VAL(ac_cv_objext,
-[
-  rm -f conftest*
-  echo 'int main () { return 0; }' > conftest.$ac_ext
-  ac_cv_objext=
-  if AC_TRY_EVAL(ac_compile); then
-    for file in conftest.*; do
-      case $file in
-      *.c ) ;;
-      *) ac_cv_objext=`echo $file | sed -e s/conftest.//` ;;
-      esac
-    done
-  else
-    AC_MSG_ERROR([installation or configuration problem: compiler cannot create executables.])
-  fi
-  rm -f conftest*
-  test x"${ac_cv_objext}" = x && ac_cv_objext=no
-])
-OBJEXT=""
-test x"${ac_cv_objext}" != xno && OBJEXT=${ac_cv_objext}
-AC_MSG_RESULT(${ac_cv_objext})
-ac_objext=$OBJEXT
-AC_SUBST(OBJEXT)])
-
 
 dnl
 dnl  Check the headers for the DX build. This is similar to AC_CHECK_HEADER, but
@@ -165,34 +81,26 @@ dnl  Determine the architecture that this is being run on.
 dnl  -------------------------------------------------------------
 AC_DEFUN([DX_ARCHITECTURE],
 [
-    AC_MSG_CHECKING(architecture type)
-    AC_CACHE_VAL(ac_cv_dx_arch, 
-    [
-	ac_cv_dx_arch=$ARCH
-	if test "$ARCH" = "" ; then
-	    unameS=`uname -s`
-	    unameM="`uname -m`"
-	    ac_cv_dx_arch=unknown
-	    if test $unameS = "FreeBSD" ; then
-		ac_cv_dx_arch=freebsd
-	    elif test `echo $unameS | tr A-Z a-z | sed "s/^.*cygwin.*$/yes/"` = "yes" ; then
-		ac_cv_dx_arch=cygwin
-	    elif test $unameS = "Linux" ; then
-		ac_cv_dx_arch=linux 
-	    elif test $unameS = "IRIX" || test $unameS = "IRIX64" ; then
-		ac_cv_dx_arch=sgi
-	    elif test $unameS = "AIX" ; then
-		ac_cv_dx_arch=ibm6000
-	    elif test "$unameM" = "alpha" ; then
-		ac_cv_dx_arch=alphax
-	    elif test $unameS = "HP-UX" ; then
-		ac_cv_dx_arch=hp700
-	    elif test $unameS = "SunOS" ; then
-		ac_cv_dx_arch=solaris
-	    elif test $unameS = "Darwin" ; then
-		ac_cv_dx_arch=macos
-	    fi
-	fi
+    AC_REQUIRE([AC_CANONICAL_HOST])
+    AC_MSG_CHECKING([OpenDX architecture type])
+    AC_CACHE_VAL([ac_cv_dx_arch], [
+        ac_cv_dx_arch=$ARCH
+        if test -z "$ARCH"; then
+            case "$host_os" in
+                linux*)   ac_cv_dx_arch=linux ;;
+                darwin*)  ac_cv_dx_arch=macos ;;
+                freebsd*) ac_cv_dx_arch=freebsd ;;
+                cygwin*)  ac_cv_dx_arch=cygwin ;;
+                irix*)    ac_cv_dx_arch=sgi ;;
+                aix*)     ac_cv_dx_arch=ibm6000 ;;
+                hpux*)    ac_cv_dx_arch=hp700 ;;
+                solaris*|sunos*) ac_cv_dx_arch=solaris ;;
+                *) case "$host_cpu" in
+                       alpha*) ac_cv_dx_arch=alphax ;;
+                       *) ac_cv_dx_arch=unknown ;;
+                   esac ;;
+            esac
+        fi
     ])
     ARCH=$ac_cv_dx_arch
     AC_MSG_RESULT($ARCH)
@@ -314,13 +222,13 @@ EOF
 $LEX conftest.lex
 ac_save_LIBS=$LIBS
 LIBS="$LIBS $LEXLIB"
-AC_LINK_IFELSE([`cat $LEX_OUTPUT_ROOT.c`], 
+AC_LINK_IFELSE([AC_LANG_SOURCE([[#include "$LEX_OUTPUT_ROOT.c"]])],
    [AC_MSG_RESULT(yes)
     AC_DEFINE(YYLINENO_DEFINED, 1, [set to 1 if lexer adds yylineno])],
    [AC_MSG_RESULT(no)])
 LIBS=$ac_save_LIBS
 rm -f "${LEX_OUTPUT_ROOT}.c"
-rm -f "conftesst.lex"
+rm -f "conftest.lex"
 
 ])
 
@@ -379,6 +287,9 @@ fi
   test -z "$xm_direct_test_include" && xm_direct_test_include=Xm/Xm.h
 
   # First, try using that file with no special directory specified.
+if test -n "$with_motif_includes" && test "$with_motif_includes" != yes && test "$with_motif_includes" != no; then
+  xm_includes=$with_motif_includes
+else
 AC_PREPROC_IFELSE([AC_LANG_SOURCE([[#include <$xm_direct_test_include>]])],[# We can compile using X headers with no special include directory.
 xm_includes=],[# Look for the header file in a standard set of common directories.
 # Check X11 before X11Rn because it is often a symlink to the current release.
@@ -424,6 +335,7 @@ xm_includes=],[# Look for the header file in a standard set of common directorie
       break
     fi
   done])
+fi
 
   # Check for the libraries.
 
@@ -434,7 +346,11 @@ xm_includes=],[# Look for the header file in a standard set of common directorie
   # Don't add to $LIBS permanently.
   ac_save_LIBS="$LIBS"
   LIBS="-l$xm_direct_test_library $LIBS"
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[${xm_direct_test_function}()]])],[LIBS="$ac_save_LIBS"
+if test -n "$with_motif_libs" && test "$with_motif_libs" != yes && test "$with_motif_libs" != no; then
+  xm_libraries=$with_motif_libs
+  LIBS="$ac_save_LIBS"
+else
+AC_LINK_IFELSE([AC_LANG_PROGRAM([[extern void *$xm_direct_test_function(void *);]], [[$xm_direct_test_function(0);]])],[LIBS="$ac_save_LIBS"
 # We can link Motif programs with no special library path.
 xm_libraries=],[LIBS="$ac_save_LIBS"
 # First see if replacing the include by lib works.
@@ -477,13 +393,14 @@ for ac_dir in `echo "$xm_includes" | sed s/include/lib/` \
     ; \
 do
 dnl Don't even attempt the hair of trying to link an X program!
-  for ac_extension in a so sl; do
+  for ac_extension in a so sl dylib; do
     if test -r $ac_dir/lib${xm_direct_test_library}.$ac_extension; then
       xm_libraries=$ac_dir
       break 2
     fi
   done
 done])
+fi
 ])
 
 
@@ -633,51 +550,15 @@ changequote([,])dnl
 dnl
 dnl this is AC_CHECK_TYPE with windows.h for DX intelnt port
 dnl  -------------------------------------------------------------
-AC_DEFUN([DX_CHECK_TYPE],
-[
-    AC_REQUIRE([AC_HEADER_STDC])dnl
-    AC_MSG_CHECKING(for $1)
-    AC_CACHE_VAL(ac_cv_type_$1,
-    [
-	 if test "$ac_cv_header_windows_h" = "yes" ; then
-	    AC_EGREP_CPP(dnl
-changequote(<<,>>)dnl
-<<[^a-zA-Z_0-9]$1[^a-zA-Z_0-9]>>dnl
-changequote([,]),
-	    [
-		#include <sys/types.h>
-		#if STDC_HEADERS
-		#include <stdlib.h>
-		#include <stddef.h>
-		#endif
-		#include <windows.h>
-	    ],
-	    ac_cv_type_$1=yes, ac_cv_type_$1=no)
-	else
-	    AC_EGREP_CPP(dnl
-changequote(<<,>>)dnl
-<<[^a-zA-Z_0-9]$1[^a-zA-Z_0-9]>>dnl
-changequote([,]),
-	    [
-		#include <sys/types.h>
-		#if STDC_HEADERS
-		#include <stdlib.h>
-		#include <stddef.h>
-		#endif
-	    ],
-	    ac_cv_type_$1=yes, ac_cv_type_$1=no)
-
-	fi
-        if test $ac_cv_type_$1 = no; then
-            AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[$1 foo;]])],[ac_cv_type_$1=yes],[ac_cv_type_$1=no])
-        fi
-    ])
-    AC_MSG_RESULT($ac_cv_type_$1)
-    if test $ac_cv_type_$1 = no; then
-        AC_DEFINE($1, $2, [Do not define $1 if already have type $1])
-    fi
+AC_DEFUN([DX_CHECK_TYPE], [
+    AC_CHECK_TYPE([$1], [],
+        [AC_DEFINE([$1], [$2], [Define $1 if the system does not provide it])],
+        [AC_INCLUDES_DEFAULT
+#if HAVE_WINDOWS_H
+# include <windows.h>
+#endif
 ])
-
+])
 
 dnl
 dnl  Determine whether the stdc++ libraries are needed to compile successfully.

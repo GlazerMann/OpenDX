@@ -1,15 +1,15 @@
 ## Process this file with automake to produce Makefile.in
 
-INCLUDES = -I${top_srcdir}/include -I${srcdir}/../dpexec -I$(BUILDBASE)/include -D@ARCH@
+AM_CPPFLAGS = -I$(top_builddir)/include -I${top_srcdir}/include -I${srcdir}/../dpexec -D@ARCH@
 
 dxmdfdir = $(prefix)/dx/lib
 noinst_LTLIBRARIES = libDXMODS.la libusercm.la libuser.la libDXMODSN.la
 SUFFIXES = .c .y .c .s .h .o 
 
 BUILT_SOURCES = user.c usercm.c
-EXTRA_DIST = local.mk
+EXTRA_DIST = local.mk.in
 
-DISTCLEANFILES = dx.mdf dxcm.mdf user.c usercm.c tmp.c tmp-dx.c tmp-dxcm.c tmp.mdf stripl.sed
+CLEANFILES = dx.mdf dxcm.mdf user.c usercm.c tmp.c tmp-dx.c tmp-dxcm.c tmp.mdf stripl.sed
 
 dxmdf_DATA = dx.mdf
 
