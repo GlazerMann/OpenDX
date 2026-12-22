@@ -1,17 +1,17 @@
-FILES = outboard.o hello.o 
+BASE = @DXINST@
+include $(BASE)/lib_@DXARCH@/arch.mak
 
-BASE = @prefix@/dx
-include $(BASE)/lib_$(DXARCH)/arch.mak
+CC = $(DXCC)
+CPPFLAGS += -I$(BASE)/include
+CFLAGS += $(DXCFLAGS)
+LITELIBS = -L$(BASE)/lib_@DXARCH@ -lDXlite $(DXEXECLINKLIBS)
 
-CC = @CC@
+hello: hello.o outboard.o
+	$(CC) $(DXLDFLAGS) $(LDFLAGS) -o $@ $^ $(LITELIBS)
 
-CFLAGS   = -O -D@ARCH@ -I. -I$(BASE)/include @CFLAGS@
+outboard.o: $(BASE)/lib/outboard.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DUSERMODULE=m_Hello -c $< -o $@
 
-LITELIBS = -L$(BASE)/lib_@ARCH@ -lDXlite -lm -ldl -lnsl -lsocket -lthread
-
-hello:	hello.o
-	$(CC) $(CFLAGS) -DUSERMODULE=m_Hello -c $(BASE)/lib/outboard.c
-	$(CC) $(FILES) $(LITELIBS) -o hello
-	rm outboard.o
-
-
+.PHONY: clean
+clean:
+	rm -f *.o hello
