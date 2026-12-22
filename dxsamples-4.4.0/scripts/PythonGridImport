@@ -1,0 +1,9 @@
+// Run after: python3 generate_grid.py > python_grid.dx
+field = Import("python_grid.dx");
+field = Verify(field);
+mean, sd, variance, minimum, maximum = Statistics(field);
+Echo("python grid statistics:", minimum, maximum, mean);
+colored = AutoColor(field);
+camera = AutoCamera(colored, "off-diagonal", resolution=320);
+image = Render(colored, camera);
+WriteImage(image, "python_grid", "rgb", frame=0);

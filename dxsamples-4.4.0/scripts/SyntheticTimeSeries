@@ -1,0 +1,7 @@
+// A simple two-frame scalar ensemble/time series constructed without files.
+// Values vary between timesteps; both use the same geometry.
+f0 = Construct([0 0], [1 1], [2 2], {1 2 3 4});
+f1 = Construct([0 0], [1 1], [2 2], {2 4 6 8});
+series = CollectSeries(f0, 0.0, f1, 1.0);
+Export(series, "synthetic_series.dx", "dx");
+Echo("SyntheticTimeSeries complete");
