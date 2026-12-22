@@ -1,5 +1,7 @@
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 /* necessary for hdf library routines */
 #include <df.h>
 
@@ -11,8 +13,7 @@
 
 #define MAXRANK 3
 
-main(argc, argv)
-     char *argv[];
+int main(int argc, char *argv[])
 {
   FILE *in;
   char filename[80];

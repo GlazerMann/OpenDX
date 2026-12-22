@@ -43,9 +43,7 @@ static String DefaultResources[] =
 };
 
 
-main(argc, argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
    Widget          toplevel, main_w, label, textfield, radio_box;
    Widget          radio_cloud, radio_rain, radio_temp, radio_wind;

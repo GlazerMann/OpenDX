@@ -7,13 +7,13 @@
 #include <dx/dx.h> 
 #include <stdio.h> 
 #include <math.h>
+#include <stdlib.h>
+#include <unistd.h>
 
 extern Error CreateSocket(int *, short);
 
 
-main(argc, argv)
-   int argc;
-   char *argv[];
+int main(int argc, char *argv[])
 {
   int     fd; 
   float   a, b, c, d, stepsize, i;
@@ -30,17 +30,25 @@ main(argc, argv)
    * grab the parameters off of the command line and convert to 
    * floating point numbers 
    */
+  if (argc != 6) {
+    fprintf(stderr, "Usage: my_simulation a b c d stepsize\n");
+    return EXIT_FAILURE;
+  }
   a = atof(argv[1]);
   b = atof(argv[2]);
   c = atof(argv[3]);
   d = atof(argv[4]);
   stepsize = atof(argv[5]);
+  if (!isfinite(stepsize) || stepsize < 0.00001f) {
+    fprintf(stderr, "stepsize must be positive and large enough to advance time\n");
+    return EXIT_FAILURE;
+  }
   
   /* set up the socket */
   if (!CreateSocket(&fd, port)) {
      message = DXGetErrorMessage();     
-     fprintf(stderr,message);
-     exit(0);
+     fprintf(stderr, "%s\n", message);
+     exit(EXIT_FAILURE);
   }
 
   /* 
@@ -59,7 +67,7 @@ main(argc, argv)
     written = write(fd, buffer, numbytes_data);
     if (written < 0) {
       fprintf(stderr,"failure to write to socket\n");
-      exit(0);
+      exit(EXIT_FAILURE);
     }
   
     /* sleep for one second */ 

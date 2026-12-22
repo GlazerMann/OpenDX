@@ -1,15 +1,16 @@
 #include "dx/dx.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #define MAX_PARAMS 21
 
-exit_handler(int fd, Pointer arg)
+static Error exit_handler(int fd, Pointer arg)
 {
     getchar();
     exit(0);
 }
 
-main()
+int main(void)
 {
     int rcode;
     ModuleInput  minput[MAX_PARAMS];

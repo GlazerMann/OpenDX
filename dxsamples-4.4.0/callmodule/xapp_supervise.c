@@ -82,9 +82,7 @@ XCheckRIH(void *v)
     return False;
 }
 
-main(argc, argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
    Widget          toplevel, main_w, label, drawingarea, radio_box;
    Widget          radio_cloud, radio_rain, radio_temp, rendering_mode;

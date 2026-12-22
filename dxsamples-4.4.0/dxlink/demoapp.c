@@ -50,9 +50,7 @@ void quitbutton_CB(Widget, XtPointer, XtPointer);
 static int init_data(char *filename, int *numbuttons, char **programs, char **images);
 
 
-main(argc, argv)
-int argc;
-char *argv[];
+int main(int argc, char *argv[])
 {
     Widget          toplevel, main_w;
     Widget          picture[MAXBUTTONS],button[MAXBUTTONS],quitbutton;

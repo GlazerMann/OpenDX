@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
 #include "dxl.h"
 
 #ifndef BASE
@@ -16,7 +18,7 @@ void ErrorHandler(DXLConnection *conn, const char *msg, void *data)
   
 
   
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
     DXLConnection *conn = NULL;
     char result[100];
@@ -85,6 +87,6 @@ main(int argc, char *argv[])
     printf("An image window will appear\n");
     printf("and a sequence of images will be created.\n");
     printf("When you are finished, hit return to quit:");
-    gets(result);
+    (void)fgets(result, sizeof(result), stdin);
     DXLExitDX(conn);
 }
