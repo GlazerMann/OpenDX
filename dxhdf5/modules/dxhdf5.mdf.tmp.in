@@ -30,5 +30,6 @@ INPUT u1max[visible:0]; scalar; NULL; maximal value of velocity in 2st dimension
 INPUT u2min[visible:0]; scalar; NULL; minimal value of velocity in 3st dimension
 INPUT u2max[visible:0]; scalar; NULL; maximal value of velocity in 3st dimension
 INPUT stride[visible:0]; integer; NULL; stride by this number to get the next particle
-INPUT random[visible:0]; integer; NULL; the number of particles chosen at random
+INPUT random[visible:0]; integer; NULL; expected number of randomly selected particles
+INPUT seed[visible:0]; integer; NULL; optional random sampling seed
 OUTPUT field; field;  imported particles

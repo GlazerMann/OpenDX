@@ -22,7 +22,35 @@ concurrency:
   cancel-in-progress: true
 jobs:
   hdf:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            cc: gcc
+            cxx: g++
+            instrumentation: ""
+          - runner: ubuntu-24.04
+            cc: clang
+            cxx: clang++
+            instrumentation: ""
+          - runner: ubuntu-22.04
+            cc: gcc
+            cxx: g++
+            instrumentation: ""
+          - runner: ubuntu-24.04-arm
+            cc: gcc
+            cxx: g++
+            instrumentation: ""
+          - runner: ubuntu-24.04
+            cc: gcc
+            cxx: g++
+            instrumentation: "-fsanitize=undefined -fno-sanitize-recover=undefined"
+    runs-on: ${{ matrix.runner }}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      HDF5_INSTRUMENTATION: ${{ matrix.instrumentation }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,16 +60,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang
           bash scripts/ci-linux.sh
           sudo apt-get install -y libhdf5-dev hdf5-tools python3-h5py
           prefix="$RUNNER_TEMP/odx"
           cd dxhdf5
           autoreconf -fi
-          CFLAGS="-fPIC -fcommon -std=gnu11" CXXFLAGS="-fPIC -std=gnu++14" ./configure --prefix="$prefix" --with-dxroot="$prefix/dx" --with-hdf5-incdir=/usr/include/hdf5/serial --with-hdf5-libdir="/usr/lib/$(gcc -dumpmachine)/hdf5/serial"
+          CFLAGS="-fPIC -fcommon -std=gnu11 $HDF5_INSTRUMENTATION" CXXFLAGS="-fPIC -std=gnu++14 $HDF5_INSTRUMENTATION" LDFLAGS="$HDF5_INSTRUMENTATION" ./configure --prefix="$prefix" --with-dxroot="$prefix/dx"
           make -j2
           make install
           test -x "$prefix/bin/dxhdf5"
           grep ImportHDF5Field "$prefix/modules_$("$prefix/bin/dx" -whicharch)/dxhdf5.mdf"
           h5dump -H "$prefix/samples/moduleTryOut/ImportHDF5FieldUsage.h5" > /tmp/header
           grep DATASET /tmp/header
+          /usr/bin/python3 tests/test_launcher.py -v
           /usr/bin/python3 tests/test_imports.py "$prefix" -v

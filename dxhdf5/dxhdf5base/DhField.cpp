@@ -22,14 +22,8 @@ DhField::DhField(DhDXDebug &_debugObj) :
 
 DhField::~DhField()
 {
-  if (!completed)
-    {
-      if (DXDelete((Object) field) == OK)
-	debugObj.sendMessage("An uncompleted field deleted successfully.");
-      else
-	DhDXException(ERROR_INTERNAL,
-		      "Problems with deleting an uncompleted field.");
-    }
+  if (field)
+    DXDelete((Object) field);
 }
 
 
@@ -65,4 +59,13 @@ void DhField::complete() {
 
 Field DhField::getField() {
   return field;
+}
+
+
+Field DhField::releaseField() {
+  if (!completed || !field)
+    throw DhDXException(ERROR_INTERNAL, "Cannot release an incomplete field.");
+  Field result = field;
+  field = NULL;
+  return result;
 }

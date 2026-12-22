@@ -8,8 +8,6 @@
 ##
 ## ############################################################ 
 
-DOXYGEN = @DOXYGEN@
-
 datadir = $(prefix)/html/modules
 
 data_DATA = ImportHDF5Field.html ImportHDF5Species.html	\
@@ -30,13 +28,4 @@ ImportHDF5SpeciesUsage4.gif
 
 
 DISTCLEANFILES = ImportHDF5Field.html ImportHDF5Species.html
-
-# For building the C++ API documentation.
-apidocs:
-	@if test -n "$(DOXYGEN)"; then					\
-	        $(DOXYGEN) ./dxhdf5.dox;				\
-	else								\
-		echo "doxygen was not found during configuration.";	\
-		exit 1;							\
-	fi
 

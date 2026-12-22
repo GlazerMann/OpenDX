@@ -12,11 +12,12 @@
 //------------------------------------------------------------------
 
 #include "DhDXH5PtclField.h"
+#include <algorithm>
 
 DhDXH5PtclField::DhDXH5PtclField(DhDXDebug &_debugObj) :
   DhDXPtclField(_debugObj), DhH5PtclFile(_debugObj), debugObj(_debugObj),
   limitsFlag(false), strideFlag(false), randomFlag(false),
-  strideCount(1)
+  randomValue(0), randomDistribution(0.0), strideValue(1), strideCount(1)
 {
 }
 
@@ -44,7 +45,7 @@ void DhDXH5PtclField::create(const std::string &fileName,
   }
 
   convertConditions();
-  calculateRandom();
+  if (randomFlag) calculateRandom();
   printDebugInfo();
 
   // create an OpenDX field
@@ -170,7 +171,7 @@ inline bool DhDXH5PtclField::satisfies(const T *particle)
     return true;
 
   // try random selection
-  if (randomFlag && rand() <= randThreshold)
+  if (randomFlag && randomDistribution(randomEngine))
     return true;
 
   return false;
@@ -309,8 +310,10 @@ void DhDXH5PtclField::printDebugInfo()
 
 void DhDXH5PtclField::setRandom(int _randomValue, unsigned int seed)
 {
+  if (_randomValue < 0)
+    throw DhDXException(ERROR_BAD_PARAMETER, "The random count cannot be negative.");
   randomFlag = true;
-  srand(seed);
+  randomEngine.seed(seed);
   randomValue = _randomValue;
 }
 
@@ -327,11 +330,7 @@ void DhDXH5PtclField::setStride(int _strideValue)
 
 void DhDXH5PtclField::calculateRandom()
 {
-  float p = ((float)randomValue)/((float)DhH5PtclFile::getNparticles());
-  if (p > 1) p = 1;
-
-  randThreshold = (int) (p * (float) RAND_MAX);
-
-  if (p > 0.9 && randThreshold < (RAND_MAX/2))
-      randThreshold = RAND_MAX;
+  const hsize_t count = DhH5PtclFile::getNparticles();
+  const double p = count ? std::min(1.0, static_cast<double>(randomValue) / count) : 0.0;
+  randomDistribution = std::bernoulli_distribution(p);
 }

@@ -14,6 +14,10 @@ dnl ######################################################################
 
 AC_DEFUN([HDF5_CHECK],
 [
+AC_ARG_VAR([HDF5_CPPFLAGS], [C++ HDF5 preprocessor flags])
+AC_ARG_VAR([HDF5_LIBS], [C++ HDF5 link flags])
+AC_PATH_TOOL([PKG_CONFIG], [pkg-config], [:])
+
 AC_ARG_WITH(hdf5-dir,
             [--with-hdf5-dir=<location of HDF5 installation>],
             [HDF5_DIR=$withval])
@@ -49,6 +53,25 @@ if test -n "${HDF5_LIBDIR}"; then
 fi
 
 
+dnl Explicit paths take precedence over discovery.
+if test -z "$HDF5_CPPFLAGS"; then
+  if test -n "$HDF5_INCDIR"; then
+    HDF5_CPPFLAGS="$HDF5_INCDIR"
+  else
+    HDF5_CPPFLAGS=`$PKG_CONFIG --cflags hdf5 2>/dev/null` || HDF5_CPPFLAGS=
+  fi
+fi
+if test -z "$HDF5_LIBS"; then
+  if test -n "$HDF5_LIBDIR"; then
+    HDF5_LIBS="$HDF5_LIBDIR -lhdf5_cpp -lhdf5"
+  elif $PKG_CONFIG --exists hdf5; then
+    HDF5_LIBS="`$PKG_CONFIG --libs-only-L hdf5` -lhdf5_cpp `$PKG_CONFIG --libs hdf5`"
+  else
+    HDF5_LIBS="-lhdf5_cpp -lhdf5"
+  fi
+fi
+AC_SUBST([HDF5_CPPFLAGS])
+AC_SUBST([HDF5_LIBS])
 AC_SUBST([HDF5_INCDIR])
 AC_SUBST([HDF5_LIBDIR])
 ])

@@ -103,12 +103,11 @@ void DhH5Slab::validate() const
     if ( *j < 0)
       throw DhBasicException(DHH5SLAB_NEGATIVE_VALUE, 0);
 
-  // Make sure "thickness" does not have negative values.  If it does,
-  // throw an exception.
+  // A supplied thickness must select at least one point.
   for (std::vector< hsize_t >::const_iterator j = thickness.begin();
        j != thickness.end(); j++)
-    if ( *j < 0)
-      throw DhBasicException(DHH5SLAB_NEGATIVE_VALUE, 1);
+    if (*j == 0)
+      throw DhBasicException(DHH5SLAB_NONPOSITIVE_VALUE, 1);
 
   // Make sure the "stride" has only positive values.  If it has not,
   // throw an exception.
