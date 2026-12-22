@@ -1,8 +1,8 @@
 BASE = @DXINST@
-include $(BASE)/lib_$(ARCH)/arch.mak
+include $(BASE)/lib_@DXARCH@/arch.mak
 
 INCLUDES  = -I$(BASE)/include
-LIBS      = -L$(BASE)/lib_$(ARCH) -lDXcallm $(DXEXECLINKLIBS)
+LIBS      = -L$(BASE)/lib_@DXARCH@ -lDXcallm $(DXEXECLINKLIBS)
 
 all: Simple ThunderStreamlines xapp_supervise renderimage
 
