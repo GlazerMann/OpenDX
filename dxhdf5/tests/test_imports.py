@@ -73,6 +73,10 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")'),
                          [0.5, 1.25, 2.5, 4.75])
 
+    def test_integer_grid(self):
+        self.field(np.array([[1, -2], [3, 4]], dtype=np.int32))
+        self.assertEqual(self.values('ImportHDF5Field("grid.h5")'), [1, -2, 3, 4])
+
     def test_particles(self):
         self.species(np.array([[0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11]],
                               dtype=np.float32), numSpatialDims=3)
