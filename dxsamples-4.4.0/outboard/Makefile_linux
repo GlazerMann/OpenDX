@@ -1,43 +1,39 @@
-
-FILES_HELLO = outboard.o hello.o 
-FILES_ASYNC = outboard.o async.o 
-FILES_WATCHFILE = outboard.o watchfile.o 
-FILES_WATCHSOCKET = outboard.o watchsocket.o socket.o
-FILES_MY_SIM = my_simulation.o socket.o
-
-
 BASE = /usr/local/dx
-
 CC = cc
-
-CFLAGS   = -g -Dlinux -I. -I$(BASE)/include
+CFLAGS = -g -Dlinux -I. -I$(BASE)/include
 LITELIBS = -L$(BASE)/lib_linux -lDXlite -lm -ldl
 
-default:    hello async
-
-all:    hello async watchfile watchsocket my_simulation
-
-hello:	hello.o
-	$(CC) $(CFLAGS) -DUSERMODULE=m_Hello -c $(BASE)/lib/outboard.c
-	$(CC) $(FILES_HELLO) $(LITELIBS) -o hello
-	rm outboard.o
-
-watchfile: watchfile.o
-	$(CC) $(CFLAGS) -DUSERMODULE=m_WatchFile -c $(BASE)/lib/outboard.c
-	$(CC) $(FILES_WATCHFILE) $(LITELIBS) -o watchfile
-	rm outboard.o
-
-my_simulation: my_simulation.o socket.o
-	$(CC) $(FILES_MY_SIM) $(LITELIBS) -lm -o my_simulation
-
-watchsocket: watchsocket.o socket.o
-	$(CC) $(CFLAGS) -DUSERMODULE=m_WatchSocket -c $(BASE)/lib/outboard.c
-	$(CC) $(FILES_WATCHSOCKET) $(LITELIBS) -lm -o watchsocket
-
+.PHONY: default all both clean
+default: hello async
+all: hello async watchfile watchsocket my_simulation
 both: watchsocket my_simulation
 
-async: async.o
-	$(CC) $(CFLAGS) -DUSERMODULE=m_Async -c $(BASE)/lib/outboard.c
-	$(CC) $(FILES_ASYNC) $(LITELIBS) -o async
-	rm outboard.o
+hello: hello.o outboard_hello.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LITELIBS)
 
+async: async.o outboard_async.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LITELIBS)
+
+watchfile: watchfile.o outboard_watchfile.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LITELIBS)
+
+watchsocket: watchsocket.o socket.o outboard_watchsocket.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LITELIBS)
+
+my_simulation: my_simulation.o socket.o
+	$(CC) $(LDFLAGS) -o $@ $^ $(LITELIBS)
+
+outboard_hello.o: $(BASE)/lib/outboard.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DUSERMODULE=m_Hello -c $< -o $@
+
+outboard_async.o: $(BASE)/lib/outboard.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DUSERMODULE=m_Async -c $< -o $@
+
+outboard_watchfile.o: $(BASE)/lib/outboard.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DUSERMODULE=m_WatchFile -c $< -o $@
+
+outboard_watchsocket.o: $(BASE)/lib/outboard.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DUSERMODULE=m_WatchSocket -c $< -o $@
+
+clean:
+	rm -f *.o hello async watchfile watchsocket my_simulation
