@@ -189,14 +189,14 @@ unsigned int DhH5PtclFile::read(void *ptr, H5::FloatType type,
   if ((hsize_t)begin >= (dims[0]))
     return 0;
 
-  if (dims[0] < (hsize_t)begin + length)
+  if (length > dims[0] - begin)
     length = dims[0] - begin;
 
   if (length)
     {
-      static hsize_t start[2];
-      static hsize_t block[2];
-      static hsize_t count[] = {1, 1};
+      hsize_t start[2];
+      hsize_t block[2];
+      const hsize_t count[] = {1, 1};
 
       start[0] = begin;
       start[1] = 0;

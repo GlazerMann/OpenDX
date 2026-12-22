@@ -11,6 +11,7 @@
 //------------------------------------------------------------------
 
 #include "DhDXPtclField.h"
+#include <limits>
 
 DhDXPtclField::DhDXPtclField(DhDXDebug &_debugObj) : 
   DhField(_debugObj), type(TYPE_FLOAT), nparticles(0), ptclLength(0),
@@ -125,6 +126,9 @@ void DhDXPtclField::addPtcls(unsigned int number,
 			     Pointer data)
 {
   debugObj.pushPrefix("DhDXPtclField::addPtcls");
+
+  if (number > static_cast<unsigned int>(std::numeric_limits<int>::max()) - nparticles)
+    throw DhDXException(ERROR_DATA_INVALID, "Selected particle count exceeds the OpenDX limit.");
 
   // add positions
   if (DXAddArrayData(positionsArray, nparticles, 
