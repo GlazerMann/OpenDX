@@ -7,8 +7,8 @@ data_DATA = README Simple.c ThunderStreamlines.c renderimage.c xapp_supervise.c
 EXTRA_DIST = $(data_DATA)
 
 install-data-hook:
-	cp localmk $(DESTDIR)$(datadir)/makefile
+	$(INSTALL_DATA) localmk "$(DESTDIR)$(datadir)/makefile"
 
 uninstall-local:
-	rm $(datadir)/makefile
+	rm -f "$(DESTDIR)$(datadir)/makefile"
 

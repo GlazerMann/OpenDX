@@ -34,10 +34,4 @@ LINKLIST = \
          UsingOverlay.cfg\
          UsingOverlay.net
 
-myinstall: 
-	$(mkinstalldirs) $(sampleprogdir)
-	@-sh -c '( echo "cd $(sampleprogdir)" ; \
-		cd $(sampleprogdir) && for s in $(LINKLIST) ; do \
-		$(LN_S) ../$$s $$s ; \
-		echo "$(LN_S) ../$$s $$s" ; \
-	done )'
+include $(top_srcdir)/programs/category.am
