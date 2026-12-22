@@ -44,9 +44,7 @@ class DhField
   /**
    * Destructor
    *
-   * If building of the field has not been completed, for let's say
-   * there was not enoght memory to create all the components, the
-   * field will be deleted.
+   * Delete the field unless ownership was explicitly transferred.
    */
   virtual ~DhField();
 
@@ -56,6 +54,8 @@ class DhField
    * @return the object of OpenDX type 'Field'
    */
    Field getField();
+   // Transfer the completed field to the caller.
+   Field releaseField();
 
   /**
    * Completes the field.

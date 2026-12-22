@@ -140,6 +140,7 @@ void DhHDF5GridField::create(const std::string &_fileName,
     file.read(getData(), HDF5Type);
   }
 
+  complete();
   debugObj.sendMessage("data read into the field");
   debugObj.sendMessage("field created completely");
   debugObj.popPrefix();

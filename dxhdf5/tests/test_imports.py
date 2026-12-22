@@ -34,7 +34,7 @@ class ImportTests(unittest.TestCase):
     def species(self, values, **attrs):
         self.field(values, "species.h5", "particles", **attrs)
 
-    def execute(self, script, *, dxdata="."):
+    def execute(self, script, *, dxdata=".", allow_error=False):
         env = os.environ.copy()
         env.update(DXROOT=str(ROOT), DXEXECROOT=str(ROOT))
         if dxdata is None:
@@ -47,7 +47,10 @@ class ImportTests(unittest.TestCase):
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
             timeout=90, check=False,
         )
-        self.assertEqual(result.returncode, 0, result.stdout)
+        if allow_error:
+            self.assertGreaterEqual(result.returncode, 0, result.stdout)
+        else:
+            self.assertEqual(result.returncode, 0, result.stdout)
         return result.stdout
 
     def values(self, invocation, component="data", **kwargs):
@@ -79,6 +82,12 @@ class ImportTests(unittest.TestCase):
         self.field(np.array([[1., 2.], [3., 4.]]), "data/grid.h5")
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")', dxdata=str(directory)),
                          [1, 2, 3, 4])
+
+    def test_missing_dataset_reports_error(self):
+        self.field(np.array([[1., 2.], [3., 4.]]))
+        output = self.execute(
+            'f = ImportHDF5Field("grid.h5", "absent"); Echo("UNEXPECTED_SUCCESS", f);', allow_error=True)
+        self.assertIn("cannot open dataset", output.lower())
 
     def test_double_grid(self):
         self.field(np.array([[0.5, 1.25], [2.5, 4.75]], dtype=np.float64))
