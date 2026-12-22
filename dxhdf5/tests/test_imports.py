@@ -73,6 +73,12 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")'),
                          [0.5, 1.25, 2.5, 4.75])
 
+    def test_nondivisible_stride(self):
+        self.field(np.arange(10, dtype=np.float32).reshape(2, 5))
+        self.assertEqual(self.values(
+            'ImportHDF5Field("grid.h5", "grid", {0 0}, {2 5}, {1 2})'),
+            [0, 2, 4, 5, 7, 9])
+
     def test_integer_grid(self):
         self.field(np.array([[1, -2], [3, 4]], dtype=np.int32))
         self.assertEqual(self.values('ImportHDF5Field("grid.h5")'), [1, -2, 3, 4])

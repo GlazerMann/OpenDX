@@ -11,8 +11,10 @@
 //------------------------------------------------------------------
 
 #include "DhH5Hyperslab.h"
+#include <limits>
+#include <stdexcept>
 
-DhH5Hyperslab::DhH5Hyperslab() {}
+DhH5Hyperslab::DhH5Hyperslab() : ndims(0) {}
 
 DhH5Hyperslab::DhH5Hyperslab(const DhH5Slab &slab,
 			     const std::vector < hsize_t > &_dims) {
@@ -96,7 +98,7 @@ void DhH5Hyperslab::checkSlab() const
   
   // checking the values in the 'thickness' table
   for(unsigned int i = 0; i < (unsigned int) ndims; i++)
-    if (thickness[i] + lowerCorner[i] > dims[i])
+    if (!thickness[i] || thickness[i] > dims[i] - lowerCorner[i])
       {
 	std::vector < int > parameters(3);
 
@@ -119,7 +121,7 @@ void DhH5Hyperslab::convert()
     {
       start[i] = lowerCorner[i];
       stride[i] = slabStride[i];
-      count[i] = thickness[i] / slabStride[i];
+      count[i] = 1 + (thickness[i] - 1) / slabStride[i];
       block[i] = 1;
     }
 }
@@ -172,6 +174,7 @@ std::string DhH5Hyperslab::printBlock() const
 
 hssize_t DhH5Hyperslab::getNpoints()
 {
+  workNpoints();
   return npoints;
 }
 
@@ -179,6 +182,11 @@ void DhH5Hyperslab::workNpoints()
 {
   npoints = 1;
 
-  for(unsigned int i = ndims; i--;)
+  for (unsigned int i = ndims; i--;) {
+    const hsize_t limit = std::numeric_limits<hssize_t>::max();
+    if (count[i] > limit / block[i] ||
+        static_cast<hsize_t>(npoints) > limit / (count[i] * block[i]))
+      throw std::overflow_error("HDF5 hyperslab point count is too large");
     npoints *= count[i] * block[i];
+  }
 }
