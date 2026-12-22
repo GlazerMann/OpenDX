@@ -37,7 +37,7 @@ jobs:
           prefix="$RUNNER_TEMP/odx"
           cd dxhdf5
           autoreconf -fi
-          CFLAGS="-fPIC -fcommon -std=gnu11" CXXFLAGS="-fPIC -std=gnu++14" ./configure --prefix="$prefix" --with-dxroot="$prefix/dx" --with-hdf5-incdir=/usr/include/hdf5/serial --with-hdf5-libdir="/usr/lib/$(gcc -dumpmachine)/hdf5/serial"
+          CFLAGS="-fPIC -fcommon -std=gnu11" CXXFLAGS="-fPIC -std=gnu++14" ./configure --prefix="$prefix" --with-dxroot="$prefix/dx"
           make -j2
           make install
           test -x "$prefix/bin/dxhdf5"

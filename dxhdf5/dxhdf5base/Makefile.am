@@ -43,4 +43,4 @@ libdxhdf5base_la_SOURCES = \
 
 libdxhdf5base_la_LDFLAGS = -static
 
-AM_CPPFLAGS = @HDF5_INCDIR@ @DX_INCDIR@
+AM_CPPFLAGS = @HDF5_CPPFLAGS@ @DX_INCDIR@
