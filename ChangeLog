@@ -1,6 +1,33 @@
-- Add fixes for clang.
-- Add a large number of CI runs.
-- Update autoconf from RHEL 5 to RHEL 7 version.
+4.5.2
+=================
+OpenDX 4.5.2 focuses on compiler and platform compatibility, correctness,
+build-system modernization, and expanded automated testing.
+
+Build and compiler compatibility
+- Update the generated Autotools build files to newer Autoconf and Automake versions (2.69 and 1.13.4 for core OpenDX).
+- Fix Clang compilation of the UI network parser and Motif MultiText widget.
+- Remove generated build products from the source tree.
+- Document compiler and linker flags for NetCDF and ImageMagick in the Linux/HPC installation example.
+
+Correctness
+- Correct undefined integer shifts during executive memory allocator initialization.
+- Correct IPv4 address alignment handling in executive remote communication.
+
+Continuous integration and quality checks
+- Add native ARM64 testing and emulated PowerPC and s390x builds; use Debian 13 for s390x.
+- Add Linux build jobs for Debian, Rocky Linux, and Fedora, Clang builds, and experimental Intel and Apple Silicon macOS builds.
+- Add checks for shared library installation, external DX module compilation, and Motif GUI startup.
+- Test HDF4 support, the bundled HDF5 extension with example data, and installation of the bundled samples.
+- Rebuild and test the source distribution and record build environment software inventories.
+- Add sanitizer, coverage, compiler-warning, and Clang readability reports; improve coverage instrumentation, parser attribution, and smoke-test diagnostics.
+- Validate workflow definitions, maintained shell scripts, Python code, C++ style, repository paths, and text encoding.
+- Separate regression suites, bound individual regression tests, and run selected extended workflows before merging relevant changes.
+- Automate dependency update tracking for GitHub Actions and container images.
+- Disable persisted checkout credentials in audit regression jobs.
+
+Release information
+- Update the core OpenDX package and runtime version to 4.5.2.
+- Retain the separate versions of the bundled OpenDX samples (4.4.0) and dxhdf5 (0.4.5).
 
 4.5.1
 =================

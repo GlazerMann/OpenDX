@@ -2,7 +2,7 @@
 
 AC_PREREQ(2.57)
 dnl Start of configuration ----
-AC_INIT([dx],[4.5.1])
+AC_INIT([dx],[4.5.2])
 
 dnl Process this file with autoconf to produce a configure script.
 AC_CONFIG_SRCDIR([include/dx/arch.h])
@@ -11,13 +11,13 @@ AM_INIT_AUTOMAKE
 AC_DISABLE_SHARED
 AC_PROG_LIBTOOL
 
-VERSION_STRING="04.5.1000"
+VERSION_STRING="04.5.2000"
 MAJOR_VERSION=4
 MINOR_VERSION=5
-MICRO_VERSION=1
-AC_DEFINE(DXD_VERSION_STRING, "04.5.1000", [Version String Number])
+MICRO_VERSION=2
+AC_DEFINE(DXD_VERSION_STRING, "04.5.2000", [Version String Number])
 AC_DEFINE(DXD_COPYRIGHT_STRING,
-  ["Open Visualization Data Explorer\nMore Info at www.research.ibm.com/dx\nand www.opendx.org\nVersion - 4.5.1"],
+  ["Open Visualization Data Explorer\nMore Info at www.research.ibm.com/dx\nand www.opendx.org\nVersion - 4.5.2"],
   [Copyright string placed on splash screen startup.])
 AC_DEFINE_UNQUOTED(DXD_VERSION, $MAJOR_VERSION, [Version Number])
 AC_DEFINE_UNQUOTED(DXD_RELEASE, $MINOR_VERSION, [Release Number])
