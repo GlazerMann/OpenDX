@@ -1,3 +1,5 @@
+EXTRA_DIST = GALLERY.md
+
 ## Process this file with automake to produce Makefile.in
 
 if BUILD_JAVADX
