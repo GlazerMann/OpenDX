@@ -135,9 +135,6 @@
 /* Define to 1 if you have the 'gethostname' function. */
 #undef HAVE_GETHOSTNAME
 
-/* Define to 1 if you have the <gif_lib.h> header file. */
-#undef HAVE_GIF_LIB_H
-
 /* Define to 1 if you have the 'getlogin' function. */
 #undef HAVE_GETLOGIN
 
@@ -152,6 +149,9 @@
 
 /* Define to 1 if you have the <get.h> header file. */
 #undef HAVE_GET_H
+
+/* Define to 1 if you have the <gif_lib.h> header file. */
+#undef HAVE_GIF_LIB_H
 
 /* Define to 1 if you have the <GL/glu.h> header file. */
 #undef HAVE_GL_GLU_H
@@ -251,6 +251,9 @@
 
 /* Define to 1 if you have the TIFF libraries */
 #undef HAVE_LIBTIFF
+
+/* Define to 1 if you have the 'ws2_32' library (-lws2_32). */
+#undef HAVE_LIBWS2_32
 
 /* Define to 1 if you have the 'X11' library (-lX11). */
 #undef HAVE_LIBX11
@@ -359,6 +362,9 @@
 
 /* Define to 1 if you have the 're_comp' function. */
 #undef HAVE_RE_COMP
+
+/* Define to 1 if you have the 'rint' function. */
+#undef HAVE_RINT
 
 /* Define to 1 if you have the 'select' function. */
 #undef HAVE_SELECT
@@ -598,6 +604,9 @@
 
 /* Define to 1 if you have the <winioctl.h> header file. */
 #undef HAVE_WINIOCTL_H
+
+/* Define to 1 if you have the <winsock2.h> header file. */
+#undef HAVE_WINSOCK2_H
 
 /* Define to 1 if you have the <winsock.h> header file. */
 #undef HAVE_WINSOCK_H

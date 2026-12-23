@@ -38,6 +38,9 @@ END:
 
 #include <dx/dx.h>
 #include <fcntl.h>
+#if defined(HAVE_CONIO_H)
+#include <conio.h>
+#endif
 
 static char defmessage[] = "Type <ENTER> to continue";
 
@@ -65,12 +68,12 @@ m_KeyIn(Object *in, Object *out)
      }
      */
      while(1) {
-	c = getche();
+	c = _getche();
 	if( c == '\n' || c == 13)
 	    break;
 
      }
-     putch('\n');
+     _putch('\n');
 #else
     fh = open("/dev/tty", 2);
     if (fh < 0) {

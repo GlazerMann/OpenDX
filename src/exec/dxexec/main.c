@@ -15,8 +15,7 @@
 extern int DXmain(int argc, char **argv, char **envp);
 
 #if defined(intelnt) || defined(WIN32)
-#include <dx/arch.h>
-#include <windows.h>
+#include <dx/dx.h>
 #include <shellapi.h>
 #include <stdlib.h>
 #endif
@@ -36,10 +35,6 @@ int errno;
 
 #if defined(HAVE_SYS_TYPES_H)
 #include <sys/types.h>
-#endif
-
-#if defined(HAVE_WINSOCK_H)
-#include <winsock.h>
 #endif
 
 void sig(int s)
@@ -95,8 +90,7 @@ main (argc, argv, envp)
 
 		i = WSAStartup(MAKEWORD(1,1),&wsadata);
 		if (i!=0) {
-			MessageBox(NULL, TEXT("Unable to initalize executive networking. Now exiting."),
-				TEXT("Network Error"), MB_OK | MB_ICONERROR);
+			fprintf(stderr, "Unable to initialize executive networking (%d).\n", i);
 			exit (1);
 		}
     }
