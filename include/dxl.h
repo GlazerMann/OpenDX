@@ -18,6 +18,8 @@
 
 #ifndef _DXL_H
 #define _DXL_H
+/* Named callbacks can be detached before releasing their client data. */
+#define DXL_HAS_HANDLER_REMOVAL 1
 
 #ifdef OS2
 #define INCL_DOS

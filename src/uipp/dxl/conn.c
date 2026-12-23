@@ -441,6 +441,7 @@ DXLNewConnection()
 	goto error;
    
     memset((char *)conn, 0, sizeof(DXLConnection));
+    conn->fd = conn->in = conn->out = conn->err = -1;
 
     conn->synchronous    = getenv("DXLSYNCHRONOUS") != NULL;
     /*

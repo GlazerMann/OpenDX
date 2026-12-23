@@ -121,13 +121,11 @@ void DeleteDictionary(_Dictionary *d)
 	
     for (i=0 ; i<d->size ; i++) {
 	DictItem *di = d->harr[i];
-	if (di) {
-	    DictItem *next; 
-	    do {
-		next = di->nexti;
-		DeleteDictItem(di);
-	    } while (di == next);
-	}
+        while (di) {
+            DictItem *next = di->nexti;
+            DeleteDictItem(di);
+            di = next;
+        }
     }
     FREE(d->harr);
     FREE(d);
@@ -150,44 +148,22 @@ _Dictionary *NewDictionary()
 	return(dict);
 }
 
-int DictDelete(dictionary,key)
-_Dictionary	*dictionary;
-const char 	*key;
+int DictDelete(_Dictionary *dictionary, const char *key)
 {
-	DictItem	*dlist=NULL,*next=NULL;
-	int		found=0;
-	int		bucket;
-		
-	bucket = _dict_hash(key); 
-	if (dlist == dictionary->harr[bucket]) {
-		found = !strcmp(dlist->key, key);
-		if (found) {	/* First item on list */
-			dictionary->harr[bucket] = dlist->nexti;
-		}
-		else {		/* Not first item on list */
-			while (dlist->nexti && !found) {
-				found = !strcmp(dlist->nexti->key,key);
-				if (!found)
-					dlist = dlist->nexti;
-				else {
-					if (next == dlist->nexti) {
-						dlist->nexti = next->nexti;
-					}
-					else
-						dlist->nexti=(DictItem*)0;
-					dlist = next;
-					dictionary->num_in_dict -= 1;
-				}
-			}
-		}
-		DeleteDictItem(dlist);
-	}
-#ifdef debug
-	printf("delete: key = %d, found = %d\n",key,found);
-#endif
-	return(found);
+    DictItem **link = &dictionary->harr[_dict_hash(key)];
+    while (*link) {
+        DictItem *item = *link;
+        if (!strcmp(item->key, key)) {
+            *link = item->nexti;
+            dictionary->num_in_dict--;
+            DeleteDictItem(item);
+            return 1;
+        }
+        link = &item->nexti;
+    }
+    return 0;
 }
-	
+
 int DictInsert(dictionary,key,def, deleter)
 _Dictionary	*dictionary;
 const 		char *key;

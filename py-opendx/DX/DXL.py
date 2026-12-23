@@ -1,177 +1,180 @@
-# This file was created automatically by SWIG.
-import DXLc
+# SPDX-License-Identifier: MIT
+"""DXLink API. Keep native callback targets alive until removal or close."""
+from collections import deque
+from functools import partial
+from select import select
+from time import monotonic
 
+from . import _native as _c
 
-#-------------- FUNCTION WRAPPERS ------------------
+
+class DXError(RuntimeError):
+    pass
+
+
+class _Connection:
+    def __init__(self, ptr):
+        if ptr is None:
+            raise DXError("DXLink connection failed")
+        self.ptr = ptr
+        self.handlers = {}
+        self.events = deque()
 
-DXLStartDX = DXLc.DXLStartDX
+    def call(self, function, *args):
+        if self.ptr is None:
+            raise DXError("Connection is closed")
+        if function not in (_c.on_message, _c.off_message, _c.on_broken):
+            if any(arg is None for arg in args):
+                raise TypeError("A required DXLink argument is None")
+        if any(isinstance(arg, str) and "\0" in arg for arg in args):
+            raise ValueError("Embedded NUL in DXLink text")
+        result = function(self.ptr, *args)
+        while self.events:
+            callback, values = self.events.popleft()
+            callback(self, *values)
+        return result
 
-DXLCloseConnection = DXLc.DXLCloseConnection
+    def register(self, key, callback, function, *args):
+        if not callable(callback):
+            raise TypeError("Expected a callable")
+        events = self.events
 
-DXL_C_SetSynchronization = DXLc.DXL_C_SetSynchronization
+        def enqueue(*values):
+            events.append((callback, values))
 
-DXLConnectToRunningServer = DXLc.DXLConnectToRunningServer
+        _check(function, self, *args, enqueue)
+        self.handlers[key] = enqueue
 
-DXLSetMessageDebugging = DXLc.DXLSetMessageDebugging
 
-DXLGetSocket = DXLc.DXLGetSocket
+def _check(function, conn, *args):
+    if not conn.call(function, *args):
+        raise DXError(f"{function.__name__} failed")
 
-DXLIsMessagePending = DXLc.DXLIsMessagePending
 
-DXLHandlePendingMessages = DXLc.DXLHandlePendingMessages
+def DXLStartDX(command, host=None):
+    if not isinstance(command, str) or not command.strip() or "\0" in command:
+        raise ValueError("Expected a DX command")
+    return _Connection(_c.DXLStartDX(command, host))
+
+
+def DXLConnectToRunningServer(port, host=None):
+    return _Connection(_c.DXLConnectToRunningServer(port, host))
 
-DXL_C_SetBrokenConnectionCallback = DXLc.DXL_C_SetBrokenConnectionCallback
 
-DXL_C_SetErrorHandler = DXLc.DXL_C_SetErrorHandler
+def _close(conn, function):
+    if conn.ptr is None:
+        return
+    ptr, conn.ptr = conn.ptr, None
+    try:
+        if function is _c.DXLExitDX and _c.DXLGetSocket(ptr) <= 0:
+            function = _c.DXLCloseConnection
+        result = function(ptr)
+        if result == 0:
+            raise DXError(f"{function.__name__} failed")
+    finally:
+        conn.handlers.clear()
+        conn.events.clear()
 
-DXL_C_SetMessageHandler = DXLc.DXL_C_SetMessageHandler
 
-DXL_C_RemoveMessageHandler = DXLc.DXL_C_RemoveMessageHandler
+DXLExitDX = partial(_close, function=_c.DXLExitDX)
+DXLCloseConnection = partial(_close, function=_c.DXLCloseConnection)
+uiDXLDisconnect = partial(_close, function=_c.uiDXLDisconnect)
 
-DXL_C_SetValueHandler = DXLc.DXL_C_SetValueHandler
 
-DXL_C_RemoveValueHandler = DXLc.DXL_C_RemoveValueHandler
+def DXLSetValueHandler(conn, name, callback):
+    if not isinstance(name, str) or not name or "\0" in name:
+        raise ValueError("Invalid value name")
+    if not callable(callback):
+        raise TypeError("Expected a callable")
+    if ("value", name) in conn.handlers:
+        DXLRemoveValueHandler(conn, name)
+    conn.register(("value", name), callback, _c.on_value, name)
 
-DXLSetValue = DXLc.DXLSetValue
 
-DXLSetInteger = DXLc.DXLSetInteger
+def DXLRemoveValueHandler(conn, name):
+    _check(_c.DXLRemoveValueHandler, conn, name)
+    conn.handlers.pop(("value", name), None)
 
-DXLSetScalar = DXLc.DXLSetScalar
 
-DXLSetString = DXLc.DXLSetString
+def DXLSetBrokenConnectionCallback(conn, callback):
+    if callback is None:
+        _check(_c.on_broken, conn, None)
+        conn.handlers.pop("broken", None)
+    else:
+        conn.register("broken", callback, _c.on_broken)
 
-DXLLoadVisualProgram = DXLc.DXLLoadVisualProgram
 
-DXLLoadMacroFile = DXLc.DXLLoadMacroFile
+def _message_key(packet, match):
+    if not isinstance(packet, int) or not 0 <= packet <= DXL_PACKETTYPE_LAST:
+        raise ValueError("Invalid packet type")
+    if match is not None and not isinstance(match, str):
+        raise TypeError("Expected text or None")
+    return ("message", packet, match)
 
-DXLLoadMacroDirectory = DXLc.DXLLoadMacroDirectory
 
-exDXLLoadScript = DXLc.exDXLLoadScript
+def DXLSetMessageHandler(conn, packet, match, callback):
+    key = _message_key(packet, match)
+    conn.register(key, callback, _c.on_message, packet, match)
 
-exDXLBeginMacroDefinition = DXLc.exDXLBeginMacroDefinition
 
-exDXLEndMacroDefinition = DXLc.exDXLEndMacroDefinition
+def DXLSetErrorHandler(conn, callback):
+    DXLSetMessageHandler(conn, _c.PACK_ERROR, None, callback)
 
-uiDXLLoadConfig = DXLc.uiDXLLoadConfig
 
-uiDXLSyncExecutive = DXLc.uiDXLSyncExecutive
+def DXLRemoveMessageHandler(conn, packet, match):
+    key = _message_key(packet, match)
+    if key in conn.handlers:
+        _check(_c.off_message, conn, packet, match)
+        del conn.handlers[key]
 
-uiDXLOpenVPE = DXLc.uiDXLOpenVPE
 
-uiDXLCloseVPE = DXLc.uiDXLCloseVPE
+def DXLGetExecutionStatus(conn):
+    state = conn.call(_c.status)
+    if state < 0:
+        raise DXError("Cannot get execution status")
+    return state
 
-uiDXLOpenSequencer = DXLc.uiDXLOpenSequencer
 
-uiDXLCloseSequencer = DXLc.uiDXLCloseSequencer
+def DXLQuery(conn, message, length=4096):
+    answer = conn.call(_c.query, message, length)
+    if answer is None:
+        raise DXError("Query failed")
+    return answer
 
-uiDXLOpenAllImages = DXLc.uiDXLOpenAllImages
 
-uiDXLCloseAllImages = DXLc.uiDXLCloseAllImages
+def WaitForDXIdle(conn, timeout=60):
+    deadline = monotonic() + timeout
+    while True:
+        if conn.call(_c.DXLIsMessagePending):
+            _check(_c.DXLHandlePendingMessages, conn)
+        fd = conn.call(_c.DXLGetSocket)
+        if fd < 0:
+            raise DXError("DX connection broken")
+        if not DXLGetExecutionStatus(conn):
+            return
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError("DX execution did not finish")
+        if not conn.call(_c.DXLIsMessagePending):
+            select([fd], [], [], remaining)
 
-DXLQuery = DXLc.DXLQuery
 
-uiDXLConnectToRunningServer = DXLc.uiDXLConnectToRunningServer
+DXL_PACKETTYPE_LAST = _c.PACK_LINK
+DXL_OK, DXL_ERROR = _c.OK, _c.ERROR
 
-uiDXLStartServer = DXLc.uiDXLStartServer
 
-uiDXLDisconnect = DXLc.uiDXLDisconnect
+def _bind(function):
+    if function in (_c.DXLGetSocket, _c.DXLIsMessagePending,
+                    _c.DXLSetSynchronization, _c.DXLSetMessageDebugging):
+        return lambda conn, *args: conn.call(function, *args)
+    return partial(_check, function)
 
-uiDXLSaveVisualProgram = DXLc.uiDXLSaveVisualProgram
 
-uiDXLOpenImageByLabel = DXLc.uiDXLOpenImageByLabel
+for _name in dir(_c):
+    if _name.startswith(("PACK_", "Seq")):
+        globals()[_name] = getattr(_c, _name)
+    elif _name.startswith(("DXL", "exDXL", "uiDXL")) and _name not in globals():
+        globals()[_name] = _bind(getattr(_c, _name))
 
-uiDXLOpenImageByTitle = DXLc.uiDXLOpenImageByTitle
-
-uiDXLCloseImageByLabel = DXLc.uiDXLCloseImageByLabel
-
-uiDXLCloseImageByTitle = DXLc.uiDXLCloseImageByTitle
-
-uiDXLOpenAllColorMapEditors = DXLc.uiDXLOpenAllColorMapEditors
-
-uiDXLOpenColorMapEditorByLabel = DXLc.uiDXLOpenColorMapEditorByLabel
-
-uiDXLOpenColorMapEditorByTitle = DXLc.uiDXLOpenColorMapEditorByTitle
-
-uiDXLCloseAllColorMapEditors = DXLc.uiDXLCloseAllColorMapEditors
-
-uiDXLCloseColorMapEditorByLabel = DXLc.uiDXLCloseColorMapEditorByLabel
-
-uiDXLCloseColorMapEditorByTitle = DXLc.uiDXLCloseColorMapEditorByTitle
-
-uiDXLResetServer = DXLc.uiDXLResetServer
-
-DXLSync = DXLc.DXLSync
-
-uiDXLSetRenderMode = DXLc.uiDXLSetRenderMode
-
-DXL_C_GetExecutionStatus = DXLc.DXL_C_GetExecutionStatus
-
-DXLExecuteOnce = DXLc.DXLExecuteOnce
-
-DXLExecuteOnChange = DXLc.DXLExecuteOnChange
-
-exDXLExecuteOnceNamed = DXLc.exDXLExecuteOnceNamed
-
-exDXLExecuteOnceNamedWithArgsV = DXLc.exDXLExecuteOnceNamedWithArgsV
-
-exDXLExecuteOnChangeNamed = DXLc.exDXLExecuteOnChangeNamed
-
-exDXLExecuteOnChangeNamedWithArgsV = DXLc.exDXLExecuteOnChangeNamedWithArgsV
-
-DXLEndExecution = DXLc.DXLEndExecution
-
-DXLEndExecuteOnChange = DXLc.DXLEndExecuteOnChange
-
-DXLSequencerCtl = DXLc.DXLSequencerCtl
-
-DXLExitDX = DXLc.DXLExitDX
-
-DXLSend = DXLc.DXLSend
-
-DXError = DXLc.DXError
-
-WaitForDXIdle = DXLc.WaitForDXIdle
-
-DXLSetSynchronization = DXLc.DXLSetSynchronization
-
-DXLGetExecutionStatus = DXLc.DXLGetExecutionStatus
-
-DXLSetErrorHandler = DXLc.DXLSetErrorHandler
-
-DXLSetMessageHandler = DXLc.DXLSetMessageHandler
-
-DXLRemoveMessageHandler = DXLc.DXLRemoveMessageHandler
-
-DXLSetValueHandler = DXLc.DXLSetValueHandler
-
-DXLRemoveValueHandler = DXLc.DXLRemoveValueHandler
-
-DXLSetBrokenConnectionCallback = DXLc.DXLSetBrokenConnectionCallback
-
-
-
-#-------------- VARIABLE WRAPPERS ------------------
-
-DXL_ERROR = DXLc.DXL_ERROR
-DXL_OK = DXLc.DXL_OK
-PACK_INTERRUPT = DXLc.PACK_INTERRUPT
-PACK_MACRODEF = DXLc.PACK_MACRODEF
-PACK_FOREGROUND = DXLc.PACK_FOREGROUND
-PACK_BACKGROUND = DXLc.PACK_BACKGROUND
-PACK_ERROR = DXLc.PACK_ERROR
-PACK_MESSAGE = DXLc.PACK_MESSAGE
-PACK_INFO = DXLc.PACK_INFO
-PACK_LINQUIRY = DXLc.PACK_LINQUIRY
-PACK_LRESPONSE = DXLc.PACK_LRESPONSE
-PACK_COMPLETE = DXLc.PACK_COMPLETE
-PACK_LINK = DXLc.PACK_LINK
-SeqPlayForward = DXLc.SeqPlayForward
-SeqPlayBackward = DXLc.SeqPlayBackward
-SeqPause = DXLc.SeqPause
-SeqStep = DXLc.SeqStep
-SeqStop = DXLc.SeqStop
-SeqPalindromeOn = DXLc.SeqPalindromeOn
-SeqPalindromeOff = DXLc.SeqPalindromeOff
-SeqLoopOn = DXLc.SeqLoopOn
-SeqLoopOff = DXLc.SeqLoopOff
-DXL_PACKETTYPE_LAST = DXLc.DXL_PACKETTYPE_LAST
+__all__ = [name for name in globals() if name.startswith(
+    ("DXL", "exDXL", "uiDXL", "PACK_", "Seq", "DXError", "WaitForDXIdle"))]
