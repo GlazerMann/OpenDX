@@ -1,4 +1,8 @@
-This repository contains two licensing regimes:
+The following rules describe core OpenDX and project contributions.
+The imported py-opendx sources carry separate notices. See py-opendx/LICENSE
+for Randall Hopper’s permission notice. Preserve individual notices, including
+those on any redistributed SWIG output and IBM material.
+
 
 1. The original Open Visualization Data Explorer (OpenDX) source code is
    licensed under the IBM Public License - OpenDX Version 1.0

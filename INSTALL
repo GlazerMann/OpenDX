@@ -11,6 +11,13 @@ first, then build and install either or both optional companion packages.
 The top-level make and make install do not build or install them.
 A core-only build does not require dxhdf5 or its HDF5 dependency.
 
+Optional Python bindings
+------------------------
+
+The checkout also includes py-opendx, originally version 1.11. It has a
+separate build. See py-opendx/README.md for its current status. No Python
+development headers or SWIG are needed for the core build.
+
 Prerequisites
 -------------
 

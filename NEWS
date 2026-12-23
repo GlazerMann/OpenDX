@@ -1,3 +1,8 @@
+Development tree
+
+* Imported Randall Hopper’s experimental py-opendx 1.11 DXLink bindings.
+  The core build and release archive remain independent.
+
 OpenDX 4.6.0
 ------------
 Modernized core build system, restored native help illustrations, and
