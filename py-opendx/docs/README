@@ -1,0 +1,261 @@
+              -----------------------------------------------
+                          OPENDX PYTHON WRAPPERS
+              -----------------------------------------------
+
+------------
+INTRODUCTION
+------------
+
+For those new to OpenDX:  IBM Data Explorer (DX) is an industrial-strength
+scientific visualization package developed at IBM.  OpenDX is an
+open-source spin-off from original IBM DX code base, co-developed now by
+both IBM and open source developers.
+
+For more information, on IBM DX and OpenDX, here are a few links to
+get you started:
+
+             http://www.opendx.org/
+             http://www.research.ibm.com/dx/
+             http://www.tc.cornell.edu/DX/
+
+OpenDX provides an integrated visual programming interface, robust data
+model, and automated dataflow network execution paradigm, allowing
+specialists in many cases to develop visualizations with no "source-level"
+programming.
+
+OpenDX also provides several programming APIs, through which developers can
+utilize or augment OpenDX's internal functionality.  These APIs support
+writing custom modules to use in DX networks as well as writing custom
+clients that make use of the DX executive (dxexec) and/or user interface
+(dxui) processes.
+
+
+----------------------
+OPENDX PYTHON WRAPPERS
+----------------------
+
+Currently, this wrapper set provides a Python binding for the DXLink
+library.  It may be expanded in the future to cover other DX libraries such
+as CallModule and DXLite.
+
+With the DXLink interface, programs can start up a DX executive and
+communicate with it via the DXL API.  Simple test programs are included in
+this package which show how to use DXL to perform batch and on-screen tasks
+with DX.
+
+                           ====  FEATURES  ====
+
+- DXL errors are turned into Python exceptions.
+  (the exception thrown is DXError with data being the error message)
+
+- DXL callbacks to C are supported as callbacks to Python.
+  (you can use a Python lambda, function, callable object, whatever).
+
+- Possible to have DX render into windows in a Python-created GUI
+
+
+                     ====  WHAT APIS ARE WRAPPED  ====
+
+          DXLStartDX                       DXLLoadVisualProgram     
+          DXLCloseConnection               DXLLoadMacroFile         
+          DXLSetSynchronization            exDXLLoadScript          
+          DXLConnectToRunningServer        exDXLBeginMacroDefinition
+          DXLSetMessageDebugging           exDXLEndMacroDefinition  
+          DXLGetSocket                     DXLQuery                 
+          DXLIsMessagePending              DXLSync                  
+          DXLHandlePendingMessages         DXLGetExecutionStatus    
+          DXLSetBrokenConnectionCallback   DXLExecuteOnce           
+          DXLSetErrorHandler               DXLExecuteOnChange       
+          DXLSetMessageHandler             exDXLExecuteOnceNamed    
+          DXLRemoveMessageHandler          exDXLExecuteOnChangeNamed
+          DXLSetValueHandler               DXLEndExecution          
+          DXLRemoveValueHandler            DXLEndExecuteOnChange    
+          DXLSetValue                      DXLSequencerCtl          
+          DXLSetInteger                    DXLExitDX                
+          DXLSetScalar                     DXLSend                  
+          DXLSetString
+
+                     ====  NEW CONVENIENCE APIS  ====
+
+          WaitForDXIdle
+
+
+          NOTES: 1) Other DXL APIs are also wrapped but have not been 
+                    tested.  Most of the above have been tested.
+
+                 2) The more Pythonesque "DXServer" interface is also 
+                    supported.  See below.
+
+
+-------------
+TEST PROGRAMS
+-------------
+
+The included test programs were used more to develop and exercise the
+wrappers more than show off DX.  Demos might be more worthwhile for the new
+developer, though these may still be useful to browse.
+
+Here is a summary of what the included test programs do:
+
+   00-basic.py             - Fire up dxexec and shut it down
+
+   01-run_file_net.py      - A really simple display test.  Loads a .net file,
+                             runs it once, and then quits.
+
+   02-run_dynamic_net.py   - Similar to 01-run_file_net, but creates the
+                             network on-the-fly via DXLSend, rather than
+                             loading a canned network from a .net file.
+                               
+   03-tk_win.py            - Moving closer to doing something useful.  This
+                             test program sets up DX to display images 
+                             in a Python-created Tkinter window.
+                             
+   04-value_hdlr.py        - Very simple test of value handlers.  When a
+                             DXLOutput value changes, DX calls value handlers.
+
+   05-connect_hdlr.py      - Same thing, but with connection handlers.
+
+   06-msg_hdlr.py          - Same thing, but with message handlers.
+
+ * 07-hwrender.py          - PYTHON-DX COLOR CUBE BENCHMARK.
+                             Displays a spinning cube using various rendering
+                             mechanisms (opengl, gl, software).
+
+   08-userctl.py           - Mouse control of a DX window.
+                             (Hardware-window interaction only works with 
+                             a patch to DX).
+
+ * 09-userctl2.py          - Mouse control of a DX window.
+
+   10-supervise_spin.py    - Test of SuperviseWindow/State modules for 
+                             interaction
+
+   11-supervise_net.py     - Similar, but with a network loaded from a .net
+                             file rather than one that's dynamically created.
+
+   12-userctl3.py          - Another user interaction demo in a Tk window.
+
+ * 13-userctl_gui.py       - DX-in-a-window test.  User selection of
+                             software/hardware rendering, interaction method
+                             (both software and hardare), resizable GUI, etc.
+                             Uses the DXServer interface.
+
+   14-value_relay.py       - Simple test of chained network executions.
+
+
+-------------
+USAGE
+-------------
+
+Two schemes are currently provided for interacting with DXLink.
+
+   1) Use the raw DXL interface
+   2) Use the DXServer interface    (which wraps DXL)
+
+Raw DXL looks basically looks like C.  ...except for:
+
+     - DXL callbacks are written in Python instead of C
+     - You don't need to check return values for errors 
+       (errors are turned into Python "DXError" exceptions)
+     - a few function signatures have changed
+
+With RawDXL, you must keep track of the connection handle (from DXLStartDX)
+and all the state data you associate with it so you can call the API.  The
+connection handle is not an object, so you can't derive off it or attach
+attributes to it.
+
+The DXServer interface lays a little nicer with Python.  You create a
+DXServer object, and the DXL functions are methods of this object.  Like
+the raw DXL interface:
+
+     - DXL callbacks are written in Python instead of C
+     - You don't need to check return values for errors 
+       (errors are turned into Python "DXError" exceptions)
+
+But additionally, the DXServer interface provides:
+
+     - Default error and connection broken behavior
+       - Prevents application hangs when a DX error occurs
+     - A slightly simpler interface
+     - An standard Python object associated with the connection
+       - keeps track of DXL state data and new methods
+       - derivable if desired
+
+   1) EXAMPLE OF DXL:
+
+      import DX
+      from DX.DXL import *
+
+      # Very similar to C
+      conn = DXLStartDX( DX.DXEXEC + " -execonly -hwrender opengl ...", None )
+      DXLSetMessageDebugging( conn, 1 )
+      exDXLLoadScript( conn, "/my/path/DisplayTest.net" )
+      DXLExecuteOnce ( conn )
+      ...
+
+   2) EXAMPLE OF DXSERVER:
+
+      import DX
+      from DX.DXServer import *
+
+      # More like Python (OO)
+      dx = DXServer()
+      dx.SetDXCommand( DX.DXEXEC )
+      dx.Open()
+      dx.LoadScript( "/my/path/DisplayTest.net" )
+      dx.ExecuteOnce()
+      ...
+
+      # See test/13-userctl_gui.py and DX/DXServer.py for more details.
+
+
+Also, if you want special options passed to DX or if you called your main
+dx bin script something other than "dx", then you should set the DXEXEC
+environment variable to specify your preference.  For example:
+
+      setenv DXEXEC "dx -memory 64"
+or:
+      setenv DXEXEC "opendx"
+
+This is the default:
+
+      setenv DXEXEC "dx"
+
+
+-------------
+COMMENTS?
+-------------
+
+Feel free to contact me with any comments and questions.
+I may not get back to you right away, but I do check my e-mail.
+
+Also, if you find any problems or come up with extensions or enhancements,
+I'd definitely like to hear from you!
+
+Randall Hopper
+aa8vb@nc.rr.com
+
+
+------------------------------------------------------------------------------
+Copyright (c) 2001 by Randall H. Hopper
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.'''
+------------------------------------------------------------------------------

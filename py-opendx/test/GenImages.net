@@ -1,0 +1,304 @@
+//
+// time: Fri Oct 15 08:46:47 1999
+//
+// version: 3.1.2 (format), 3.1.4 (DX)
+//
+//
+// MODULE main
+// workspace: width = 606, height = 707
+// layout: snap = 0, width = 50, height = 50, align = NN
+//
+macro main(
+) -> (
+) {
+    // 
+    // node Construct[1]: x = 32, y = 9, inputs = 4, label = Construct
+    // input[3]: defaulting = 0, visible = 1, type = 8, value = [4,4,4]
+    //
+main_Construct_1_out_1 = 
+    Construct(
+    main_Construct_1_in_1,
+    main_Construct_1_in_2,
+    main_Construct_1_in_3,
+    main_Construct_1_in_4
+    ) [instance: 1, cache: 1];
+    // 
+    // node ShowConnections[1]: x = 190, y = 14, inputs = 1, label = ShowConnections
+    //
+main_ShowConnections_1_out_1 = 
+    ShowConnections(
+    main_Construct_1_out_1
+    ) [instance: 1, cache: 1];
+    // 
+    // node Mark[2]: x = 287, y = 83, inputs = 2, label = Mark
+    // input[2]: defaulting = 0, visible = 1, type = 32, value = "positions"
+    //
+main_Mark_2_out_1 = 
+    Mark(
+    main_ShowConnections_1_out_1,
+    main_Mark_2_in_2
+    ) [instance: 2, cache: 1];
+    // 
+    // node Compute[2]: x = 348, y = 152, inputs = 3, label = Compute
+    // input[1]: defaulting = 0, visible = 0, type = 32, value = "$0.z"
+    // expression: value = a.z
+    // name[2]: value = a
+    // name[3]: value = b
+    //
+main_Compute_2_out_1 = 
+    Compute(
+    main_Compute_2_in_1,
+    main_Mark_2_out_1,
+    main_Compute_2_in_3
+    ) [instance: 2, cache: 1];
+    // 
+    // node AutoColor[1]: x = 385, y = 221, inputs = 10, label = AutoColor
+    //
+main_AutoColor_1_out_1,
+main_AutoColor_1_out_2 = 
+    AutoColor(
+    main_Compute_2_out_1,
+    main_AutoColor_1_in_2,
+    main_AutoColor_1_in_3,
+    main_AutoColor_1_in_4,
+    main_AutoColor_1_in_5,
+    main_AutoColor_1_in_6,
+    main_AutoColor_1_in_7,
+    main_AutoColor_1_in_8,
+    main_AutoColor_1_in_9,
+    main_AutoColor_1_in_10
+    ) [instance: 1, cache: 1];
+    // 
+    // node ShowPositions[1]: x = 32, y = 89, inputs = 2, label = ShowPositions
+    //
+main_ShowPositions_1_out_1 = 
+    ShowPositions(
+    main_Construct_1_out_1,
+    main_ShowPositions_1_in_2
+    ) [instance: 1, cache: 1];
+    // 
+    // node AutoGlyph[1]: x = 29, y = 165, inputs = 7, label = AutoGlyph
+    // input[4]: defaulting = 0, visible = 1, type = 5, value = 1.5
+    //
+main_AutoGlyph_1_out_1 = 
+    AutoGlyph(
+    main_ShowPositions_1_out_1,
+    main_AutoGlyph_1_in_2,
+    main_AutoGlyph_1_in_3,
+    main_AutoGlyph_1_in_4,
+    main_AutoGlyph_1_in_5,
+    main_AutoGlyph_1_in_6,
+    main_AutoGlyph_1_in_7
+    ) [instance: 1, cache: 1];
+    // 
+    // node Camera[1]: x = 202, y = 382, inputs = 9, label = Camera
+    // input[1]: defaulting = 0, visible = 1, type = 8, value = [1.5 1.5 1.5]
+    // input[2]: defaulting = 0, visible = 1, type = 8, value = [7.6 -11, 6.3]
+    // input[3]: defaulting = 0, visible = 1, type = 5, value = 6.6
+    // input[4]: visible = 0
+    // input[5]: visible = 0
+    // input[6]: defaulting = 0, visible = 1, type = 8, value = [-0.1 0.3, .94]
+    // input[7]: visible = 0
+    // input[8]: visible = 0
+    // input[9]: defaulting = 1, visible = 0, type = 32, value = "blue"
+    //
+main_Camera_1_out_1 = 
+    Camera(
+    main_Camera_1_in_1,
+    main_Camera_1_in_2,
+    main_Camera_1_in_3,
+    main_Camera_1_in_4,
+    main_Camera_1_in_5,
+    main_Camera_1_in_6,
+    main_Camera_1_in_7,
+    main_Camera_1_in_8,
+    main_Camera_1_in_9
+    ) [instance: 1, cache: 1];
+    // 
+    // node Tube[1]: x = 467, y = 294, inputs = 4, label = Tube
+    // input[2]: defaulting = 0, visible = 1, type = 5, value = .5
+    //
+main_Tube_1_out_1 = 
+    Tube(
+    main_AutoColor_1_out_1,
+    main_Tube_1_in_2,
+    main_Tube_1_in_3,
+    main_Tube_1_in_4
+    ) [instance: 1, cache: 1];
+    // 
+    // node Collect[1]: x = 222, y = 282, inputs = 2, label = Collect
+    //
+main_Collect_1_out_1 = 
+    Collect(
+    main_AutoGlyph_1_out_1,
+    main_Tube_1_out_1
+    ) [instance: 1, cache: 1];
+    // 
+    // node DXLInput[1]: x = 507, y = 490, inputs = 1, label = filename_base
+    //
+    main_DXLInput_1_out_1 = filename_base;
+    // 
+    // node Format[1]: x = 187, y = 559, inputs = 3, label = Format
+    // input[1]: defaulting = 0, visible = 1, type = 32, value = "%s.1"
+    //
+main_Format_1_out_1 = 
+    Format(
+    main_Format_1_in_1,
+    main_DXLInput_1_out_1,
+    main_Format_1_in_3
+    ) [instance: 1, cache: 1];
+    // 
+    // node Format[2]: x = 423, y = 564, inputs = 3, label = Format
+    // input[1]: defaulting = 0, visible = 1, type = 32, value = "%s.2"
+    //
+main_Format_2_out_1 = 
+    Format(
+    main_Format_2_in_1,
+    main_DXLInput_1_out_1,
+    main_Format_2_in_3
+    ) [instance: 2, cache: 1];
+    // 
+    // node Render[1]: x = 109, y = 478, inputs = 3, label = Render
+    //
+main_Render_1_out_1 = 
+    Render(
+    main_Collect_1_out_1,
+    main_Camera_1_out_1,
+    main_Render_1_in_3
+    ) [instance: 1, cache: 1];
+    // 
+    // node UpdateCamera[1]: x = 341, y = 415, inputs = 10, label = UpdateCamera
+    // input[2]: visible = 0
+    // input[3]: visible = 0
+    // input[4]: visible = 0
+    // input[5]: visible = 0
+    // input[6]: visible = 0
+    // input[7]: visible = 0
+    // input[8]: visible = 0
+    // input[9]: visible = 0
+    // input[10]: defaulting = 0, visible = 1, type = 8, value = [0,0,.5]
+    //
+main_UpdateCamera_1_out_1 = 
+    UpdateCamera(
+    main_Camera_1_out_1,
+    main_UpdateCamera_1_in_2,
+    main_UpdateCamera_1_in_3,
+    main_UpdateCamera_1_in_4,
+    main_UpdateCamera_1_in_5,
+    main_UpdateCamera_1_in_6,
+    main_UpdateCamera_1_in_7,
+    main_UpdateCamera_1_in_8,
+    main_UpdateCamera_1_in_9,
+    main_UpdateCamera_1_in_10
+    ) [instance: 1, cache: 1];
+    // 
+    // node Render[2]: x = 364, y = 488, inputs = 3, label = Render
+    //
+main_Render_2_out_1 = 
+    Render(
+    main_Collect_1_out_1,
+    main_UpdateCamera_1_out_1,
+    main_Render_2_in_3
+    ) [instance: 2, cache: 1];
+    // 
+    // node WriteImage[2]: x = 94, y = 642, inputs = 4, label = WriteImage
+    // input[2]: defaulting = 1, visible = 1, type = 32, value = "FRAME1"
+    // input[3]: defaulting = 0, visible = 1, type = 32, value = "tiff"
+    //
+    WriteImage(
+    main_Render_1_out_1,
+    main_Format_1_out_1,
+    main_WriteImage_2_in_3,
+    main_WriteImage_2_in_4
+    ) [instance: 2, cache: 1];
+    // 
+    // node WriteImage[3]: x = 344, y = 645, inputs = 4, label = WriteImage
+    // input[2]: defaulting = 1, visible = 1, type = 32, value = "FRAME2"
+    // input[3]: defaulting = 0, visible = 1, type = 32, value = "tiff"
+    //
+    WriteImage(
+    main_Render_2_out_1,
+    main_Format_2_out_1,
+    main_WriteImage_3_in_3,
+    main_WriteImage_3_in_4
+    ) [instance: 3, cache: 1];
+// network: end of macro body
+}
+main_Construct_1_in_1 = NULL;
+main_Construct_1_in_2 = NULL;
+main_Construct_1_in_3 = [4,4,4];
+main_Construct_1_in_4 = NULL;
+main_Construct_1_out_1 = NULL;
+main_ShowConnections_1_out_1 = NULL;
+main_Mark_2_in_2 = "positions";
+main_Mark_2_out_1 = NULL;
+main_Compute_2_in_1 = "$0.z";
+main_Compute_2_in_3 = NULL;
+main_Compute_2_out_1 = NULL;
+main_AutoColor_1_in_2 = NULL;
+main_AutoColor_1_in_3 = NULL;
+main_AutoColor_1_in_4 = NULL;
+main_AutoColor_1_in_5 = NULL;
+main_AutoColor_1_in_6 = NULL;
+main_AutoColor_1_in_7 = NULL;
+main_AutoColor_1_in_8 = NULL;
+main_AutoColor_1_in_9 = NULL;
+main_AutoColor_1_in_10 = NULL;
+main_AutoColor_1_out_1 = NULL;
+main_ShowPositions_1_in_2 = NULL;
+main_ShowPositions_1_out_1 = NULL;
+main_AutoGlyph_1_in_2 = NULL;
+main_AutoGlyph_1_in_3 = NULL;
+main_AutoGlyph_1_in_4 = 1.5;
+main_AutoGlyph_1_in_5 = NULL;
+main_AutoGlyph_1_in_6 = NULL;
+main_AutoGlyph_1_in_7 = NULL;
+main_AutoGlyph_1_out_1 = NULL;
+main_Camera_1_in_1 = [1.5 1.5 1.5];
+main_Camera_1_in_2 = [7.6 -11, 6.3];
+main_Camera_1_in_3 = 6.6;
+main_Camera_1_in_4 = NULL;
+main_Camera_1_in_5 = NULL;
+main_Camera_1_in_6 = [-0.1 0.3, .94];
+main_Camera_1_in_7 = NULL;
+main_Camera_1_in_8 = NULL;
+main_Camera_1_in_9 = NULL;
+main_Camera_1_out_1 = NULL;
+main_Tube_1_in_2 = .5;
+main_Tube_1_in_3 = NULL;
+main_Tube_1_in_4 = NULL;
+main_Tube_1_out_1 = NULL;
+main_Collect_1_out_1 = NULL;
+filename_base = NULL;
+main_Format_1_in_1 = "%s.1";
+main_Format_1_in_3 = NULL;
+main_Format_1_out_1 = NULL;
+main_Format_2_in_1 = "%s.2";
+main_Format_2_in_3 = NULL;
+main_Format_2_out_1 = NULL;
+main_Render_1_in_3 = NULL;
+main_Render_1_out_1 = NULL;
+main_UpdateCamera_1_in_2 = NULL;
+main_UpdateCamera_1_in_3 = NULL;
+main_UpdateCamera_1_in_4 = NULL;
+main_UpdateCamera_1_in_5 = NULL;
+main_UpdateCamera_1_in_6 = NULL;
+main_UpdateCamera_1_in_7 = NULL;
+main_UpdateCamera_1_in_8 = NULL;
+main_UpdateCamera_1_in_9 = NULL;
+main_UpdateCamera_1_in_10 = [0,0,.5];
+main_UpdateCamera_1_out_1 = NULL;
+main_Render_2_in_3 = NULL;
+main_Render_2_out_1 = NULL;
+main_WriteImage_2_in_3 = "tiff";
+main_WriteImage_2_in_4 = NULL;
+main_WriteImage_3_in_3 = "tiff";
+main_WriteImage_3_in_4 = NULL;
+Executive("product version 3 1 4");
+$sync
+// This network contains DXLink tools.  Therefore, the following line(s)
+// that would cause an execution when run in script mode have been 
+// commented out.  This will facilitate the use of the DXLink routines
+// exDXLLoadScript() and DXLLoadVisualProgram() when the DXLink
+// application is connected to an executive.
+// main();
