@@ -134,9 +134,8 @@ _dxf_initstringtable(void)
     return OK;
 }
 
-static
-ulong
-_string(char *s, int add, int object)
+static const struct hash *
+_find_string(char *s, int add)
 {
     char *t, *ss;
     int h, c;
@@ -146,7 +145,7 @@ _string(char *s, int add, int object)
     if (!table)
 	DXinitdx();
     if (!table)
-	return 0;
+	return NULL;
     hash = table->hash;
 
     /* calculate initial hash value h */
@@ -176,18 +175,20 @@ _string(char *s, int add, int object)
 	DXunlock(&table->DXlock, 0);		/* now unlock table */
     }
 
-    return object? (t?(ulong)(hash[h].o):0) : (ulong)t;
+    return t ? &hash[h] : NULL;
 }
 
 char *
 _dxfstring(char *s, int add)
 {
-    return (char *)_string(s, add, 0);
+    const struct hash *entry = _find_string(s, add);
+    return entry ? entry->s : NULL;
 }
 
 Object
 _dxfstringobject(char *s, int add)
 {
-    return (Object)_string(s, add, 1);
+    const struct hash *entry = _find_string(s, add);
+    return entry ? entry->o : NULL;
 }
 
