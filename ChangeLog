@@ -1,3 +1,5 @@
+- Improve configuration script to echo options at end
+
 4.6.0
 =================
 OpenDX 4.6.0 modernizes the core build system, restores native help
