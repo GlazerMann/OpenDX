@@ -26,9 +26,10 @@ def link():
             try:
                 with listener.accept()[0] as peer:
                     peer.settimeout(5)
-                    peer.recv(1024)
+                    stream = peer.makefile("rb")
+                    stream.readline()
                     peer.sendall(packet("inf", "Executive version: 4 6 0"))
-                    while data := peer.recv(1024):
+                    for data in stream:
                         if b"trigger" in data:
                             peer.sendall(packet("lnk", "LINK:  DXLOutput VALUE result 42")
                                          + packet("mes", "hello"))
@@ -95,3 +96,53 @@ def test_broken(link):
     assert seen == [link]
     with pytest.raises(api.DXError):
         api.WaitForDXIdle(link)
+
+
+def test_mixed_handlers(link):
+    events = []
+    api.DXLSetMessageHandler(link, api.PACK_MESSAGE, "hello", lambda *_: events.append(1))
+    api.DXLSetMessageHandler(link, api.PACK_MESSAGE, None, lambda *_: events.append(2))
+    api.DXLRemoveMessageHandler(link, api.PACK_MESSAGE, "hello")
+    send(link)
+    assert events == [2]
+
+
+def test_timeout_and_types(link):
+    api.DXLSetInteger(link, "n", 7)
+    api.DXLSetScalar(link, "x", 3.5)
+    api.DXLSetString(link, "title", "Δ")
+    with pytest.raises(TypeError):
+        api.DXLSetInteger(link, "n", "bad")
+    with pytest.raises(ValueError):
+        api.DXLSend(link, "a\0b")
+    api.DXLExecuteOnce(link)
+    with pytest.raises(TimeoutError):
+        api.WaitForDXIdle(link, timeout=0)
+
+
+def test_callback_lifetime(link):
+    import gc
+    import weakref
+    from unittest.mock import Mock
+
+    callback = Mock()
+    ref = weakref.ref(callback)
+    api.DXLSetValueHandler(link, "result", callback)
+    del callback
+    gc.collect()
+    send(link)
+    ref().assert_called_once_with(link, "result", "42")
+    api.DXLRemoveValueHandler(link, "result")
+    gc.collect()
+    assert ref() is None
+
+
+def test_value_collision(link):
+    # DXLink hashes the first twelve characters, modulo 32.
+    seen = []
+    api.DXLSetValueHandler(link, "result", lambda *args: seen.append(args))
+    api.DXLSetValueHandler(link, "Result", lambda *_: pytest.fail("wrong name"))
+    api.DXLRemoveValueHandler(link, "result")
+    send(link)
+    assert seen == []
+    api.DXLRemoveValueHandler(link, "Result")

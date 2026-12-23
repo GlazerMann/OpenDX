@@ -10,7 +10,7 @@ class DXServer:
   """
   A thin wrapper around DXL to make it easier to use.
 
-  See the test() routine in this module for a full example,
+  See test/13-userctl_gui.py for a full example,
   but here's a brief sample usage:
 
      dx = DXServer()
@@ -111,8 +111,6 @@ class DXServer:
   def SetSynchronizationOnOff( self, enable ):
     """  Convenience wrapper for DXLSetSynchronization.  """
 
-    # This calls a our version of the routine that works, unlike IBMs.
-    #   It allows us to get error callbacks right after we commit the error
     DXLSetSynchronization( self.conn, enable )
 
   def SetMessageDebuggingOnOff( self, enable ):
