@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+name: Python embedded display
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 7 * * 2"
+  pull_request:
+    paths:
+      - 'py-opendx/**'
+      - 'src/uipp/dxl/**'
+      - 'include/dxl.h'
+      - 'scripts/ci-python.sh'
+      - '.github/workflows/python-gui.yml'
+permissions:
+  contents: read
+concurrency:
+  group: python-gui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      DX_TEST_GUI: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/ci-linux.sh --enable-shared --disable-static
+      - run: sudo apt-get install -y python3-venv python3-dev python3-tk xvfb xauth
+      - run: PATH="/usr/bin:$PATH" bash scripts/ci-python.sh

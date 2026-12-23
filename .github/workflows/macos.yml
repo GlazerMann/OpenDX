@@ -21,17 +21,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - name: Try native macOS builds
         shell: bash
         run: |
           set -euo pipefail
-          brew install autoconf automake libtool pkgconf flex bison openmotif libxmu libxpm libxinerama mesa-glu
+          brew install swig autoconf automake libtool pkgconf flex bison openmotif libxmu libxpm libxinerama mesa-glu
           brew install --cask xquartz
           export PATH="$(brew --prefix libtool)/libexec/gnubin:$(brew --prefix flex)/bin:$(brew --prefix bison)/bin:$PATH"
           export CPPFLAGS="-I/opt/X11/include -I$(brew --prefix)/include"
           export LDFLAGS="-L/opt/X11/lib -L$(brew --prefix)/lib"
           autoreconf -fi
-          CC=clang CXX=clang++ CFLAGS="-std=gnu11 -fcommon" CXXFLAGS="-std=gnu++14" ./configure --prefix="$RUNNER_TEMP/dxprefix" --with-x --without-javadx --without-magick
+          CC=clang CXX=clang++ CFLAGS="-std=gnu11 -fcommon" CXXFLAGS="-std=gnu++14" ./configure --enable-shared --prefix="$RUNNER_TEMP/dxprefix" --with-x --without-javadx --without-magick
           make -j2
           make install
           test -x "$RUNNER_TEMP/dxprefix/bin/dx"
+      - name: Import the native Python binding and test DXServer
+        run: |
+          python3 -m pip install pytest
+          bash scripts/ci-python-portable.sh "$RUNNER_TEMP/dxprefix/dx"

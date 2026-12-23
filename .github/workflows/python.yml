@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT
+name: Python DXLink
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "43 6 * * 2"
+permissions:
+  contents: read
+concurrency:
+  group: python-dxl-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bindings:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        python: ['3.11', '3.12', '3.13', '3.14']
+        scheduled: ["${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"]
+        exclude:
+          - {os: ubuntu-24.04-arm, python: '3.11', scheduled: false}
+          - {os: ubuntu-24.04-arm, python: '3.13', scheduled: false}
+          - {os: ubuntu-24.04-arm, python: '3.14', scheduled: false}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install shared OpenDX
+        run: bash scripts/ci-linux.sh --enable-shared --disable-static
+      - name: Build distributions and exercise installed bindings
+        run: bash scripts/ci-python.sh
