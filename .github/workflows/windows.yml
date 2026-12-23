@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: MIT
+name: Build headless OpenDX on Windows
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly, offset from other long-running scheduled jobs
+    - cron: "23 6 * * 2"
+  pull_request:
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'configure.ac'
+      - 'acinclude.m4'
+      - '**/Makefile.am'
+      - '**/Makefile.in'
+      - 'm4/**'
+      - 'src/**'
+      - 'include/**'
+      - 'lib/**'
+      - 'windows/**'
+      - 'bootstrap'
+      - 'autogen.sh'
+      - 'scripts/ci-smoke-test.sh'
+      - '.gitattributes'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-msys2:
+    name: MSYS2 UCRT64
+    runs-on: windows-2022
+    timeout-minutes: 120
+    # Keep this job non-blocking while native Windows support stabilizes.
+    continue-on-error: true
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            base-devel
+            autoconf
+            automake
+            libtool
+            flex
+            bison
+            pkgconf
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gcc-libs
+            mingw-w64-ucrt-x86_64-make
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-libjpeg-turbo
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-libpng
+            mingw-w64-ucrt-x86_64-freetype
+
+      - name: Diagnose line endings
+        run: |
+          echo "=== git ls-files --eol (configure.ac / acinclude.m4) ==="
+          git ls-files --eol -- configure.ac acinclude.m4 || true
+          echo
+          echo "=== First few lines of configure.ac (hexdump for CR) ==="
+          head -n 5 configure.ac | od -c | head -n 20 || true
+          echo
+          echo "=== AC_CONFIG_FILES region (around line 1318) ==="
+          sed -n '1315,1380p' configure.ac || true
+
+      - name: Force LF on Autoconf inputs (workaround for CRLF)
+        run: |
+          # Autoconf chokes on CRLF inside multi-line AC_CONFIG_FILES.
+          # Normalize the critical files to LF before running autoreconf.
+          for f in configure.ac acinclude.m4; do
+            if [ -f "$f" ]; then
+              echo "Normalizing $f to LF"
+              sed -i 's/\r$//' "$f"
+            fi
+          done
+          # Also normalize any local m4 macros if present
+          if [ -d m4 ]; then
+            find m4 -type f -name '*.m4' -exec sed -i 's/\r$//' {} +
+          fi
+
+      - name: Configure, build and install (out-of-tree)
+        run: |
+          set -euo pipefail
+          export PATH="/ucrt64/bin:$PATH"
+          export CC=gcc CXX=g++
+          export CFLAGS="-O1 -g -std=gnu11 -fcommon"
+          export CXXFLAGS="-O1 -g -std=gnu++14"
+
+          # Convert Windows paths for MSYS2
+          SRCDIR="$(cygpath -u "$GITHUB_WORKSPACE")"
+          PREFIX="$(cygpath -u "$RUNNER_TEMP")/odx"
+          BUILDDIR="$(cygpath -u "$RUNNER_TEMP")/odx-build"
+          echo "Using srcdir: $SRCDIR"
+          echo "Using prefix: $PREFIX"
+          echo "Using build dir: $BUILDDIR"
+
+          echo "=== autoreconf ==="
+          autoreconf -fi || {
+            echo "autoreconf failed"
+            echo "=== Last 80 lines of any generated log ==="
+            tail -n 80 config.log 2>/dev/null || true
+            exit 1
+          }
+
+          mkdir -p "$BUILDDIR"
+          cd "$BUILDDIR"
+
+          echo "=== configure (out-of-tree) ==="
+          # Motif and full X11 client libraries are not reliably available
+          # for MinGW/UCRT targets in MSYS2. Build without GUI/X support
+          # and without optional data formats that pull heavy deps.
+          "$SRCDIR/configure" \
+            --prefix="$PREFIX" \
+            --without-x \
+            --without-javadx \
+            --without-hdf \
+            --without-cdf \
+            --without-tiff \
+            --without-netcdf \
+            --without-magick \
+            --disable-dependency-tracking \
+            || { echo "configure failed"; tail -n 300 config.log; exit 1; }
+
+          echo "=== make ==="
+          make -j2 -k 2>&1 | tee make.log
+
+          echo "=== make install ==="
+          make install
+
+      - name: Run the installed headless executive
+        run: |
+          set -euo pipefail
+          prefix="$(cygpath -u "$RUNNER_TEMP")/odx"
+          bash scripts/ci-smoke-test.sh "$prefix/dx" --headless
