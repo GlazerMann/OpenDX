@@ -1,3 +1,8 @@
+dxhdf5 4.6.0
+------------
+Modernized builds, improved HDF5 import correctness and reliability,
+updated documentation and expanded regression coverage. See ChangeLog.
+
 Release 0.4.5
 -------------
 

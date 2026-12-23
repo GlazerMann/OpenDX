@@ -3,12 +3,11 @@ OpenDX:  Digital Archaeology Revival of IBM’s Open Visualization Data Explorer
 
 ## Building from Git
 
-This repository contains OpenDX 4.5.2 and two optional companion packages:
+OpenDX and both optional companion packages share release version 4.6.0.
 
 - [`dxsamples/`](dxsamples/): OpenDX sample networks, data, tutorials,
-  and programming examples (version 4.4.0).
-- [`dxhdf5/`](dxhdf5/): HDF5 import modules, documentation, and examples
-  (version 0.4.5).
+  and programming examples.
+- [`dxhdf5/`](dxhdf5/): HDF5 import modules, documentation, and examples.
 
 All three source trees are available in a single Git checkout; no separate
 samples repository or archived dxhdf5 download is required.

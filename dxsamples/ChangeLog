@@ -1,9 +1,8 @@
-Unreleased
+4.6.0
 =================
 
 Repository layout and build
-- Bundle the OpenDX 4.4.0 samples with the main repository and use the
-  version-independent source directory dxsamples/.
+- Rename the sample source directory from dxsamples-4.4.0/ to dxsamples/.
 - Modernize Autotools configuration and make legacy JavaDX optional
   (disabled by default); correct JavaDX installation paths and permissions.
 - Fix staged installation and uninstallation of sample categories and
@@ -30,8 +29,8 @@ Testing and continuous integration
   programming example, and scientific data converters in CI.
 - Test staged installation, repeat installation and complete uninstallation.
 
-The package version remains 4.4.0 and the installed path remains
-PREFIX/dx/samples.
+Advance dxsamples from 4.4.0 to 4.6.0 to match the OpenDX release.
+The installed path remains PREFIX/dx/samples.
 
 Historical releases
 =================

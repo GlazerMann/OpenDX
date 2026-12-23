@@ -1,4 +1,4 @@
-Unreleased
+4.6.0
 =================
 
 HDF5 import correctness and reliability
@@ -27,7 +27,7 @@ Testing and continuous integration
 - Extend CI to GCC and Clang, multiple Ubuntu releases, native ARM64
   and undefined-behavior sanitizer builds.
 
-The package version remains 0.4.5.
+Advance dxhdf5 from 0.4.5 to 4.6.0 to match the OpenDX release.
 
 Historical releases
 =================
