@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: MIT
+name: Try native Windows builds
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly, offset from other long-running scheduled jobs
+    - cron: "23 6 * * 2"
+  pull_request:
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'configure.ac'
+      - 'acinclude.m4'
+      - '**/Makefile.am'
+      - 'windows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-msys2:
+    name: MSYS2 MinGW64
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@61f9e5e291464b4c9ea4ef5836e63bacbd15156e # v2.28.0
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            base-devel
+            autoconf
+            automake
+            libtool
+            flex
+            bison
+            pkgconf
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-gcc-libs
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-libjpeg-turbo
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-libpng
+            mingw-w64-x86_64-freetype
+            mingw-w64-x86_64-mesa
+            mingw-w64-x86_64-libx11
+            mingw-w64-x86_64-libxt
+            mingw-w64-x86_64-libxext
+            mingw-w64-x86_64-libxmu
+            mingw-w64-x86_64-libxpm
+            mingw-w64-x86_64-libxinerama
+            mingw-w64-x86_64-libxi
+            mingw-w64-x86_64-libsm
+            mingw-w64-x86_64-libice
+
+      - name: Configure and build (best effort)
+        run: |
+          set -euo pipefail
+          export PATH="/mingw64/bin:$PATH"
+          export CC=gcc CXX=g++
+          export CFLAGS="-O1 -g -std=gnu11 -fcommon"
+          export CXXFLAGS="-O1 -g -std=gnu++14"
+          autoreconf -fi
+          # Motif is not reliably packaged for MinGW; build without full GUI
+          # and without optional data formats that pull heavy deps.
