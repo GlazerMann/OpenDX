@@ -8,6 +8,22 @@
 
 #include <dxconfig.h>
 
+#ifdef DX_HEADLESS
+#include <dx/dx.h>
+
+int
+m_SuperviseWindow(Object *in, Object *out)
+{
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "SuperviseWindow requires a display backend");
+}
+
+int
+_dxf_mapSupervisedWindow(char *name, int map)
+{
+    return 0;
+}
+#else
+
 #if defined(HAVE_STRING_H)
 #include <string.h>
 #endif
@@ -509,3 +525,5 @@ _dxf_mapSupervisedWindow(char *name, int map)
     return OK;
 }
 
+
+#endif /* DX_HEADLESS */

@@ -10,7 +10,7 @@
 
 #include "trace.h"
 
-#if defined(WIN32)
+#if defined(WIN32) || defined(DX_HEADLESS)
 #include <dx/dx.h>
 
 Error 

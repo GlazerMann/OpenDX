@@ -1,4 +1,8 @@
-SUBDIRS = libdx dxmods hwrender dpexec dxexec
+SUBDIRS = libdx dxmods
+if WITH_X
+SUBDIRS += hwrender
+endif
+SUBDIRS += dpexec dxexec
 
 dxlibdir = $(prefix)/dx/lib_@ARCH@
 
@@ -56,9 +60,7 @@ libDX_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION)$(MICRO_VERSIO
 libDX_la_LIBADD = dxexec/libDXEXEC.la \
 	dxmods/libDXMODS.la dxmods/libuser.la dxmods/libDXMODSN.la \
 	libdx/libLIBDX.la libdx/libmem.la \
-	dpexec/libDPEXEC.la \
-	hwrender/libHW.la \
-	hwrender/opengl/libOPENGL.la
+	dpexec/libDPEXEC.la
 
 
 
@@ -66,8 +68,12 @@ libDXcallm_la_SOURCES =
 libDXcallm_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION)$(MICRO_VERSION):0
 libDXcallm_la_LIBADD = dxmods/libDXMODS.la dxmods/libusercm.la \
 	libdx/libLIBDX.la libdx/libcallm.la \
-	dpexec/libDPEXECclm.la \
-	hwrender/libHW.la \
-	hwrender/opengl/libOPENGL.la
+	dpexec/libDPEXECclm.la
+
+if WITH_X
+hw_libraries = hwrender/libHW.la hwrender/opengl/libOPENGL.la
+libDX_la_LIBADD += $(hw_libraries)
+libDXcallm_la_LIBADD += $(hw_libraries)
+endif
 
 

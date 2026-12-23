@@ -21,3 +21,9 @@ Building dxhdf5 additionally requires the HDF5 C and C++ development libraries.
 
 See [INSTALL](INSTALL) for the build commands, including an example for a
 Linux/HPC installation, and [README](README) for core build prerequisites.
+
+For a batch-only build, pass `--without-x` to `configure`. The build includes
+the executive and software rendering to files. It omits the X11/Motif GUI and
+GLX rendering. On MSYS2 UCRT64, run the installed
+`<prefix>/dx/bin_mingw/dxexec.exe` directly and set `DXROOT` to
+`<prefix>/dx` so the executive can find its runtime files.

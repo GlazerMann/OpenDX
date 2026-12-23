@@ -90,6 +90,9 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
+@WITH_X_TRUE@am__append_1 = hwrender
+@WITH_X_TRUE@am__append_2 = $(hw_libraries)
+@WITH_X_TRUE@am__append_3 = $(hw_libraries)
 subdir = src/exec
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/acinclude.m4 \
@@ -131,8 +134,7 @@ am__installdirs = "$(DESTDIR)$(dxlibdir)"
 LTLIBRARIES = $(dxlib_LTLIBRARIES)
 libDX_la_DEPENDENCIES = dxexec/libDXEXEC.la dxmods/libDXMODS.la \
 	dxmods/libuser.la dxmods/libDXMODSN.la libdx/libLIBDX.la \
-	libdx/libmem.la dpexec/libDPEXEC.la hwrender/libHW.la \
-	hwrender/opengl/libOPENGL.la
+	libdx/libmem.la dpexec/libDPEXEC.la $(am__append_2)
 am_libDX_la_OBJECTS =
 libDX_la_OBJECTS = $(am_libDX_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
@@ -144,7 +146,7 @@ libDX_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(CFLAGS) $(libDX_la_LDFLAGS) $(LDFLAGS) -o $@
 libDXcallm_la_DEPENDENCIES = dxmods/libDXMODS.la dxmods/libusercm.la \
 	libdx/libLIBDX.la libdx/libcallm.la dpexec/libDPEXECclm.la \
-	hwrender/libHW.la hwrender/opengl/libOPENGL.la
+	$(am__append_3)
 am_libDXcallm_la_OBJECTS =
 libDXcallm_la_OBJECTS = $(am_libDXcallm_la_OBJECTS)
 libDXcallm_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
@@ -221,7 +223,7 @@ am__define_uniq_tagged_files = \
   unique=`for i in $$list; do \
     if test -f "$$i"; then echo $$i; else echo $(srcdir)/$$i; fi; \
   done | $(am__uniquify_input)`
-DIST_SUBDIRS = $(SUBDIRS)
+DIST_SUBDIRS = libdx dxmods hwrender dpexec dxexec
 am__DIST_COMMON = $(srcdir)/Makefile.in $(top_srcdir)/mkinstalldirs
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 am__relativize = \
@@ -426,7 +428,7 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 yakker = @yakker@
-SUBDIRS = libdx dxmods hwrender dpexec dxexec
+SUBDIRS = libdx dxmods $(am__append_1) dpexec dxexec
 dxlibdir = $(prefix)/dx/lib_@ARCH@
 DELFILES = \
         xxmain.o \
@@ -475,21 +477,15 @@ dxlib_LTLIBRARIES = libDX.la libDXcallm.la
 libDX_la_SOURCES = 
 libDX_la_CFLAGS = $(AM_CFLAGS)
 libDX_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION)$(MICRO_VERSION):0
-libDX_la_LIBADD = dxexec/libDXEXEC.la \
-	dxmods/libDXMODS.la dxmods/libuser.la dxmods/libDXMODSN.la \
-	libdx/libLIBDX.la libdx/libmem.la \
-	dpexec/libDPEXEC.la \
-	hwrender/libHW.la \
-	hwrender/opengl/libOPENGL.la
-
+libDX_la_LIBADD = dxexec/libDXEXEC.la dxmods/libDXMODS.la \
+	dxmods/libuser.la dxmods/libDXMODSN.la libdx/libLIBDX.la \
+	libdx/libmem.la dpexec/libDPEXEC.la $(am__append_2)
 libDXcallm_la_SOURCES = 
 libDXcallm_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION)$(MICRO_VERSION):0
 libDXcallm_la_LIBADD = dxmods/libDXMODS.la dxmods/libusercm.la \
-	libdx/libLIBDX.la libdx/libcallm.la \
-	dpexec/libDPEXECclm.la \
-	hwrender/libHW.la \
-	hwrender/opengl/libOPENGL.la
-
+	libdx/libLIBDX.la libdx/libcallm.la dpexec/libDPEXECclm.la \
+	$(am__append_3)
+@WITH_X_TRUE@hw_libraries = hwrender/libHW.la hwrender/opengl/libOPENGL.la
 all: all-recursive
 
 .SUFFIXES:

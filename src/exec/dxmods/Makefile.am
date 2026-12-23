@@ -93,7 +93,7 @@ SOURCES7 =  \
 	bounds.c definter.c exp_gai.c genimp.c \
 	genimp_io.c genimp_parse.c importtable.c import_cdf.c \
 	import_cm.c import_hdf.c import_ncdf.c private.c \
-	separate.c superwinX.c superwinW.c tracevisual.c vectors.c \
+	separate.c superwinW.c tracevisual.c vectors.c \
 	vrml.c eigen.c vsincos.c
 
 libusercm_la_SOURCES = usercm.c 
@@ -110,5 +110,9 @@ libDXMODS_la_SOURCES =   \
 	$(SOURCES5) \
 	$(SOURCES6) \
 	$(SOURCES7)
+
+if WITH_X
+libDXMODS_la_SOURCES += superwinX.c
+endif
 
 @LOCALMAKE@

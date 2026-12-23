@@ -11,7 +11,7 @@
 #ifndef _INTERNALS_H_
 #define _INTERNALS_H_
 
-#if !defined(DX_NATIVE_WINDOWS)
+#if !defined(DX_NATIVE_WINDOWS) && !defined(DX_HEADLESS)
 #include <X11/X.h>
 #endif
 
@@ -199,7 +199,9 @@ typedef struct window {
 typedef struct translationS {
     void* 	  	dpy;		/* display handle, for delete */
     void*		visual;		/* visual handle */
+#if !defined(DX_HEADLESS)
     Colormap		cmap;		/* color map handle */
+#endif
     unsigned int	depth;	       	/* visual depth used to create 
 					   translation */
     unsigned char     	invertY;	/* invert image in Y ? */

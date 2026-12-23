@@ -670,6 +670,8 @@ WITH_BUILDLIBDX_FALSE
 WITH_BUILDLIBDX_TRUE
 XMKMF
 JAVA
+WITH_X_FALSE
+WITH_X_TRUE
 CPP
 bsh_path
 rsh_path
@@ -20061,6 +20063,27 @@ else
         DIRSEP=":"
 fi
 
+ if test "$with_x" != no; then
+  WITH_X_TRUE=
+  WITH_X_FALSE='#'
+else
+  WITH_X_TRUE='#'
+  WITH_X_FALSE=
+fi
+
+if test "$with_x" = no
+then :
+
+
+printf "%s\n" "#define DX_HEADLESS 1" >>confdefs.h
+
+    with_javadx=no
+    if test "$ARCH" = mingw
+then :
+  INSTALL_BIN_PROGRAM=""
+fi
+
+fi
 dx_javadx_requested=$with_javadx
 if test "$with_javadx" != 'no'; then
   failed=0;
@@ -21835,6 +21858,60 @@ else
 printf "%s\n" "libraries $x_libraries, headers $x_includes" >&6; }
 fi
 
+if test "$with_x" = no; then
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for sqrt in -lm" >&5
+printf %s "checking for sqrt in -lm... " >&6; }
+if test ${ac_cv_lib_m_sqrt+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_check_lib_save_LIBS=$LIBS
+LIBS="-lm  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char sqrt (void);
+int
+main (void)
+{
+return sqrt ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  ac_cv_lib_m_sqrt=yes
+else case e in #(
+  e) ac_cv_lib_m_sqrt=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_m_sqrt" >&5
+printf "%s\n" "$ac_cv_lib_m_sqrt" >&6; }
+if test "x$ac_cv_lib_m_sqrt" = xyes
+then :
+  printf "%s\n" "#define HAVE_LIBM 1" >>confdefs.h
+
+  LIBS="-lm $LIBS"
+
+fi
+
+fi
+if test "$with_x" != no; then
 # AC_PATH_X uses NONE when X is unavailable. Never pass -INONE/-LNONE
 # to the compiler or libtool. A path-free result is also valid.
 if test -n "$x_includes" && test "$x_includes" != NONE; then
@@ -23113,7 +23190,13 @@ fi
      ;;
 esac
 
-DX_X_LINK_LIBS="$LIBS"
+fi
+
+DX_X_LINK_LIBS=""
+if test "$with_x" != no
+then :
+  DX_X_LINK_LIBS="$LIBS"
+fi
 
 ac_fn_c_check_header_compile "$LINENO" "gif_lib.h" "ac_cv_header_gif_lib_h" "$ac_includes_default"
 if test "x$ac_cv_header_gif_lib_h" = xyes
@@ -23208,6 +23291,7 @@ printf "%s\n" "$dx_have_help_gif" >&6; }
 fi
 
 
+if test "$with_x" != no; then
 cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
@@ -23342,6 +23426,8 @@ fi
 else case e in #(
   e) LIBS=$OLDLIBS ;;
 esac
+fi
+
 fi
 
 fi
@@ -23667,6 +23753,7 @@ fi
 #
 have_xpm='no'
 LIB_XPM=''
+if test "$with_x" != no; then
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for XPM support ......" >&5
 printf "%s\n" "$as_me: checking for XPM support ......" >&6;}
 failed=0;
@@ -23765,6 +23852,8 @@ else
 printf "%s\n" "no" >&6; }
 fi
 
+
+fi
 
 #
 # Check for HDF
@@ -25614,7 +25703,7 @@ then :
 else case e in #(
   e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
- [#]line 25523 "configure"
+ [#]line 25792 "configure"
                #include "confdefs.h"
                #include <$ac_hdr>
 _ACEOF
@@ -25933,6 +26022,7 @@ then :
 
 fi
 
+if test "$with_x" != no; then
 ac_fn_c_check_header_compile "$LINENO" "X11/Xmu/Editres.h" "ac_cv_header_X11_Xmu_Editres_h" "#if HAVE_X11_INTRINSIC_H
    #include <X11/Intrinsic.h>
 #endif
@@ -26048,6 +26138,8 @@ else
 printf "%s\n" "no" >&6; }
 fi
 
+
+fi
 
 ac_fn_c_check_header_compile "$LINENO" "net/if.h" "ac_cv_header_net_if_h" "
 $ac_includes_default
@@ -28120,7 +28212,11 @@ fi
 printf "%s\n" "${ac_cv_requires_lstdcxx}" >&6; }
 
 
-DX_GL_LINK_LIBS=" -lGL "
+DX_GL_LINK_LIBS=""
+if test "$with_x" != no
+then :
+  DX_GL_LINK_LIBS="-lGL"
+fi
 
 LOCALMAKE="include local.mk"
 
@@ -28318,6 +28414,10 @@ then :
   enableval=$enable_year2038;
 fi
 
+if test -z "${WITH_X_TRUE}" && test -z "${WITH_X_FALSE}"; then
+  as_fn_error $? "conditional \"WITH_X\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
 if test -z "${WITH_BUILDLIBDX_TRUE}" && test -z "${WITH_BUILDLIBDX_FALSE}"; then
   as_fn_error $? "conditional \"WITH_BUILDLIBDX\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
@@ -30838,8 +30938,14 @@ printf '  %-32s %s\n' \
     "CPPFLAGS:" "$CPPFLAGS" \
     "LDFLAGS:" "$LDFLAGS"
 
+dx_with_gui=yes
+if test "$with_x" = no
+then :
+  dx_with_gui=no
+fi
 printf '\nBuild options (requested):\n'
 printf '  %-32s %s\n' \
+    "X11 GUI:" "$dx_with_gui" \
     "SMP Linux:" "$with_smp_linux" \
     "Distributed DX:" "$with_ddx" \
     "New keyboard layout:" "$with_new_keylayout" \
@@ -30865,9 +30971,9 @@ dx_summary_feature "ImageMagick" "$with_magick" "$have_magick" \
     "Compatible ImageMagick headers or libraries not usable; ImageMagick support disabled."
 dx_summary_feature "JavaDX" "$dx_javadx_requested" "$with_javadx" \
     "Required Java tools or JNI headers not usable; JavaDX disabled."
-dx_summary_feature "XPM" yes "$have_xpm" \
+dx_summary_feature "XPM" "$dx_with_gui" "$have_xpm" \
     "XPM headers or libraries not usable; XPM support disabled."
-dx_summary_feature "Xinerama" yes "$have_xinerama" \
+dx_summary_feature "Xinerama" "$dx_with_gui" "$have_xinerama" \
     "Xinerama headers or libraries not usable; Xinerama support disabled."
 dx_summary_feature "Native help GIF decoder" yes "$dx_have_help_gif" \
     "giflib 5.1+ headers or libraries not usable; native help illustrations will not be displayed. Install giflib-devel (RPM) or libgif-dev (Debian/Ubuntu), then reconfigure."

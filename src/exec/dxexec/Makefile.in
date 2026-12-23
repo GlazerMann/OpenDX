@@ -92,6 +92,7 @@ POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
 bin_PROGRAMS = dxexec$(EXEEXT)
+@WITH_X_TRUE@am__append_1 = ../hwrender/libHW.la ../hwrender/opengl/libOPENGL.la
 subdir = src/exec/dxexec
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/acinclude.m4 \
@@ -120,8 +121,7 @@ am_dxexec_OBJECTS = main.$(OBJEXT)
 dxexec_OBJECTS = $(am_dxexec_OBJECTS)
 dxexec_DEPENDENCIES = ../dpexec/libDPEXEC.la ../dxmods/libDXMODS.la \
 	../dxmods/user.lo ../dxmods/libDXMODSN.la ../libdx/libLIBDX.la \
-	../libdx/mem.lo ../libdx/memory.lo ../hwrender/libHW.la \
-	../hwrender/opengl/libOPENGL.la
+	../libdx/mem.lo ../libdx/memory.lo $(am__append_1)
 dxexec_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(dxexec_LDFLAGS) $(LDFLAGS) -o $@
@@ -371,10 +371,9 @@ WEXP = ${top_srcdir}/lib/dxexec.def
 noinst_LTLIBRARIES = libDXEXEC.la
 libDXEXEC_la_SOURCES = main.c
 libDXEXEC_la_CFLAGS = $(AM_CFLAGS)
-dxexec_LDADD = ../dpexec/libDPEXEC.la ../dxmods/libDXMODS.la ../dxmods/user.lo \
-	../dxmods/libDXMODSN.la ../libdx/libLIBDX.la ../libdx/mem.lo \
-	../libdx/memory.lo ../hwrender/libHW.la ../hwrender/opengl/libOPENGL.la 
-
+dxexec_LDADD = ../dpexec/libDPEXEC.la ../dxmods/libDXMODS.la \
+	../dxmods/user.lo ../dxmods/libDXMODSN.la ../libdx/libLIBDX.la \
+	../libdx/mem.lo ../libdx/memory.lo $(am__append_1)
 dxexec_LDFLAGS = @DXEXEC_EXP@
 dxexec_SOURCES = main.c
 EXTRA_DIST = tmain.cpp

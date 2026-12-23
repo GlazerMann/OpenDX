@@ -75,7 +75,7 @@ libDXlite_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION)$(MICRO_VE
 
 libcallm_la_SOURCES =  \
     qmessage.c outglue.c lbtask.c lbcache.c memorystubs.c \
-	callm_xinit.c callm_init.c callm_winit.c
+	callm_init.c callm_winit.c
 
 
 libLIBDX_la_SOURCES =  \
@@ -92,7 +92,7 @@ libLIBDX_la_SOURCES =  \
 	neighbors.c object.c patharray.c lbprivate.c productarray.c sharedarray.c \
 	regulararray.c lbscreen.c series.c string.c stringtable.c \
 	timing.c lbvector.c version.c xform.c userinit.c \
-	axes.c buffer.c client.c lbcolor.c component.c displayfb.c displayx.c \
+	axes.c buffer.c client.c lbcolor.c component.c displayfb.c \
 	displayutil.c displayw.c windows.c \
 	edfdata.c edfdict.c edfio.c edflex.c edfobj.c edfparse.c edfprint.c \
 	lbextract.c fileio.c grow.c hash.c image.c invalid.c irreggrow.c lbmap.c \
@@ -102,7 +102,12 @@ libLIBDX_la_SOURCES =  \
 	linesII1D.c linesRR1D.c linesRI1D.c trisRI2D.c quadsRR2D.c \
 	cubesII.c cubesRR.c tetras.c quadsII2D.c plane.c \
 	point.c quad.c lbshade.c tile.c triangle.c volume.c xfield.c \
-	xwindow.c zclipT.c zclipQ.c  notify.c lbpick.c lbmsgs.c
+	zclipT.c zclipQ.c  notify.c lbpick.c lbmsgs.c
+
+if WITH_X
+libcallm_la_SOURCES += callm_xinit.c
+libLIBDX_la_SOURCES += displayx.c xwindow.c
+endif
 
 # mem.c memory.c not in libDXcallm
 libmem_la_SOURCES = mem.c memory.c

@@ -35,6 +35,11 @@ Field		_dxf_CaptureSoftwareImage(int, char *, char *);
 Error		DXSetSoftwareWindowActive(char *, int);
 Error		_dxf_CopyBufferToPImage(struct buffer*, Field, int, int);
 
+#if defined(DX_HEADLESS)
+/* Compare all bits when there is no display visual to supply a mask. */
+#define COLORMASK12 0xffffU
+#define COLORMASK24 0xffffffffU
+#else
 #if defined(WORDS_BIGENDIAN)
 #define COLORMASK12 (XImageByteOrder(t->dpy) == MSBFirst) ? 0x0fff : 0xfff0
 #else
@@ -54,6 +59,8 @@ Error		_dxf_CopyBufferToPImage(struct buffer*, Field, int, int);
 #define COLORMASK24 0xffffff00
 #endif /* DX_NATIVE_WINDOWS */
 #endif /* WORDS_BIGENDIAN */
+
+#endif /* DX_HEADLESS */
 
 #endif /* _DISPLAYUTIL_H_ */
 
