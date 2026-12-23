@@ -1317,7 +1317,7 @@ AS_CASE([$enable_coverage],
 
 AC_CONFIG_FILES([ Makefile \
 	bin/Makefile \
-	bin/dx
+	bin/dx \
 	bin/mdf2c \
 	doc/Makefile \
 	fonts/Makefile \
@@ -1370,7 +1370,7 @@ AC_CONFIG_FILES([ Makefile \
 	src/uipp/startup/Makefile \
 	src/uipp/tutor/Makefile \
 	src/uipp/ui/Makefile \
-	src/uipp/widgets/Makefile 
+	src/uipp/widgets/Makefile \
 	windows/Makefile ])
 AC_OUTPUT
 
