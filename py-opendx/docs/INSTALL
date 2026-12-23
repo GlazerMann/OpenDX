@@ -1,23 +1,33 @@
-Historical instructions for the 2001 release only. See ../README.md first.
+Python 3 installation on Linux
+==============================
 
-------------------------------------------------------------------------------
-                   INSTALLING THE OPENDX PYTHON WRAPPERS
-------------------------------------------------------------------------------
+Start with the core prerequisites from the repository INSTALL guide. Use
+the same checkout for core and bindings. The Python package requires the
+DXLink handler fixes in this tree. Old 4.6.0 installations may lack them.
 
-1. Unpackage the source tarball
+From the repository root, use a fresh build directory and a writable prefix:
 
-2. In setup.py, edit the "include_dir" and "libraries_dir" to point to
-   where your OpenDX includes and libraries live
+    export PREFIX="$HOME/opt/opendx"
+    autoreconf -fi
+    mkdir build-shared
+    (cd build-shared && ../configure --prefix="$PREFIX" --without-javadx \
+        --enable-shared --disable-static && make -j2 && make install)
+    export DXROOT="$PREFIX/dx"
+    export PATH="$PREFIX/bin:$PATH"
+    export DXLIBDIR="$DXROOT/lib_$(dx -whicharch)"
+    export LD_LIBRARY_PATH="$DXLIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    python3 -m venv .venv
+    . .venv/bin/activate
+    python -m pip install ./py-opendx
+    python -c 'from DX import DXL; from DX.DXServer import DXServer'
 
-3. Run:
-   python setup.py build
-   python setup.py install
+Use CPython 3.11 or later with matching development headers and a C compiler.
+The isolated build obtains SWIG and setuptools. If exactly one lib_* directory
+contains a shared DXLink library, DXLIBDIR can be omitted. Check dx -whicharch
+and the installed library directory when using environment modules. Restore
+PATH, DXROOT and the library path in new shells. DXEXEC overrides the dx command.
 
-
-If no errors occurred, you should be ready to run the test programs in the
-test/ subdirectory.
-
-If you get any errors, let me know.
-
-Randall Hopper
-aa8vb@nc.rr.com
+Build wheels locally for the target prefix and Python ABI. They reference the
+external shared library directory. Rebuild after relocating or changing OpenDX.
+Use ldd on DX/_native*.so to diagnose a missing Linux dependency. Tk examples
+also require Tk, an X display and, for some examples, TIFF or accelerated GL.

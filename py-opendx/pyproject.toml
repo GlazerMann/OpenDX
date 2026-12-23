@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+[build-system]
+requires = ["setuptools>=77", "swig>=4.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-opendx"
+version = "1.12.dev0"
+description = "Experimental Python 3 interface to OpenDX DXLink"
+requires-python = ">=3.11"
+readme = "README.md"
+authors = [{name = "Randall Hopper"}, {name = "OpenDX contributors"}]
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-cov>=5"]
+
+[tool.setuptools]
+packages = ["DX"]
+include-package-data = false
