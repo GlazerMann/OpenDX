@@ -11,6 +11,21 @@ first, then build and install either or both optional companion packages.
 The top-level make and make install do not build or install them.
 A core-only build does not require dxhdf5 or its HDF5 dependency.
 
+Choose Git sources or a release tarball
+--------------------------------------
+
+From Git, run autoreconf -fi in the root of each package you plan to
+build. If you update the checkout to a new revision, rerun that command
+before configuring. GitHub's automatic "Source code" archives follow
+the same procedure.
+
+To install without Autotools, use the attached dx-VERSION.tar.gz,
+dxsamples-VERSION.tar.gz, or dxhdf5-VERSION.tar.gz release assets. Each
+contains configure, Makefile.in files, and the build helpers for that
+package. Extract the tarballs and follow the configure, make, and make
+install commands below from the corresponding package directories.
+Skip the autoreconf commands for these release tarballs.
+
 Optional Python bindings
 ------------------------
 
@@ -22,10 +37,8 @@ Prerequisites
 -------------
 
 * A C and C++ compiler, GNU make, flex (or lex), and bison (or yacc).
-* For regeneration from Git: Autoconf 2.69 or later, Automake, Libtool,
-  and pkg-config (or pkgconf, including its pkg.m4 macro). The shipped
-  configure script and Makefile.in files do not require regeneration
-  when building a release tarball.
+* For bootstrapping from Git: Autoconf 2.69 or later, Automake, Libtool,
+  and pkg-config (or pkgconf, including its pkg.m4 macro).
 * The development headers and libraries required for core OpenDX
   (including Motif, X11, and OpenGL/Mesa; see README).
 * For dxhdf5: HDF5 development headers and libraries, including the C++
@@ -186,8 +199,14 @@ explicitly with --without-tiff, --without-netcdf, or --without-magick.
 Use --without-largefiles or --disable-largefile to disable automatic
 large-file support.
 
-From a configured core build directory, make dist creates a self-contained
-core release archive, independent of the optional companion packages.
+From each package's configured build directory, make dist creates its
+own release tarball. The source distribution workflow tests the three
+tarballs and makes them available as the source-distributions workflow
+artifact. To attach them to a GitHub release, dispatch release.yml on
+the release tag with attach_assets enabled. The GitHub release for that
+tag must already exist. The workflow attaches the tarballs after all
+three builds pass.
+
 To stage a package without writing to the final prefix, use:
 
     make install DESTDIR=/absolute/path/to/staging

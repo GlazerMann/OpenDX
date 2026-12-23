@@ -21,6 +21,9 @@ Building dxhdf5 additionally requires the HDF5 C and C++ development libraries.
 
 See [INSTALL](INSTALL) for the build commands, including an example for a
 Linux/HPC installation, and [README](README) for core build prerequisites.
+Run `autoreconf -fi` in each package directory when building from Git.
+To install without Autotools, use the attached package tarballs on the
+[releases page](https://github.com/GlazerMann/OpenDX/releases).
 
 For a batch-only build, pass `--without-x` to `configure`. The build includes
 the executive and software rendering to files. It omits the X11/Motif GUI and

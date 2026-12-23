@@ -13,9 +13,9 @@ Install OpenDX core first. From this directory, with the core launcher on PATH:
 
 Use the prefix of the core installation, not its dx subdirectory. See the
 repository's top-level INSTALL for dependencies and more detailed commands.
-The installed collection is normally PREFIX/dx/samples. Configure and build
-from Git source using autoreconf rather than relying on historical generated
-build files.
+The installed collection is normally PREFIX/dx/samples. Run autoreconf
+from a Git checkout. If you extracted the dxsamples release tarball,
+start with ./configure.
 
 Where to start
 --------------

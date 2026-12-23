@@ -36,7 +36,9 @@ Bundled companion packages:
 
 Build Instructions:
   
-    OpenDX uses Autoconf, Automake, Libtool and pkg-config to build.
+    Git checkouts use Autoconf, Automake, Libtool and pkg-config to
+    generate the build files. The attached release tarballs include
+    those files already. Skip autoreconf when using a release tarball.
     From a Git checkout, a quick set of steps to build core OpenDX is:
 
         autoreconf -fi

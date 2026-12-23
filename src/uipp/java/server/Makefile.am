@@ -28,7 +28,6 @@ README.output:
 	echo "directory writable!" >> README.output
 
 install-exec-local:
-	$(mkinstalldirs) $(DESTDIR)$(srvoutputdir)
-	$(mkinstalldirs) $(DESTDIR)$(userhtmldir)
+	$(MKDIR_P) "$(DESTDIR)$(srvoutputdir)" "$(DESTDIR)$(userhtmldir)"
 	chmod 777 $(DESTDIR)$(srvoutputdir)
 	chmod 777 $(DESTDIR)$(userhtmldir)

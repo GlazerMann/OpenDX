@@ -17,6 +17,7 @@ AC_CONFIG_MACRO_DIR([config])
 AC_CONFIG_SRCDIR([./modules/dxhdf5.cpp])
 AC_CONFIG_HEADERS([config.h])
 AM_INIT_AUTOMAKE([foreign])
+AM_MAINTAINER_MODE([disable])
 
 
 dnl ------------------------------------------------------------------

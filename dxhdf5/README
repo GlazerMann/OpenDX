@@ -22,6 +22,9 @@ For example, from the repository root after installing OpenDX:
     make -j2
     make install
 
+The dxhdf5 release tarball includes the generated build files. From that
+tarball, start with ./configure and use the same OpenDX prefix.
+
 HDF5 is discovered through pkg-config when available. Manual overrides are
 --with-hdf5-dir, --with-hdf5-incdir, --with-hdf5-libdir, HDF5_CPPFLAGS and
 HDF5_LIBS. OpenDX overrides include --with-dxroot, --with-dx-incdir,

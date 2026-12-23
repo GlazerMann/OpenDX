@@ -1,9 +1,11 @@
 dnl Process this file with autoconf to produce a configure script.
 
 AC_INIT([dxsamples],[4.6.0])
+AC_CONFIG_AUX_DIR([.])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR([programs/AutoColor.net])
-AM_INIT_AUTOMAKE
+AM_INIT_AUTOMAKE([foreign])
+AM_MAINTAINER_MODE([disable])
 
 AC_SUBST(DXINST)
 AC_SUBST(DXARCH)

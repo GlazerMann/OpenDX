@@ -4,8 +4,10 @@ AC_INIT([dx],[4.6.0])
 
 dnl Process this file with autoconf to produce a configure script.
 AC_CONFIG_SRCDIR([include/dx/arch.h])
+AC_CONFIG_AUX_DIR([.])
 AC_CONFIG_HEADERS([include/dxconfig.h])
 AM_INIT_AUTOMAKE([foreign])
+AM_MAINTAINER_MODE([disable])
 AC_CANONICAL_HOST
 AC_ARG_VAR([ARCH], [override the OpenDX platform directory name])
 AC_PROG_CC
