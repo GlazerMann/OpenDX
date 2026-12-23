@@ -166,14 +166,12 @@ int regval(enum regGet get, char *name, enum regCo co, char *value, int size, in
 {
     char key[500];
     char key2[500];
-    int valtype;
-    int sizegot = size;
+    DWORD valtype;
+    DWORD sizegot = size;
     HKEY hkey_m;
     HKEY hkey_u;
     long rc, rc_m, rc_u;
     int i;
-    DWORD options;
-    DWORD dwDisp;
     REGSAM access = KEY_READ;
     const char **regpath;
     const char *dxpath[] = {"SOFTWARE\\OpenDX\\DX\\CurrentVersion", NULL };
@@ -245,12 +243,14 @@ int regval(enum regGet get, char *name, enum regCo co, char *value, int size, in
 #ifdef DEBUGREG
 	printf("Checking: %s\n", regpath[i]);
 #endif
-	rc_m = RegOpenKeyEx(HKEY_LOCAL_MACHINE, __TEXT(regpath[i]), 0, access, &hkey_m);
-	rc_u = RegOpenKeyEx(HKEY_CURRENT_USER, __TEXT(regpath[i]), 0, access, &hkey_u);
+	rc_m = RegOpenKeyExA(HKEY_LOCAL_MACHINE, regpath[i], 0, access, &hkey_m);
+	rc_u = RegOpenKeyExA(HKEY_CURRENT_USER, regpath[i], 0, access, &hkey_u);
 
 	if((rc_m == ERROR_SUCCESS || rc_u == ERROR_SUCCESS) && get == CHECK) {
-	    RegCloseKey(hkey_m);
-	    RegCloseKey(hkey_u);
+	    if (rc_m == ERROR_SUCCESS)
+		RegCloseKey(hkey_m);
+	    if (rc_u == ERROR_SUCCESS)
+		RegCloseKey(hkey_u);
 	    return 1;
 	}
 	else if (rc_m == ERROR_SUCCESS || rc_u == ERROR_SUCCESS) {
@@ -263,12 +263,19 @@ int regval(enum regGet get, char *name, enum regCo co, char *value, int size, in
     /* hkey now pointing in the proper reg entry area */
 
     if (get == GET) {
-	rc_u =  RegQueryValueEx(hkey_u, __TEXT(name), (LPDWORD) 0,
-		(LPDWORD) &valtype, (LPBYTE) value, &sizegot);
-
-	if(rc_u != ERROR_SUCCESS)
-	    rc_m = RegQueryValueEx(hkey_m, __TEXT(name), (LPDWORD) 0, 
-		(LPDWORD) &valtype, (LPBYTE) value, &sizegot);
+	if (rc_u == ERROR_SUCCESS) {
+	    rc_u = RegQueryValueExA(hkey_u, name, NULL, &valtype,
+				   (LPBYTE)value, &sizegot);
+	    RegCloseKey(hkey_u);
+	}
+	if (rc_m == ERROR_SUCCESS) {
+	    if (rc_u != ERROR_SUCCESS) {
+		sizegot = size;
+		rc_m = RegQueryValueExA(hkey_m, name, NULL, &valtype,
+				       (LPBYTE)value, &sizegot);
+	    }
+	    RegCloseKey(hkey_m);
+	}
 
 	if( rc_u != ERROR_SUCCESS && rc_m != ERROR_SUCCESS) {
 	    rc = rc_u;
@@ -277,8 +284,6 @@ int regval(enum regGet get, char *name, enum regCo co, char *value, int size, in
 	    goto error;
 	}
 
-	RegCloseKey(hkey_u);
-	RegCloseKey(hkey_m);
 
 	/* Now check to see if it is a DWORD entry if so, pass it back through word
 		not as a string through name. */

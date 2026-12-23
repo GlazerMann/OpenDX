@@ -86,11 +86,10 @@ typedef void *Handle;
 #endif /* sun4 or solaris or sgi or alpha or aviion of linux */
 
 
-/* default for unsupported platforms */
-#ifndef __HANDLE_DEF
-
+#if defined(DXD_WIN)
+typedef HMODULE Handle;
+#elif !defined(__HANDLE_DEF)
 typedef int Handle;
-
 #endif
 
 

@@ -19568,6 +19568,7 @@ else case e in #(
                 darwin*)  ac_cv_dx_arch=macos ;;
                 freebsd*) ac_cv_dx_arch=freebsd ;;
                 cygwin*)  ac_cv_dx_arch=cygwin ;;
+                mingw*)   ac_cv_dx_arch=mingw ;;
                 irix*)    ac_cv_dx_arch=sgi ;;
                 aix*)     ac_cv_dx_arch=ibm6000 ;;
                 hpux*)    ac_cv_dx_arch=hp700 ;;
@@ -19649,7 +19650,7 @@ if test "$MKDEP" = "" ; then
     MKDEP='$(CC) -M -MG $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)'
 fi
 
-if test "$ARCH" = "intelnt" ; then
+if test "$ARCH" = "intelnt" || test "$ARCH" = mingw; then
     INSTALL_BIN_PROGRAM="dx"
     INSTALL_BIN_SCRIPT=""
 else
@@ -19947,17 +19948,91 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 DOT_EXE_EXT="$EXEEXT"
 
-if test "$ARCH" = "intelnt" ; then
-	ac_fn_c_check_header_compile "$LINENO" "windows.h" "ac_cv_header_windows_h" "$ac_includes_default"
+case $ARCH in #(
+  mingw) :
+
+               for ac_header in winsock2.h windows.h
+do :
+  as_ac_Header=`printf "%s\n" "ac_cv_header_$ac_header" | sed "$as_sed_sh"`
+ac_fn_c_check_header_compile "$LINENO" "$ac_header" "$as_ac_Header" "$ac_includes_default"
+if eval test \"x\$"$as_ac_Header"\" = x"yes"
+then :
+  cat >>confdefs.h <<_ACEOF
+#define `printf "%s\n" "HAVE_$ac_header" | sed "$as_sed_cpp"` 1
+_ACEOF
+
+else case e in #(
+  e) as_fn_error $? "the MinGW Windows SDK headers are required" "$LINENO" 5 ;;
+esac
+fi
+
+done
+        { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for WSAStartup in -lws2_32" >&5
+printf %s "checking for WSAStartup in -lws2_32... " >&6; }
+if test ${ac_cv_lib_ws2_32_WSAStartup+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) ac_check_lib_save_LIBS=$LIBS
+LIBS="-lws2_32  $LIBS"
+cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+/* Override any GCC internal prototype to avoid an error.
+   Use char because int might match the return type of a GCC
+   builtin and then its argument prototype would still apply.
+   The 'extern "C"' is for builds by C++ compilers;
+   although this is not generally supported in C code supporting it here
+   has little cost and some practical benefit (sr 110532).  */
+#ifdef __cplusplus
+extern "C"
+#endif
+char WSAStartup (void);
+int
+main (void)
+{
+return WSAStartup ();
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_link "$LINENO"
+then :
+  ac_cv_lib_ws2_32_WSAStartup=yes
+else case e in #(
+  e) ac_cv_lib_ws2_32_WSAStartup=no ;;
+esac
+fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam \
+    conftest$ac_exeext conftest.$ac_ext
+LIBS=$ac_check_lib_save_LIBS ;;
+esac
+fi
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_lib_ws2_32_WSAStartup" >&5
+printf "%s\n" "$ac_cv_lib_ws2_32_WSAStartup" >&6; }
+if test "x$ac_cv_lib_ws2_32_WSAStartup" = xyes
+then :
+  printf "%s\n" "#define HAVE_LIBWS2_32 1" >>confdefs.h
+
+  LIBS="-lws2_32 $LIBS"
+
+else case e in #(
+  e) as_fn_error $? "the MinGW Winsock library is required" "$LINENO" 5 ;;
+esac
+fi
+
+     ;; #(
+  intelnt) :
+    ac_fn_c_check_header_compile "$LINENO" "windows.h" "ac_cv_header_windows_h" "$ac_includes_default"
 if test "x$ac_cv_header_windows_h" = xyes
 then :
   printf "%s\n" "#define HAVE_WINDOWS_H 1" >>confdefs.h
 
 fi
-
-else
-	ac_cv_header_windows_h="no"
-fi
+ ;; #(
+  *) :
+    ac_cv_header_windows_h=no ;;
+esac
 
 # On SGI, detect the ABI we're compiling for (handles all methods that
 #   can be used to set the ABI target).
@@ -23115,15 +23190,18 @@ esac
 
 DX_X_LINK_LIBS="$LIBS"
 
+# Optional GIF decoder for the native help viewer (giflib 5.1 or later).
 ac_fn_c_check_header_compile "$LINENO" "gif_lib.h" "ac_cv_header_gif_lib_h" "$ac_includes_default"
 if test "x$ac_cv_header_gif_lib_h" = xyes
 then :
   printf "%s\n" "#define HAVE_GIF_LIB_H 1" >>confdefs.h
 
 fi
+
 if test "x$ac_cv_header_gif_lib_h" = xyes
 then :
-  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for DGifOpenFileName in -lgif" >&5
+
+    { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for DGifOpenFileName in -lgif" >&5
 printf %s "checking for DGifOpenFileName in -lgif... " >&6; }
 if test ${ac_cv_lib_gif_DGifOpenFileName+y}
 then :
@@ -23171,14 +23249,16 @@ then :
   printf "%s\n" "#define HAVE_LIBGIF 1" >>confdefs.h
 
   LIBS="-lgif $LIBS"
-fi
 
 fi
 
+
+fi
 dx_have_help_gif=no
 if test "x$ac_cv_header_gif_lib_h" = xyes &&
        test "x$ac_cv_lib_gif_DGifOpenFileName" = xyes
 then :
+
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking whether giflib headers support native help graphics" >&5
 printf %s "checking whether giflib headers support native help graphics... " >&6; }
     cat confdefs.h - <<_ACEOF >conftest.$ac_ext
@@ -24677,6 +24757,12 @@ then :
   printf "%s\n" "#define HAVE_TRUNC 1" >>confdefs.h
 
 fi
+ac_fn_c_check_func "$LINENO" "rint" "ac_cv_func_rint"
+if test "x$ac_cv_func_rint" = xyes
+then :
+  printf "%s\n" "#define HAVE_RINT 1" >>confdefs.h
+
+fi
 ac_fn_c_check_func "$LINENO" "_Errno" "ac_cv_func__Errno"
 if test "x$ac_cv_func__Errno" = xyes
 then :
@@ -25614,7 +25700,7 @@ then :
 else case e in #(
   e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
- [#]line 25523 "configure"
+ [#]line 25703 "configure"
                #include "confdefs.h"
                #include <$ac_hdr>
 _ACEOF
@@ -27467,6 +27553,9 @@ esac
 fi
 
 
+if test "$ARCH" != mingw
+then :
+
 
     ac_fn_c_check_type "$LINENO" "int64" "ac_cv_type_int64" "$ac_includes_default
 #if HAVE_WINDOWS_H
@@ -27486,24 +27575,6 @@ fi
 
 
 
-    ac_fn_c_check_type "$LINENO" "float64" "ac_cv_type_float64" "$ac_includes_default
-#if HAVE_WINDOWS_H
-# include <windows.h>
-#endif
-
-"
-if test "x$ac_cv_type_float64" = xyes
-then :
-
-else case e in #(
-  e)
-printf "%s\n" "#define float64 double" >>confdefs.h
- ;;
-esac
-fi
-
-
-
     ac_fn_c_check_type "$LINENO" "uint64" "ac_cv_type_uint64" "$ac_includes_default
 #if HAVE_WINDOWS_H
 # include <windows.h>
@@ -27516,6 +27587,26 @@ then :
 else case e in #(
   e)
 printf "%s\n" "#define uint64 unsigned long" >>confdefs.h
+ ;;
+esac
+fi
+
+
+
+fi
+
+    ac_fn_c_check_type "$LINENO" "float64" "ac_cv_type_float64" "$ac_includes_default
+#if HAVE_WINDOWS_H
+# include <windows.h>
+#endif
+
+"
+if test "x$ac_cv_type_float64" = xyes
+then :
+
+else case e in #(
+  e)
+printf "%s\n" "#define float64 double" >>confdefs.h
  ;;
 esac
 fi
@@ -27863,12 +27954,16 @@ ac_compiler_gnu=$ac_cv_cxx_compiler_gnu
 select_argtype=
 cat > selectHdrs.h << EOF
 EOF
-ac_fn_cxx_check_header_compile "$LINENO" "windows.h" "ac_cv_header_windows_h" "$ac_includes_default"
+if test "$ARCH" = mingw; then
+    echo "#include <winsock2.h>" >> selectHdrs.h
+else
+    ac_fn_cxx_check_header_compile "$LINENO" "windows.h" "ac_cv_header_windows_h" "$ac_includes_default"
 if test "x$ac_cv_header_windows_h" = xyes
 then :
    echo "#include <windows.h>" >> selectHdrs.h
 fi
 
+fi
 ac_fn_cxx_check_header_compile "$LINENO" "unistd.h" "ac_cv_header_unistd_h" "$ac_includes_default"
 if test "x$ac_cv_header_unistd_h" = xyes
 then :
@@ -27911,7 +28006,7 @@ int
 main (void)
 {
 
-int i = select(1, ($try *)NULL, ($try *)NULL, ($try *)NULL, (struct timeval *)NULL)
+int i = select(1, ($try *)NULL, ($try *)NULL, ($try *)NULL, (struct timeval *)NULL);
 
   ;
   return 0;
@@ -27963,7 +28058,7 @@ then :
    echo "#include <sys/socket.h>" >> socketHdrs.h
 fi
 
-if test "$ARCH" = "intelnt" ; then
+if test "$ARCH" = "intelnt" || test "$ARCH" = mingw; then
 	ac_fn_c_check_header_compile "$LINENO" "winsock2.h" "ac_cv_header_winsock2_h" "$ac_includes_default"
 if test "x$ac_cv_header_winsock2_h" = xyes
 then :
@@ -30804,7 +30899,6 @@ if test -n "$ac_unrecognized_opts" && test "$enable_option_checking" != no; then
   { printf "%s\n" "$as_me:${as_lineno-$LINENO}: WARNING: unrecognized options: $ac_unrecognized_opts" >&5
 printf "%s\n" "$as_me: WARNING: unrecognized options: $ac_unrecognized_opts" >&2;}
 fi
-
 
 
 # OpenDX configuration summary (begin).
