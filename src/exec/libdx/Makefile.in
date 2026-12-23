@@ -91,6 +91,8 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
+@WITH_X_TRUE@am__append_1 = callm_xinit.c
+@WITH_X_TRUE@am__append_2 = displayx.c xwindow.c
 subdir = src/exec/libdx
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/acinclude.m4 \
@@ -159,6 +161,32 @@ libDXlite_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(libDXlite_la_LDFLAGS) $(LDFLAGS) -o $@
 libLIBDX_la_LIBADD =
+am__libLIBDX_la_SOURCES_DIST = arrayClass.c cameraClass.c \
+	clippedClass.c fieldClass.c groupClass.c lightClass.c \
+	objectClass.c privateClass.c screenClass.c stringClass.c \
+	xformClass.c interpClass.c fieldinterpClass.c \
+	groupinterpClass.c fle2DClass.c linesII1DClass.c \
+	linesRR1DClass.c linesRI1DClass.c trisRI2DClass.c \
+	quadsRR2DClass.c cubesIIClass.c cubesRRClass.c tetrasClass.c \
+	quadsII2DClass.c array.c basic.c box.c lbcamera.c clipped.c \
+	composite.c cstarray.c field.c lbgrid.c group.c helper.c \
+	init.c lblight.c lock.c matrix.c mesharray.c lbmessage.c \
+	multigrid.c neighbors.c object.c patharray.c lbprivate.c \
+	productarray.c sharedarray.c regulararray.c lbscreen.c \
+	series.c string.c stringtable.c timing.c lbvector.c version.c \
+	xform.c userinit.c axes.c buffer.c client.c lbcolor.c \
+	component.c displayfb.c displayutil.c displayw.c windows.c \
+	edfdata.c edfdict.c edfio.c edflex.c edfobj.c edfparse.c \
+	edfprint.c lbextract.c fileio.c grow.c hash.c image.c \
+	invalid.c irreggrow.c lbmap.c gather.c line.c lbpartition.c \
+	partreg.c parts.c permute.c paint.c plock.c lbprint.c \
+	reggrow.c rwobject.c seglist.c stats.c lbtext.c lbtransform.c \
+	binSort.c interp.c fieldinterp.c groupinterp.c fle2D.c \
+	linesII1D.c linesRR1D.c linesRI1D.c trisRI2D.c quadsRR2D.c \
+	cubesII.c cubesRR.c tetras.c quadsII2D.c plane.c point.c \
+	quad.c lbshade.c tile.c triangle.c volume.c xfield.c zclipT.c \
+	zclipQ.c notify.c lbpick.c lbmsgs.c displayx.c xwindow.c
+@WITH_X_TRUE@am__objects_4 = displayx.lo xwindow.lo
 am_libLIBDX_la_OBJECTS = arrayClass.lo cameraClass.lo clippedClass.lo \
 	fieldClass.lo groupClass.lo lightClass.lo objectClass.lo \
 	privateClass.lo screenClass.lo stringClass.lo xformClass.lo \
@@ -174,22 +202,25 @@ am_libLIBDX_la_OBJECTS = arrayClass.lo cameraClass.lo clippedClass.lo \
 	regulararray.lo lbscreen.lo series.lo string.lo stringtable.lo \
 	timing.lo lbvector.lo version.lo xform.lo userinit.lo axes.lo \
 	buffer.lo client.lo lbcolor.lo component.lo displayfb.lo \
-	displayx.lo displayutil.lo displayw.lo windows.lo edfdata.lo \
-	edfdict.lo edfio.lo edflex.lo edfobj.lo edfparse.lo \
-	edfprint.lo lbextract.lo fileio.lo grow.lo hash.lo image.lo \
-	invalid.lo irreggrow.lo lbmap.lo gather.lo line.lo \
-	lbpartition.lo partreg.lo parts.lo permute.lo paint.lo \
-	plock.lo lbprint.lo reggrow.lo rwobject.lo seglist.lo stats.lo \
-	lbtext.lo lbtransform.lo binSort.lo interp.lo fieldinterp.lo \
+	displayutil.lo displayw.lo windows.lo edfdata.lo edfdict.lo \
+	edfio.lo edflex.lo edfobj.lo edfparse.lo edfprint.lo \
+	lbextract.lo fileio.lo grow.lo hash.lo image.lo invalid.lo \
+	irreggrow.lo lbmap.lo gather.lo line.lo lbpartition.lo \
+	partreg.lo parts.lo permute.lo paint.lo plock.lo lbprint.lo \
+	reggrow.lo rwobject.lo seglist.lo stats.lo lbtext.lo \
+	lbtransform.lo binSort.lo interp.lo fieldinterp.lo \
 	groupinterp.lo fle2D.lo linesII1D.lo linesRR1D.lo linesRI1D.lo \
 	trisRI2D.lo quadsRR2D.lo cubesII.lo cubesRR.lo tetras.lo \
 	quadsII2D.lo plane.lo point.lo quad.lo lbshade.lo tile.lo \
-	triangle.lo volume.lo xfield.lo xwindow.lo zclipT.lo zclipQ.lo \
-	notify.lo lbpick.lo lbmsgs.lo
+	triangle.lo volume.lo xfield.lo zclipT.lo zclipQ.lo notify.lo \
+	lbpick.lo lbmsgs.lo $(am__objects_4)
 libLIBDX_la_OBJECTS = $(am_libLIBDX_la_OBJECTS)
 libcallm_la_LIBADD =
+am__libcallm_la_SOURCES_DIST = qmessage.c outglue.c lbtask.c lbcache.c \
+	memorystubs.c callm_init.c callm_winit.c callm_xinit.c
+@WITH_X_TRUE@am__objects_5 = callm_xinit.lo
 am_libcallm_la_OBJECTS = qmessage.lo outglue.lo lbtask.lo lbcache.lo \
-	memorystubs.lo callm_xinit.lo callm_init.lo callm_winit.lo
+	memorystubs.lo callm_init.lo callm_winit.lo $(am__objects_5)
 libcallm_la_OBJECTS = $(am_libcallm_la_OBJECTS)
 libmem_la_LIBADD =
 am_libmem_la_OBJECTS = mem.lo memory.lo
@@ -299,8 +330,8 @@ am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = $(libDXlite_la_SOURCES) $(libLIBDX_la_SOURCES) \
 	$(libcallm_la_SOURCES) $(libmem_la_SOURCES)
-DIST_SOURCES = $(libDXlite_la_SOURCES) $(libLIBDX_la_SOURCES) \
-	$(libcallm_la_SOURCES) $(libmem_la_SOURCES)
+DIST_SOURCES = $(libDXlite_la_SOURCES) $(am__libLIBDX_la_SOURCES_DIST) \
+	$(am__libcallm_la_SOURCES_DIST) $(libmem_la_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -568,36 +599,33 @@ dxlite_sources2 = \
 dxlib_LTLIBRARIES = libDXlite.la
 libDXlite_la_SOURCES = $(dxlite_sources0) $(dxlite_sources1) $(dxlite_sources2)
 libDXlite_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION)$(MICRO_VERSION):0
-libcallm_la_SOURCES = \
-    qmessage.c outglue.c lbtask.c lbcache.c memorystubs.c \
-	callm_xinit.c callm_init.c callm_winit.c
-
-libLIBDX_la_SOURCES = \
-	arrayClass.c cameraClass.c clippedClass.c fieldClass.c groupClass.c \
-	lightClass.c objectClass.c privateClass.c screenClass.c stringClass.c \
-	xformClass.c interpClass.c fieldinterpClass.c groupinterpClass.c \
-	fle2DClass.c linesII1DClass.c linesRR1DClass.c linesRI1DClass.c \
-	trisRI2DClass.c quadsRR2DClass.c cubesIIClass.c cubesRRClass.c \
-	tetrasClass.c quadsII2DClass.c \
-	\
+libcallm_la_SOURCES = qmessage.c outglue.c lbtask.c lbcache.c \
+	memorystubs.c callm_init.c callm_winit.c $(am__append_1)
+libLIBDX_la_SOURCES = arrayClass.c cameraClass.c clippedClass.c \
+	fieldClass.c groupClass.c lightClass.c objectClass.c \
+	privateClass.c screenClass.c stringClass.c xformClass.c \
+	interpClass.c fieldinterpClass.c groupinterpClass.c \
+	fle2DClass.c linesII1DClass.c linesRR1DClass.c \
+	linesRI1DClass.c trisRI2DClass.c quadsRR2DClass.c \
+	cubesIIClass.c cubesRRClass.c tetrasClass.c quadsII2DClass.c \
 	array.c basic.c box.c lbcamera.c clipped.c composite.c \
-	cstarray.c field.c lbgrid.c group.c helper.c init.c lblight.c lock.c \
-	matrix.c mesharray.c lbmessage.c multigrid.c \
-	neighbors.c object.c patharray.c lbprivate.c productarray.c sharedarray.c \
-	regulararray.c lbscreen.c series.c string.c stringtable.c \
-	timing.c lbvector.c version.c xform.c userinit.c \
-	axes.c buffer.c client.c lbcolor.c component.c displayfb.c displayx.c \
-	displayutil.c displayw.c windows.c \
-	edfdata.c edfdict.c edfio.c edflex.c edfobj.c edfparse.c edfprint.c \
-	lbextract.c fileio.c grow.c hash.c image.c invalid.c irreggrow.c lbmap.c \
-	gather.c line.c lbpartition.c partreg.c parts.c permute.c \
-	paint.c plock.c lbprint.c reggrow.c rwobject.c seglist.c stats.c lbtext.c \
-	lbtransform.c binSort.c interp.c fieldinterp.c groupinterp.c fle2D.c \
-	linesII1D.c linesRR1D.c linesRI1D.c trisRI2D.c quadsRR2D.c \
-	cubesII.c cubesRR.c tetras.c quadsII2D.c plane.c \
-	point.c quad.c lbshade.c tile.c triangle.c volume.c xfield.c \
-	xwindow.c zclipT.c zclipQ.c  notify.c lbpick.c lbmsgs.c
-
+	cstarray.c field.c lbgrid.c group.c helper.c init.c lblight.c \
+	lock.c matrix.c mesharray.c lbmessage.c multigrid.c \
+	neighbors.c object.c patharray.c lbprivate.c productarray.c \
+	sharedarray.c regulararray.c lbscreen.c series.c string.c \
+	stringtable.c timing.c lbvector.c version.c xform.c userinit.c \
+	axes.c buffer.c client.c lbcolor.c component.c displayfb.c \
+	displayutil.c displayw.c windows.c edfdata.c edfdict.c edfio.c \
+	edflex.c edfobj.c edfparse.c edfprint.c lbextract.c fileio.c \
+	grow.c hash.c image.c invalid.c irreggrow.c lbmap.c gather.c \
+	line.c lbpartition.c partreg.c parts.c permute.c paint.c \
+	plock.c lbprint.c reggrow.c rwobject.c seglist.c stats.c \
+	lbtext.c lbtransform.c binSort.c interp.c fieldinterp.c \
+	groupinterp.c fle2D.c linesII1D.c linesRR1D.c linesRI1D.c \
+	trisRI2D.c quadsRR2D.c cubesII.c cubesRR.c tetras.c \
+	quadsII2D.c plane.c point.c quad.c lbshade.c tile.c triangle.c \
+	volume.c xfield.c zclipT.c zclipQ.c notify.c lbpick.c lbmsgs.c \
+	$(am__append_2)
 
 # mem.c memory.c not in libDXcallm
 libmem_la_SOURCES = mem.c memory.c

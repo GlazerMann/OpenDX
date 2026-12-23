@@ -384,6 +384,12 @@ else
         DIRSEP=":"
 fi
 
+AM_CONDITIONAL([WITH_X], [test "$with_x" != no])
+AS_IF([test "$with_x" = no], [
+    AC_DEFINE([DX_HEADLESS], [1], [Build without X11, Motif or GLX])
+    with_javadx=no
+    AS_IF([test "$ARCH" = mingw], [INSTALL_BIN_PROGRAM=""])
+])
 dx_javadx_requested=$with_javadx
 if test "$with_javadx" != 'no'; then
   failed=0;
@@ -492,6 +498,10 @@ AC_CHECK_LIB(pthread, pthread_getspecific)
 dnl Check of X related files and set up include directories
 
 AC_PATH_X
+if test "$with_x" = no; then
+    AC_CHECK_LIB(m, sqrt)
+fi
+if test "$with_x" != no; then
 # AC_PATH_X uses NONE when X is unavailable. Never pass -INONE/-LNONE
 # to the compiler or libtool. A path-free result is also valid.
 if test -n "$x_includes" && test "$x_includes" != NONE; then
@@ -554,8 +564,11 @@ AS_CASE([$ARCH], [linux|macos|freebsd], [
         [AC_MSG_ERROR([X11, Xt, Xmu, Motif, GL and GLU development libraries are required; check CPPFLAGS and LDFLAGS])])
 ])
 
+fi
+
 dnl want to put the Xmu tests in before here!!
-DX_X_LINK_LIBS="$LIBS"
+DX_X_LINK_LIBS=""
+AS_IF([test "$with_x" != no], [DX_X_LINK_LIBS="$LIBS"])
 
 # Optional GIF decoder for the native help viewer (giflib 5.1 or later).
 AC_CHECK_HEADERS([gif_lib.h])
@@ -576,6 +589,7 @@ AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes &&
 ])
 
 
+if test "$with_x" != no; then
 dnl The following is set up to check for the old LessTif libraries
 dnl
 AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -598,6 +612,8 @@ if test "$ARCH" = "solaris" ; then
       LIBS="$LIBS -ldga"
       AC_CHECK_LIB(Xmu, XmuAddInitializer, LIBS="$LIBS -lXmu")
     ], LIBS=$OLDLIBS, -lX11)
+fi
+
 fi
 
 dnl A couple libs for cygwin
@@ -658,6 +674,7 @@ fi
 #
 have_xpm='no'
 LIB_XPM=''
+if test "$with_x" != no; then
 AS_MESSAGE([checking for XPM support ......])
 failed=0;
 passed=0;
@@ -687,6 +704,8 @@ else
 AC_MSG_RESULT(no)
 fi
 
+
+fi
 
 #
 # Check for HDF
@@ -1109,6 +1128,7 @@ AC_CHECK_HEADERS(sys/shm.h sys/signal.h sys/stat.h sys/sysmp.h)
 AC_CHECK_HEADERS(sys/systemcfg.h sys/systeminfo.h sys/timeb.h sys/times.h sys/time.h)
 AC_CHECK_HEADERS(sys/types.h sys/un.h sys/utsname.h time.h)
 AC_CHECK_HEADERS(types.h unistd.h values.h wait.h)
+if test "$with_x" != no; then
 AC_CHECK_HEADERS([X11/Xmu/Editres.h], [], [], 
 [#if HAVE_X11_INTRINSIC_H
    #include <X11/Intrinsic.h>
@@ -1151,6 +1171,8 @@ else
     AC_MSG_RESULT(no)
 fi
 
+
+fi
 
 AC_CHECK_HEADERS([net/if.h], [], [], [
 AC_INCLUDES_DEFAULT
@@ -1294,7 +1316,8 @@ DX_CHECK_SOCK_LENGTH_TYPE
 DX_NEEDS_STDCXX
 
 dnl since we statically link the hw-dependent renderer dxexec links need GL
-DX_GL_LINK_LIBS=" -lGL "
+DX_GL_LINK_LIBS=""
+AS_IF([test "$with_x" != no], [DX_GL_LINK_LIBS="-lGL"])
 
 LOCALMAKE="include local.mk"
 
@@ -1413,8 +1436,11 @@ printf '  %-32s %s\n' \
     "CPPFLAGS:" "$CPPFLAGS" \
     "LDFLAGS:" "$LDFLAGS"
 
+dx_with_gui=yes
+AS_IF([test "$with_x" = no], [dx_with_gui=no])
 printf '\nBuild options (requested):\n'
 printf '  %-32s %s\n' \
+    "X11 GUI:" "$dx_with_gui" \
     "SMP Linux:" "$with_smp_linux" \
     "Distributed DX:" "$with_ddx" \
     "New keyboard layout:" "$with_new_keylayout" \
@@ -1440,9 +1466,9 @@ dx_summary_feature "ImageMagick" "$with_magick" "$have_magick" \
     "Compatible ImageMagick headers or libraries not usable; ImageMagick support disabled."
 dx_summary_feature "JavaDX" "$dx_javadx_requested" "$with_javadx" \
     "Required Java tools or JNI headers not usable; JavaDX disabled."
-dx_summary_feature "XPM" yes "$have_xpm" \
+dx_summary_feature "XPM" "$dx_with_gui" "$have_xpm" \
     "XPM headers or libraries not usable; XPM support disabled."
-dx_summary_feature "Xinerama" yes "$have_xinerama" \
+dx_summary_feature "Xinerama" "$dx_with_gui" "$have_xinerama" \
     "Xinerama headers or libraries not usable; Xinerama support disabled."
 dx_summary_feature "Native help GIF decoder" yes "$dx_have_help_gif" \
     "giflib 5.1+ headers or libraries not usable; native help illustrations will not be displayed. Install giflib-devel (RPM) or libgif-dev (Debian/Ubuntu), then reconfigure."

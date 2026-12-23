@@ -987,13 +987,15 @@ _dxf_ZeroPixels(Field image, int left, int right, int top, int bot, RGBColor col
     {
 	if (o==O_FB_IMAGE)
 	    return _dxf_ZeroFBPixels(image, left, right, top, bot, color);
-	else if (o==O_X_IMAGE)
-#if defined(DX_NATIVE_WINDOWS)
+	else if (o==O_X_IMAGE) {
+#if defined(DX_HEADLESS)
+        DXErrorReturn(ERROR_NOT_IMPLEMENTED, "Window image formats require a display backend");
+#elif defined(DX_NATIVE_WINDOWS)
 		return _dxf_ZeroWindowsPixels(image, left, right, top, bot, color);
 #else
 	    return _dxf_ZeroXPixels(image, left, right, top, bot, color);
 #endif
-	else
+	} else
 	    DXErrorReturn(ERROR_BAD_PARAMETER, "unknown image type");
 
     }

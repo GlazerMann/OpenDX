@@ -15,6 +15,7 @@
 #include "render.h"
 #include "displayutil.h"
 
+#ifndef DX_HEADLESS
 /* Both in displayw and displayx */
 
 static Error
@@ -149,6 +150,8 @@ _dxf_dither(
 	    return ERROR;
     return DXExecuteTaskGroup();
 }
+
+#endif
 
 /*
  * This function will accept only "X","X8","X12", "X15", "X16","X24","X32" 
@@ -332,6 +335,9 @@ error:
 Field
 _dxfSaveSoftwareWindow(char *where)
 {
+#ifdef DX_HEADLESS
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "Window capture requires a display backend");
+#else
     Field image = NULL;
     char *host, *title;
     int depth;
@@ -349,12 +355,39 @@ error:
 
     DXDelete((Object)image);
     return NULL;
+#endif
 }
 
 
 /************** INTELNT WINDOWS *******************************/
 
-#if defined(DX_NATIVE_WINDOWS)
+#if defined(DX_HEADLESS)
+
+Object
+DXDisplay(Object image, int depth, char *host, char *window)
+{
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "Display requires a display backend");
+}
+
+unsigned char *
+_dxf_GetPixels(Field image)
+{
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "Window pixels require a display backend");
+}
+
+Field
+_dxf_MakeImage(int width, int height, int depth, char *where)
+{
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "Window image formats require a display backend");
+}
+
+Error
+_dxf_CopyBufferToPImage(struct buffer *buffer, Field image, int xoff, int yoff)
+{
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "Window image formats require a display backend");
+}
+
+#elif defined(DX_NATIVE_WINDOWS)
 
 #include "displayw.h"
 

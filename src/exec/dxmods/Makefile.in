@@ -92,6 +92,7 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
+@WITH_X_TRUE@am__append_1 = superwinX.c
 subdir = src/exec/dxmods
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/acinclude.m4 \
@@ -106,6 +107,47 @@ CONFIG_CLEAN_FILES = local.mk
 CONFIG_CLEAN_VPATH_FILES =
 LTLIBRARIES = $(noinst_LTLIBRARIES)
 libDXMODS_la_LIBADD =
+am__libDXMODS_la_SOURCES_DIST = ambientlight.c append.c arrange.c \
+	attribute.c autocolor.c autoaxes.c autoglyph.c autogray.c \
+	autoregrid.c band.c bspline.c cachescene.c camera.c caption.c \
+	categorize.c catstats.c changetype.c changemember.c clipbox.c \
+	clipplane.c collect.c collectmulti.c collectnamed.c \
+	collectser.c color.c colorbar.c colormap.c compute.c \
+	compute2.c connect.c construct.c convert.c copy.c describe.c \
+	direction.c display.c divcurl.c dxlmessage.c dxloutvalue.c \
+	echo.c enumerate.c equalize.c export.c extract.c facenormals.c \
+	filter.c format.c fourier.c getscene.c glyph.c gradient.c \
+	grid.c histogram.c imagemessage.c import.c import_ss.c \
+	include.c inquire.c isolate.c isosurface.c integer.c \
+	integerlist.c keyin.c light.c list.c lookup.c macroutil.c \
+	map.c maptoplane.c mark.c measure.c message.c normals.c \
+	options.c overlay.c parse.c partition.c pick.c pickinv.c pie.c \
+	plot.c post.c print.c programctl.c quantize.c rdimagewin.c \
+	readimage.c reduce.c refine.c regrid.c remove.c rename.c \
+	render.c reorient.c replace.c ribbon.c rotate.c route.c \
+	rubbersheet.c sample.c scalar.c scalarlist.c scale.c \
+	scalescreen.c screen.c select.c selector.c shade.c \
+	showboundary.c showbox.c showconnect.c showposition.c slab.c \
+	slice.c socketconnect.c sort.c stack.c statistics.c \
+	streakline.c streamline.c stringlegend.c superstate.c \
+	superwin.c switch.c system.c text.c toggle.c trace.c \
+	transform.c translate.c transpose.c tube.c unmark.c usage.c \
+	vector.c vectorlist.c verify.c visualobject.c writeimage.c \
+	simplesurf.c dxmdf.src _autocolor.c _autogray.c _cat_util.c \
+	_color.c _colormap.c _complex.c _compoper.c _compoper1.c \
+	_compoper2.c _compcmplx.c _compinput.c _compexec.c \
+	_compparse.c _compputils.c _connectgrids.c _connectvor.c \
+	_construct.c _divcurl.c _getfield.c _gif.c _glyph.c \
+	_gradient.c _grid.c _helper_jea.c _im_image.c _irregstream.c \
+	_isosurface.c _maptoplane.c _newtri.c _normals.c _partnbrs.c \
+	_plot.c _post.c _postscript.c _refine.c _refineirr.c \
+	_refinereg.c _refinetopo.c _regstream.c _rgb_image.c \
+	_rubbersheet.c _rw_image.c _sample.c _simplesurf.c _tiff.c \
+	_tube.c _unpart.c bounds.c definter.c exp_gai.c genimp.c \
+	genimp_io.c genimp_parse.c importtable.c import_cdf.c \
+	import_cm.c import_hdf.c import_ncdf.c private.c separate.c \
+	superwinW.c tracevisual.c vectors.c vrml.c eigen.c vsincos.c \
+	superwinX.c
 am__objects_1 = ambientlight.lo append.lo arrange.lo attribute.lo \
 	autocolor.lo autoaxes.lo autoglyph.lo autogray.lo \
 	autoregrid.lo band.lo bspline.lo cachescene.lo camera.lo \
@@ -150,12 +192,12 @@ am__objects_6 = _connectgrids.lo _connectvor.lo _construct.lo \
 am__objects_7 = _simplesurf.lo _tiff.lo _tube.lo _unpart.lo bounds.lo \
 	definter.lo exp_gai.lo genimp.lo genimp_io.lo genimp_parse.lo \
 	importtable.lo import_cdf.lo import_cm.lo import_hdf.lo \
-	import_ncdf.lo private.lo separate.lo superwinX.lo \
-	superwinW.lo tracevisual.lo vectors.lo vrml.lo eigen.lo \
-	vsincos.lo
+	import_ncdf.lo private.lo separate.lo superwinW.lo \
+	tracevisual.lo vectors.lo vrml.lo eigen.lo vsincos.lo
+@WITH_X_TRUE@am__objects_8 = superwinX.lo
 am_libDXMODS_la_OBJECTS = $(am__objects_1) $(am__objects_2) \
 	$(am__objects_3) $(am__objects_4) $(am__objects_5) \
-	$(am__objects_6) $(am__objects_7)
+	$(am__objects_6) $(am__objects_7) $(am__objects_8)
 libDXMODS_la_OBJECTS = $(am_libDXMODS_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -315,8 +357,9 @@ am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = $(libDXMODS_la_SOURCES) $(libDXMODSN_la_SOURCES) \
 	$(libuser_la_SOURCES) $(libusercm_la_SOURCES)
-DIST_SOURCES = $(libDXMODS_la_SOURCES) $(libDXMODSN_la_SOURCES) \
-	$(libuser_la_SOURCES) $(libusercm_la_SOURCES)
+DIST_SOURCES = $(am__libDXMODS_la_SOURCES_DIST) \
+	$(libDXMODSN_la_SOURCES) $(libuser_la_SOURCES) \
+	$(libusercm_la_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -639,21 +682,14 @@ SOURCES7 = \
 	bounds.c definter.c exp_gai.c genimp.c \
 	genimp_io.c genimp_parse.c importtable.c import_cdf.c \
 	import_cm.c import_hdf.c import_ncdf.c private.c \
-	separate.c superwinX.c superwinW.c tracevisual.c vectors.c \
+	separate.c superwinW.c tracevisual.c vectors.c \
 	vrml.c eigen.c vsincos.c
 
 libusercm_la_SOURCES = usercm.c 
 libuser_la_SOURCES = user.c
 libDXMODSN_la_SOURCES = executive.c getset.c loop.c dxlinnamed.c sequencer.c
-libDXMODS_la_SOURCES = \
-	$(SOURCES1) \
-	$(SOURCES2) \
-	$(SOURCES3) \
-	$(SOURCES4) \
-	$(SOURCES5) \
-	$(SOURCES6) \
-	$(SOURCES7)
-
+libDXMODS_la_SOURCES = $(SOURCES1) $(SOURCES2) $(SOURCES3) $(SOURCES4) \
+	$(SOURCES5) $(SOURCES6) $(SOURCES7) $(am__append_1)
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 

@@ -45,6 +45,9 @@
 /* Added arch specific LDFLAGS */
 #undef DXUI_ALDFLAGS
 
+/* Build without X11, Motif or GLX */
+#undef DX_HEADLESS
+
 /* Define to 1 if you want the new accelerator keys. */
 #undef DX_NEW_KEYLAYOUT
 

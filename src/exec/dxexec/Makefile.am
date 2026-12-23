@@ -14,7 +14,10 @@ bin_PROGRAMS = dxexec
 
 dxexec_LDADD = ../dpexec/libDPEXEC.la ../dxmods/libDXMODS.la ../dxmods/user.lo \
 	../dxmods/libDXMODSN.la ../libdx/libLIBDX.la ../libdx/mem.lo \
-	../libdx/memory.lo ../hwrender/libHW.la ../hwrender/opengl/libOPENGL.la 
+	../libdx/memory.lo
+if WITH_X
+dxexec_LDADD += ../hwrender/libHW.la ../hwrender/opengl/libOPENGL.la
+endif
 dxexec_LDFLAGS = @DXEXEC_EXP@
 dxexec_SOURCES = main.c
 

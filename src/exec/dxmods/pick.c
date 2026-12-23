@@ -669,6 +669,16 @@ error:
     return ERROR;
 }
 
+#ifdef DX_HEADLESS
+Error
+m_StereoPick(Object *in, Object *out)
+{
+    out[0] = NULL;
+    if (!in[LIST_ARG])
+        return OK;
+    DXErrorReturn(ERROR_NOT_IMPLEMENTED, "StereoPick requires a display backend");
+}
+#else
 extern Error _dxfGetStereoCameras(void *, Camera, Camera *, Camera *);
 extern void *_dxfGetStereoWindowInfo(char *, void *, void *);
 
@@ -736,6 +746,8 @@ Error m_StereoPick(Object *in, Object *out)
 
     return m_Pick(in, out);
 }
+
+#endif
 
 static Field
 GetPicksFromCache(char *tag, Object *in)

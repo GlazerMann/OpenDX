@@ -773,5 +773,10 @@ int getopt(int,char**,char*);
 #endif
 #define GETC(file) getc(file)
 
+#ifdef DX_HEADLESS
+#undef DXD_PROCESSOR_STATUS
+#undef DXD_CAN_HAVE_HW_RENDERING
+#endif
+
 #endif  /* whole file _DXI_ARCH_H   */
 
