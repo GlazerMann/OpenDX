@@ -41,7 +41,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-user-static binfmt-support
           sudo update-binfmts --enable
-          docker run --rm -v "$PWD:/src:ro" --platform "linux/${{ matrix.arch }}" "${{ matrix.image }}" bash -ec '
+          docker run --rm -e DX_EVENT="${{ github.event_name }}" -v "$PWD:/src:ro" --platform "linux/${{ matrix.arch }}" "${{ matrix.image }}" bash -ec '
           cp -a /src /tmp/src
           cd /tmp/src
           if command -v dnf; then
@@ -50,5 +50,11 @@ jobs:
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential gcc g++ autoconf automake libtool flex bison pkg-config libmotif-dev libx11-dev libxt-dev libxext-dev libxmu-dev libxpm-dev libxinerama-dev libxi-dev libsm-dev libice-dev libgl1-mesa-dev libglu1-mesa-dev libjpeg-dev zlib1g-dev
           fi
-          DX_PREPARED=1 RUNNER_TEMP=/tmp bash scripts/ci-linux.sh
+          if [[ "$DX_EVENT" == pull_request ]]; then
+            DX_PREPARED=1 RUNNER_TEMP=/tmp bash scripts/ci-linux.sh
+          else
+            apt-get install -y --no-install-recommends python3-dev python3-pytest swig
+            DX_PREPARED=1 RUNNER_TEMP=/tmp bash scripts/ci-linux.sh --enable-shared
+            bash scripts/ci-python-portable.sh /tmp/odx/dx
+          fi
           '
