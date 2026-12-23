@@ -157,7 +157,7 @@ static int match_packet(HandlerEntry he,
 	return 0;
 
     if (he->operand == NULL)
-	return 1;
+	return partial || str == NULL;
 
     if (str == NULL)
 	return 0;

@@ -1,58 +1,75 @@
-//-----------------------------------------------------------------------------
-//                                 DXL.i
-//
-//  SWIG Wrapper Interface file for IBM Data Explorer DXLink (libDXL.a)
-//-----------------------------------------------------------------------------
+// SPDX-License-Identifier: MIT
+%module _native
+%{
+#include <dxl.h>
+#ifndef DXL_HAS_HANDLER_REMOVAL
+#error "Install matching OpenDX headers and shared libraries before building py-opendx"
+#endif
+extern int DXLLoadMacroFile(DXLConnection *, const char *);
 
-%module DXL
-%include exception.i
-
-//-----------------------------------------------------------------------------
-//  Modifications to how the DXL.h definitions will be parsed
-//-----------------------------------------------------------------------------
-
-%include "DXL_typemaps.i"
-
-//-----------------------------------------------------------------------------
-// Import the definitions
-//-----------------------------------------------------------------------------
-
-// NOTE:  
-//   Normally, we would just use the following (w/o the enclosing %if of course)
-//   to have SWIG parse and automatically wrap the prototypes in dxl.h
-
-%if defined( THE_IDEAL_CASE )
-
-     %{
-     #include "dxl.h"
-     %}
-
-     %include dxl.h
-
-%endif
-
-// However, the following issues keep us from doing so:
-//
-//     1) The DXLSetBrokenConnectionCallback() prototype declares a 
-//        function pointer type in its argument list, and SWIG 1.1x has
-//        trouble parsing these.
-//
-//     2) enum DXLPacketType { ident = val, ... }; 
-//        typedef enum DXLPacketType DXLPacketTypeEnum;
-//        SWIG doesn't grok this syntax yet.  But will parse a slightly
-//        modified syntax.
-//
-//     3) Swig can't handle variable length argument lists (...), which makes
-//        sense because there's nothing in C to tell it how to wrap these.
-//
-// So we include the dxl.h header file, modifying these bits so SWIG will take
-// it.  See "<CHANGED>...</CHANGED>" sections in DXL_h_munged.i for the 
-// places that were modified.
-
-%include "DXL_h_munged.i"
-
-//-----------------------------------------------------------------------------
-//  Finally, add a few convenience methods of our own
-//-----------------------------------------------------------------------------
-
-%include "DXL_additions.i"
+/* DXLink calls these synchronously with the GIL held. Queue events so
+ * Python handlers can raise or unregister after DXLink returns. */
+static void notify(PyObject *target, PyObject *args) {
+    if (!args) return;
+    PyObject *result = PyObject_CallObject(target, args);
+    Py_DECREF(args);
+    Py_XDECREF(result);
+}
+static void message(DXLConnection *c, const char *msg, void *data) {
+    if (!PyErr_Occurred()) notify(data, Py_BuildValue("(s)", msg));
+}
+static void value(DXLConnection *c, const char *name, const char *v, void *data) {
+    if (!PyErr_Occurred()) notify(data, Py_BuildValue("(ss)", name, v));
+}
+static void broken(DXLConnection *c, void *data) {
+    if (!PyErr_Occurred()) notify(data, PyTuple_New(0));
+}
+%}
+%exception {
+    $action
+    if (PyErr_Occurred()) SWIG_fail;
+}
+%ignore DXLSetBrokenConnectionCallback;
+%ignore DXLSetMessageHandler;
+%ignore DXLRemoveMessageHandler;
+%ignore DXLSetValueHandler;
+%ignore DXLSetErrorHandler;
+%ignore DXLGetExecutionStatus;
+%ignore DXLQuery;
+%ignore exDXLExecuteOnceNamedWithArgs;
+%ignore exDXLExecuteOnceNamedWithArgsV;
+%ignore exDXLExecuteOnChangeNamedWithArgs;
+%ignore exDXLExecuteOnChangeNamedWithArgsV;
+%include "dxl.h"
+int DXLLoadMacroFile(DXLConnection *, const char *);
+%inline %{
+static int status(DXLConnection *c) {
+    int state = 0;
+    return DXLGetExecutionStatus(c, &state) ? state : -1;
+}
+static int on_message(DXLConnection *c, int packet, const char *match, PyObject *cb) {
+    return DXLSetMessageHandler(c, packet, match, message, cb);
+}
+static int off_message(DXLConnection *c, int packet, const char *match) {
+    return DXLRemoveMessageHandler(c, packet, match, message);
+}
+static int on_value(DXLConnection *c, const char *name, PyObject *cb) {
+    return DXLSetValueHandler(c, name, value, cb);
+}
+static int on_broken(DXLConnection *c, PyObject *cb) {
+    DXLSetBrokenConnectionCallback(c, cb == Py_None ? NULL : broken, cb);
+    return 1;
+}
+static PyObject *query(DXLConnection *c, const char *msg, int size) {
+    if (size < 1 || size > 1048576) {
+        PyErr_SetString(PyExc_ValueError, "invalid query buffer size");
+        return NULL;
+    }
+    char *buf = PyMem_Calloc((size_t)size + 1, 1);
+    if (!buf) return PyErr_NoMemory();
+    int rc = DXLQuery(c, msg, size, buf);
+    PyObject *result = rc < 0 ? Py_NewRef(Py_None) : PyUnicode_FromString(buf);
+    PyMem_Free(buf);
+    return result;
+}
+%}

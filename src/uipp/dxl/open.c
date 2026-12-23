@@ -106,7 +106,7 @@ exDXLLoadScript(DXLConnection *conn, const char *file)
         sts = ERROR;
     } else  {
 #if 11
-	DXLLoadVisualProgram(conn,file); 
+        sts = DXLLoadVisualProgram(conn,file);
 #else
         /*
          * We must sync, before we do the include to be sure that we

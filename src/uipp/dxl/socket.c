@@ -56,6 +56,9 @@
 
 #include "../base/IBMVersion.h"
 #include "dxlP.h"
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 #ifdef OS2
 #include <sys/ioctl.h>
 #endif
@@ -179,30 +182,24 @@ _dxl_MakeConnection(DXLConnection *connection, int port, const char *host)
     
     if (local)
     {
-	struct sockaddr_un userver;
+        struct sockaddr_un userver;
 
-	memset((char*)&userver, 0, sizeof(userver));
-	userver.sun_family = AF_UNIX;
-	sprintf(userver.sun_path, "/tmp/.DX-unix/DX%d", port);
-
-	connection->fd = socket(AF_UNIX, SOCK_STREAM, 0);
-	if (connection->fd < 0)
-	    goto error;
-	
-	if (connect(connection->fd,
-		    (struct sockaddr *)&userver,
-		    sizeof(userver) - sizeof(userver.sun_path) +
-				      strlen(userver.sun_path)) >= 0)
-	{
-	    return 1;
-	}
-	else if (!strcmp(host, "unix"))
-	{
-	    perror("_dxl_MakeConnection");
-	    goto error;
-	}
+        memset(&userver, 0, sizeof(userver));
+        userver.sun_family = AF_UNIX;
+        sprintf(userver.sun_path, "/tmp/.DX-unix/DX%d", port);
+        connection->fd = socket(AF_UNIX, SOCK_STREAM, 0);
+        if (connection->fd >= 0 &&
+            connect(connection->fd, (struct sockaddr *)&userver,
+                    sizeof(userver) - sizeof(userver.sun_path) +
+                    strlen(userver.sun_path)) >= 0)
+            return 1;
+        if (!strcmp(host, "unix"))
+            goto error;
+        /* Release the local descriptor before falling back to TCP. */
+        if (connection->fd >= 0)
+            close(connection->fd);
+        connection->fd = -1;
     }
-
 
     memset((char *)&server, 0, sizeof(server));
 
