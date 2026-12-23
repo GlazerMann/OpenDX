@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  10-supervise_spin.py  -  An example of what NOT to do.
 #
@@ -13,19 +13,19 @@
 
 import sys, os, math, time, socket, string, DX
 from DX.DXL  import *
-from Tkinter import *
+from tkinter import *
 
 IMAGE_WIDTH      = 640
 IMAGE_HEIGHT     = 480
-HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl" 
-#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl" 
+HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl"
+#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl"
 HW_RENDER_APPROX = "none"                 # "none", "box", "dots", "wireframe"
 
 #-----------------------------------------------------------------------------
 
 class Box:
   """  A colored box object displayed in DX.  """
-  
+
   def __init__( self, conn, wgt, hw_render_mode, hw_render_approx ):
     """  Generate a colored box to use for display in DX.
 
@@ -33,7 +33,7 @@ class Box:
                    wgt              - widget to tell DX to blast in
                    hw_render_mode   - "none", "gl", "opengl"
                    hw_render_approx - "none", "box", "dots", "wireframe"
-                   
+
          RETURNS:  <string> - name of DX script language variable holding obj
     """
 
@@ -56,10 +56,10 @@ class Box:
       DXLSend( conn, 'box2  = box;' )
     else:
       DXLSend( conn, 'iact_mode = CollectNamed( 0, "mode" );' )    # 0 = NONE
-      
+
       DXLSend( conn, ('box2  = Options( box, "rendering mode", "hardware", ' +
                       '"rendering approximation", "%s", ' +
-                      '"interaction mode", iact_mode );') % 
+                      '"interaction mode", iact_mode );') %
                      hw_render_approx )
 
     # Create Supervise objects
@@ -87,7 +87,7 @@ class Box:
 
     DXLSend( conn, 'Display( object, camera, where=where );' )
     exDXLEndMacroDefinition( conn )
-    
+
     self.display_macro = 'SHOWBOX'
     self.orient_v      = [ 1,0,0 ]
     self.up_v          = [ 0,1,0 ]
@@ -127,7 +127,7 @@ def InitDX( depth, hw_render_mode ):
 
   os.putenv( "DXNO_BACKING_STORE", "1" );     # Make any difference??
   os.putenv( "DXFLING"           , "1" );     # Rotate after release
-  
+
   cmd = DX.DXEXEC + " -execonly"
   if hw_render_mode != "none": cmd = cmd + " -hwrender %s" % hw_render_mode
   if depth          == 8     : cmd = cmd + " -8bitcmap private"
@@ -148,9 +148,9 @@ def test():
     try:    depth = int( sys.argv[2] )
     except: depth = 0
     if depth not in [ 8, 24 ] or sys.argv[1] != "-depth":
-      print "FORMAT: %s [-depth 8|24]\n" % sys.argv[0]
+      print("FORMAT: %s [-depth 8|24]\n" % sys.argv[0])
       sys.exit(0)
-     
+
   # Determine the depth, if non specified
   root     = Tk()
   root.wm_withdraw()
@@ -162,7 +162,7 @@ def test():
 
   # Create the GUI
   main     = Toplevel( root, visual=visual )
-  frame    = Frame( main, visual=visual, 
+  frame    = Frame( main, visual=visual,
                     width = IMAGE_WIDTH, height = IMAGE_HEIGHT )
   frame.pack_propagate( 0 )
 
@@ -178,17 +178,17 @@ def test():
 
   # Display config
   localhost   = socket.gethostname()
-  displayhost = string.split( root.winfo_screen(), ':' )[0]
+  displayhost = root.winfo_screen().split(':')[0]
   if not displayhost or displayhost == "unix":
     displayhost = localhost
 
-  print "\nPYTHON-DX COLOR CUBE ROTATE DEMO"
-  print   "________________________________\n"
-  print "CONFIGURATION:"
-  print "  Local Machine          : %s" % localhost
-  print "  Display                : %s" % displayhost
-  print "  Hardware Acceleration  : %s" % HW_RENDER_MODE
-  print "  Rendering Approximation: %s" % HW_RENDER_APPROX
+  print("\nPYTHON-DX COLOR CUBE ROTATE DEMO")
+  print("________________________________\n")
+  print("CONFIGURATION:")
+  print("  Local Machine          : %s" % localhost)
+  print("  Display                : %s" % displayhost)
+  print("  Hardware Acceleration  : %s" % HW_RENDER_MODE)
+  print("  Rendering Approximation: %s" % HW_RENDER_APPROX)
 
   # Create a DX connection displaying a color cube inside our Tk widget's window
   conn  = InitDX( depth, HW_RENDER_MODE )
@@ -196,7 +196,7 @@ def test():
 
   time1      = time.time()
   num_frames = 0
-  
+
   for i in range(0,360,2):
     box.SetOrientation( [ math.cos( i * math.pi / 180.0 ), 0.5,
                           math.sin( i * math.pi / 180.0 ) ],
@@ -205,7 +205,7 @@ def test():
     num_frames = num_frames + 1
 
   time2 = time.time()
-  print "Done ... %g frames/sec" % ( num_frames / (time2 - time1) )
+  print("Done ... %g frames/sec" % ( num_frames / (time2 - time1) ))
 
   root.mainloop()
 

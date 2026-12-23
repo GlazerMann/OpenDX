@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  8-userctl.py  -  Now give the user control of DX rendering in a Tk window
 #                   via mouse translations.
@@ -14,16 +14,16 @@
 #  FIXME:  Every once in a while this thing will just freeze for no
 #          apparent reason.  dxexec's CPU usage goes through the roof and
 #          stays there for a while.
-  
+
 
 import sys, os, math, socket, string, DX
 from DX.DXL  import *
-from Tkinter import *
+from tkinter import *
 
 IMAGE_WIDTH      = 640
 IMAGE_HEIGHT     = 480
-HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl" 
-#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl" 
+HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl"
+#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl"
 HW_RENDER_APPROX = "none"                  # "none", "box", "dots", "wireframe"
 FOV_ANGLE        = 30
 
@@ -52,12 +52,12 @@ def ROTATE( v, angle_deg, axis ):
                          v[2] )
 
   return v
-          
+
 #-----------------------------------------------------------------------------
 
 class Box:
   """  A colored box object displayed in DX.  """
-  
+
   def __init__( self, conn, wgt, hw_render_mode, hw_render_approx ):
     """  Generate a colored box to use for display in DX.
 
@@ -65,7 +65,7 @@ class Box:
                    wgt              - widget to tell DX to blast in
                    hw_render_mode   - "none", "gl", "opengl"
                    hw_render_approx - "none", "box", "dots", "wireframe"
-                   
+
          RETURNS:  <string> - name of DX script language variable holding obj
     """
 
@@ -95,17 +95,17 @@ class Box:
       #   to fix this.
       #
       DXLSend( conn, 'iact_mode = CollectNamed( 1, "mode" );' )    # 1 = NONE
-      
+
       DXLSend( conn, ('box2  = Options( box, "rendering mode", "hardware", ' +
                       '"rendering approximation", "%s", ' +
-                      '"interaction mode", iact_mode );') % 
+                      '"interaction mode", iact_mode );') %
                      hw_render_approx )
 
     # Create a macro to display rotated views of the object
     ( width, height ) = ( wgt.winfo_width(), wgt.winfo_height() )
     where_str         = 'X%d,,#X%d' % \
                         ( wgt.winfo_depth(), wgt.winfo_id() )
-    
+
     exDXLBeginMacroDefinition( conn, 'macro SHOWBOX( look_to_v, up_v )' )
     DXLSend( conn, ('camera = AutoCamera( box2, resolution=%d, ' +
                     'aspect = %f, angle = %f, direction = look_to_v, ' +
@@ -154,7 +154,7 @@ def InitDX( depth, hw_render_mode ):
 
   os.putenv( "DXNO_BACKING_STORE", "1" );     # Make any difference??
   os.putenv( "DXFLING"           , "1" );     # Rotate after release
-  
+
   cmd = DX.DXEXEC + " -execonly"
   if hw_render_mode != "none": cmd = cmd + " -hwrender %s" % hw_render_mode
   if depth          == 8     : cmd = cmd + " -8bitcmap private"
@@ -167,8 +167,8 @@ def InitDX( depth, hw_render_mode ):
 def test():
 
   if HW_RENDER_MODE != "none":
-    print "\nNOTE: DX/OpenDX require a patch for this to work with " \
-          "hardware rendering."
+    print("\nNOTE: DX/OpenDX require a patch for this to work with " \
+          "hardware rendering.")
   depth = 0
 
   # Parse arguments
@@ -177,9 +177,9 @@ def test():
     try:    depth = int( sys.argv[2] )
     except: depth = 0
     if depth not in [ 8, 24 ] or sys.argv[1] != "-depth":
-      print "FORMAT: %s [-depth 8|24]\n" % sys.argv[0]
+      print("FORMAT: %s [-depth 8|24]\n" % sys.argv[0])
       sys.exit(0)
-     
+
   # Determine the depth, if non specified
   root     = Tk()
   root.wm_withdraw()
@@ -191,7 +191,7 @@ def test():
 
   # Create the GUI
   main     = Toplevel( root, visual=visual )
-  frame    = Frame( main, visual=visual, 
+  frame    = Frame( main, visual=visual,
                     width = IMAGE_WIDTH, height = IMAGE_HEIGHT )
   frame.pack_propagate( 0 )
 
@@ -208,17 +208,17 @@ def test():
 
   # Display config
   localhost   = socket.gethostname()
-  displayhost = string.split( root.winfo_screen(), ':' )[0]
+  displayhost = root.winfo_screen().split(':')[0]
   if not displayhost or displayhost == "unix":
     displayhost = localhost
 
-  print "\nPYTHON-DX COLOR CUBE INTERACTION"
-  print   "________________________________\n"
-  print "CONFIGURATION:"
-  print "  Local Machine          : %s" % localhost
-  print "  Display                : %s" % displayhost
-  print "  Hardware Acceleration  : %s" % HW_RENDER_MODE
-  print "  Rendering Approximation: %s" % HW_RENDER_APPROX
+  print("\nPYTHON-DX COLOR CUBE INTERACTION")
+  print("________________________________\n")
+  print("CONFIGURATION:")
+  print("  Local Machine          : %s" % localhost)
+  print("  Display                : %s" % displayhost)
+  print("  Hardware Acceleration  : %s" % HW_RENDER_MODE)
+  print("  Rendering Approximation: %s" % HW_RENDER_APPROX)
 
   # Create a DX connection displaying a color cube in our Tk widget's X window
   conn  = InitDX( depth, HW_RENDER_MODE )
@@ -242,16 +242,16 @@ def test():
   #
   # See below for a DX patch to fix this.
   #
-  
+
   def start_cb( event, box=box ):
     global In_drag, Last_x, Last_y
 
     ( Last_x, Last_y ) = ( event.x, event.y )
     In_drag = 1
-    
+
   def end_cb( event, box=box ):
     global In_drag, Last_x, Last_y
-    
+
     In_drag = 0
 
   def drag_cb( event, box=box ):
@@ -322,7 +322,7 @@ BUTTON EVENTS WHEN YOU'VE TOLD IT "NO INTERACTOR".
 +    }
 +#endif
  }
- 
+
  Error
 
 """

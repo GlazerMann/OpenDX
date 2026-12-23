@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  12-userctl3.py  - Give the user control of DX rendering in a DX window
 #                    via mouse translations.
@@ -13,15 +13,15 @@
 #         software-rendering interactors to work.  The hardware interactors
 #         work regardless -- go figure!
 #
-  
+
 import sys, os, socket, string, DX
 from DX.DXL  import *
-from Tkinter import *
+from tkinter import *
 
 IMAGE_WIDTH      = 640
 IMAGE_HEIGHT     = 480
-HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl" 
-#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl" 
+HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl"
+#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl"
 HW_RENDER_APPROX = "none"                 # "none", "box", "dots", "wireframe"
 NET_INLINE       = 1
 
@@ -40,7 +40,7 @@ def InitDX( depth, hw_render_mode ):
 
   os.putenv( "DXNO_BACKING_STORE", "1" );     # Make any difference??
   os.putenv( "DXFLING"           , "1" );     # Rotate after release
-  
+
   cmd = DX.DXEXEC + " -execonly"
   if hw_render_mode != "none": cmd = cmd + " -hwrender %s" % hw_render_mode
   if depth          == 8     : cmd = cmd + " -8bitcmap private"
@@ -61,9 +61,9 @@ def test():
     try:    depth = int( sys.argv[2] )
     except: depth = 0
     if depth not in [ 8, 24 ] or sys.argv[1] != "-depth":
-      print "FORMAT: %s [-depth 8|24]\n" % sys.argv[0]
+      print("FORMAT: %s [-depth 8|24]\n" % sys.argv[0])
       sys.exit(0)
-     
+
   # Determine the depth, if non specified
   root     = Tk()
   root.wm_withdraw()
@@ -75,7 +75,7 @@ def test():
 
   # Create the GUI
   main     = Toplevel( root, visual=visual )
-  frame    = Frame( main, visual=visual, 
+  frame    = Frame( main, visual=visual,
                     width = IMAGE_WIDTH, height = IMAGE_HEIGHT )
   frame.pack_propagate( 0 )
 
@@ -91,17 +91,17 @@ def test():
 
   # Display config
   localhost   = socket.gethostname()
-  displayhost = string.split( root.winfo_screen(), ':' )[0]
+  displayhost = root.winfo_screen().split(':')[0]
   if not displayhost or displayhost == "unix":
     displayhost = localhost
 
-  print "\nPYTHON-DX SUPERVISE INTERACTOR DEMO"
-  print   "___________________________________\n"
-  print "CONFIGURATION:"
-  print "  Local Machine          : %s" % localhost
-  print "  Display                : %s" % displayhost
-  print "  Hardware Acceleration  : %s" % HW_RENDER_MODE
-  print "  Rendering Approximation: %s" % HW_RENDER_APPROX
+  print("\nPYTHON-DX SUPERVISE INTERACTOR DEMO")
+  print("___________________________________\n")
+  print("CONFIGURATION:")
+  print("  Local Machine          : %s" % localhost)
+  print("  Display                : %s" % displayhost)
+  print("  Hardware Acceleration  : %s" % HW_RENDER_MODE)
+  print("  Rendering Approximation: %s" % HW_RENDER_APPROX)
 
   # Create a DX connection displaying a color cube in our Tk widget's X window
   conn  = InitDX( depth, HW_RENDER_MODE )
@@ -138,7 +138,7 @@ def test():
     DXLSetInteger( conn, "svwin_parent", picture.winfo_id() )
 
   exDXLExecuteOnChangeNamed( conn, 'main' )
-  
+
   root.mainloop()
 
   DXLExitDX( conn )

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  6-msg_hdlr.py  -  Test of message handler callbacks.
 #
@@ -23,7 +23,7 @@ def DXMsgHandlerCB( conn, msg, packet_type ):
                PACK_COMPLETE   : "COMPLETE  ",
                PACK_LINK       : "LINK      " }
 
-  print "<DX Msg> %s:  %s" % ( messages[ packet_type ], msg )
+  print("<DX Msg> %s:  %s" % ( messages[ packet_type ], msg ))
 
 #----------------------------------------------------------------------------
 
@@ -46,7 +46,7 @@ def EnableMessageHandler( conn, enable ):
 #----------------------------------------------------------------------------
 
 def SimpleDXRun():
-  
+
   conn = DXLStartDX( DX.DXEXEC + " -execonly", None )
   DXLSetErrorHandler( conn, lambda conn, msg: None )      # Ignore errors
   EnableMessageHandler  ( conn, 1 )

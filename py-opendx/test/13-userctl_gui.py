@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  13-userctl_gui.py  -  Give the user control of DX rendering in a DX window
 #                        via mouse translations, and provide a GUI to
@@ -11,16 +11,16 @@
 #         software-rendering interactors to work.  The hardware interactors
 #         work regardless -- go figure!
 #
-# 
-  
+#
+
 import sys, os, socket, string, DX
 from DX.DXServer import *
-from Tkinter     import *
+from tkinter     import *
 
 IMAGE_WIDTH      = 800
 IMAGE_HEIGHT     = 600
-HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl" 
-#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl" 
+HW_RENDER_MODE   = "opengl"                # "none", "gl", "opengl"
+#HW_RENDER_MODE   = "none"                # "none", "gl", "opengl"
 HW_RENDER_APPROX = "none"                 # "none", "box", "dots", "wireframe"
 
 #-----------------------------------------------------------------------------
@@ -35,7 +35,7 @@ Hw_interact_modes = {  1 : "<None>" , 2 : "Rotate"  , 3 : "Cursors", 4 : "Roam",
 
 class Box:
   """  A colored box object displayed in DX.  """
-  
+
   def __init__( self, dx, wgt ):
     """  Generate a colored box to use for display in DX.
 
@@ -43,7 +43,7 @@ class Box:
                    wgt              - widget to tell DX to blast in
                    hw_render_mode   - "none", "gl", "opengl"
                    hw_render_approx - "none", "box", "dots", "wireframe"
-                   
+
          RETURNS:  <string> - name of DX script language variable holding obj
     """
 
@@ -75,7 +75,7 @@ class Box:
 
     # If you want to simulate an error, use this line.  DX hates 'string'.
     #dx.Send( "render_mode = '%s'" % HW_RENDER_MODE );
-    
+
     dx.Send( 'box2  = Options( box, "rendering mode", render_mode, '
              '"rendering approximation", hw_render_approx, '
              '"interaction mode", iact_mode_grp );' )
@@ -86,7 +86,7 @@ class Box:
     #        Options("interaction mode"), if specified
 
     # BUILD: Display( box2, camera ) via SuperviseState/SuperviseWindow
-    
+
     depth = wgt.winfo_depth()
 
     dx.Send( ('camera = AutoCamera( box2, resolution=win_width, ' +
@@ -107,12 +107,12 @@ class Box:
     dx.Send( 'Display( object, camera, where=where2 );' )
     dx.EndMacroDefinition()
 
-    # Set up initial defaults 
+    # Set up initial defaults
     if HW_RENDER_MODE == "none": render_mode = "software"
     else:                        render_mode = "hardware"
 
     dx = self.dx
-    self.SetWindowSize                   ( wgt.winfo_width(), 
+    self.SetWindowSize                   ( wgt.winfo_width(),
                                            wgt.winfo_height() )
     self.SetSuperviseStateInteractionMode( -1 )
     self.SetDisplayInteractionMode       ( 6 )
@@ -133,7 +133,7 @@ class Box:
     if self.exec_on_change: dx.EndExecuteOnChange()
     dx.Send( "win_width  = %d;" % width  )
     dx.Send( "win_height = %d;" % height )
-    
+
     # In a dx.Send-created net, use dx.Send to set variables instead of
     #   DXLSet* (which is for DXLInput modules).
     # FIXME:  Compute win_size and win_aspect inside DX net
@@ -177,7 +177,7 @@ class Box:
 
     assert mode in [ "hardware", "software" ]
     assert hw_render_approx in [ "none", "box", "dots", "wireframe" ]
-    
+
     dx = self.dx
     if self.exec_on_change: dx.EndExecuteOnChange()
     dx.Send( 'render_mode      = "%s";' % mode )
@@ -189,7 +189,7 @@ class Box:
     self.render_mode      = mode
     self.hw_render_approx = hw_render_approx
 
-      
+
 #-----------------------------------------------------------------------------
 
 def InitDX( depth, hw_render_mode ):
@@ -208,7 +208,7 @@ def InitDX( depth, hw_render_mode ):
   dx.SetDepth( depth )
   dx.SetHWRenderMode( HW_RENDER_MODE )
   dx.Open()
-  
+
   #dx.SetMessageHandlerOnOff  ( 1 )    # Print all messages (default)
   #dx.SetErrorHandlerOnOff    ( 1 )    # Print errors and exit program (default)
   #dx.SetMessageDebuggingOnOff( 1 )    # DX "stream-of-consciousness" prints
@@ -243,7 +243,7 @@ class App:
 
     # The DX display window
     self.box = None
-    frame    = Frame( main, visual=visual, 
+    frame    = Frame( main, visual=visual,
                       width = self.win_size[0], height = self.win_size[1] )
     frame.pack_propagate( 0 )
 
@@ -262,7 +262,7 @@ class App:
 
     # Now set menubar defaults.  These will trigger DX updates as the
     #   box object is updated.
-    self.MenubarSetDefaults()    
+    self.MenubarSetDefaults()
 
   def MenubarCreate( self ):
 
@@ -286,7 +286,7 @@ class App:
 
     def sort(l): l2 = l[:]; l2.sort(); return l2
 
-    for key in sort( Interact_modes.keys() ):
+    for key in sort( list(Interact_modes.keys()) ):
        menu.add_radiobutton( label    = Interact_modes[ key ],
                              value    = key,
                              variable = self.iact_mode_var,
@@ -300,7 +300,7 @@ class App:
 
     self.hw_iact_mode_var = IntVar()
 
-    for key in sort( Hw_interact_modes.keys() ):
+    for key in sort( list(Hw_interact_modes.keys()) ):
        menu.add_radiobutton( label    = Hw_interact_modes[ key ],
                              value    = key,
                              variable = self.hw_iact_mode_var,
@@ -382,7 +382,7 @@ def test():
     try:    depth = int( sys.argv[2] )
     except: depth = 0
     if depth not in [ 8, 24 ] or sys.argv[1] != "-depth":
-      print "FORMAT: %s [-depth 8|24]\n" % sys.argv[0]
+      print("FORMAT: %s [-depth 8|24]\n" % sys.argv[0])
       sys.exit(0)
 
   # Fire up Tk
@@ -391,9 +391,9 @@ def test():
 
   # Determine the depth, if non specified
   if not depth: depth = root.winfo_depth()
-  
+
   # Create a server and open a connection
-  print "Using hardware render mode = '%s'" % HW_RENDER_MODE
+  print("Using hardware render mode = '%s'" % HW_RENDER_MODE)
   dx = InitDX( depth, HW_RENDER_MODE )
 
   # Install a callback to handle DX messages in the Tk event loop
@@ -405,7 +405,7 @@ def test():
 
   # Let DX get to idle (process queued messages, and empty message queue)
   dx.WaitForIdle()
-  
+
   # Process user events
   root.mainloop()
 

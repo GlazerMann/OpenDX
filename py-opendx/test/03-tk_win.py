@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  3-tk_win.py  -  Now things get a bit more interesting.  Use DXLink to
 #                  have DX blast images into a Tk-created X window.
@@ -6,7 +6,7 @@
 
 import sys, os, time, signal, DX
 from DX.DXL import *
-from Tkinter import *
+from tkinter import *
 
 IMAGE_WIDTH  = 640
 IMAGE_HEIGHT = 480
@@ -33,7 +33,7 @@ def GenerateImages():
 def DisplayImages( picture ):
   """  Display images in the window owned by a Tk widget (picture).  """
 
-  print "\nPerforming display test:"
+  print("\nPerforming display test:")
 
   conn = DXLStartDX( DX.DXEXEC + " -execonly", None )
 
@@ -54,12 +54,12 @@ def DisplayImages( picture ):
   WaitForDXIdle( conn )
   DXLSync( conn )                    # Force DX to XSync()
 
-  print "  Net execution complete."
+  print("  Net execution complete.")
 
-  print "  Sleeping for 2 seconds."
+  print("  Sleeping for 2 seconds.")
   time.sleep(2)
 
-  print "  Terminating DX."
+  print("  Terminating DX.")
   DXLExitDX( conn )
 
 
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     try:    depth = int( sys.argv[2] )
     except: depth = 0
     if depth not in [ 8, 24 ] or sys.argv[1] != "-depth":
-      print "FORMAT: %s [-depth 8|24]\n" % sys.argv[0]
+      print("FORMAT: %s [-depth 8|24]\n" % sys.argv[0])
       sys.exit(0)
 
   # Nuke images if killed
@@ -81,9 +81,9 @@ if __name__ == "__main__":
   signal.signal( signal.SIGINT , SigHandler )
   signal.signal( signal.SIGQUIT, SigHandler )
   signal.signal( signal.SIGTERM, SigHandler )
-     
+
   # Generate some images to use for display
-  print "Generating test images."
+  print("Generating test images.")
   GenerateImages()
 
   # Determine the depth, if non specified
@@ -97,7 +97,7 @@ if __name__ == "__main__":
 
   # Create the GUI
   main     = Toplevel( root )
-  frame    = Frame( main, visual=visual, 
+  frame    = Frame( main, visual=visual,
                     width = IMAGE_WIDTH, height = IMAGE_HEIGHT )
   frame.pack_propagate( 0 )
 
