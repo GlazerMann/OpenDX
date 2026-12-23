@@ -14,7 +14,7 @@ END = "# OpenDX C++ compatibility mode (end)."
 # Keep the actual Autoconf prologue, including its compiler detection,
 # compile helpers, and logging context. Stop after the compatibility
 # probes, before the X11/Motif and optional-format dependency checks.
-# CI runs this test again after autoreconf, covering configure.ac as well.
+# CI regenerates configure with autoreconf before running these probes.
 configure = (ROOT / "configure").read_text(encoding="latin-1")
 for marker in (C_BEGIN, CXX_BEGIN, END):
     assert configure.count(marker) == 1, f"Missing or duplicate marker: {marker}"
