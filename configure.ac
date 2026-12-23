@@ -380,6 +380,7 @@ else
         DIRSEP=":"
 fi
 
+dx_javadx_requested=$with_javadx
 if test "$with_javadx" != 'no'; then
   failed=0;
   passed=0;
@@ -556,6 +557,18 @@ DX_X_LINK_LIBS="$LIBS"
 AC_CHECK_HEADERS([gif_lib.h])
 AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes], [
     AC_CHECK_LIB([gif], [DGifOpenFileName])
+])
+dx_have_help_gif=no
+AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes &&
+       test "x$ac_cv_lib_gif_DGifOpenFileName" = xyes], [
+    AC_MSG_CHECKING([whether giflib headers support native help graphics])
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <gif_lib.h>
+#if !defined(GIFLIB_MAJOR) || GIFLIB_MAJOR < 5 || (GIFLIB_MAJOR == 5 && GIFLIB_MINOR < 1)
+#error giflib 5.1 or later is required
+#endif
+    ]], [[]])], [dx_have_help_gif=yes], [])
+    AC_MSG_RESULT([$dx_have_help_gif])
 ])
 
 
@@ -1360,3 +1373,73 @@ AC_CONFIG_FILES([ Makefile \
 	src/uipp/widgets/Makefile 
 	windows/Makefile ])
 AC_OUTPUT
+
+# OpenDX configuration summary (begin).
+# Keep requested options distinct from detected optional dependencies.
+dx_summary_feature ()
+{
+    if test "$2" = no; then
+        printf '  %-32s %s\n' "$1:" "disabled"
+    elif test "$3" = yes; then
+        printf '  %-32s %s\n' "$1:" "enabled"
+    else
+        printf '  %-32s %s\n' "$1:" "unavailable"
+        printf '  WARNING: %s\n' "$4"
+    fi
+}
+
+dx_summary_prefix=$prefix
+if test "$dx_summary_prefix" = NONE; then
+    dx_summary_prefix=$ac_default_prefix
+fi
+
+printf '\nOpenDX %s configuration summary\n' "$VERSION_STRING"
+printf '  %-32s %s\n' \
+    "Host:" "$host" \
+    "Architecture:" "$ARCH" \
+    "Installation prefix:" "$dx_summary_prefix" \
+    "C compiler:" "$CC" \
+    "C++ compiler:" "$CXX" \
+    "CFLAGS:" "$CFLAGS" \
+    "CXXFLAGS:" "$CXXFLAGS" \
+    "CPPFLAGS:" "$CPPFLAGS" \
+    "LDFLAGS:" "$LDFLAGS"
+
+printf '\nBuild options (requested):\n'
+printf '  %-32s %s\n' \
+    "SMP Linux:" "$with_smp_linux" \
+    "Distributed DX:" "$with_ddx" \
+    "New keyboard layout:" "$with_new_keylayout" \
+    "Build libDX:" "$with_buildlibdx" \
+    "Install HTML documentation:" "$with_installhtml" \
+    "Large file support:" "${enable_largefile:-yes}" \
+    "Large arenas:" "$with_large_arenas" \
+    "Static ImageMagick:" "$with_smagick" \
+    "Coverage instrumentation:" "$enable_coverage" \
+    "Shared libraries:" "$enable_shared" \
+    "Static libraries:" "$enable_static"
+
+printf '\nOptional features (detected):\n'
+dx_summary_feature "HDF (HDF4)" "$with_hdf" "$have_hdf" \
+    "HDF4 headers or libraries not usable; HDF4 support disabled."
+dx_summary_feature "CDF" "$with_cdf" "$have_cdf" \
+    "CDF headers or libraries not usable; CDF support disabled."
+dx_summary_feature "NetCDF" "$with_netcdf" "$have_netcdf" \
+    "NetCDF headers or libraries not usable; NetCDF support disabled."
+dx_summary_feature "TIFF" "$with_tiff" "$have_tiff" \
+    "TIFF headers or libraries not usable; TIFF support disabled."
+dx_summary_feature "ImageMagick" "$with_magick" "$have_magick" \
+    "Compatible ImageMagick headers or libraries not usable; ImageMagick support disabled."
+dx_summary_feature "JavaDX" "$dx_javadx_requested" "$with_javadx" \
+    "Required Java tools or JNI headers not usable; JavaDX disabled."
+dx_summary_feature "XPM" yes "$have_xpm" \
+    "XPM headers or libraries not usable; XPM support disabled."
+dx_summary_feature "Xinerama" yes "$have_xinerama" \
+    "Xinerama headers or libraries not usable; Xinerama support disabled."
+dx_summary_feature "Native help GIF decoder" yes "$dx_have_help_gif" \
+    "giflib 5.1+ headers or libraries not usable; native help illustrations will not be displayed. Install giflib-devel (RPM) or libgif-dev (Debian/Ubuntu), then reconfigure."
+if test "$dx_have_help_gif" = yes && test "$with_installhtml" != yes; then
+    printf '  WARNING: HTML documentation installation disabled; native help illustrations require the installed HTML image assets.\n'
+fi
+printf '\n'
+# OpenDX configuration summary (end).
