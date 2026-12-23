@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  4-value_hdlr.py  -  Use DX as a glorified calculator.  A test of value
 #                      handler callbacks.
@@ -8,10 +8,10 @@ import sys, os, time, DX
 from DX.DXL import *
 
 def DXValueHandler( conn, name, value ):
-  print "%s is %s" % ( name, value )
-  
+  print("%s is %s" % ( name, value ))
+
 def AddTwoNumbers( a, b ):
-  
+
   conn = DXLStartDX( DX.DXEXEC + " -execonly", None )
   DXLSetErrorHandler( conn, lambda conn, msg: None )      # Ignore errors
   DXLSend( conn, "num1 = %d + %d;" % (a,b) )
@@ -24,5 +24,5 @@ def AddTwoNumbers( a, b ):
 
 if __name__ == "__main__":
 
-  print "Adding 10 and 13..."
+  print("Adding 10 and 13...")
   AddTwoNumbers(10,13)

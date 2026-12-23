@@ -1,10 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
-import os, sys, types, time, DX
-from   DXL import *
+import sys
+import DX
+from .DXL import *
 
-     # NOTE: Don't import Tkinter.  Let's not make DXServer GUI-specific.
-     #       Importing it for the test() code below is OK, but not here.
+
 
 class DXServer:
   """
@@ -35,43 +35,48 @@ class DXServer:
   def SetDXCommand( self, command ):
     """  INPUT   : command        - Command which invokes IBM Data Explorer  """
 
-    assert self.conn == None, "Connection is not closed."
+    if self.conn is not None:
+      raise DXError("Connection is already open")
     self.command = command
 
-  def SetDepth( self, depth ):  
+  def SetDepth( self, depth ):
     """  INPUT   : depth          - depth of windows to display in  """
 
-    assert self.conn == None, "Connection is not closed."
+    if self.conn is not None:
+      raise DXError("Connection is already open")
     self.depth = depth
 
   def SetHWRenderMode( self, hw_render_mode ):
     """  INPUT   : hw_render_mode - "none", "gl", "opengl"  """
-                 
-    assert hw_render_mode in [ "none", "gl","opengl" ]
-    assert self.conn == None, "Connection is not closed."
+
+    if hw_render_mode not in ("none", "gl", "opengl"):
+      raise ValueError("Unknown rendering mode")
+    if self.conn is not None:
+      raise DXError("Connection is already open")
     self.hw_render_mode = hw_render_mode
 
   def SetModulePath( self, module_path ):
-    assert self.conn == None, "Connection is not closed."
+    if self.conn is not None:
+      raise DXError("Connection is already open")
     self.module_path = module_path
 
   def SetMacroPath( self, macro_path ):
-    assert self.conn == None, "Connection is not closed."
+    if self.conn is not None:
+      raise DXError("Connection is already open")
     self.macro_path = macro_path
 
   def SetMDFFile( self, mdf_file ):
-    assert self.conn == None, "Connection is not closed."
+    if self.conn is not None:
+      raise DXError("Connection is already open")
     self.mdf_file = mdf_file
 
   def Open( self ):
-    assert self.conn == None, "Connection is not closed."
-
-    self._ResetEnv()                # Get rid of all DX env var settings
-    self._SetEnv()                  # And set only those we want
+    if self.conn is not None:
+      raise DXError("Connection is already open")
 
     # Build DX invocation command
     cmd = self.command + " -execonly"
-    if self.hw_render_mode != "none": 
+    if self.hw_render_mode != "none":
       cmd = cmd + " -hwrender %s" % self.hw_render_mode
     if self.depth == 8 : cmd = cmd + " -8bitcmap private"
     if self.mdf_file   : cmd = cmd + (" -mdf %s" % self.mdf_file)
@@ -82,23 +87,30 @@ class DXServer:
     #   FIXME:  Allow host specification someday
     self.conn = DXLStartDX( cmd, None )
 
-    # By default, print errors and exit the program when they occur.
-    #   Necessary because DX may be a zombie after an error occurs.
-    #   (FIXME: One day, consider killing and restarting DX.  [...but
-    #   then there's all that state to recreate.]
-    self.SetErrorHandlerOnOff( 1 )
+    try:
+      self.SetErrorHandlerOnOff(True)
+      self.SetBrokenConnectionHandlerOnOff(True)
+    except BaseException:
+      self.Close()
+      raise
 
-    # By default, print a message and exit if DX dies
-    self.SetBrokenConnectionHandlerOnOff( 1 )
-
-  def Close( self ):
-    assert self.conn != None, "Connection is not open."
-    DXLExitDX( self.conn )
+  def Close(self):
+    if self.conn is None:
+      return
+    conn, self.conn = self.conn, None
     self.exec_on_change = 0
+    DXLExitDX(conn)
+
+  def __enter__(self):
+    self.Open()
+    return self
+
+  def __exit__(self, *exc):
+    self.Close()
 
   def SetSynchronizationOnOff( self, enable ):
     """  Convenience wrapper for DXLSetSynchronization.  """
-    
+
     # This calls a our version of the routine that works, unlike IBMs.
     #   It allows us to get error callbacks right after we commit the error
     DXLSetSynchronization( self.conn, enable )
@@ -117,7 +129,7 @@ class DXServer:
          handler.
     """
 
-    raise DXError, "DX Connection Broken"
+    raise DXError("DX Connection Broken")
 
   def _DXErrorHandlerCB( self, conn, msg ):
     """  When enabled, called to handle DXLSetErrorHandler() callback messages.
@@ -126,8 +138,8 @@ class DXServer:
 
          Error events == ERROR messages.  Both should be treated the same.
          When one is received, an exception should be thrown.  Then DX
-         should be killed/restarted or just terminated because DX may be a
-         zombie.  See comments in DXL_additions.i::WaitForDXIdle() for details.
+         should be killed/restarted or just terminated because DX may be
+         unresponsive.
 
          Override this in superclass if you want another error handler.
     """
@@ -138,7 +150,7 @@ class DXServer:
     #   cause this rtn to be called again.
 
     if self.error_handler_on:
-      print "  <DXErr>       : %s" % msg
+      print("  <DXErr>       : %s" % msg)
 
       # FIXME:
       # NOTE: Sadly, some messages sent to the DX error handler aren't
@@ -147,7 +159,7 @@ class DXServer:
       # EXAMPLES:
       #   "WARNING:  color map does not fully encompass data"
       if msg[:8] != "WARNING:":
-        raise DXError, "Server Error: %s" % msg
+        raise DXError("Server Error: %s" % msg)
 
   def _DXMessageHandlerCB( self, conn, msg, packet_type ):
     """  When enabled, default handler for received all DXLSetMessageHandler
@@ -161,8 +173,8 @@ class DXServer:
 
          Error events == ERROR messages.  Both should be treated the same.
          When one is received, an exception should be thrown.  Then DX
-         should be killed/restarted or just terminated because DX may be a
-         zombie.  See comments in DXL_additions.i::WaitForDXIdle() for details.
+         should be killed/restarted or just terminated because DX may be
+         unresponsive.
 
          Enable message handler invocation via SetMessageHandlerOnOff()
 
@@ -183,11 +195,11 @@ class DXServer:
 
     # Hand off all ERROR events to the error handler.
     if packet_type == PACK_ERROR:
-      print "Got Error via Message Handler"
+      print("Got Error via Message Handler")
       sys.stdout.flush()
       self._DXErrorHandlerCB( conn, msg )
     else:
-      print "<DX Msg> %s:  %s" % ( msg_to_str_lookup[ packet_type ], msg )
+      print("<DX Msg> %s:  %s" % ( msg_to_str_lookup[ packet_type ], msg ))
       #global time1
       #try:              t = time.time() - time1
       #except NameError: (t,time1) = (0,time.time())
@@ -197,7 +209,7 @@ class DXServer:
   def SetBrokenConnectionHandlerOnOff( self, enable ):
     if ( enable ): handler = self._DXBrokenConnectionHandlerCB
     else:          handler = None
-    DXLSetBrokenConnectionCallback( self.conn, handler );  
+    DXLSetBrokenConnectionCallback( self.conn, handler );
 
   def SetErrorHandlerOnOff( self, enable ):
 
@@ -225,14 +237,14 @@ class DXServer:
     """
 
     err_unplugged = 0
-    
+
     def BuildCB( self, type ):
       def _( conn, msg, self=self, type=type ):
         self._DXMessageHandlerCB( conn, msg, type )
       return _
 
     if packet_types == None:
-      packet_types = range( DXL_PACKETTYPE_LAST+1 )
+      packet_types = list(range( DXL_PACKETTYPE_LAST+1))
 
     for i in packet_types:
       if enable:
@@ -292,8 +304,8 @@ class DXServer:
         socket descriptor as our queue to wake up and
         HandlePendingMessages.  This routine should be called periodically
         to process any 'queued but not processed' messages from the DX
-        executive. 
-       
+        executive.
+
         For more details, see the DXL implementation of InitializeXMainLoop
         and HandlePendingMessages.
     """
@@ -323,21 +335,6 @@ class DXServer:
     """
 
     return self._DXWorkProcCB
-
-  def _ResetEnv( self ):
-    """  Remove all DX variables from the environment.  DX behavior should
-         be fully specified here and in the DX invocation script
-         DXLStartDX invokes.
-    """
-    for var in os.environ.keys():
-      if var[:2] == 'DX':
-        del os.environ[ var ]
-
-  def _SetEnv( self ):
-    """  Set the DX env vars we want to be in effect for our DX executive.  """
-
-    os.environ[ 'DXNO_BACKING_STORE' ] = "1"  # Make any difference??
-    os.environ[ 'DXFLING'            ] = "1"  # Keep rotating after release
 
   #
   # Pass-through methods
@@ -378,7 +375,8 @@ class DXServer:
   # APIs to set DXLInput and DXLInputNamed values
   #   (see the DXLInput note at bottom of file for why DXLSend is here too)
   def SetValue  ( self, var, value ):
-    assert type(value) == types.StringType and value
+    if not isinstance(value, str):
+      raise TypeError("Expected text")
     DXLSetValue  ( self.conn, var, value )
     DXLSend      ( self.conn, '%s = %s;' % (var,value) )
   def SetInteger( self, var, value ):
@@ -388,7 +386,8 @@ class DXServer:
     DXLSetScalar ( self.conn, var, value )
     DXLSend      ( self.conn, '%s = %s;' % (var,value) )
   def SetString ( self, var, value ):
-    assert type(value) == types.StringType and value
+    if not isinstance(value, str):
+      raise TypeError("Expected text")
     DXLSetString ( self.conn, var, value )
     DXLSend      ( self.conn, '%s = "%s";' % (var,value) )
 
@@ -399,7 +398,7 @@ class DXServer:
     DXLSequencerCtl( self.conn, action )
 
   #
-  # Callback Registration Pass-through methods - 
+  # Callback Registration Pass-through methods -
   #   makes the first argument to the callback this DXServer instance rather
   #   than a DXLConnection.
   #
@@ -410,7 +409,7 @@ class DXServer:
       return _
 
     DXLSetValueHandler( self.conn, name, BuildCB( self, callback ) )
-    
+
   def RemoveValueHandler( self, name ):
     DXLRemoveValueHandler( self.conn, name )
 
@@ -440,203 +439,3 @@ class DXServer:
   #  DXLWaitForEvent( conn )
   #  DXLInitializeXMainLoop( xt_app_ctx, conn )
   #  DXLUninitializeXMainLoop( conn )
-
-
-
-
-#------------------------------------------------------------------------------
-#------------------------------------------------------------------------------
-
-
-#
-# TEST STUB
-#
-def test():
-
-  from Tkinter  import *
-  from DX       import DXEXEC
-
-  # Defaults
-  depth          = 24
-  hw_render_mode = "opengl"
-
-  # Create a server and open a connection
-  print "\nFIRING UP DX:\n"
-  dx = DXServer()
-  dx.SetDXCommand( DXEXEC )
-  dx.SetDepth( depth )
-  dx.SetHWRenderMode( hw_render_mode )
-  dx.Open()
-  
-  dx.SetMessageHandlerOnOff  ( 1 )    # Print all messages (default)
-  dx.SetSynchronizationOnOff ( 1 )    # Chk msgs & wait idle for every DX call
-  dx.SetErrorHandlerOnOff    ( 1 )    # Print errors and exit program (default)
-  dx.SetMessageDebuggingOnOff( 1 )    # DX "stream-of-consciousness" prints
-
-  # Fire up Tk
-  root     = Tk()
-  root.wm_withdraw()
-
-  # Install a callback to handle DX messages in the Tk event loop
-  def DXEventCB( file, mask, cb=dx.GetFileEventCB() ): cb()
-  root.tk.createfilehandler( dx.GetSocket(), READABLE, DXEventCB )
-
-  # Let DX get to idle (process queued messages, and empty message queue)
-  dx.WaitForIdle()
-  
-  # Spin in the event loop for half a second
-  print "\nSleeping for 1/2 second in the event loop.\n"
-  root.after( 500, root.quit )
-  root.mainloop()
-  print "\nDone sleeping..\n"
-
-  #---------------------------------------------------------------------------
-  # SUCCESSFUL EXECUTION TEST
-  #---------------------------------------------------------------------------
-  
-  print "\nSUCCESS TEST:  Try some useless work, like adding two numbers\n"
-
-  # Turn off some of the verbosity now
-  dx.SetMessageDebuggingOnOff( 0 )
-  dx.SetMessageHandlerOnOff  ( 0 )
-
-  # FIXME consider providing API on DXServer so conn is DXServer object
-  def DXValueHandler( dx, name, value ):
-    print "%s is %s" % ( name, value )
-
-  print "Adding 1+2"
-  dx.BeginMacroDefinition( 'macro main()' )
-  dx.Send( "num1 = %d + %d;" % (1,2) )
-  dx.Send( "DXLOutput( \"result\", num1 );" )
-  dx.EndMacroDefinition()
-  dx.SetValueHandler( "result", DXValueHandler )
-  dx.ExecuteOnce()
-
-  dx.WaitForIdle()
-  dx.RemoveValueHandler( "result" )
-
-  #---------------------------------------------------------------------------
-  # FAILURE EXECUTION TEST
-  #---------------------------------------------------------------------------
-  
-  print "\nFAILURE TEST:  Commit a syntax error via DXLSend()\n"
-
-  # Now commit a DX error.
-  #   Since synchronous mode is on, an exception will be thrown inside this
-  #   DXLSend call.
-  try:
-    dx.BeginMacroDefinition( 'macro main()' )
-    dx.Send( "num1 = 1 + 'abc';" )
-    dx.Send( "DXLOutput( \"result\", num1 );" )
-    dx.EndMacroDefinition()
-    dx.ExecuteOnce()
-
-    # Shut down DX
-    dx.WaitForIdle()
-    root.tk.deletefilehandler( dx.GetSocket() )
-    dx.Close()
-  except DXError:
-    import traceback
-    print "\nYep, we got that DXError exception we wanted.  " \
-	  "Here's the traceback:\n"
-    traceback.print_exc( file = sys.stdout )
-
-
-  print "\nTESTING COMPLETE."
-
-if __name__ == "__main__":
-  test()
-
-"""
--------------------------------------------------------------------------------
-DX NOTES:
-
-1) DXLINPUT
-
-   DXLInputNamed and DXLInput are NOT functionally equivalent in all
-   circumstances in a DX network (for commercial DX at least).
-
-   A difference comes up when you're in ExecuteOnChange mode.  If you
-   DXLSetInteger a DXLInput symbol for a .net-created DXLInput module, the
-   network does NOT automatically re-execute in response to the change.  If
-   you only use DXLSet*, you must force an execution in order for this
-   change to propogate (DXLExecute*Once), or simply wait for the next
-   execution to propagate it for it to take effect.  Not good.
-
-   However, if you use a DXLInputNamed module instead, setting its symbol
-   to a value via DXLSetInteger 'will' automatically re-execute the network
-   like it's supposed to.
-
-   THE HACK-AROUND: If you use DXLSend to set a DXLInput to a value, then
-   it will actually work.  So for every DXLSet* call, we both call the
-   appropriate DXLSet* call as well as invoke DXLSend to set the value of
-   the script variable with the same name.  This covers both cases
-   (i.e. where the module is a DXLInput, and where it's a DXLInputNamed).
-
-   As to the robustness of this hack: Note that every DXLInput actually
-   materializes as a script variable of the same name in the DX network
-   anyway.  So when the module is a DXLInput, no naming conflicts are
-   introduced by both DXLSending and DXLSeting the value.  In fact, DX is
-   going to set this variable anyway so you might as well.  However, if the
-   module is a 'DXLInputNamed', it doesn't materialize as a script
-   variable.  So concievably there might be a conflict by setting a script
-   variable of the same name using DXLSend.  The question is whether DX
-   allows both a DXLInput and a DXLInputNamed which both answer to the same
-   name.  Probably not since DXLSet can set both; either way, it's perverse
-   to do this.  So by default our DXLSet* wrapper calls do both DXLSet and
-   DXLSend for Set* wrapper calls.
-
-   NOTES:
-
-       1) For DXLInput, if you directly set the output script variable for the
-          'virtual' DXLInput module (e.g. main_DXLInput_57_out_1 below) via
-          DXLSetInteger, it still won't execute.  However, different than
-          before, it 'won't' get picked up when you execute the net later
-          either.
-
-       2) DXLSetValue doesn't help you any over DXLSetInteger
-
-   Interesting related note: When you do a DXLSet*, the DX message you get
-   back across the wire explicitly says it's a SetDXLInputNamed event:
-
-          <DX Msg> INTERRUPT :  begin /SetDXLInputNamed:0
-          <DX Msg> INTERRUPT :  end   /SetDXLInputNamed:0
-
-   Another interesting note (possibly related): In a .net file, notice that
-   a DXLInputNamed module gets an explicit module definition:
-
-          // 
-          // node DXLInputNamed[3]: x = 4299, y = 424, inputs = 2, label = \
-                  DXLInputNamed
-          // input[1]: defaulting = 0, visible = 1, type = 32, value = \
-                  "InteractorMode"
-          // input[2]: defaulting = 0, visible = 1, type = 29, value = 0
-          // page group: Main
-          //
-      main_DXLInputNamed_3_out_1 = 
-          DXLInputNamed(
-          main_DXLInputNamed_3_in_1,
-          main_DXLInputNamed_3_in_2
-          ) [instance: 3, cache: 1];
-          // 
-          // node Receiver[277]: x = 392, y = 98, inputs = 1, label = \
-                  PickIsActive
-          // page group: IRR_MB
-          //
-
-   whereas DXLInput does not.  It only gets a script variable placeholder to
-   transfer to the output name of a 'virtual' module:
-
-          // 
-          // node DXLInput[57]: x = 4301, y = 394, inputs = 1, label = \
-                  InteractorMode
-          // input[1]: defaulting = 0, visible = 1, type = 29, value = 0
-          // page group: Main
-          //
-          main_DXLInput_57_out_1 = InteractorMode;
-          // 
-
-
-
--------------------------------------------------------------------------------
-"""

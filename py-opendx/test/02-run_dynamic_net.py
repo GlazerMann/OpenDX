@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 #  2-run_dynamic_net.py  -  A DXLink test which runs a DX net created
 #                           dynamically via DXLSend() calls (still nothing
@@ -32,7 +32,7 @@ def GenerateImages():
 def DisplayImages():
   """  Display images in a DX Display window.  """
 
-  print "\nPerforming display test:"
+  print("\nPerforming display test:")
 
   conn = DXLStartDX( DX.DXEXEC + " -execonly", None )
 
@@ -52,12 +52,12 @@ def DisplayImages():
   WaitForDXIdle( conn )
   DXLSync( conn )                    # Force DX to XSync()
 
-  print "  Net execution complete."
+  print("  Net execution complete.")
 
-  print "  Sleeping for 2 seconds."
+  print("  Sleeping for 2 seconds.")
   time.sleep(2)
 
-  print "  Terminating DX."
+  print("  Terminating DX.")
   DXLExitDX( conn )
 
 # Nuke images if killed
@@ -65,7 +65,7 @@ signal.signal( signal.SIGHUP , SigHandler )
 signal.signal( signal.SIGINT , SigHandler )
 signal.signal( signal.SIGQUIT, SigHandler )
 signal.signal( signal.SIGTERM, SigHandler )
-     
+
 # Generate some images to use for display
 GenerateImages()
 
@@ -75,4 +75,3 @@ DisplayImages()
 # And nuke them
 os.unlink( FRAME1_FNAME )
 os.unlink( FRAME2_FNAME )
-
