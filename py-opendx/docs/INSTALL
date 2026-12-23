@@ -1,0 +1,21 @@
+------------------------------------------------------------------------------
+                   INSTALLING THE OPENDX PYTHON WRAPPERS
+------------------------------------------------------------------------------
+
+1. Unpackage the source tarball
+
+2. In setup.py, edit the "include_dir" and "libraries_dir" to point to
+   where your OpenDX includes and libraries live
+
+3. Run:
+   python setup.py build
+   python setup.py install
+
+
+If no errors occurred, you should be ready to run the test programs in the
+test/ subdirectory.
+
+If you get any errors, let me know.
+
+Randall Hopper
+aa8vb@nc.rr.com
