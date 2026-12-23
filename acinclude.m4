@@ -91,6 +91,7 @@ AC_DEFUN([DX_ARCHITECTURE],
                 darwin*)  ac_cv_dx_arch=macos ;;
                 freebsd*) ac_cv_dx_arch=freebsd ;;
                 cygwin*)  ac_cv_dx_arch=cygwin ;;
+                mingw*)   ac_cv_dx_arch=mingw ;;
                 irix*)    ac_cv_dx_arch=sgi ;;
                 aix*)     ac_cv_dx_arch=ibm6000 ;;
                 hpux*)    ac_cv_dx_arch=hp700 ;;
@@ -451,7 +452,11 @@ AC_LANG_PUSH([C++])
 select_argtype=
 cat > selectHdrs.h << EOF
 EOF
-AC_CHECK_HEADER(windows.h, [ echo "#include <windows.h>" >> selectHdrs.h ])
+if test "$ARCH" = mingw; then
+    echo "#include <winsock2.h>" >> selectHdrs.h
+else
+    AC_CHECK_HEADER(windows.h, [ echo "#include <windows.h>" >> selectHdrs.h ])
+fi
 AC_CHECK_HEADER(unistd.h, [ echo "#include <unistd.h>" >> selectHdrs.h ])
 AC_CHECK_HEADER(sys/types.h, [ echo "#include <sys/types.h>" >> selectHdrs.h ])
 AC_CHECK_HEADER(select.h, [ echo "#include <select.h>" >> selectHdrs.h ])
@@ -463,7 +468,7 @@ AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <stdio.h>
 #include "selectHdrs.h"
 ]], [[
-int i = select(1, ($try *)NULL, ($try *)NULL, ($try *)NULL, (struct timeval *)NULL)
+int i = select(1, ($try *)NULL, ($try *)NULL, ($try *)NULL, (struct timeval *)NULL);
 ]])],[
 select_argtype=$try 
 AC_DEFINE_UNQUOTED(SELECT_ARG_TYPE, $try, [Arguments for select])
@@ -489,7 +494,7 @@ EOF
 AC_CHECK_HEADER(unistd.h, [ echo "#include <unistd.h>" >> socketHdrs.h ])
 AC_CHECK_HEADER(sys/types.h, [ echo "#include <sys/types.h>" >> socketHdrs.h ])
 AC_CHECK_HEADER(sys/socket.h, [ echo "#include <sys/socket.h>" >> socketHdrs.h ])
-if test "$ARCH" = "intelnt" ; then
+if test "$ARCH" = "intelnt" || test "$ARCH" = mingw; then
 	AC_CHECK_HEADER(winsock2.h, [ echo "#include <winsock2.h>" >> socketHdrs.h ])
 fi
 AC_LANG_POP([])

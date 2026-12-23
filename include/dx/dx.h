@@ -18,11 +18,28 @@
 #endif
 
 #if defined(HAVE_WINDOWS_H) && (defined(intelnt) || defined(WIN32))
-#include <windows.h>
+#if defined(HAVE_WINSOCK2_H)
+#include <winsock2.h>
+#else
 #include <winsock.h>
+#endif
+#include <windows.h>
+#include <sys/stat.h>
+#ifndef S_IRUSR
+#define S_IRUSR S_IREAD
+#endif
+#ifndef S_IWUSR
+#define S_IWUSR S_IWRITE
+#endif
+#ifndef S_IXUSR
 #define S_IXUSR S_IEXEC
+#endif
+#ifndef S_IXGRP
 #define S_IXGRP S_IEXEC
+#endif
+#ifndef S_IXOTH
 #define S_IXOTH S_IEXEC
+#endif
 #define EADDRINUSE      WSAEADDRINUSE
 #endif
 

@@ -592,7 +592,9 @@ union wait{
 #define DXD_OS_NON_UNIX      1
 #define DXD_HAS_WINSOCKETS   1
 #define MAXHOSTNAMELEN       128
+#ifndef MAXPATHLEN
 #define MAXPATHLEN           255
+#endif
 
 #define DXD_SOCKET_WINSOCKETS_OK 1
 #define socklen_t int 
@@ -656,7 +658,9 @@ union wait{
 extern "C" {
 #endif
 int gettablesize(void);
+#if !defined(HAVE_GETOPT)
 int getopt(int,char**,char*);
+#endif
 #if defined(__cplusplus) || defined(c_plusplus)
 }
 #endif
@@ -680,8 +684,12 @@ int getopt(int,char**,char*);
 
 
 #define wait(status)  cwait(status, status, 0)        
+#if !defined(HAVE_TRUNC)
 #define trunc(value) ((double)((int)(value)))
-#define rint(value) ((float)((int)((value) + 0.5)))       
+#endif
+#if !defined(HAVE_RINT)
+#define rint(value) ((float)((int)((value) + 0.5)))
+#endif
 
 #endif  /*   intelnt  */
 

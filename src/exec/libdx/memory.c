@@ -13,6 +13,10 @@
 
 #include <stdio.h>
 #include <limits.h>
+#include <stdint.h>
+#if defined(_WIN32)
+#include <stdlib.h>
+#endif
 
 #define NO_STD_H
 #include <dx/dx.h>
@@ -151,13 +155,13 @@ struct block {
 #undef USIZE
 #endif
 
-#define ISFREE(b)   ((((ulong)(b->next_block))&1))
-#define SETFREE(b)  (b->next_block=(struct block *)(((ulong)(b->next_block))|1))
-#define CLEARFREE(b)(b->next_block=(struct block *)(((ulong)(b->next_block))&~1))
-#define SIZE(b)	    ((ulong)((b)->next_block)-(ulong)b)
-#define FSIZE(b)    ((ulong)NEXT(b)-(ulong)b)
-#define USIZE(x)    SIZE((struct block *)((ulong)x-USER))
-#define NEXT(b)     ((struct block *)(((ulong)(b->next_block))&~1))
+#define ISFREE(b)   ((((uintptr_t)(b->next_block))&1))
+#define SETFREE(b)  (b->next_block=(struct block *)(((uintptr_t)(b->next_block))|1))
+#define CLEARFREE(b)(b->next_block=(struct block *)((uintptr_t)(b->next_block) & ~(uintptr_t)1))
+#define SIZE(b)     ((ulong)((uintptr_t)((b)->next_block) - (uintptr_t)(b)))
+#define FSIZE(b)    ((ulong)((uintptr_t)NEXT(b) - (uintptr_t)(b)))
+#define USIZE(x)    SIZE((struct block *)((uintptr_t)x-USER))
+#define NEXT(b)     ((struct block *)((uintptr_t)(b->next_block) & ~(uintptr_t)1))
 #define ROUND(x,n)  (((x)+(n)-1)&~((n)-1))
 #define ROUNDDOWN(x,n)((x)&~((n)-1))
 
@@ -282,13 +286,14 @@ alist(struct arena *a, ulong n)
  */
 
 static struct arena *
-acreate(char *name, ulong base, ulong size, ulong max_user, 
+acreate(char *name, uintptr_t base, ulong size, ulong max_user,
 	Pointer (*get)(Pointer,ulong), ulong incr, ulong max_size, 
 	int merge, int align, int shift, char *oflo)
 {
     struct arena *a;
     int i, j;
-    ulong min, delta, l;
+    ulong min, delta;
+    uintptr_t l;
 
     a = (struct arena *)get((Pointer)base,size);/* get segment for the arena */
     if (!a)				/* get access to it? */
@@ -327,10 +332,10 @@ acreate(char *name, ulong base, ulong size, ulong max_user,
 		min += delta;
 	}
 
-    l = (ulong)a + sizeof(struct arena);	/* end of arena, */
+    l = (uintptr_t)a + sizeof(struct arena);	/* end of arena, */
     l = ROUND(l+USER, align)-USER;	/* aligned, */
     a->pool = (struct block *)l;	/* is the pool block */
-    a->pool_size = (ulong)a+size-l-MINPOOL;/* pool_size is excess over MINPOOL*/
+    a->pool_size = (uintptr_t)a+size-l-MINPOOL;/* pool_size is excess over MINPOOL*/
     a->pool->prev_block = NULL;		/* no prev */
     a->pool->next_block = NULL;		/* no next */
     a->blocks = a->pool;		/* remember the list of all blocks */
@@ -380,7 +385,8 @@ int _dxf_GetPhysicalProcs();
 static Error
 expand(struct arena *a, ulong n)
 {
-    ulong base, add, new;
+    uintptr_t base, new;
+    ulong add;
     struct block *b, *d;
     struct list *l;
 
@@ -406,8 +412,8 @@ expand(struct arena *a, ulong n)
 	}
     }
 
-    base = (ulong)a + a->size;		/* ideal base of new segment */
-    new = (ulong)a->get((Pointer)base, add); /* get the new segment? */
+    base = (uintptr_t)a + a->size;		/* ideal base of new segment */
+    new = (uintptr_t)a->get((Pointer)base, add); /* get the new segment? */
     if (!new)				/* got it? */
 	return ERROR;			/* no; return failure */
     a->dead_size += new-base;           /* size of dead region, if any */
@@ -470,13 +476,13 @@ aprint(struct arena *a, int how, struct printvals *v)
 
     for (b=a->blocks; NEXT(b); b=NEXT(b)) {
 	if (NEXT(b)->prev_block!=b || (b->prev_block&&NEXT(b->prev_block)!=b))
-	    EMessage("corrupt block at 0x%lx (user 0x%lx)", b, (ulong)b+USER);
+	    EMessage("corrupt block at %p (user %p)", (void *)b, (void *)((char *)b + USER));
 	if (how==4 && !ISFREE(b))
-	    EMessage("alloc block of size %ld at user 0x%lx", 
-		     FSIZE(b), (ulong)b+USER);
+	    EMessage("alloc block of size %lu at user %p",
+		     FSIZE(b), (void *)((char *)b + USER));
 	if (how>=5)
-	    EMessage("%s block of size %ld at 0x%lx (user 0x%lx)",
-		     ISFREE(b)? "free" : "alloc", FSIZE(b), b, (ulong)b+USER);
+	    EMessage("%s block of size %lu at %p (user %p)",
+		     ISFREE(b)? "free" : "alloc", FSIZE(b), (void *)b, (void *)((char *)b + USER));
 	n = FSIZE(b);
 	if (ISFREE(b))
 	    free += n;
@@ -506,7 +512,7 @@ aprint(struct arena *a, int how, struct printvals *v)
     }
     if (how>=2)
 	EMessage("pool: %d satisfied", a->pool_satisfied);
-    header = (ulong)a->blocks - (ulong)a;
+    header = (uintptr_t)a->blocks - (uintptr_t)a;
     pool = a->pool_size + MINPOOL;
     size = a->size;
 	
@@ -551,7 +557,7 @@ acheck(struct arena *a)
     for (b=a->blocks; NEXT(b); b=NEXT(b)) {
 	if (NEXT(b)->prev_block != b
 	    || (b->prev_block && NEXT(b->prev_block) != b)) {
-	    EMessage("corrupt block at 0x%lx (user 0x%lx)", b, (ulong)b+USER);
+	    EMessage("corrupt block at %p (user %p)", (void *)b, (void *)((char *)b + USER));
 	    return ERROR;
 	}
     }
@@ -581,13 +587,13 @@ adebug(struct arena *a, int blocktype, MemDebug m, Pointer p)
     for (b=a->blocks; NEXT(b); b=NEXT(b)) {
 
 	if ((blocktype & MEMORY_ALLOCATED) && ! ISFREE(b)) {
-	    rc = (*m)(MEMORY_ALLOCATED, (Pointer)((ulong)b+USER), 
+	    rc = (*m)(MEMORY_ALLOCATED, (Pointer)((uintptr_t)b+USER),
 		      (FSIZE(b)-USER), p);
 	    if (rc == ERROR)
 		return rc;
 	}
 	if ((blocktype & MEMORY_FREE) && ISFREE(b)) {
-	    rc = (*m)(MEMORY_FREE, (Pointer)((ulong)b+USER), 
+	    rc = (*m)(MEMORY_FREE, (Pointer)((uintptr_t)b+USER),
 		      (FSIZE(b)-USER), p);
 	    if (rc == ERROR)
 		return rc;
@@ -693,7 +699,7 @@ getpool(struct arena *a, ulong n, int exp)
 	}
     }
     b = a->pool;			/* take from beginning of pool */
-    pool = (struct block *)((ulong)b+n);/* new pool block */
+    pool = (struct block *)((uintptr_t)b+n);/* new pool block */
     a->pool = pool;			/* record the new pool */
     a->pool_size -= n;			/* record new size */
     COUNT(a->pool_satisfied);		/* statistics */
@@ -715,7 +721,7 @@ mergeprev(struct arena *a, struct block *b)
     pb = b->prev_block;			/* pb is our previous block */
     nb = b->next_block;			/* nb is our next block */
     if (!ISFREE(pb)) return b;		/* quick check before locking */
-    l = flist(a, (ulong)b-(ulong)pb);	/* l is the free list it may be on */
+    l = flist(a, (uintptr_t)b-(uintptr_t)pb);	/* l is the free list it may be on */
     DXlock(&l->list_lock, 0);		/* lock that list */
     if (b->prev_block!=pb || !ISFREE(pb)){ /* has pb changed? */
 	DXunlock(&l->list_lock, 0);	/* yes, unlock list */
@@ -746,7 +752,7 @@ mergenext(struct arena *a, struct block *b)
 
     nb = b->next_block;			/* nb is our next block */
     nn = NEXT(nb);			/* nn is our next-next block */
-    n = (ulong)nn - (ulong)nb;	/* n is its size */
+    n = (uintptr_t)nn - (uintptr_t)nb;	/* n is its size */
     l = flist(a, n);			/* l is the free list it may be on */
     DXlock(&l->list_lock, 0);		/* lock that free list */
     if (NEXT(nb)!=nn || !ISFREE(nb)) {	/* has nb changed? */
@@ -802,7 +808,7 @@ split(struct arena *a, struct block *b, ulong n, int merge)
     m = SIZE(b) - n;			/* m size of trimmed-off piece */
     if (m < MINBLOCK)			/* will that satisfy min? */
 	return;				/* no, don't split */
-    nf = (struct block *) ((ulong)b + n);/* nf is our new next block */
+    nf = (struct block *) ((uintptr_t)b + n);/* nf is our new next block */
     nn = b->next_block;			/* nn will be our next-next block */
     nf->prev_block = b;			/* new next blocks prev is b */
     nf->next_block = nn;		/* new next blocks next is nn */
@@ -976,7 +982,7 @@ static int sm_lg_ratio = 0;		/* 0 means compute at run time */
 #define SMALL_INCR	0		/* can't enlarge */
 #define SMALL_MAX_SIZE	SMALL_INIT	/* can't enlarge past initial size */
 #define SMALL_MERGE	0		/* don't merge blocks as freed */
-#define LARGE_BASE	(ulong)small + small_size /* large is just past small */
+#define LARGE_BASE	(uintptr_t)small + small_size /* large is just past small */
 #define LARGE_MAX_USER	large_size	/* this is largest possible block */
 #define LARGE_MERGE	1		/* do merge blocks as they're freed */
 
@@ -989,7 +995,7 @@ extern int end;				/* linker-provided end of used data  */
 #define LARGE_GET	_dxfgetmem	/* just returns ok */
 #define LARGE_INIT	4 MEG		/* doesn't matter much */
 #define LARGE_INCR	4 MEG		/* doesn't matter much */
-#define LOCAL_BASE	(ulong)&end	/* local arena is in data segment */
+#define LOCAL_BASE	(uintptr_t)&end	/* local arena is in data segment */
 #define LOCAL_INIT	1 MEG		/* need relatively fine granularity */
 #define LOCAL_MAX_USER	LOCAL_MAX_SIZE	/* largest possible block */
 #define LOCAL_GET	_dxfgetbrk	/* uses sbrk to get more memory */
@@ -1065,8 +1071,8 @@ extern int end;				/* linker-provided end of used data  */
 #define LARGE_INCR    2 MEG           /* doesn't matter; consistent w/ sgi */
 #define SIZE_ROUND    2 MEG           /* doesn't matter; consistent w/ sgi */
 #define MALLOC_NONE   1               /* provide malloc from global arena */
-#define SMALL(x) ((ulong)x<(ulong)large)
-#define LARGE(x) ((ulong)x>=(ulong)large)
+#define SMALL(x) ((uintptr_t)x<(uintptr_t)large)
+#define LARGE(x) ((uintptr_t)x>=(uintptr_t)large)
 #endif
 
 #ifdef	linux
@@ -1151,7 +1157,7 @@ extern int end;				/* linker-provided end of used data  */
 
 #if !defined(initvalues)		/* default for other platforms */
 extern int end;				/* linker-provided end of used data  */
-#define SMALL_BASE	(ulong)&end	/* start at end of data segment */
+#define SMALL_BASE	(uintptr_t)&end	/* start at end of data segment */
 #define SMALL_GET	_dxfgetbrk	/* expand by using sbrk */
 #define LARGE_GET	_dxfgetbrk	/* expand by using sbrk */
 #define LARGE_INIT	2 MEG           /* initial data segment size */
@@ -1265,30 +1271,30 @@ VOID WINAPI GlobalMemoryStatus(LPMEMORYSTATUS);
 #endif 
 
 #if defined(intelnt) || defined(WIN32) || defined(cygwin)
-Error _dxfLocateFreeMemory (ulong *size) {
-	/* Basically with Windows we need to walk the memory tree to locate
-	   a range of free addresses that are left in the 2GB address
-	   space and then return that to allocate it for the arena. */
-	ULONG initial;
-	MEMORY_BASIC_INFORMATION mbi;
+Error _dxfLocateFreeMemory(ulong *size)
+{
+    const uintptr_t limit = 0x7fff0000;
+    const ulong reserve = 2 MEG;
+    MEMORY_BASIC_INFORMATION info;
 
-	initial = 0x0000FFFF; /* Addresses less than this are reserved for protection */
-	*size = 0;
+    /* Keep the legacy arena limit even when a free region spans 4 GB. */
+    *size = 0;
+    for (uintptr_t addr = 0x10000; addr < limit; ) {
+        if (!VirtualQuery((LPCVOID)addr, &info, sizeof(info)))
+            return ERROR;
 
-	while(initial <  0x7FFF0000) { /* Addresses greater are reserved for protection */
-		if(VirtualQuery((LPCVOID)initial, &mbi, sizeof(MEMORY_BASIC_INFORMATION)) == 0) 
-			return FALSE;
-		if(mbi.State == MEM_FREE) {
-			if(mbi.RegionSize >= *size) {
-				*size = mbi.RegionSize;
-			}
-		}
-		initial = (ULONG) mbi.RegionSize + (ULONG) mbi.BaseAddress;
-	}
-
-	*size -= 2097152; /* Make sure to leave at least 2M for other allocs */
-
-	return OK;
+        uintptr_t base = (uintptr_t)info.BaseAddress;
+        uintptr_t end = base + info.RegionSize;
+        if (end <= addr)
+            return ERROR;
+        if (end > limit)
+            end = limit;
+        if (info.State == MEM_FREE && end - addr > *size)
+            *size = (ulong)(end - addr);
+        addr = end;
+    }
+    *size = *size > reserve ? *size - reserve : 0;
+    return OK;
 }
 #endif
 
@@ -1308,8 +1314,10 @@ int _dxf_initmemory(void)
      * all the standard header files also define malloc() which interferes
      * with other things in this file. 
      */
+#if !defined(_WIN32)
     extern char *getenv(GETENV_ARG);
-    extern double atof(char *);
+    extern double atof(const char *);
+#endif
 
     if (small)            /* set if we've been here before */
 	return OK;
@@ -1342,8 +1350,8 @@ int _dxf_initmemory(void)
 	if(total_size) {
 		ULONG avail;
 
-		_dxfLocateFreeMemory(&avail);
-		if(avail < total_size) total_size = avail;
+		if (_dxfLocateFreeMemory(&avail) && avail < total_size)
+		    total_size = avail;
 	}
 #endif
 
@@ -1434,8 +1442,8 @@ int _dxf_initmemory(void)
 		else /* Whoa boy big memory - limit to 4GB*/
 			physmem = 4294967295U;
 		
-		_dxfLocateFreeMemory(&avail);
-		if(avail < physmem) physmem = avail;
+		if (_dxfLocateFreeMemory(&avail) && avail < physmem)
+		    physmem = avail;
 		
 		physmem = (uint)((double)physmem / 1024.0 / 1024.0); /* This is MEG now */		
 	}

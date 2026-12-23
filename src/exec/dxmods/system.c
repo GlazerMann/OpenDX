@@ -16,6 +16,7 @@
 #endif
 
 #include <dx/dx.h>
+#include <ctype.h>
 
 int
 m_System(Object *in, Object *out)
@@ -48,8 +49,8 @@ m_System(Object *in, Object *out)
 			quote = 0;
 		}
 		else
-	    	for ( ; *s && isspace(*s) && *s != '"'; s++);
-	    for ( ; *s && !isspace(*s); s++);
+		for ( ; *s && isspace((unsigned char)*s) && *s != '"'; s++);
+	    for ( ; *s && !isspace((unsigned char)*s); s++);
 	    if (*s)
 		*s = '\0';
 	      else

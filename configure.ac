@@ -295,7 +295,7 @@ if test "$MKDEP" = "" ; then
     MKDEP='$(CC) -M -MG $(DEFS) $(AM_CPPFLAGS) $(CPPFLAGS) $(CFLAGS)'
 fi
 	
-if test "$ARCH" = "intelnt" ; then
+if test "$ARCH" = "intelnt" || test "$ARCH" = mingw; then
     INSTALL_BIN_PROGRAM="dx"
     INSTALL_BIN_SCRIPT=""
 else
@@ -315,11 +315,15 @@ AC_PROG_CXXCPP
 AC_PROG_CPP
 DOT_EXE_EXT="$EXEEXT"
 
-if test "$ARCH" = "intelnt" ; then
-	AC_CHECK_HEADERS(windows.h)
-else
-	ac_cv_header_windows_h="no"
-fi
+AS_CASE([$ARCH],
+    [mingw], [
+        AC_CHECK_HEADERS([winsock2.h windows.h], [],
+            [AC_MSG_ERROR([the MinGW Windows SDK headers are required])])
+        AC_CHECK_LIB([ws2_32], [WSAStartup], [],
+            [AC_MSG_ERROR([the MinGW Winsock library is required])])
+    ],
+    [intelnt], [AC_CHECK_HEADERS([windows.h])],
+    [ac_cv_header_windows_h=no])
 
 # On SGI, detect the ABI we're compiling for (handles all methods that
 #   can be used to set the ABI target).
@@ -953,7 +957,7 @@ AC_LANG([C])
 
 AC_CHECK_FUNCS(getcwd gethostname gettimeofday mkdir mkfifo mktime \
 	putenv re_comp regcmp select socket strcspn strdup strerror \
-	strspn strstr strtod strtol strtoul uname trunc \
+	strspn strstr strtod strtol strtoul uname trunc rint \
         _Errno spawnvp _spawnvp regcomp sysmp sysconf \
         pipe _pipe _popen popen _pclose pclose random rand srandom \
 	shmat getopt srand opendir _findfirst strrstr strcasecmp \
@@ -1251,9 +1255,13 @@ DX_CHECK_TYPE(int16, short)
 DX_CHECK_TYPE(uint16, unsigned short)
 DX_CHECK_TYPE(int32, int)
 DX_CHECK_TYPE(uint32, unsigned int)
-DX_CHECK_TYPE(int64, long)
+dnl The Windows SDK uses int64 as a member name. A macro would rewrite it,
+dnl and long is only 32 bits on 64-bit Windows. Use stdint.h types on MinGW.
+AS_IF([test "$ARCH" != mingw], [
+    DX_CHECK_TYPE(int64, long)
+    DX_CHECK_TYPE(uint64, unsigned long)
+])
 DX_CHECK_TYPE(float64, double)
-DX_CHECK_TYPE(uint64, unsigned long)
 
 if test "$ARCH" != "intelnt" ; then
     DX_CHECK_TYPE(__int64, long long)
