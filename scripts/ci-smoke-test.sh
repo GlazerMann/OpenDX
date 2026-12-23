@@ -3,16 +3,26 @@
 # Exercise the installed executive without launching the GUI.
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-    echo "Usage: $0 /path/to/staged/dx" >&2
+if [[ $# -ne 1 && ( $# -ne 2 || $2 != --headless ) ]]; then
+    echo "Usage: $0 /path/to/staged/dx [--headless]" >&2
     exit 2
 fi
 
 root=$(cd "$1" && pwd)
-export DXROOT="$root" DXEXECROOT="$root"
+DXROOT="$root"
 exec_path="$root/bin_linux/dxexec"
+if [[ ${2:-} == --headless ]]; then
+    case "$(uname -s)" in
+        MINGW*|MSYS*)
+            DXROOT=$(cygpath -m "$root")
+            exec_path="$root/bin_mingw/dxexec.exe"
+            ;;
+    esac
+else
+    test -x "$root/bin_linux/dxui" || { echo "Missing executable: $root/bin_linux/dxui" >&2; exit 1; }
+fi
+export DXROOT DXEXECROOT="$DXROOT"
 test -x "$exec_path" || { echo "Missing executable: $exec_path" >&2; exit 1; }
-test -x "$root/bin_linux/dxui" || { echo "Missing executable: $root/bin_linux/dxui" >&2; exit 1; }
 test -s "$root/lib/dx.mdf" || { echo "Missing or empty module definitions: $root/lib/dx.mdf" >&2; exit 1; }
 
 if version=$(timeout 30s "$exec_path" -v); then
