@@ -274,6 +274,15 @@ _SFILE_wait(SFILE *sf, struct timeval *timeout)
         return result;
     }
 #endif
+#if defined(DXD_WIN)
+    if (((struct sfile *)sf)->type == SFILE_FPTR && fd >= 0 &&
+        GetFileType((HANDLE)_get_osfhandle(fd)) == FILE_TYPE_DISK)
+    {
+        /* Winsock select only accepts sockets. Disk reads can proceed
+         * immediately, including the read that reports EOF. */
+        return 1;
+    }
+#endif
     if (fd < 0 || fd >= FD_SETSIZE)
     {
         errno = EBADF;
