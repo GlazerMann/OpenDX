@@ -3,17 +3,19 @@ OpenDX:  Digital Archaeology Revival of IBM’s Open Visualization Data Explorer
 
 ## Building from Git
 
-OpenDX and both optional companion packages share release version 4.6.0.
+OpenDX, dxsamples and dxhdf5 share release version 4.6.0.
 
 - [`dxsamples/`](dxsamples/): OpenDX sample networks, data, tutorials,
   and programming examples.
 - [`dxhdf5/`](dxhdf5/): HDF5 import modules, documentation, and examples.
 
-All three source trees are available in a single Git checkout; no separate
+- [`py-opendx/`](py-opendx/): experimental Python DXLink bindings from
+  Randall Hopper’s 1.11 release, versioned separately.
+
+All four source trees are available in a single Git checkout; no separate
 samples repository or archived dxhdf5 download is required.
 
-The top-level build installs core OpenDX only. To install the companion
-packages, first build and install OpenDX, then configure and build each
+The top-level build installs core OpenDX only. To install dxsamples or dxhdf5, first build and install OpenDX, then configure and build each
 desired package in its own directory using the same installation prefix.
 Building dxhdf5 additionally requires the HDF5 C and C++ development libraries.
 

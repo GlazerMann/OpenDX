@@ -23,7 +23,10 @@ Bundled companion packages:
     A single checkout provides all of the source files; no additional
     samples repository or archived dxhdf5 tarball is needed.
 
-    Both packages are optional and have their own build systems. The
+    The separate py-opendx/ tree contains experimental Python DXLink
+    bindings. See py-opendx/README.md for status and installation.
+
+    The samples and HDF5 packages are optional and have their own build systems. The
     top-level build does not build or install them automatically.
     Install core OpenDX first, then build the desired companion packages
     using the same --prefix. The dxhdf5 package additionally requires

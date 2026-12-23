@@ -77,3 +77,10 @@ You agree that:
 
 
 This way, we honor IBM’s original terms while ensuring modern contributions remain open, clear, and safe.
+
+Python bindings
+
+* Keep py-opendx optional. Document supported interfaces in py-opendx/docs/.
+* Preserve third-party notices and update the SWIG sources when changing bindings.
+* Separate automated checks in py-opendx/tests/ from interactive demonstrations
+  in py-opendx/test/. Use isolated working directories for executive tests.
