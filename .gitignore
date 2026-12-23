@@ -2,3 +2,16 @@
 
 # macOS AppleDouble metadata sidecars
 ._*
+
+# Python DXLink development
+/py-opendx/**/__pycache__/
+/py-opendx/**/*.py[cod]
+/py-opendx/*.egg-info/
+/py-opendx/.pytest_cache/
+/py-opendx/.ruff_cache/
+/py-opendx/.coverage*
+/py-opendx/build/
+/py-opendx/dist/
+/py-opendx/.venv/
+/py-opendx/DX/*.so
+/py-opendx/DX/*.pyd
