@@ -1,0 +1,4 @@
+include ChangeLog LICENSE README.md DX/DXL.i
+recursive-include docs *
+recursive-include tests *.py
+recursive-include test *.py *.net *.cfg *.sh
