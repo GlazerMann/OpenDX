@@ -15,57 +15,7 @@ updates:
       actions:
         patterns: ["*"]
 
-  # --- Docker (Dockerfile / docker-compose) -------------------------------
-  # Currently no Dockerfiles in-tree; this entry is ready when they appear.
-  # Workflow image tags (debian/rockylinux/fedora) stay under Renovate.
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-      day: tuesday
-    open-pull-requests-limit: 5
-    commit-message: {prefix: "[CI]"}
-    labels:
-      - dependencies
-      - docker
-
-  # --- Python (scripts, tests, future tooling) ----------------------------
-  # No requirements files yet; Dependabot ignores empty trees quietly.
-  - package-ecosystem: pip
-    directory: /
-    schedule:
-      interval: weekly
-      day: tuesday
-    open-pull-requests-limit: 5
-    commit-message: {prefix: "[CI]"}
-    labels:
-      - dependencies
-      - python
-    allow:
-      - dependency-type: "all"
-
-  - package-ecosystem: pip
-    directory: /scripts
-    schedule:
-      interval: weekly
-      day: tuesday
-    open-pull-requests-limit: 5
-    commit-message: {prefix: "[CI]"}
-    labels:
-      - dependencies
-      - python
-
-  - package-ecosystem: pip
-    directory: /tests
-    schedule:
-      interval: weekly
-      day: tuesday
-    open-pull-requests-limit: 5
-    commit-message: {prefix: "[CI]"}
-    labels:
-      - dependencies
-      - python
-
+  # --- Python bindings --------------------------------------------------
   - package-ecosystem: pip
     directory: /py-opendx
     schedule:
