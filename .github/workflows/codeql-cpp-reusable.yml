@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: MIT
+name: Reusable C/C++ CodeQL analysis
+
+on:
+  workflow_call:
+    inputs:
+      category:
+        required: true
+        type: string
+      filename_pattern:
+        description: Query filename regex for one standard shard
+        default: ""
+        type: string
+      query_id:
+        description: Exact query ID for a resource-intensive scan
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate query selection
+        shell: bash
+        env:
+          FILENAME_PATTERN: ${{ inputs.filename_pattern }}
+          QUERY_ID: ${{ inputs.query_id }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$FILENAME_PATTERN" && -z "$QUERY_ID" ]] ||
+             [[ -n "$FILENAME_PATTERN" && -n "$QUERY_ID" ]]; then
+            echo "Specify exactly one of filename_pattern or query_id." >&2
+            exit 1
+          fi
+
+      - name: Initialize CodeQL (standard shard)
+        if: inputs.filename_pattern != ''
+        uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: +security-extended
+          # The five regexes partition query filenames, including future
+          # queries. The six resource-intensive IDs have individual runs.
+          config: |
+            query-filters:
+              - include:
+                  query filename: '${{ inputs.filename_pattern }}'
+              - exclude:
+                  id:
+                    - cpp/tainted-format-string
+                    - cpp/uncontrolled-process-operation
+                    - cpp/system-data-exposure
+                    - cpp/command-line-injection
+                    - cpp/path-injection
+                    - cpp/uncontrolled-allocation-size
+
+      - name: Initialize CodeQL (single query)
+        if: inputs.query_id != ''
+        uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: +security-extended
+          config: |
+            query-filters:
+              - include:
+                  id: '${{ inputs.query_id }}'
+
+      - name: Build for CodeQL
+        shell: bash
+        env:
+          DX_DEFER_SMOKE: "1"
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: ${{ inputs.category }}
+          # Each shard gets its own free runner. Limit evaluation concurrency
+          # but let CodeQL detect available RAM rather than capping it at 6 GiB.
+          threads: 1

@@ -21,51 +21,13 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze (c-cpp)
+    name: Analyze C/C++ queries (standard 1 of 5)
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
-        with:
-          languages: c-cpp
-          build-mode: manual
-          # Default + security-extended queries give broader coverage
-          # without requiring a separate config file.
-          queries: +security-extended
-          # Run these resource-intensive queries in codeql-intensive.yml.
-          # Together the two workflows retain the full query suite.
-          config: |
-            query-filters:
-              - exclude:
-                  id:
-                    - cpp/tainted-format-string
-                    - cpp/uncontrolled-process-operation
-                    - cpp/system-data-exposure
-                    - cpp/command-line-injection
-
-      - name: Build for CodeQL
-        shell: bash
-        env:
-          # Skip the post-install smoke test; CodeQL only needs the compile.
-          DX_DEFER_SMOKE: "1"
-        run: |
-          set -euo pipefail
-          # Reuse the maintained Linux CI helper so dependency install,
-          # configure flags, and feature checks stay in one place.
-          bash scripts/ci-linux.sh
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
-        with:
-          category: "/language:c-cpp"
+    uses: ./.github/workflows/codeql-cpp-reusable.yml
+    with:
+      # Keep the existing category for the first standard shard.
+      category: "/language:c-cpp"
+      filename_pattern: '/^[A-Da-d].*$/'
 
   python:
     runs-on: ubuntu-24.04

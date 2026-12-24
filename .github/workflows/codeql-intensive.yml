@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-name: CodeQL resource-intensive C/C++ analysis
+name: CodeQL C/C++ - format string
 
 on:
   push:
@@ -19,42 +19,8 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze resource-intensive queries (c-cpp)
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
-        with:
-          languages: c-cpp
-          build-mode: manual
-          queries: +security-extended
-          # Include only the queries separated from codeql.yml.
-          config: |
-            query-filters:
-              - include:
-                  id:
-                    - cpp/tainted-format-string
-                    - cpp/uncontrolled-process-operation
-                    - cpp/system-data-exposure
-                    - cpp/command-line-injection
-
-      - name: Build for CodeQL
-        shell: bash
-        env:
-          DX_DEFER_SMOKE: "1"
-        run: |
-          set -euo pipefail
-          bash scripts/ci-linux.sh
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
-        with:
-          # Keep results separate from the standard C/C++ analysis.
-          category: "/language:c-cpp/query-set:resource-intensive"
-          threads: 2
+    uses: ./.github/workflows/codeql-cpp-reusable.yml
+    with:
+      category: "/language:c-cpp/query-set:resource-intensive"
+      query_id: 'cpp/tainted-format-string'

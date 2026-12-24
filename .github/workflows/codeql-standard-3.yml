@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+name: CodeQL C/C++ standard 3 of 5
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, aligned with the main CodeQL workflow.
+    - cron: "23 2 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/codeql-cpp-reusable.yml
+    with:
+      category: "/language:c-cpp/query-set:standard-3"
+      filename_pattern: '/^[M-Rm-r].*$/'
