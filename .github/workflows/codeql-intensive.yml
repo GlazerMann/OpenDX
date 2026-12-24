@@ -42,6 +42,8 @@ jobs:
                     - cpp/uncontrolled-process-operation
                     - cpp/system-data-exposure
                     - cpp/command-line-injection
+                    - cpp/tainted-path
+                    - cpp/tainted-allocation-size
 
       - name: Build for CodeQL
         shell: bash
@@ -56,5 +58,5 @@ jobs:
         with:
           # Keep results separate from the standard C/C++ analysis.
           category: "/language:c-cpp/query-set:resource-intensive"
-          threads: 2
+          threads: 1
           ram: 6144

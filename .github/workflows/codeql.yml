@@ -49,6 +49,8 @@ jobs:
                     - cpp/uncontrolled-process-operation
                     - cpp/system-data-exposure
                     - cpp/command-line-injection
+                    - cpp/tainted-path
+                    - cpp/tainted-allocation-size
 
       - name: Build for CodeQL
         shell: bash
@@ -65,7 +67,7 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:c-cpp"
-          threads: 2
+          threads: 1
           ram: 6144
 
   python:
