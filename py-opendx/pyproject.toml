@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "py-opendx"
-version = "1.12.dev0"
+version = "1.12.0"
 description = "Experimental Python 3 interface to OpenDX DXLink"
 requires-python = ">=3.11"
 readme = "README.md"
