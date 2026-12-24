@@ -40,6 +40,11 @@ jobs:
           # Default + security-extended queries give broader coverage
           # without requiring a separate config file.
           queries: +security-extended
+          # Temporarily omit the one query that exceeds the 2 GiB result limit.
+          config: |
+            query-filters:
+              - exclude:
+                  id: cpp/tainted-format-string
 
       - name: Build for CodeQL
         shell: bash
