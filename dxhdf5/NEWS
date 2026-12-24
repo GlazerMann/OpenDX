@@ -1,3 +1,8 @@
+dxhdf5 4.7.0
+------------
+Use autoreconf -fi for Git builds or the shipped configure script in the
+source tarball. The HDF5 extension accompanies OpenDX 4.7.0.
+
 dxhdf5 4.6.0
 ------------
 Modernized builds, improved HDF5 import correctness and reliability,

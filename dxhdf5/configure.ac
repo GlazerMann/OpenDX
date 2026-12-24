@@ -10,7 +10,7 @@ dnl dxhdf5 project, University of Colorado
 dnl
 dnl ------------------------------------------------------------------
 
-AC_INIT([dxhdf5], [4.6.0], [dxhdf5-devel@cips.colorado.edu])
+AC_INIT([dxhdf5], [4.7.0], [dxhdf5-devel@cips.colorado.edu])
 AC_PREREQ([2.69])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([config])
