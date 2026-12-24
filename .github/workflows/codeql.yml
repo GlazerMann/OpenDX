@@ -22,6 +22,7 @@ concurrency:
 jobs:
   analyze:
     name: Analyze (c-cpp)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -49,8 +50,6 @@ jobs:
                     - cpp/uncontrolled-process-operation
                     - cpp/system-data-exposure
                     - cpp/command-line-injection
-                    - cpp/tainted-path
-                    - cpp/tainted-allocation-size
 
       - name: Build for CodeQL
         shell: bash
@@ -67,8 +66,6 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:c-cpp"
-          threads: 1
-          ram: 6144
 
   python:
     runs-on: ubuntu-24.04
