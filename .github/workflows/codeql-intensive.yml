@@ -58,3 +58,4 @@ jobs:
           # Keep results separate from the standard C/C++ analysis.
           category: "/language:c-cpp/query-set:resource-intensive"
           threads: 2
+          ram: 6144
