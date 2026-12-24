@@ -2,17 +2,23 @@
 name: Rebuild the source distribution
 on:
   workflow_dispatch:
+    inputs:
+      attach_assets:
+        description: Attach the tested tarballs to the GitHub release for this tag
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/release.yml'
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
-      - 'configure.ac'
+      - 'scripts/check-sample-manifest.py'
+      - '**/configure.ac'
       - 'acinclude.m4'
       - '**/Makefile.am'
       - '**/local.mk.in'
-      - 'configure'
-      - '**/Makefile.in'
+      - 'dxsamples/**'
+      - 'dxhdf5/**'
   schedule:
     - cron: "23 0 * * 2"
 permissions:
@@ -28,20 +34,91 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Rebuild the source distribution
+      - name: Package and test all three source distributions
         shell: bash
         run: |
           set -euo pipefail
           bash scripts/ci-linux.sh
+          sudo apt-get install -y libhdf5-dev
+
+          archives="$RUNNER_TEMP/source-distributions"
+          prefix="$RUNNER_TEMP/odx"
+          mkdir "$archives"
           make dist
-          archive=$(find . -maxdepth 1 -name '*.tar.gz' -print -quit)
-          sha256sum "$archive" >> "$GITHUB_STEP_SUMMARY"
-          mkdir "$RUNNER_TEMP/release-src" "$RUNNER_TEMP/release-build"
-          tar -xf "$archive" -C "$RUNNER_TEMP/release-src" --strip-components=1
-          cd "$RUNNER_TEMP/release-build"
-          # Build the shipped configure and Makefile.in files, without autoreconf.
-          CFLAGS="-O1 -g" CXXFLAGS="-O1 -g" "$RUNNER_TEMP/release-src/configure" \
-            --prefix=/tmp/prefix --without-javadx --without-magick --without-hdf --without-cdf --without-netcdf --without-tiff
-          make -j2
-          make install
-          bash "$GITHUB_WORKSPACE/scripts/ci-smoke-test.sh" /tmp/prefix/dx
+          mv dx-*.tar.gz "$archives/"
+          (
+            cd dxsamples
+            autoreconf -fi
+            ./configure --prefix="$prefix" --without-javadx
+            make dist
+            mv dxsamples-*.tar.gz "$archives/"
+          )
+          (
+            cd dxhdf5
+            autoreconf -fi
+            CFLAGS='-fPIC -fcommon -std=gnu11' CXXFLAGS='-fPIC -std=gnu++14' \
+              ./configure --prefix="$prefix" --with-dxroot="$prefix/dx"
+            make dist
+            mv dxhdf5-*.tar.gz "$archives/"
+          )
+
+          install_distribution() (
+            package=$1
+            shift
+            src="$RUNNER_TEMP/release-$package"
+            mkdir "$src" "$src-build"
+            tar -xf "$archives"/"$package"-*.tar.gz -C "$src" --strip-components=1
+            # Newer input timestamps must leave the shipped build files usable.
+            touch "$src/configure.ac" "$src/Makefile.am"
+            cd "$src-build"
+            ACLOCAL=false AUTOCONF=false AUTOHEADER=false AUTOMAKE=false \
+              "$src/configure" --prefix="$release_prefix" "$@"
+            make -j2
+            make install
+          )
+
+          release_prefix="$RUNNER_TEMP/release-prefix"
+          CFLAGS='-O1 -g' CXXFLAGS='-O1 -g' install_distribution dx \
+            --without-javadx --without-magick --without-hdf --without-cdf --without-netcdf --without-tiff
+          bash scripts/ci-smoke-test.sh "$release_prefix/dx"
+          install_distribution dxsamples --without-javadx
+          python3 scripts/check-sample-manifest.py --installed "$release_prefix/dx/samples"
+          CFLAGS='-fPIC -fcommon -std=gnu11' CXXFLAGS='-fPIC -std=gnu++14' \
+            install_distribution dxhdf5 --with-dxroot="$release_prefix/dx"
+          test -x "$release_prefix/bin/dxhdf5"
+          arch=$("$release_prefix/bin/dx" -whicharch)
+          test -s "$release_prefix/modules_$arch/dxhdf5.mdf"
+          (cd "$archives" && sha256sum ./*.tar.gz) >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-distributions
+          path: ${{ runner.temp }}/source-distributions/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  attach-assets:
+    if: github.event_name == 'workflow_dispatch' && inputs.attach_assets
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: source-distributions
+      - name: Attach tested tarballs to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            echo 'Run the workflow on a release tag to attach assets.' >&2
+            exit 1
+          fi
+          version=${GITHUB_REF_NAME#v}
+          assets=("dx-$version.tar.gz" "dxsamples-$version.tar.gz" "dxhdf5-$version.tar.gz")
+          for asset in "${assets[@]}"; do
+            test -s "$asset" || { echo "Missing archive for $GITHUB_REF_NAME: $asset" >&2; exit 1; }
+          done
+          gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY"

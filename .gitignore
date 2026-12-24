@@ -3,6 +3,50 @@
 # macOS AppleDouble metadata sidecars
 ._*
 
+# Autotools outputs from autoreconf -fi
+Makefile.in
+autom4te.cache/
+/aclocal.m4
+/compile
+/config.guess
+/config.sub
+/configure
+/configure~
+/depcomp
+/include/dxconfig.h.in
+/include/dxconfig.h.in~
+/install-sh
+/ltmain.sh
+/missing
+/dxsamples/aclocal.m4
+/dxsamples/compile
+/dxsamples/config.guess
+/dxsamples/config.h.in
+/dxsamples/config.h.in~
+/dxsamples/config.sub
+/dxsamples/configure
+/dxsamples/configure~
+/dxsamples/depcomp
+/dxsamples/install-sh
+/dxsamples/missing
+/dxhdf5/aclocal.m4
+/dxhdf5/config.h.in
+/dxhdf5/config.h.in~
+/dxhdf5/configure
+/dxhdf5/configure~
+/dxhdf5/config/compile
+/dxhdf5/config/config.guess
+/dxhdf5/config/config.sub
+/dxhdf5/config/depcomp
+/dxhdf5/config/install-sh
+/dxhdf5/config/libtool.m4
+/dxhdf5/config/ltmain.sh
+/dxhdf5/config/ltoptions.m4
+/dxhdf5/config/ltsugar.m4
+/dxhdf5/config/ltversion.m4
+/dxhdf5/config/lt~obsolete.m4
+/dxhdf5/config/missing
+
 # Python DXLink development
 /py-opendx/**/__pycache__/
 /py-opendx/**/*.py[cod]

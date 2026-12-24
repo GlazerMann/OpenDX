@@ -28,6 +28,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Bootstrap the build system
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config
+          autoreconf -fi
       - name: Run focused probes and source checks
         shell: bash
         run: |
@@ -43,11 +49,3 @@ jobs:
             timeout -k 10s 120s python3 "$test"
             echo "::endgroup::"
           done
-      - name: Verify regenerated compiler compatibility probes
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config
-          autoreconf -fi
-          timeout -k 10s 120s python3 tests/audit/test_35.py
