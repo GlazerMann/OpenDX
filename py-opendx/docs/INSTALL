@@ -1,11 +1,13 @@
 Python 3 installation on Linux
 ==============================
 
-Start with the core prerequisites from the repository INSTALL guide. Use
-the same checkout for core and bindings. The Python package requires the
-DXLink handler fixes in this tree. Old 4.6.0 installations may lack them.
+py-opendx 1.12.0 requires shared OpenDX 4.7.0, including its DXLink
+headers and libraries. Install both from the same release. Start with
+the core prerequisites in the OpenDX INSTALL guide.
 
-From the repository root, use a fresh build directory and a writable prefix:
+From the Git checkout root, use a fresh build directory and a writable
+prefix. If building the core from dx-4.7.0.tar.gz, start in the extracted
+core source directory and skip autoreconf -fi. The archive includes configure.
 
     export PREFIX="$HOME/opt/opendx"
     autoreconf -fi
@@ -20,6 +22,9 @@ From the repository root, use a fresh build directory and a writable prefix:
     . .venv/bin/activate
     python -m pip install ./py-opendx
     python -c 'from DX import DXL; from DX.DXServer import DXServer'
+
+If using the separate Python release archive, replace the pip install line
+with python -m pip install /path/to/py_opendx-1.12.0.tar.gz.
 
 Use CPython 3.11 or later with matching development headers and a C compiler.
 The isolated build obtains SWIG and setuptools. If exactly one lib_* directory
