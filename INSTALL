@@ -2,7 +2,7 @@ Building OpenDX and the bundled companion packages
 ==================================================
 
 The Git repository contains core OpenDX, the samples (dxsamples/), and
-the HDF5 extension (dxhdf5/). All three use release version 4.6.0.
+the HDF5 extension (dxhdf5/). All three use release version 4.7.0.
 No separate checkout or archived source download is needed for either
 companion package.
 
@@ -29,9 +29,11 @@ Skip the autoreconf commands for these release tarballs.
 Optional Python bindings
 ------------------------
 
-The checkout also includes py-opendx, originally version 1.11. It has a
-separate build. See py-opendx/README.md for its current status. No Python
-development headers or SWIG are needed for the core build.
+The Python DXLink bindings are available separately as py-opendx 1.12.0.
+Build and install shared OpenDX 4.7.0 before installing the bindings.
+See py-opendx/docs/INSTALL in the checkout or docs/INSTALL in the Python
+source distribution. No Python development headers or SWIG are needed
+for the core build.
 
 Prerequisites
 -------------
@@ -64,7 +66,7 @@ before C++17 and its legacy C code uses common symbols.
     git clone https://github.com/GlazerMann/OpenDX.git
     cd OpenDX
 
-    export PREFIX=/share/apps/dx/4.6.0
+    export PREFIX=/share/apps/dx/4.7.0
 
     module purge
     module load netcdf/4.8.1-2

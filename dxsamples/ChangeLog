@@ -1,3 +1,10 @@
+4.7.0
+=====
+- Require autoreconf -fi when building from Git. Release tarballs retain
+  the generated configure script and Makefile.in files.
+- Validate the sample manifest after installing from the source tarball.
+- Keep the package version aligned with OpenDX 4.7.0.
+
 4.6.0
 =================
 

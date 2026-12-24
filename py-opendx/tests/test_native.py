@@ -28,7 +28,7 @@ def link():
                     peer.settimeout(5)
                     stream = peer.makefile("rb")
                     stream.readline()
-                    peer.sendall(packet("inf", "Executive version: 4 6 0"))
+                    peer.sendall(packet("inf", "Executive version: 4 7 0"))
                     for data in stream:
                         if b"trigger" in data:
                             peer.sendall(packet("lnk", "LINK:  DXLOutput VALUE result 42")

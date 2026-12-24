@@ -1,5 +1,11 @@
-Version 1.12.dev0 (development)
-- Port the client to Python 3 and regenerate wrappers from installed DXLink headers.
+Version 1.12.0
+- Port the client to CPython 3.11 and later. Keep DX.DXL and DX.DXServer
+  as the public entry points, and port the bundled demonstrations.
+- Build the extension with setuptools and SWIG against a matching shared
+  OpenDX 4.7.0 installation. Build wheels for the target installation
+  prefix and Python ABI.
+- Improve connection cleanup, callback handling and idle polling.
+- Add installed-wheel, live-executive, and Tk display smoke tests.
 
 Version 1.11
 - Initial import of py-opendx-1.11.tar.gz from https://people.freebsd.org/~rhh/py-opendx/index.html
