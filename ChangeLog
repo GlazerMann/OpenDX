@@ -1,3 +1,32 @@
+4.7.0
+=================
+Python and DXLink
+- Port the optional Python bindings to Python 3 as py-opendx 1.12.0,
+  based on Randall Hopper's 1.11 release. Build the extension with
+  setuptools and SWIG against the installed DXLink headers.
+- Keep the DX.DXL and DX.DXServer entry points. Improve connection
+  lifecycle, callback replacement and removal, and error handling.
+- Correct native DXLink callback dictionary cleanup, message-handler
+  matching, socket handling, and script-load status.
+- Exercise installed wheels and the live executive on Linux x86-64 and
+  ARM64, and test embedded Tk display under Xvfb.
+
+Headless and Windows builds
+- Support --without-x for batch execution and software rendering to
+  files without the X11/Motif GUI or GLX rendering.
+- Add an experimental headless build and executive smoke test on
+  Windows with MSYS2 UCRT64.
+
+Build and release
+- Report configured features and missing optional dependencies at the
+  end of core configuration.
+- Bootstrap each package with autoreconf -fi when building from Git.
+  Keep generated configure scripts and Makefile.in files in the
+  packaged source distributions.
+- Test the core, sample, and HDF5 source tarballs and support attaching
+  the tested archives to a GitHub release. Version these packages together.
+- Add CodeQL and Python lint coverage for the bindings.
+
 - Improve configuration script to echo options at end
 
 4.6.0

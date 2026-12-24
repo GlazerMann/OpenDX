@@ -1,7 +1,15 @@
-Development tree
-
-* Imported Randall Hopper’s experimental py-opendx 1.11 DXLink bindings.
-  The core build and release archive remain independent.
+OpenDX 4.7.0
+------------
+* Optional Python 3 DXLink bindings (py-opendx 1.12.0) can start and
+  control the OpenDX executive, run networks, and receive callbacks.
+  Install them separately against shared OpenDX 4.7.0.
+* Headless builds support batch execution and software rendering to
+  files. Windows support is experimental and headless via MSYS2 UCRT64.
+* Build from Git or GitHub's automatic source archives by running
+  autoreconf -fi in each package directory. The attached native release
+  tarballs include configure and can be built without Autotools.
+* dxsamples and dxhdf5 ship as separate 4.7.0 source tarballs alongside
+  the core. See INSTALL for build steps and ChangeLog for details.
 
 OpenDX 4.6.0
 ------------
