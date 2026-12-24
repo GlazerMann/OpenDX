@@ -1,3 +1,8 @@
+dxsamples 4.7.0
+---------------
+Use autoreconf -fi for Git builds or the shipped configure script in the
+source tarball. The sample package accompanies OpenDX 4.7.0.
+
 dxsamples 4.6.0
 ---------------
 Modernized builds and installation, new scientific examples, converter
