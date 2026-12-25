@@ -920,13 +920,17 @@ extern "C" void DXChild_OutQueuedInputHandler(XtPointer  clientData,
                     obj->outLine);
                 if ((s = strstr(obj->outLine, "host = ")) != NULL) {
                     char buf[256];
-                    sscanf(s, "host = %s", buf);
-                    theDXApplication->setServer(buf);
-                    obj->setServer(buf);
+                    if (sscanf(s, "host = %255s", buf) == 1) {
+                        theDXApplication->setServer(buf);
+                        obj->setServer(buf);
+                    } else
+                        ErrorMessage("Unable to parse host from executive output");
                 }
                 if ((s = strstr(obj->outLine, "port = ")) != NULL) {
-                    sscanf(obj->outLine, "port = %d\n", &port);
-                    theDXApplication->connectToServer(port, obj);
+                    if (sscanf(obj->outLine, "port = %d\n", &port) == 1)
+                        theDXApplication->connectToServer(port, obj);
+                    else
+                        ErrorMessage("Unable to parse port from executive output");
                 }
                 obj->outLine[0] = '\0';
                 j = -1;
@@ -1517,17 +1521,23 @@ DXChild::waitForConnection()
 
                     if ((s = strstr(rdbuffer, "host = ")) != NULL) {
                         char buf[256];
-                        sscanf(s, "host = %s", buf);
-                        theDXApplication->setServer(buf);
-                        this->setServer(buf);
+                        if (sscanf(s, "host = %255s", buf) == 1) {
+                            theDXApplication->setServer(buf);
+                            this->setServer(buf);
+                        } else
+                            ErrorMessage("Unable to parse host from executive output");
                     }
                     if ((s = strstr(rdbuffer, "port = ")) != NULL) {
-                        sscanf (s, "port = %d", &port);
-                        if (this->isQueued())
-                            this->unQueue();
-                        theDXApplication->connectToServer(port, this);
-                        this->input_handlers_stalled = FALSE;
-                        return 0;
+                        if (sscanf(s, "port = %d", &port) == 1) {
+                            if (this->isQueued())
+                                this->unQueue();
+                            theDXApplication->connectToServer(port, this);
+                            this->input_handlers_stalled = FALSE;
+                            return 0;
+                        } else {
+                            ErrorMessage("Unable to parse port from executive output");
+                            return -1;
+                        }
                     }
                     if (strstr(rdbuffer, "Execution has been queued")   ||
                             strstr(rdbuffer, "Server appears to be in use")) {
