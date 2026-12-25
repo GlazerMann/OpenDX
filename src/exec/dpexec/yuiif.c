@@ -2911,7 +2911,7 @@ yyreduce:
 		    {
 		        buffer = DXAllocate (data_len + 1);
 			yygrabdata (buffer, data_len);
-			DXUIMessage("ERROR", "%s", buffer);
+			DXUIMessage("ERROR", "%s", (char *)buffer);
 			DXFree(buffer);
 		    }
 		    else
