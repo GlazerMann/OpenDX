@@ -219,10 +219,10 @@ void _dxf_ExUpdateDPTable()
     if (av) {
         for (i = 0; i < ac; ++i)
             if (av[i] != NULL) {
-                ExDebug("*1", "freeing %d %x", i, av[i]);
+                ExDebug("*1", "freeing %d %p", i, av[i]);
                 DXFree (av[i]);
             }
-        ExDebug("*1", "freeing av %x", av);
+        ExDebug("*1", "freeing av %p", av);
         DXFree (av);
     }
     return;

@@ -430,7 +430,7 @@ DXEndField(Field f)
 		     NULL, NULL, NULL, NULL);
 	DXGetArrayInfo((Array)DXGetComponentValue(f, INNER), &ninner,
 		     NULL, NULL, NULL, NULL);
-	DXDebug("F", "field 0x%x: %d points, %d surface, %d inner",
+	DXDebug("F", "field %p: %d points, %d surface, %d inner",
 		f, npoints, nsurface, ninner);
     }
 

@@ -725,14 +725,14 @@ Error _dxf_ExDictPrint (EXDictionary d)
     for (i = 0, e = d->free; e; ++i, e = e->next)
 	;
 
-    DXMessage ("Dictionary 0x%08x, size %d, %slocking, freelist size %d",
+    DXMessage ("Dictionary %p, size %d, %slocking, freelist size %d",
                  d, d->size, l? "": "non-", i);
     DXMessage("%25s | %4s | %2s | %10s",  "name", "bin", "cl", "object");
     for (i = 0; i < d->size; ++i) 
     {
 	for (colision = 0, e = d->h[i].e; e != NULL; e = e->next, ++colision)
 	{
-            DXMessage ("%25s | %4d | %2d | 0x%08x", e->key, i, colision, e->obj);
+            DXMessage ("%25s | %4d | %2d | %p", e->key, i, colision, e->obj);
 	}
     }
 
@@ -754,7 +754,7 @@ _dxf_ExPrintSortList(EXDictionary d)
 	DXMessage("o->n    n->o");
 	while (a || b)
 	{
-	    DXMessage("0x%08lx 0x%08lx", a, b);
+	    DXMessage("%p %p", a, b);
 	    a = a->newer; b = b->older;
 	}
     }

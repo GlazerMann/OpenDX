@@ -75,7 +75,7 @@ int _dxf_ExCheckBackground (EXDictionary dict, int multiProc)
 	else
 	    background.change = FALSE;
 	background.graph = graph;
-	ExDebug ("1", "Creating graph %x for background", graph);
+	ExDebug ("1", "Creating graph %p for background", graph);
     }
 
 
@@ -86,7 +86,7 @@ int _dxf_ExCheckBackground (EXDictionary dict, int multiProc)
          */
         _dxf_ExSendParseTree(background.tree);
 	_dxf_ExGQEnqueue (background.graph);
-	ExDebug ("1", "Enqueuing graph %x for background", background.graph);
+	ExDebug ("1", "Enqueuing graph %p for background", background.graph);
 	background.graph = NULL;
 	background.change = FALSE;
 	return (TRUE);

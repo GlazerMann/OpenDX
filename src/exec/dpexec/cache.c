@@ -94,7 +94,11 @@ int _dxf_ExCacheInsert (gvar *obj)
     stringKey[0] = 'X';
     int32tohex(stringKey+1, obj->reccrc);
 
+#if DXD_HAS_LIBIOP
     ExDebug("2", "DXAdd %s to cache at %f", stringKey, obj->object.lastref);
+#else
+    ExDebug("2", "DXAdd %s to cache at %ld", stringKey, (long)obj->object.lastref);
+#endif
 
     obj->obj = DXSetObjectTag(obj->obj, obj->reccrc);
 

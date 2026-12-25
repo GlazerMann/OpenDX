@@ -79,7 +79,7 @@ _dxf_VolumeIrregular(struct buffer *b, struct gather *gather, int clip)
 	    DXAllocate(gather->nthings * sizeof(struct sortindex));
 	if (!sortindex)
 	    goto error;
-	DXWarning("sort index array (%d bytes) "
+	DXWarning("sort index array (%zu bytes) "
 		"is too big for local memory",
 		gather->nthings * sizeof(struct sortindex));
     }

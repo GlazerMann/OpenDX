@@ -86,7 +86,7 @@ void _dxf_ExGQEnqueue (Program *func)
 
     DXunlock (gq_sem, 0);
 
-    DXDebug ("*1", "[%08x] IN  to gq  %d", func, func->graphId);
+    DXDebug ("*1", "[%p] IN  to gq  %d", func, func->graphId);
 }
 
 /*
@@ -155,7 +155,7 @@ Program *_dxf_ExGQDequeue ()
 	DXFree ((Pointer)tofree);
 
     if (func)
-	DXDebug ("*1", "[%08x] OUT of gq  %d", func, func->graphId);
+	DXDebug ("*1", "[%p] OUT of gq  %d", func, func->graphId);
 
     if (SIZE_LIST(func->funcs) == 0) {
 	ExMarkTime(8, "enq assign");

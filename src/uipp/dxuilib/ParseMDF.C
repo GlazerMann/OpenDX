@@ -856,7 +856,7 @@ boolean _ParseOutputLine(Dictionary*    mdf,
     if (begin_attributes) {
         if (!_ParseParameterAttributes(output,begin_attributes)) {  
 	    ErrorMessage("Unrecognized output attribute(s) (%s) in MDF line %d\n"
-		, lineNumber);
+		, begin_attributes, lineNumber);
 	    goto error;	
 	}
     }

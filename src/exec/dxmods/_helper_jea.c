@@ -1440,7 +1440,7 @@ Error _dxf_GetImageOrigin ( Field image, int *xorigin, int *yorigin )
 	      "images" )
     
     DXDebug ( "A", 
-         "_dxf_GetImageOrigin ( [%x], (=%d), (=%d) )", image, *xorigin, *yorigin );
+         "_dxf_GetImageOrigin ( [%p], (=%d), (=%d) )", image, *xorigin, *yorigin );
 
     return OK;
 
@@ -1501,7 +1501,7 @@ Field _dxf_SetImageOrigin ( Field image, int xorigin, int yorigin )
 	}
 
 	DXDebug ( "A", 
-		  "_dxf_SetImageOrigin ( [%x], %d, %d )",
+		  "_dxf_SetImageOrigin ( [%p], %d, %d )",
 		  image, xorigin, yorigin );
 
 	if ( ( NULL == ( array = _dxf_NewComponentArray

@@ -947,7 +947,7 @@ error:
 
 void _dxf_ExPrintTask (EXTask t)
 {
-    DXMessage ("%08x:  [%08x] (* %08x) (%08x) = [%08x ...] %g",
+    DXMessage ("%p:  [%p] (* %p) (%p) = [%d ...] %g",
 	     t, t->tg, t->func,
 	     t->arg ? t->arg : t->data,
 	     t->arg ? * ((int *) t->arg) : * ((int *) t->data),
@@ -959,7 +959,7 @@ void _dxf_ExPrintTaskGroup (EXTaskGroup tg)
 {
     int		i;
 
-    DXMessage ("%08x:  %08x %08x %2d/%2d %g:%g %c %2d/%s",
+    DXMessage ("%p:  %p %p %2d/%2d %g:%g %c %2d/%s",
 	     tg, tg->link, tg->tasks,
 	     tg->nused, tg->nalloc,
 	     tg->minwork, tg->maxwork,

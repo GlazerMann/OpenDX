@@ -55,7 +55,7 @@ cachescavenger(ulong n)
 {
     struct entry *this;
 
-    DXMessage("looking for %d bytes from standalone cache", n);
+    DXMessage("looking for %lu bytes from standalone cache", n);
 
     DXlock(&cache->DXlock, 0);
     for (this=cache->dummy.last; this!=&cache->dummy; this=this->last) {

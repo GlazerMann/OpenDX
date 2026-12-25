@@ -746,7 +746,7 @@ _dxf_ExCheckVCR (EXDictionary dict, int multiProc)
 		graph->vcr.nframe = now.n_frame;
 		graph->vcr.stop   = (vcr->mode == VCR_M_STOP) ? TRUE : FALSE;
 	    }
-	    ExDebug ("1", "VCR Creating  graph %x for frame %3d", 
+	    ExDebug ("1", "VCR Creating  graph %p for frame %3d",
 		graph, now.c_frame);
 	}
     }
@@ -764,7 +764,7 @@ _dxf_ExCheckVCR (EXDictionary dict, int multiProc)
          */
         _dxf_ExSendParseTree(vcr->tree);
 	_dxf_ExGQEnqueue (vcr->graph);
-	ExDebug ("1", "VCR Enqueuing graph 0x%x for frame %3d", 
+	ExDebug ("1", "VCR Enqueuing graph %p for frame %3d",
 	    vcr->graph, now.c_frame);
 	prior = old;
 	old = now;

@@ -5118,7 +5118,7 @@ void Network::fillPanelCascade(CascadeMenu *menu, PanelAccessManager *pam)
             }
 
 
-	    sprintf(buttonName,"panel%d",inst);
+	    sprintf(buttonName,"panel%ld",(long)inst);
             ButtonInterface *bi = new ButtonInterface(parent, buttonName,
                                         this->openPanelByInstanceCmd);
 
@@ -6805,7 +6805,7 @@ int dummy;
     int diffy = vpey_dest - vpey_src;
 
     src->getOutputNameString(src_pno, tmp);
-    sprintf (newname, "%s_%ld_%s", src->getNameString(), 
+    sprintf (newname, "%s_%d_%s", src->getNameString(),
 	src->getInstanceNumber(), tmp);
 
     Node* tmit = (Node*)tmits->findDefinition(newname);
