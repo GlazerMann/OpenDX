@@ -714,7 +714,9 @@ int getopt(int,char**,char*);
 #define trunc(value) ((double)((int)(value)))
 #endif
 #if !defined(HAVE_RINT)
-#define rint(value) ((float)((int)((value) + 0.5)))
+#define rint(value) ((float)((value) >= 0 \
+    ? (int)((value) + 0.5f) \
+    : (int)((value) - 0.5f)))
 #endif
 
 #endif  /*   intelnt  */
