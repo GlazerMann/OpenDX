@@ -186,8 +186,10 @@ Error dxlist(char *partname)
 	}
 
 	t = (time_t)ps.ps_dat_m;
+	char timeString[26];
+	DXCtime(&t, timeString, sizeof(timeString));
         DXMessage("%-25s %5d 64Kblks, modified %s", 
-	          gm_buf + i * PFS_NAME_LEN, ps.ps_blk, ctime(&t));
+	          gm_buf + i * PFS_NAME_LEN, ps.ps_blk, timeString);
     
     }
 

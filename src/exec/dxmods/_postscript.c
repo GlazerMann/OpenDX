@@ -569,7 +569,8 @@ static Error
 put_ps_header(FILE *fout, char *filename, int frames, struct ps_spec *spec)
 {
    const time_t t = time(0);
-   char *tod = ctime((const time_t *)&t);
+   char tod[26];
+   DXCtime((const time_t *)&t, tod, sizeof(tod));
    int major, minor, micro;
 
    if (spec->filetype == PS) {
@@ -1675,7 +1676,8 @@ static Error
 put_miff_header(FILE *fout, char *filename, int frame, struct ps_spec *spec, int imageType, int nframes)
 {
    const time_t t = time(0);
-   char *tod = ctime((const time_t *)&t);
+   char tod[26];
+   DXCtime((const time_t *)&t, tod, sizeof(tod));
    int major, minor, micro;
 
    if (fprintf(fout, "id=ImageMagick\n") <= 0) goto error;

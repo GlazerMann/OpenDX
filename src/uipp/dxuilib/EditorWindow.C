@@ -4415,7 +4415,7 @@ boolean EditorWindow::printVisualProgramAsPS(FILE* fout, const char* filename,
     float printable_percent = 1.0 - 2*(border_percent);
     int xsize, ysize;
     time_t t;
-    char *tod;
+    char tod[26];
     int begx, begy;
     int endx, endy;
     List *arcs;
@@ -4467,7 +4467,7 @@ boolean EditorWindow::printVisualProgramAsPS(FILE* fout, const char* filename,
 
     /* Required for EPSF-3.0  */
     t = time(0);
-    tod = ctime(&t);
+    DXCtime(&t, tod, sizeof(tod));
     if (page_number == 1) {
 	if (fprintf(fout, "%s", "%!PS-Adobe-3.0 EPSF-3.0\n") <= 0) goto error;
 	if (fprintf(fout, "%%%%Creator: IBM/Data Explorer\n") <= 0) goto error;

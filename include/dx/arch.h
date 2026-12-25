@@ -13,6 +13,30 @@
 #ifndef _DXI_ARCH_H
 #define _DXI_ARCH_H 1
 
+#include <time.h>
+
+static struct tm *
+DXLocalTime(const time_t *timep, struct tm *result)
+{
+#if defined(_WIN32) || defined(WIN32) || defined(intelnt)
+    return localtime_s(result, timep) == 0 ? result : NULL;
+#else
+    return localtime_r(timep, result);
+#endif
+}
+
+static char *
+DXCtime(const time_t *timep, char *buf, size_t bufsize)
+{
+    struct tm result;
+
+    if (DXLocalTime(timep, &result) == NULL)
+        return NULL;
+    if (strftime(buf, bufsize, "%a %b %d %H:%M:%S %Y\n", &result) == 0)
+        return NULL;
+    return buf;
+}
+
 #if HAVE_SYS_PARAM_H
 #include <sys/param.h>
 #endif
