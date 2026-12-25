@@ -1,0 +1,9 @@
+file = points.dat
+points = 4
+format = ascii
+interleaving = field
+field = locations, value, wind
+structure = 2-vector, scalar, 2-vector
+type = float, float, float
+interleaving = field
+end

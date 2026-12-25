@@ -1,0 +1,11 @@
+file = table.dat
+grid = 3 x 6
+format = ascii
+interleaving = field
+majority = row
+field = temperature
+structure = scalar
+type = float
+dependency = positions
+positions = regular, regular, 0, 1, 0, 1
+end

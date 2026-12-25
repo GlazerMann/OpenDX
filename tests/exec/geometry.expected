@@ -1,0 +1,32 @@
+ECHO:  isosurface area 27.2401
+Series Group.  2 members.
+Field.  5 components.
+ECHO:  plane 1.71211
+ECHO:  slice area 16
+ECHO:  contour length 6.17774
+Generic Group.  1 member.
+Generic Group.  1 member.
+Generic Group.  1 member.
+ECHO:  rubber sheet 1.71211
+Field.  6 components.
+Field.  6 components.
+Field.  6 components.
+Field.  6 components.
+ECHO:  simplified area 27.5049
+ECHO:  wireframe length 72
+Field.  5 components.
+ECHO:  boundary area 96
+Field.  4 components.
+Field.  5 components.
+Field.  5 components.
+Field.  6 components.
+Field.  6 components.
+Field.  3 components.
+Field.  3 components.
+Field.  3 components.
+Field.  3 components.
+ECHO:  mapped 1.05319
+Field.  4 components.
+ECHO:  regrid 0.765314
+ECHO:  autogrid 2.16667
+Series Group.  3 members.

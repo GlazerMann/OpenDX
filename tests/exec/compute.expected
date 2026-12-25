@@ -1,0 +1,30 @@
+ECHO:  int arithmetic 12
+ECHO:  power sqrt abs 1031
+ECHO:  rounding 14
+ECHO:  trunc rint 1
+ECHO:  transcendental 5
+ECHO:  inverse trig 3.14159
+ECHO:  hyperbolic 1
+ECHO:  min max 31
+ECHO:  modulo 2
+ECHO:  conditional { 0  0  1  1  }
+ECHO:  logical { 1  1  0  0  }
+ECHO:  dot 32
+ECHO:  cross [0 0 1]
+ECHO:  magnitude 5
+ECHO:  normalize [0 0.6 0.8]
+ECHO:  components 321
+ECHO:  float cast 3.5
+ECHO:  byte cast 65
+WARNING:  demoting a double to a float for operator constant
+ECHO:  mixed casts 12
+ECHO:  strcmp -1
+ECHO:  strlen 5
+ECHO:  bit ops 61408
+ECHO:  sign { -1  1  1  }
+ECHO:  select 20
+ECHO:  complex -5
+ERROR:  /Compute:0: Bad parameter: parse error: syntax error
+ERROR:  /Compute:0: Bad parameter: Input 0 used in expression and supplied as NULL
+ERROR:  /Compute:0: Bad parameter: unknown built in function `nosuchfunction'
+ERROR:  /Compute:0: Bad parameter: Inputs must be of same length  / Input 1 not matching the master (input 0)

@@ -1,0 +1,36 @@
+Field.  4 components.
+ECHO:  field 11.5  0  23
+ECHO:  marked positions 0  3.74166
+ECHO:  unmarked 11.5
+ECHO:  renamed 11.5
+Field.  4 components.
+Field.  3 components.
+ECHO:  slice 12
+ECHO:  slab 11.5
+Field.  4 components.
+ECHO:  transpose 11.5
+Field.  4 components.
+ECHO:  refine 11.5
+ECHO:  center [23 1 0.5]
+ECHO:  rotated center [-1 23 0.5]
+ECHO:  transformed center [2.5 3 3.5]
+ECHO:  include 17.5
+ECHO:  exclude 4.5
+ECHO:  attribute hello
+ECHO:  post connections 11.5
+ECHO:  post positions 11.5
+ECHO:  gradient 6.40312
+ECHO:  divergence 0
+Generic Group.  2 members.
+ECHO:  named member 11.5
+ECHO:  appended 3
+ECHO:  deleted 2
+ECHO:  series 2
+Multigrid Group.  2 members.
+Series Group.  2 members.
+ECHO:  partition 11.5
+ECHO:  volume 6
+ECHO:  copy 0
+ERROR:  /Slice:0: Bad parameter: dimension is 7, connections for input have only dimensions 0-2
+ERROR:  /Extract:0: Missing data: input is not a field, or has no missing component
+ERROR:  /Reduce:0: Invalid data: unsupported object class encountered

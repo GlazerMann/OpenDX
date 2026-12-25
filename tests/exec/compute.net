@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+// Compute expression evaluator: scalars, vectors, matrices, strings, types
+a = Compute("2 + 3 * 4 - 10 / 4");                 Echo("int arithmetic", a);
+b = Compute("2.0 ^ 10 + sqrt(16.0) + abs(-3)");    Echo("power sqrt abs", b);
+c = Compute("floor(2.7) + ceil(2.2) + int(9.9)");  Echo("rounding", c);
+d = Compute("trunc(-2.7) + rint(2.6)");            Echo("trunc rint", d);
+e = Compute("sin(0) + cos(0) + tan(0) + exp(0) + ln(1) + log10(1000)"); Echo("transcendental", e);
+f = Compute("asin(1) + acos(1) + atan(1) + atan2(1, 1)"); Echo("inverse trig", f);
+g = Compute("sinh(0) + cosh(0) + tanh(0)");        Echo("hyperbolic", g);
+h = Compute("min(3, 1, 2) + max(3, 1, 2) * 10");   Echo("min max", h);
+i = Compute("17 % 5");                             Echo("modulo", i);
+j = Compute("$0 > 2 ? 1 : 0", {1, 2, 3, 4});       Echo("conditional", j);
+k = Compute("$0 == 2 || $0 != 3 && !($0 >= 4)", {1, 2, 3, 4}); Echo("logical", k);
+l = Compute("dot([1,2,3], [4,5,6])");                  Echo("dot", l);
+m = Compute("cross([1,0,0], [0,1,0])");             Echo("cross", m);
+n = Compute("mag([3,4,0])");                       Echo("magnitude", n);
+o = Compute("norm([0,3,4])");                      Echo("normalize", o);
+p = Compute("$0.x + $0.y * 10 + $0.z * 100", [1,2,3]); Echo("components", p);
+q = Compute("float($0) / 2", 7);                   Echo("float cast", q);
+r = Compute("byte(65)");                           Echo("byte cast", r);
+s = Compute("short(3) + uint(4) + double(5)");     Echo("mixed casts", s);
+t = Compute("strcmp('a', 'b')");                   Echo("strcmp", t);
+u = Compute("strlen('hello')");                    Echo("strlen", u);
+v = Compute("and(12, 10) + or(12, 10) * 100 + xor(12, 10) * 10000"); Echo("bit ops", v);
+w = Compute("sign($0)", {-5.0, 0.0, 5.0});         Echo("sign", w);
+y = Compute("select([10,20,30], 1)");              Echo("select", y);
+z = Compute("real(complex(1, 2) * complex(3, 4))"); Echo("complex", z);
+// error paths
+e1 = Compute("1 +");
+e2 = Compute("$0 + 1");
+e3 = Compute("nosuchfunction(1)");
+e4 = Compute("$0 + $1", {1,2}, {1,2,3});

@@ -1,0 +1,36 @@
+ECHO:  f is field 1
+ECHO:  f is group 0
+ECHO:  f is array 0
+ECHO:  f connection type cubes
+ECHO:  f items 27
+ECHO:  f positions gridcounts [3 3 3]
+ECHO:  f connections gridcounts [3 3 3]
+ECHO:  f component count 4
+ECHO:  f valid count 27
+ECHO:  f invalid count 0
+ECHO:  f is regular 1
+ECHO:  f is regular positions 1
+ECHO:  f is regular connections 1
+ECHO:  grp is group 1
+ECHO:  grp is generic group 1
+ECHO:  grp member count 2
+ECHO:  grp member names { a b }
+ECHO:  ser is series 1
+ECHO:  ser series positions { 1  2  }
+ECHO:  ser member count 2
+ECHO:  cam is camera 1
+ECHO:  cam camera width 4.66499
+ECHO:  cam camera resolution 640
+ECHO:  cam camera aspect 0.75
+ECHO:  cam camera from [1 1 9.70496]
+ECHO:  cam camera to [1 1 1]
+ECHO:  cam camera up [0 1 0]
+ECHO:  pcam camera angle 30
+ECHO:  pcam camera field of view 0.535898
+ECHO:  x is xform 1
+ECHO:  x is transform 1
+ECHO:  lst is string 0
+ECHO:  lst type integer
+ECHO:  lst rank 0
+ECHO:  lst category real
+ERROR:  /Inquire:0: Bad parameter: unrecognized inquiry string

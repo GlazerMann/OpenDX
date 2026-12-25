@@ -1,0 +1,25 @@
+Field.  4 components.
+Field.  4 components.
+Field.  4 components.
+Field.  4 components.
+WARNING:  setting grid sets adjust parameter to be 1
+Field.  4 components.
+Field.  4 components.
+Field.  4 components.
+ECHO:  laplacian 0
+ECHO:  box filter 2.15011
+ECHO:  dilate 1
+ECHO:  erode 0.962963
+ECHO:  equalize 1.71242
+Field.  5 components.
+Field.  4 components.
+Field.  4 components.
+Field.  4 components.
+Field.  4 components.
+Field.  4 components.
+ECHO:  surface pixels 0.10
+ECHO:  perspective pixels 0.94
+ECHO:  volume pixels 0.16
+ECHO:  slice pixels 0.40
+ECHO:  tiff round trip pixels 33.95
+ECHO:  miff round trip pixels 33.95

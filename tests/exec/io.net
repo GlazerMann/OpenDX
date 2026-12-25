@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+// Export / Import round trips and the spreadsheet reader
+g = Construct([0,0,0], {[1,0,0],[0,1,0],[0,0,1]}, [3,3,3]);
+gm = Mark(g, "positions");
+dm = Compute("float($0.x + 10*$0.y + 100*$0.z)", gm);
+f = Replace(dm, g, "data", "data");
+named = CollectNamed(f, "first", f, "second");
+series = CollectSeries(f, 1.0, f, 2.0);
+Export(f, "text.dx", "dx text");                  a = Import("text.dx");    sa = Statistics(a); Echo("dx text", sa);
+Export(f, "bin.dx", "dx binary");                 b = Import("bin.dx");     sb = Statistics(b); Echo("dx binary", sb);
+Export(named, "named.dx", "dx ieee follows");     c = Import("named.dx");   nc = Inquire(c, "member count"); Echo("named group", nc);
+Export(series, "series.dx", "dx lsb binary");     d = Import("series.dx", start=1, end=1); Print(d, "o");
+Export(series, "series2.dx", "dx msb ascii");     e = Import("series2.dx"); ne = Inquire(e, "member count"); Echo("series group", ne);
+Export(f, "twofile", "dx 2 binary");              h = Import("twofile.dx"); sh = Statistics(h); Echo("two file", sh);
+colored = AutoColor(f);  cam = AutoCamera(colored, "diagonal");
+scene = Collect(colored, cam);
+Export(scene, "scene.dx", "dx binary");           i = Import("scene.dx");   Print(i, "o");
+p = Translate(f, [1,2,3]);
+Export(p, "xform.dx", "dx");                      j = Import("xform.dx");   box, center = ShowBox(j); Echo("transform kept", center);
+Export({1,2,3}, "list.dx", "dx");                 k = Import("list.dx");    Echo("list", k);
+Export("a string", "str.dx", "dx");               l = Import("str.dx");     Echo("string", l);
+sheet, labels = ImportSpreadsheet("sheet.csv", delimiter=",", columnname={"x","y"}, headerlines=1, labelline=1);
+Print(sheet, "o"); Echo("labels", labels);
+whole = ImportSpreadsheet("sheet.csv", delimiter=",", labelline=1);  Print(whole, "o");
+part = ImportSpreadsheet("sheet.csv", delimiter=",", labelline=1, start=2, end=4, delta=2); Print(part, "o");
+catg = ImportSpreadsheet("sheet.csv", delimiter=",", labelline=1, categorize={"name"}); Print(catg, "o");
+ys = Extract(whole, "y");  sy = Statistics(ys);   Echo("column y", sy);
+cz = Categorize(whole, "name");                   Print(cz, "o");
+x = Extract(whole, "x");
+x1 = Import("does-not-exist.dx");
+x2 = Import("sheet.csv", format="nonsense");
+x3 = ImportSpreadsheet("does-not-exist.csv");

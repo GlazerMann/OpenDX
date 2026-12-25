@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: MIT
+// Field construction and structural modules
+d0 = Enumerate(0, 23, delta=1);
+d = Compute("float($0)", d0);
+f = Construct([0,0,0], {[1,0,0],[0,1,0],[0,0,1]}, [4,3,2], d);
+Print(f, "o");
+mean, sd, var, min, max = Statistics(f);      Echo("field", mean, min, max);
+m = Mark(f, "positions");  u = Unmark(m, "positions");
+um, a, b, lo, hi = Statistics(m);             Echo("marked positions", lo, hi);
+um2 = Statistics(u);                          Echo("unmarked", um2);
+r = Rename(f, "data", "temp");  r2 = Extract(r, "temp"); tmp1 = Statistics(r2); Echo("renamed", tmp1);
+r3 = Replace(f, f, "positions", "data");      Print(r3, "d");
+rm = Remove(f, "data");                       Print(rm, "o");
+s = Slice(f, 2, 1);   sm = Statistics(s);     Echo("slice", sm);
+sl = Slab(f, 0, 1, 1); slm = Statistics(sl);  Echo("slab", slm);
+s1 = Compute("$0+0.0", s); s2 = Compute("$0+1.0", s); sg = CollectSeries(s1, 0.0, s2, 1.0); st = Stack(sg, 2); Print(st, "o");
+t = Transpose(f, {2, 1, 0});                  tmp2 = Statistics(t); Echo("transpose", tmp2);
+re = Reduce(f, 2);                            Print(re, "o");
+rf = Refine(f, 1);                            tmp3 = Statistics(rf); Echo("refine", tmp3);
+tr = Translate(f, [10,0,0]); sc = Scale(tr, [2,1,1]); ro = Rotate(sc, "z", 90);
+box, center = ShowBox(sc);                    Echo("center", center);
+box2, center2 = ShowBox(ro);                  Echo("rotated center", center2);
+tm = Transform(f, [[1,0,0],[0,1,0],[0,0,1],[1,2,3]]);
+box3, center3 = ShowBox(tm);                  Echo("transformed center", center3);
+inc = Include(f, 10, 50);                     tmp4 = Statistics(inc); Echo("include", tmp4);
+inc2 = Include(f, 10, 50, exclude=1);         tmp5 = Statistics(inc2); Echo("exclude", tmp5);
+att = Options(f, "name", "hello");  an = Attribute(att, "name"); Echo("attribute", an);
+p = Post(f, "connections");                   tmp6 = Statistics(p); Echo("post connections", tmp6);
+p2 = Post(p, "positions");                    tmp7 = Statistics(p2); Echo("post positions", tmp7);
+gr = Gradient(f);                             tmp8 = Statistics(gr); Echo("gradient", tmp8);
+dv, cu = DivCurl(gr);                         tmp9 = Statistics(dv); Echo("divergence", tmp9);
+c1 = Collect(f, tr);                          Print(c1, "o");
+cn = CollectNamed(f, "one", tr, "two");       sel = Select(cn, "two"); tmp10 = Statistics(sel); Echo("named member", tmp10);
+ap = Append(cn, f, "three");                  tmp11 = Inquire(ap, "member count"); Echo("appended", tmp11);
+cg = ChangeGroupMember(ap, "delete", "one");  tmp12 = Inquire(cg, "member count"); Echo("deleted", tmp12);
+ser = CollectSeries(f, 1.0, tr, 2.0);         tmp13 = Inquire(ser, "member count"); Echo("series", tmp13);
+mg = CollectMultiGrid(s1, "a", s2, "b");       Print(mg, "o");
+gt = ChangeGroupType(c1, "series");           Print(gt, "o");
+pa = Partition(f, 2);                         tmp14 = Statistics(pa); Echo("partition", tmp14);
+mea = Measure(f, "volume");                   Echo("volume", mea);
+cp = CopyContainer(c1);                       tmp15 = Inquire(cp, "member count"); Echo("copy", tmp15);
+// error paths
+x1 = Slice(f, 7);
+x2 = Extract(f, "missing");
+x3 = Reduce("abc", 2);

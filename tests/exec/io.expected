@@ -1,0 +1,20 @@
+ECHO:  dx text 111
+ECHO:  dx binary 111
+ECHO:  named group 2
+Series Group.  1 member.
+ECHO:  series group 2
+ECHO:  two file 111
+Generic Group.  2 members.
+ECHO:  transform kept [2 3 4]
+ECHO:  list { 1  2  3  }
+ECHO:  string a string
+Field.  5 components.
+ECHO:  labels { x y }
+Field.  6 components.
+Field.  6 components.
+Field.  7 components.
+ECHO:  column y 30
+Field.  7 components.
+ERROR:  /Import:0: Bad parameter: cannot open file 'does-not-exist.dx' in current directory or DXDATA path
+ERROR:  /Import:0: Bad parameter: `nonsense' is not a valid string for file format
+ERROR:  /ImportSpreadsheet:0: Bad parameter: cannot open file 'does-not-exist.csv' in current directory or DXDATA path

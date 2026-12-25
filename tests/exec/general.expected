@@ -1,0 +1,11 @@
+Field.  4 components.
+ECHO:  regular 12.5
+ECHO:  regular centre [1 2.5 0]
+WARNING:  Ignoring extra 'interleaving' statement in 'scatter.general'
+Generic Group.  2 members.
+ECHO:  scatter value 3
+Field.  3 components.
+Series Group.  2 members.
+ECHO:  series members 2
+ECHO:  second member 6.5
+ERROR:  /Import:0: Bad parameter: cannot open general import file 'missing.general'
