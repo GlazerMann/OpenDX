@@ -441,7 +441,7 @@ Error _dxfTextField(Pointer p)
        else { 
          if (!DXExtractNthString((Object)data, i, &string1)) {
 	   DXSetError(ERROR_INTERNAL,
-		      "error extracting %dth string from data");
+		      "error extracting %dth string from data", i);
            goto error;
 	 }
 
