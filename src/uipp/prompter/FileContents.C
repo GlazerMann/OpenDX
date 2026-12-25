@@ -130,7 +130,7 @@ boolean FileContents::initialize ()
 	if (!this->sans_extension) return FALSE;
 	this->out_file_name = new char[strlen(this->sans_extension) + 32];
 	sprintf (this->out_file_name, "%s%s", this->sans_extension,ext);
-	FILE* junk = fopen(this->sans_extension, "w");
+	FILE* junk = DXSecureFopen(this->sans_extension, "w");
 	if (junk) fclose(junk);
     } else {
 	this->out_file_name = new char[strlen(this->sans_extension) + 32];
@@ -157,7 +157,7 @@ boolean FileContents::initialize ()
     // Open the output file.  This should truncate the file if it exists already.
     // Because of the way we use files, it's likely to exist already.
     //
-    this->out_fp = fopen (this->out_file_name, "w");
+    this->out_fp = DXSecureFopen (this->out_file_name, "w");
     if (!this->out_fp) return FALSE;
 
     return TRUE;

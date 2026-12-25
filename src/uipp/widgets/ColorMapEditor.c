@@ -1113,7 +1113,7 @@ int i,j;
 ControlPoint *cp_ptr;
 FILE *fp;
 
-  if ( (fp = fopen(filename, "w")) == NULL)
+  if ( (fp = DXSecureFopen(filename, "w")) == NULL)
     {
     XtWarning("opening colormap file");
     return False;

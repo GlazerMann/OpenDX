@@ -8,4 +8,5 @@ dxinc_HEADERS = \
 	extract.h field.h geometry.h group.h grow.h hash.h helper.h image.h \
 	import.h invalid.h lexical.h light.h memory.h modflags.h object.h partition.h \
 	pending.h pick.h private.h rel_1_bc.h render.h resampling.h screen.h \
+	secureio.h unixsocket.h \
 	seglist.h string.h task.h timing.h version.h xform.h

@@ -669,7 +669,7 @@ boolean unRename(const char *SrcFile, const char *DestFile)
     fpSrc = fopen(SrcFile, "rb");
     if (fpSrc == NULL) return FALSE;
 
-    fpDest = fopen(DestFile, "wb");
+    fpDest = DXSecureFopen(DestFile, "wb");
     if (fpDest == NULL) {
 	fclose(fpSrc);
 	return FALSE;

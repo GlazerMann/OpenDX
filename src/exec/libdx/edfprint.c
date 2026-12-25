@@ -183,7 +183,7 @@ Object DXExportDX(Object o, char *filename, char *format)
 	else if (strcmp(cp2, ".dx"))
 	    strcat(fname, ".dx");
 	
-	p.fp = fopen(fname, "w+");
+	p.fp = DXSecureFopen(fname, "w+");
 	if (!p.fp) {
 	    DXSetError(ERROR_BAD_PARAMETER, "#12248", fname);
 	    rc = ERROR;
@@ -342,7 +342,7 @@ Object DXExportDX(Object o, char *filename, char *format)
 	if (p.dformat & D_ONE)
 	    sprintf(fname2 + strlen(fname2), "%d", getpid());
 
-	p.dfp = fopen(fname2, "w+");
+	p.dfp = DXSecureFopen(fname2, "w+");
 	if (!p.dfp) {
  	    DXSetError(ERROR_BAD_PARAMETER, "#12248", fname2);
 	    rc = ERROR;

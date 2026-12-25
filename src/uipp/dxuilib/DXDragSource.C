@@ -106,7 +106,7 @@ int		tmpdirlen;
     unlink (netfilename);
     unlink (cfgfilename);
 
-    netf = fopen(netfilename, "a+");
+    netf = DXSecureFopen(netfilename, "a+");
     if(netf == NULL)
     {
         WarningMessage("ControlPanel:fopen Drag conversion failed");

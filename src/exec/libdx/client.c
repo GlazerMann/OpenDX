@@ -145,8 +145,10 @@ int DXConnectToServer(char *host, int pport)
     if (_dxfHostIsLocal(host))
     {
 	memset((char *)&userver, 0, sizeof(userver));
-	userver.sun_family = AF_INET;
-	sprintf(userver.sun_path, "/tmp/.DX-unix/DX%d", port);
+	userver.sun_family = AF_UNIX;
+	if (DXBuildUnixSocketPath(userver.sun_path,
+				  sizeof(userver.sun_path), port) < 0)
+	    return -1;
 	length = sizeof (userver) - sizeof(userver.sun_path) + strlen (userver.sun_path);
 
 	sock = socket(AF_UNIX, SOCK_STREAM, 0);

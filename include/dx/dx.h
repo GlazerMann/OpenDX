@@ -113,6 +113,8 @@
 #ifndef NO_STD_H
 #include <stdio.h>
 #include <stdlib.h>
+#include <dx/secureio.h>
+#include <dx/unixsocket.h>
 #endif
 
 #endif
