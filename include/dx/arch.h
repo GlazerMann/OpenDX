@@ -487,7 +487,7 @@ union wait{
 /* bcopy,bcmp,bzero these are in /usr/ucb/libucb.a on solaris
  * this is the BSD compatibilty section and may not be there in future */
 #if !defined(HAVE_STRINGS_H)
-#define bcopy(s,d,n)	memcpy((void *)(d),(void *)(s),(int)(n))
+#define bcopy(s,d,n)	memmove((void *)(d),(void *)(s),(size_t)(n))
 #define bzero(s,n)	memset((void *)(s),0,(int)(n))
 #define bcmp(s1,s2,n)	memcmp((void *)(s1),(void *)(s2),(int)(n))
 #endif
@@ -702,7 +702,7 @@ int getopt(int,char**,char*);
 #define fork	DXWinFork
 #endif
 
-#define bcopy(s,d,n)	memcpy((void *)(d),(void *)(s),(int)(n))
+#define bcopy(s,d,n)	memmove((void *)(d),(void *)(s),(size_t)(n))
 #define bzero(s,n)		memset((void *)(s),0,(int)(n))
 #define bcmp(s1,s2,n)	memcmp((void *)(s1),(void *)(s2),(int)(n))
 
