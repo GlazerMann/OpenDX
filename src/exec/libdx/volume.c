@@ -19,6 +19,7 @@
 #include <dx/dx.h>
 #include "render.h"
 #include <stdio.h>
+#include <stdint.h>
 
 /*
  * Make a sort routine called facesort()
