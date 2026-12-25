@@ -845,7 +845,7 @@ int ColormapNode::handleNodeMsgInfo(const char *line)
     //
     //
     if ( (p = strstr((char*)line,"map=")) ) {
-        char *buf = new char [STRLEN(p)];
+        char *buf = new char [STRLEN(p) + 1];
    	/*update_attr = FALSE;*/
 	do {
 	    boolean null_default;
@@ -888,7 +888,7 @@ int ColormapNode::handleNodeMsgInfo(const char *line)
 	    }
 	    p += 4; 
 	} while ( (p = strstr((char*)p,"map=")) );
-	delete buf;
+	delete[] buf;
     }
     
     this->undeferMinMaxUpdates();

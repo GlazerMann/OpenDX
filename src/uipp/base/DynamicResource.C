@@ -324,12 +324,12 @@ DynamicResource::parseComment (const char *comment,
 char *full_resource, *resource_value, *rname;
 int i;
 
-    full_resource = new char[strlen(comment)];
-    resource_value = new char[strlen(comment)];
+    full_resource = new char[strlen(comment) + 1];
+    resource_value = new char[strlen(comment) + 1];
 
     if (sscanf (comment, " resource %[^:]:%[^\n]", full_resource, resource_value) != 2) {
-	delete full_resource;
-	delete resource_value;
+	delete[] full_resource;
+	delete[] resource_value;
         return FALSE;
     }
 
@@ -365,9 +365,9 @@ int i;
     this->storedData = FALSE;
     this->valid_resource = FALSE;
 
-    delete widgetName;
-    delete rname;
-    delete full_resource;
+    delete[] widgetName;
+    delete[] rname;
+    delete[] full_resource;
 
     return TRUE;
 }
