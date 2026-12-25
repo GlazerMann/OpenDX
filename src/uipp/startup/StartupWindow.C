@@ -782,7 +782,7 @@ boolean StartupWindow::help()
     const char *nohelp = "No Help Available";
     
     if (!dxroot) {
-       ErrorMessage(nohelp);
+       ErrorMessage("%s", nohelp);
        return FALSE;
     }
 
@@ -790,28 +790,28 @@ boolean StartupWindow::help()
     sprintf(helpfile, "%s/ui/help.txt", dxroot);  
  
     if (!(fp = fopen(helpfile, "r"))) {
-       ErrorMessage(nohelp);
+       ErrorMessage("%s", nohelp);
        return FALSE;
     }
 
     struct STATSTRUCT buf;
 
     if (STATFUNC(helpfile, &buf) != 0) {
-       ErrorMessage(nohelp);
+       ErrorMessage("%s", nohelp);
        return FALSE;
     }
     helpsize = buf.st_size;
 
     char *helpstr = new char[helpsize + 1];
     if (!helpstr) {
-       ErrorMessage(nohelp);
+       ErrorMessage("%s", nohelp);
        return FALSE;
     }
     fread(helpstr, 1, helpsize, fp);
     fclose(fp); 
     helpstr[helpsize] = '\0';
 
-    InfoMessage(helpstr);
+    InfoMessage("%s", helpstr);
     delete(helpstr);
     return TRUE; 
 }

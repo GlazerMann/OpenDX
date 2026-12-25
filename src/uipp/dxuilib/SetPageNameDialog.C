@@ -329,7 +329,7 @@ boolean SetPageNameDialog::applyCallback(Dialog *)
 	    if (!retVal) {
 		XmTextSetString (this->page_name_widget, (char*)
 		    (this->page_name?this->page_name:""));
-		ErrorMessage (errMsg);
+		ErrorMessage ("%s", errMsg);
 		this->stop_updates = FALSE;
 		this->update();
 		return FALSE;

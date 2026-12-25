@@ -85,7 +85,7 @@ void DXPacketIF::DXProcessMessage(void *, int, void *p)
     if (FindDelimitedString(line,':',':',buffer) && strstr(buffer,"POPUP")) {
 	char *c = strchr(line,':');	
 	if (c && (c = strchr(c+1,':')))
-	    InfoMessage(c+1);	
+	    InfoMessage("%s", c+1);
     }
 
 
@@ -114,7 +114,7 @@ void DXPacketIF::DXProcessErrorERROR(void *clientData, int id, void *p)
     if (FindDelimitedString(line,':',':',buffer) && strstr(buffer,"POPUP")) {
 	char *c = strchr(line,':');
 	if (c && (c = strchr(c+1,':')))
-	    ErrorMessage(c+1);
+	    ErrorMessage("%s", c+1);
     }
 
     theDXApplication->addErrorList(line);
@@ -130,7 +130,7 @@ void DXPacketIF::DXProcessErrorWARNING(void *, int, void *p)
 	if (FindDelimitedString(line,':',':',buffer) && strstr(buffer,"POPUP")) {
 		char *c = strchr(line,':');	
 		if (c && (c = strchr(c+1,':')))
-			WarningMessage(c+1);	
+			WarningMessage("%s", c+1);
 	}
 
 	if (FindDelimitedString(line,':',':',buffer) && strstr(buffer,"MSGERRUP")) {
@@ -234,7 +234,7 @@ void DXPacketIF::DXHandleServerError(void *clientData, char *message)
     /*
      * Report the disconnection in the anchor window.
      */
-    ErrorMessage(message);
+    ErrorMessage("%s", message);
 }
 
 

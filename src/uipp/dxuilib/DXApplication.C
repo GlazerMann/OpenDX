@@ -3334,7 +3334,7 @@ void DXApplication::addErrorList(char *line)
 		//
 		// This is similar to a disconnect, so make sure the user knows.
 		//
-		ErrorMessage(p+STRLEN("PEER ABORT - "));	
+		ErrorMessage("%s", p+STRLEN("PEER ABORT - "));
 	}
 
 }
@@ -3398,7 +3398,7 @@ int DXApplication::connectToServer(int port, DXChild *c)
     if (p->inError())
     {
 	sprintf(s, "Connection to %s failed.", server);
-	ErrorMessage(s);
+	ErrorMessage("%s", s);
 
 	delete p;
 	return FALSE;
@@ -3415,7 +3415,7 @@ int DXApplication::connectToServer(int port, DXChild *c)
 	if (wasQueued)
 	{
 	    sprintf(s, "Your connection to %s has been accepted.", server);
-	    InfoMessage(s); 
+	    InfoMessage("%s", s);
 	}
 	this->packetIFAccept(p);
     }
@@ -3656,7 +3656,7 @@ void DXApplication::completeConnection(DXChild *c)
 	case -1:
 	    sprintf(s, "Connection to server %s failed:\n\n%s", 
 		c->getServer(), c->failed());
-	    ErrorMessage(s);
+	    ErrorMessage("%s", s);
 	    this->closeConnection(c);
 	    break;
 
@@ -3670,7 +3670,7 @@ void DXApplication::completeConnection(DXChild *c)
 	case 1:
 	    sprintf(s, "Connection to server %s has been queued", 
 		    c->getServer());
-	    InfoMessage(s);
+	    InfoMessage("%s", s);
 	    break;
 	}
     }
@@ -3785,7 +3785,7 @@ EditorWindow *DXApplication::newNetworkEditor(Network *n)
 
 error:
     if (this->anchor)
-	InfoMessage(msg);
+	InfoMessage("%s", msg);
     else
 	fprintf(stderr,"%s",msg);
 

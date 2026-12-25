@@ -446,7 +446,7 @@ void GARChooserWindow::setChoice (TypeChoice *new_choice)
 		if (mismatch) {
 		    char msg[256];
 		    sprintf (msg, "File extension / Data type mismatch.");
-		    WarningMessage (msg);
+		    WarningMessage ("%s", msg);
 		    this->mismatch_complaint = TRUE;
 		}
 		delete file_name;

@@ -141,7 +141,7 @@ void ValueInteractor::valueChangeCallback(Widget w, XtPointer cb)
 	    ErrorMessage("'%s' is not a valid value for a %s interactor.",
 			string, vnode->getNameString());
 	} else {
-	    ErrorMessage(reason);
+	    ErrorMessage("%s", reason);
 	    delete reason;
 	}
 	this->updateDisplayedInteractorValue();

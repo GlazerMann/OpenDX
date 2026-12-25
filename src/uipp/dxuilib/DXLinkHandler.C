@@ -786,7 +786,7 @@ boolean DXLinkHandler::SetTabValue(const char *c, int id, void *va)
     if (!n)
     {
 	sprintf(buffer, "Macro %s not found", macro);
-	ErrorMessage(buffer);
+	ErrorMessage("%s", buffer);
 	a->sendPacket(DXPacketIF::PKTERROR, id, buffer);
 	return FALSE;
     }
@@ -795,7 +795,7 @@ boolean DXLinkHandler::SetTabValue(const char *c, int id, void *va)
     if (node == NULL)
     {
 	sprintf(buffer,"Module %s:%d not found", module, inst);
-	ErrorMessage(buffer);
+	ErrorMessage("%s", buffer);
 	a->sendPacket(DXPacketIF::PKTERROR, id, buffer);
 	return FALSE;
     }
@@ -806,7 +806,7 @@ boolean DXLinkHandler::SetTabValue(const char *c, int id, void *va)
     {
 	sprintf(buffer,"Value \"%s\" not valid for %sput %d of %s",
 	    value, inout, paramInd, module);
-	ErrorMessage(buffer);
+	ErrorMessage("%s", buffer);
 	a->sendPacket(DXPacketIF::PKTERROR, id, buffer);
 	return FALSE;
     }
@@ -857,7 +857,7 @@ boolean DXLinkHandler::QueryValue(const char *c, int id, void *va)
     if (!n)
     {
 	sprintf(buffer,"Macro %s not found", macro);
-	ErrorMessage(buffer);
+	ErrorMessage("%s", buffer);
 	a->sendPacket(DXPacketIF::PKTERROR,id, buffer); 
 	return FALSE;
     }
@@ -866,7 +866,7 @@ boolean DXLinkHandler::QueryValue(const char *c, int id, void *va)
     if (node == NULL)
     {
 	sprintf(buffer,"Module %s:%d not found", module, inst);
-	ErrorMessage(buffer);
+	ErrorMessage("%s", buffer);
 	a->sendPacket(DXPacketIF::PKTERROR, id, buffer);
 	return FALSE;
     }

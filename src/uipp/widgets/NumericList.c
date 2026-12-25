@@ -445,9 +445,6 @@ static void print_vector(XmNumericListWidget nlw, int vector_number,
 {
 int i;
 char 			string[100];
-char			**e_format;
-char			**f_format;
-char			tmp[100];
 GC			gc;
 Dimension		x;
 Dimension		y;
@@ -487,26 +484,6 @@ int			k;
 	    }
 	gc = nlw->numeric_list.inverse_gc;
 	}
-    e_format = (char **)XtCalloc(nlw->numeric_list.tuples , sizeof(char *));
-    f_format = (char **)XtCalloc(nlw->numeric_list.tuples , sizeof(char *));
-    for(i = 0; i < nlw->numeric_list.tuples; i++)
-	{
-	e_format[i] = (char *)XtCalloc(100 , sizeof(char *));
-	f_format[i] = (char *)XtCalloc(100 , sizeof(char *));
-
-	*(e_format[i] + 0) = '%';
-	*(e_format[i] + 1) = '.';
-	*(e_format[i] + 2) = '\0';
-	sprintf(tmp, "%de", nlw->numeric_list.local_decimal_places[i]);
-	strcat(e_format[i], tmp);
-
-	*(f_format[i] + 0) = '%';
-	*(f_format[i] + 1) = '.';
-	*(f_format[i] + 2) = '\0';
-	sprintf(tmp, "%df", nlw->numeric_list.local_decimal_places[i]);
-	strcat(f_format[i], tmp);
-	}
-
     x = nlw->numeric_list.vector_spacing;
     for(i = 0; i < nlw->numeric_list.tuples; i++)
 	{
@@ -516,19 +493,19 @@ int			k;
 	    ((*(nlw->numeric_list.local_vectors[vector_number] + i) < 0.0) &&
 	     (*(nlw->numeric_list.local_vectors[vector_number] + i) > -0.001)))
 	{
-	    sprintf(string, e_format[i], 
+	    sprintf(string, "%.*e", nlw->numeric_list.local_decimal_places[i],
 		    *(nlw->numeric_list.local_vectors[vector_number] + i));
 	    /*fixed_format = False;*/
 	}
 	else
 	{
-	    sprintf(string, f_format[i], 
+	    sprintf(string, "%.*f", nlw->numeric_list.local_decimal_places[i],
 		    *(nlw->numeric_list.local_vectors[vector_number] + i));
 	    /*fixed_format = True;*/
 	}
 	if (STRLEN(string) > nlw->numeric_list.local_decimal_places[i] + 7)
 	{
-	    sprintf(string, e_format[i], 
+	    sprintf(string, "%.*e", nlw->numeric_list.local_decimal_places[i],
 		    *(nlw->numeric_list.local_vectors[vector_number] + i));
 	    /*fixed_format = False;*/
 	}
@@ -554,13 +531,6 @@ int			k;
 		nlw->numeric_list.vector_width_right[i];
 	}
 
-    for(i = 0; i < nlw->numeric_list.tuples; i++)
-	{
-	XtFree(f_format[i]);
-	XtFree(e_format[i]);
-	}
-    XtFree((char*)f_format);
-    XtFree((char*)e_format);
 }
 
 static void Redisplay(XmNumericListWidget nlw, XEvent *event)
@@ -871,9 +841,6 @@ Dimension	height;
 XCharStruct	overall;
 int		i;
 int		j;
-char		tmp[100];
-char		**e_format;
-char		**f_format;
 char		string[100];
 int		k;
 Dimension	sw_width;
@@ -907,8 +874,6 @@ Widget          clip_window;
     XtMakeGeometryRequest((Widget)nlw, &request, &reply);
     if(nlw->numeric_list.vsb) XtManageChild(nlw->numeric_list.vsb);
 
-    e_format = (char **)XtCalloc(nlw->numeric_list.tuples, sizeof(char *));
-    f_format = (char **)XtCalloc(nlw->numeric_list.tuples, sizeof(char *));
     if (nlw->numeric_list.vector_width_left) 
 	XtFree((char*)nlw->numeric_list.vector_width_left);
     if (nlw->numeric_list.vector_width_right) 
@@ -919,24 +884,6 @@ Widget          clip_window;
 	(Dimension *)XtCalloc(nlw->numeric_list.tuples, sizeof(Dimension));
     for(i = 0; i < nlw->numeric_list.tuples; i++)
 	{
-	/*
-	 * Create a format string for each column
-	 */
-	e_format[i] = (char *)XtCalloc(100 , sizeof(char *));
-	f_format[i] = (char *)XtCalloc(100 , sizeof(char *));
-
-	*(e_format[i] + 0) = '%';
-	*(e_format[i] + 1) = '.';
-	*(e_format[i] + 2) = '\0';
-	sprintf(tmp, "%de", nlw->numeric_list.local_decimal_places[i]);
-	strcat(e_format[i], tmp);
-
-	*(f_format[i] + 0) = '%';
-	*(f_format[i] + 1) = '.';
-	*(f_format[i] + 2) = '\0';
-	sprintf(tmp, "%df", nlw->numeric_list.local_decimal_places[i]);
-	strcat(f_format[i], tmp);
-
 	/*
 	 * Init vector width for each column to 0 
 	 */
@@ -953,19 +900,19 @@ Widget          clip_window;
 		((*(nlw->numeric_list.local_vectors[i] + j) < 0.0) &&
 		 (*(nlw->numeric_list.local_vectors[i] + j) > -0.001)))
 	    {
-		sprintf(string, e_format[j], 
+		sprintf(string, "%.*e", nlw->numeric_list.local_decimal_places[j],
 			*(nlw->numeric_list.local_vectors[i] + j));
 		/*fixed_format = False;*/
 	    }
 	    else
 	    {
-		sprintf(string, f_format[j], 
+		sprintf(string, "%.*f", nlw->numeric_list.local_decimal_places[j],
 			*(nlw->numeric_list.local_vectors[i] + j));
 		/*fixed_format = True;*/
 	    }
 	    if (STRLEN(string) > nlw->numeric_list.local_decimal_places[j] + 7)
 	    {
-		sprintf(string, e_format[j], 
+		sprintf(string, "%.*e", nlw->numeric_list.local_decimal_places[j],
 			*(nlw->numeric_list.local_vectors[i] + j));
 		/*fixed_format = False;*/
 	    }
@@ -1048,16 +995,6 @@ Widget          clip_window;
     XtMakeGeometryRequest((Widget)nlw, &request, &reply);
     if(nlw->numeric_list.vsb) XtManageChild(nlw->numeric_list.vsb);
 
-    /*
-     * Free the format strings
-     */
-    for(i = 0; i < nlw->numeric_list.tuples; i++)
-	{
-	XtFree(e_format[i]);
-	XtFree(f_format[i]);
-	}
-    XtFree((char*)e_format);
-    XtFree((char*)f_format);
 }
 
 /***************************************************************************/

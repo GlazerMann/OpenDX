@@ -924,7 +924,7 @@ SMP linux -- gda
 
 	ret = (tg->error == ERROR_NONE) ? OK : ERROR;
 	if (ret != OK)
-	    DXSetError (tg->error, tg->emsg? tg->emsg: "#8360");
+	    DXSetError (tg->error, "%s", tg->emsg? tg->emsg: "#8360");
 
 	ExDestroyTaskGroup (tg);
     }

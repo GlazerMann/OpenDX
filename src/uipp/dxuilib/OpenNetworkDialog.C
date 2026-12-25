@@ -104,7 +104,7 @@ void OpenNetworkDialog::helpCallback(Dialog* dialog)
 
     fp = Network::OpenNetworkFILE(netfile,&wasEncoded,&errmsg);
     if (!fp) {
-	ModalErrorMessage(this->getRootWidget(),errmsg);
+	ModalErrorMessage(this->getRootWidget(), "%s", errmsg);
 	if (errmsg[0]) delete errmsg;
 	goto out;
     }

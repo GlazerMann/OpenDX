@@ -66,7 +66,15 @@ Widget DescrDialog::createDialog(Widget parent)
     XtVaGetValues(dialog, XmNdialogTitle, &titleString, NULL);
     XmStringGetLtoR(titleString, XmSTRING_DEFAULT_CHARSET, &title);
     char buffer[100];
-    sprintf(buffer, title, this->node->getNameString());
+    const char *nodeName = this->node->getNameString();
+    char *placeholder = strstr(title, "%s");
+    if (placeholder) {
+	int prefixLength = placeholder - title;
+	snprintf(buffer, sizeof(buffer), "%.*s%s%s", prefixLength, title,
+		 nodeName, placeholder + 2);
+    } else {
+	snprintf(buffer, sizeof(buffer), "%s", title);
+    }
     XtFree(title);
     titleString = XmStringCreate(buffer, XmSTRING_DEFAULT_CHARSET);
     XtVaSetValues(dialog, XmNdialogTitle, titleString, NULL);

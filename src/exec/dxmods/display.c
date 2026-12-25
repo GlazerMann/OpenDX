@@ -642,7 +642,7 @@ _dxf_NoHardwareMessage()
                         CACHE_PERMANENT, "_DXD_NO_HARDWARE", 0, 0);
 
         if (DXGetError() != ERROR_NONE) {
-            DXWarning(DXGetErrorMessage());
+            DXWarning("%s", DXGetErrorMessage());
             DXWarning("(couldn't load hardware rendering library)");
         } else
             DXWarning("hardware rendering is unavailable");

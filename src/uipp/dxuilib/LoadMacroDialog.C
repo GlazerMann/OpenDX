@@ -62,7 +62,7 @@ void LoadMacroDialog::okFileWork(const char *string)
 {
     char *errmsg;
     if (!MacroDefinition::LoadMacro(string, &errmsg)) {
-	ModalErrorMessage(this->getRootWidget(),errmsg);
+	ModalErrorMessage(this->getRootWidget(), "%s", errmsg);
 	delete errmsg;
     }
 }
@@ -157,7 +157,7 @@ extern "C" void LoadMacroDialog_LoadDirectoryCB(Widget widget,
 
     theApplication->setBusyCursor(TRUE);
     if (!MacroDefinition::LoadMacroDirectories(dir, TRUE, &errmsg)) {
-	ModalErrorMessage(dialog->getRootWidget(),errmsg);
+	ModalErrorMessage(dialog->getRootWidget(), "%s", errmsg);
 	delete errmsg;
     }
     delete dir;

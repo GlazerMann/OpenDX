@@ -168,7 +168,7 @@ void UndoDeletion::undo(boolean first_in_list)
     FILE* netf;
     if ((netf = fopen(net_file_name, mode)) == NULL) {
 	sprintf (msg, "Undo failed (fopen): %s", strerror(errno));
-	WarningMessage(msg);
+	WarningMessage("%s", msg);
 	return ;
     }
     int buflen = STRLEN(this->buffer);

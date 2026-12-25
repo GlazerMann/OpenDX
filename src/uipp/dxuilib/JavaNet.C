@@ -248,7 +248,7 @@ ListIterator it;
 	}
 	delete unsup_list;
 	unsup_list = NUL(List*);
-	WarningMessage (msg);
+	WarningMessage ("%s", msg);
     }
 
 #if 0
