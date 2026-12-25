@@ -23,7 +23,7 @@
 
 
 #define  NEWBIT(n)      ((Pointer)DXAllocateLocalZero((((n)+31)/32)*4))
-#define  SETBIT(a,i,v)  (((unsigned int*)(a))[((i)/32)]|=((v)<<((i)&31)))
+#define  SETBIT(a,i,v)  (((unsigned int*)(a))[((i)/32)]|=(((unsigned int)(v))<<((i)&31)))
 #define  GETBIT(a,i)    (1&(((unsigned int*)(a))[((i)/32)]>>((i)&31)))
 
 
