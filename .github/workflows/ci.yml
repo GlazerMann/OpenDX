@@ -116,6 +116,8 @@ jobs:
           test -L "$RUNNER_TEMP/opendx-stage/usr/local/dx/help/mbidx"
       - name: Run executive smoke test
         run: bash scripts/ci-smoke-test.sh "$RUNNER_TEMP/opendx-stage/usr/local/dx"
+      - name: Test headless executive modules
+        run: python3 tests/executive/test_modules.py "$RUNNER_TEMP/opendx-stage/usr/local/dx"
       - name: Uninstall staged files
         working-directory: build
         run: |
