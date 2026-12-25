@@ -312,11 +312,11 @@ boolean ValueListInteractor::updateOutputFromDisplay()
 	case 1:
 		s = this->getListItem(1);
 		if (s && EqualString(s,EMPTY_LIST_DISPLAY)) {
-		    delete s;
+		    XtFree(s);
 		    s = NULL;
 		    break;
 		}
-		if (s) delete s;
+		if (s) XtFree(s);
 	default:
 		s = this->buildDXList();
 		break;
@@ -330,7 +330,7 @@ boolean ValueListInteractor::updateOutputFromDisplay()
 	if (node->setOutputValue(1,s) == DXType::UndefinedType)
 	    r = FALSE;
     }
-    if (s) delete s;
+    if (s) FREE(s);
     return r;
 }
 

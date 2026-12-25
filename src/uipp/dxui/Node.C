@@ -331,7 +331,7 @@ char *Node::inputParameterNamesString(const char *varprefix, const char *indent)
     }
 
 #if !defined(STATIC_MACROS)
-    delete buf;
+    delete[] buf;
 #endif
     return retstr;
 }
@@ -423,8 +423,8 @@ char *Node::outputParameterNamesString(const char *varprefix)
 	strcat(pstr,buf);
     }
 
-    delete buf;
-    delete newprefix;
+    delete[] buf;
+    delete[] newprefix;
     return retstr;
 }
 
@@ -752,10 +752,10 @@ char *Node::netNodeString(const char *prefix)
 		    attributes); 
     }
 
-    if (outputs) delete outputs;
-    delete module;
-    if (inputs)  delete inputs;
-    delete attributes;
+    delete[] outputs;
+    delete[] module;
+    delete[] inputs;
+    delete[] attributes;
 
     return s;
 }
@@ -808,7 +808,7 @@ boolean Node::netPrintNode(FILE *f, PrintType dest, const char *prefix,
 	pif->sendBytes(s);
     }
 
-    delete s;
+    delete[] s;
 	
     return r;
 
@@ -1041,13 +1041,19 @@ char *Node::valuesString(const char *prefix)
 	    if (s) 
 		first = FALSE;
 	    size = STRLEN(buf) + STRLEN(s) + 2;
-	    s = (char*)REALLOC(s,size);
+	    char *grown = new char[size];
+	    if (s)
+		strcpy(grown, s);
+	    else
+		grown[0] = '\0';
+	    delete[] s;
+	    s = grown;
 	    if (first) 
 		s = strcpy(s, buf);
 	    else
 		s = strcat(s,buf);
 	    strcat(s,"\n"); 
-	    delete buf;
+	    delete[] buf;
 	}
     }
 #if defined(STATIC_MACROS)
@@ -1064,13 +1070,19 @@ char *Node::valuesString(const char *prefix)
 	    if (s) 
 		first = FALSE;
 	    size = STRLEN(buf) + STRLEN(s) + 2;
-	    s = (char*)REALLOC(s,size);
+	    char *grown = new char[size];
+	    if (s)
+		strcpy(grown, s);
+	    else
+		grown[0] = '\0';
+	    delete[] s;
+	    s = grown;
 	    if (first) 
 		s = strcpy(s, buf);
 	    else
 		s = strcat(s,buf);
 	    strcat(s,"\n"); 
-	    delete buf;
+	    delete[] buf;
 	}
     }
 
@@ -1094,7 +1106,7 @@ boolean Node::printValues(FILE *f, const char *prefix, PrintType dest)
 	    pif->sendBytes(s);
 	}
 
-	delete s;
+	delete[] s;
     }
     return r;
 }
@@ -1214,7 +1226,7 @@ boolean Node::sendValues(boolean ignoreDirty)
 	strcat(s, values);
 	strcat(s, ";");
 	pif->send(DXPacketIF::FOREGROUND, s);
-	delete s;
+	delete[] s;
 	FREE((void*)names);
 	FREE((void*)values);
     }

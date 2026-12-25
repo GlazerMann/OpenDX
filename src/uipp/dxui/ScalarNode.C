@@ -158,7 +158,7 @@ boolean ScalarNode::adjustOutputDimensions(int old_dim, int new_dim)
 	return FALSE;
 
     this->setOutputValue(1,newval,DXType::VectorType,TRUE);
-    delete newval;
+    delete[] newval;
     return TRUE;
 }
 
@@ -175,7 +175,7 @@ boolean ScalarNode::adjustAttributeDimensions(int old_dim, int new_dim)
     v = this->getInputAttributeParameterValue(MIN_PARAM_NUM);		
     newval = DXValue::AdjustVectorDimensions(v, new_dim, DEFAULT_MIN,is_int);
     this->setMinimumAttribute(newval);						
-    delete newval;
+    delete[] newval;
 
     //
     // Adjust the max attribute
@@ -183,7 +183,7 @@ boolean ScalarNode::adjustAttributeDimensions(int old_dim, int new_dim)
     v = this->getInputAttributeParameterValue(MAX_PARAM_NUM);		
     newval = DXValue::AdjustVectorDimensions(v, new_dim, DEFAULT_MAX, is_int);
     this->setMaximumAttribute(newval);						
-    delete newval;
+    delete[] newval;
 
     //
     // Adjust the delta attribute
@@ -191,7 +191,7 @@ boolean ScalarNode::adjustAttributeDimensions(int old_dim, int new_dim)
     v = this->getInputAttributeParameterValue(INCR_PARAM_NUM);		
     newval = DXValue::AdjustVectorDimensions(v, new_dim, DEFAULT_INCR, is_int);
     this->setDeltaAttribute(newval);						
-    delete newval;
+    delete[] newval;
 
     //
     // Adjust the decimals attribute
@@ -204,7 +204,7 @@ boolean ScalarNode::adjustAttributeDimensions(int old_dim, int new_dim)
     v = this->getInputAttributeParameterValue(DECIMALS_PARAM_NUM);		
     newval = DXValue::AdjustVectorDimensions(v, new_dim, decimals, TRUE);
     this->setDecimalsAttribute(newval);						
-    delete newval;
+    delete[] newval;
 
     return TRUE;
 }
@@ -1046,7 +1046,7 @@ void ScalarNode::doRangeCheckComponentValue(int component,
 		 	  mins,maxs,&newval)) {
 	    ASSERT(newval);
 	    this->setOutputValue(1,newval,output_type,TRUE);
-	    delete newval;
+	    delete[] newval;
    	}
 	delete[] mins;
 	delete[] maxs;

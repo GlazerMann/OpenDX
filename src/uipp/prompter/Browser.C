@@ -1009,7 +1009,7 @@ void Browser::gotoLine(unsigned long line_num)
     i++;
     this->gotoByte(offset+i);
 
-    delete buf;
+    FREE(buf);
 }
 
 void Browser::gotoByteTopOffsetCB(Widget w, XtPointer client, XtPointer)

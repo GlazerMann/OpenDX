@@ -2017,13 +2017,13 @@ DXApplication::~DXApplication()
     delete this->commandScope;
 
     if (this->serverInfo.server) 
-	delete this->serverInfo.server;
+	delete[] this->serverInfo.server;
     if (this->serverInfo.executive) 
-	delete this->serverInfo.executive;
+	delete[] this->serverInfo.executive;
     if (this->serverInfo.workingDirectory) 
-	delete this->serverInfo.workingDirectory;
+	delete[] this->serverInfo.workingDirectory;
     if (this->serverInfo.userModules) 
-	delete this->serverInfo.userModules;
+	delete[] this->serverInfo.userModules;
 
 
 #if 0
@@ -3626,17 +3626,20 @@ void DXApplication::setServerParameters(int 	 autoStart,
 	executive? DuplicateString(executive): NULL;
     char *tworkingDirectory =
 	workingDirectory? DuplicateString(workingDirectory): NULL;
-    char *texecutiveFlags =
-	executiveFlags? DuplicateString(executiveFlags): NULL;
+    char *texecutiveFlags = NULL;
+    if (executiveFlags) {
+	texecutiveFlags = (char *)MALLOC(STRLEN(executiveFlags) + 1);
+	strcpy(texecutiveFlags, executiveFlags);
+    }
 
     if (this->serverInfo.server) 
-        delete this->serverInfo.server;
+        delete[] this->serverInfo.server;
     if (this->serverInfo.executive)
-	delete this->serverInfo.executive;
+	delete[] this->serverInfo.executive;
     if (this->serverInfo.workingDirectory)
-	delete this->serverInfo.workingDirectory;
+	delete[] this->serverInfo.workingDirectory;
     if (this->serverInfo.executiveFlags)
-	delete this->serverInfo.executiveFlags;
+	FREE(this->serverInfo.executiveFlags);
 
     this->serverInfo.autoStart        = autoStart;
     this->serverInfo.server	      = tserver;
@@ -5348,7 +5351,7 @@ void
 DXApplication::setServer(char *server)
 {
     if (this->serverInfo.server) 
-	delete this->serverInfo.server;
+	delete[] this->serverInfo.server;
 
     this->serverInfo.server = DuplicateString(server);
     fprintf(stderr, "exec server set to %s\n", server);

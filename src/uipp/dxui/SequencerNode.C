@@ -195,7 +195,7 @@ char* SequencerNode::netNodeString(const char *prefix)
 	int len = STRLEN(call) + STRLEN(buf) + 64;
 	s = new char[len];
 	sprintf(s,"    %s = @frame;\n%s", buf, call);
-	delete call;
+	delete[] call;
     }
     return s;
 }
@@ -445,7 +445,7 @@ char* SequencerNode::valuesString(const char *prefix)
 	    this->getDeltaValue());
     }
 
-    delete inputs;
+    delete[] inputs;
     return s;
 }
 

@@ -92,22 +92,22 @@
 #define MAP_NAMES(str)						\
 		if(EqualString(str, "Most Significant Byte First"))	\
 		{						\
-		    delete str;					\
+		    FREE(str);					\
 		    str = strdup("msb");			\
 		}						\
 		else if(EqualString(str, "Least Significant Byte First"))\
 		{						\
-		    delete str;					\
+		    FREE(str);					\
 		    str = strdup("lsb");			\
 		}                                               \
 		else if(EqualString(str, "Binary (IEEE)"))      \
 		{						\
-		    delete str;					\
+		    FREE(str);					\
 		    str = strdup("ieee");			\
 		}                                               \
 		else if(EqualString(str, "ASCII (Text)"))       \
 		{						\
-		    delete str;					\
+		    FREE(str);					\
 		    str = strdup("ascii");			\
 		}
 
@@ -121,7 +121,7 @@
 		MAP_NAMES(tmp);					\
 		L_CASE(tmp);					\
 		strm << tmp;					\
-		delete tmp;}
+		FREE(tmp);}
 
 #define OM_NAME_OUT(strm, w)					\
 		{Widget wtmp;					\
@@ -7584,7 +7584,7 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
        {
           tmpstr = XmTextGetString(this->grid_text[i]);
           num_elements = atoi(tmpstr);
-          delete tmpstr;
+          XtFree(tmpstr);
           maxnum *= num_elements;
        }
        maxnum *= this->dimension;
@@ -7639,7 +7639,7 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
 	       delete tmpstr;
 	   }
 	   XmTextSetString(this->position_text[i], posstr);
-	   delete posstr;
+	   FREE(posstr);
        }
     }
     else
@@ -7656,7 +7656,7 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
 	   delete tmpstr;
        }
        XmTextSetString(this->position_text[0], posstr);
-       delete posstr;
+       FREE(posstr);
     }
 }
 void GARMainWindow::parseDependency(char *line)

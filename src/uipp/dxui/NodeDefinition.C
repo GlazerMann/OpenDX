@@ -259,8 +259,8 @@ char *NodeDefinition::getMDFString()
 		(outputs ? outputs : ""));
 
     delete[] header;
-    if (inputs) delete[] inputs;
-    if (outputs) delete[] outputs;
+    FREE(inputs);
+    FREE(outputs);
     return mdf;
 }
 //
@@ -332,7 +332,7 @@ char *NodeDefinition::getMDFHeaderString()
 
 //
 // Get the list of INPUT/OUTPUT lines in the MDF and the REPEAT if any
-// The returned string must be delete by the caller.
+// The returned string must be freed by the caller.
 //
 char *NodeDefinition::getMDFParametersString(boolean inputs)
 {
