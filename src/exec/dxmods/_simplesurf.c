@@ -4054,8 +4054,7 @@ int _dxfErrorTestDataOnSurfaceUpdate(SimpData *simp_data, int new_v, int old_v,
     new_error_sv,
     old_error;
   	
-  register int j;
-  register u_char k;
+  register int j, k;
 
   o_data[0]       = simp_data->vx_data + old_v1 * simp_data->data_dim;
   o_data[1]       = simp_data->vx_data + old_v2 * simp_data->data_dim;
@@ -6760,7 +6759,7 @@ double _dxfStarPlaneEquationsAndVolume(Vertex *star_vert,  Face *star_face, Plan
 {
   double star_volume_x_6 = 0.;
 
-  register u_short j;
+  register int j;
 
   for(j=0;j<star_val;j++)
     {
