@@ -19,6 +19,7 @@
 #include <dx/dx.h>
 #include "render.h"
 #include <stdio.h>
+#include <stdint.h>
 
 /*
  * Make a sort routine called facesort()
@@ -46,12 +47,12 @@
  * and the ADVANCE macro in volume.c, and these must be kept in sync.
  */
 
-#define GET(s,n) (((int *)((long)(s) + sizeof(struct sort)))[n])
+#define GET(s,n) (((int *)((uintptr_t)(s) + sizeof(struct sort)))[n])
 
 #define ADVANCE(n) \
-    (s = (struct sort *)((long)s + sizeof(struct sort) + n * sizeof(int)))
+    (s = (struct sort *)((uintptr_t)(s) + sizeof(struct sort) + (n) * sizeof(int)))
 
-#define IMMEDIATE(s,type) ((type *)((long)(s) + sizeof(struct sort)))
+#define IMMEDIATE(s,type) ((type *)((uintptr_t)(s) + sizeof(struct sort)))
 
 Error
 _dxf_VolumeIrregular(struct buffer *b, struct gather *gather, int clip)
