@@ -64,11 +64,17 @@ int Generate(int which, char *filename)
     Module module;
     Parameter *inputs[MAX_IN], *outputs[MAX_OUT];
     int i;
-    char *c, *fnamecopy = (char *)malloc(strlen(filename) + 1);
+    char *c;
+    size_t filename_length = strlen(filename);
+    char *fnamecopy = (char *)malloc(filename_length + 1);
 
     inputs[0] = outputs[0] = NULL;
     memset(&module, 0, sizeof(module));
-    strcpy(fnamecopy, filename);
+    if (fnamecopy == NULL) {
+	ErrorMessage("allocation error");
+	return 0;
+    }
+    memcpy(fnamecopy, filename, filename_length + 1);
 
     for (i = 0; i < strlen(fnamecopy); i++)
 	if (fnamecopy[i] == '.')
@@ -1870,13 +1876,14 @@ error:
 
 #define COPYSTRING(dst, src)					\
 {								\
-    (dst) = (char *)malloc(strlen((src))+1);			\
+    size_t copy_len = strlen((src));				\
+    (dst) = (char *)malloc(copy_len + 1);			\
     if ((dst) == NULL) {					\
 	ErrorMessage("allocation error");			\
 	goto error;						\
     }								\
 								\
-    strcpy((dst), (src));					\
+    memcpy((dst), (src), copy_len + 1);				\
 }
 
 #define TRUEFALSE(dst, src)					\
