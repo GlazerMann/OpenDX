@@ -9,6 +9,8 @@ source = (root / 'src/uipp/dxuilib/FindToolDialog.C').read_text(encoding='latin-
 assert 'if (!(data->redoStack)->pop' in source, 'if (!(data->redoStack)->pop'
 assert 'if (!(data->undoStack)->pop' in source, 'if (!(data->undoStack)->pop'
 assert 'if (popped)' in source, 'if (popped)'
+source = (root / 'src/uipp/base/List.C').read_text(encoding='latin-1')
+assert 'delete[] sd;' in source, 'List::sort array deallocation'
 
 
 import os
@@ -66,7 +68,11 @@ compile_run(r"""
 #include <cassert>
 #include <cstdlib>
 #include "FindStack.h"
+#include "List.h"
 extern "C" void AssertionFailure(const char*, int) { abort(); }
+int compare_ints(const void *left, const void *right) {
+    return *static_cast<const int *>(left) - *static_cast<const int *>(right);
+}
 int main() {
     FindStack stack;
     std::string name(4096, 'x'), label(8192, 'y'), a, b;
@@ -80,5 +86,12 @@ int main() {
     stack.push(name.c_str(), 1, label.c_str());
     stack.clear();
     assert(stack.getSize()==0);
+    List list;
+    int values[] = {3, 1, 2};
+    for (int &value : values) assert(list.appendElement(&value));
+    list.sort(compare_ints);
+    assert(list.getElement(1) == &values[1]);
+    assert(list.getElement(2) == &values[2]);
+    assert(list.getElement(3) == &values[0]);
 }
 """, sources=[ui/"FindStack.C",base/"Stack.C",base/"List.C",base/"ListIterator.C",base/"Link.C"],config=True)
