@@ -327,7 +327,7 @@ _dxf_XConnections(Field f, struct xfield *xf, enum xr required)
 	}
     }
 
-    DXSetError(ERROR_BAD_PARAMETER, "Unrecognized element type %s", ct);
+    DXSetError(ERROR_BAD_PARAMETER, "Unrecognized element type %p", ct);
     return ERROR;
 }
 		

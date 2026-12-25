@@ -359,7 +359,7 @@ _dxfsetmem(ulong limit)
 #endif
 	{
 	    DXSetError(ERROR_BAD_PARAMETER, 
-      "bad shared memory segment size limit, DXSHMEMSEGMAX = %d Megabytes",
+      "bad shared memory segment size limit, DXSHMEMSEGMAX = %lu Megabytes",
 			  maxsegsize);
 	    return ERROR;
 	} 
@@ -487,7 +487,7 @@ _dxfsetmem(ulong limit)
 
 
     /* this is old - it's more complicated than this now */
-    DXDebug("M", "shared memory will start at 0x%08x", sh_base[0]);
+    DXDebug("M", "shared memory will start at %p", sh_base[0]);
     return OK;
 }
 
@@ -965,11 +965,11 @@ Pointer _dxfgetbrk(Pointer base, ulong n)
 	x = (Pointer)sbrk(0);
 #if defined(cygwin) || defined (macos)
 	DXSetError(ERROR_NO_MEMORY, 
-		"cannot expand the data segment by %u bytes", n);
+		"cannot expand the data segment by %lu bytes", n);
 #else
 	i = (unsigned int)((char *)x - (char *)&end);
 	DXSetError(ERROR_NO_MEMORY, 
-	"cannot expand the data segment by %u bytes, current size is %u bytes",
+	"cannot expand the data segment by %lu bytes, current size is %u bytes",
 		   n, i);
 #endif
 	return NULL;
@@ -1078,12 +1078,12 @@ void DXPrintMemoryInfo()
 	    num_sbrk_calls -= num_failed_calls;
 	}
 	for (i=0; i<min(num_sbrk_calls, MAX_CHUNKS); i++)
-	    DXMessage("sbrk %d returned 0x%08x, %lu bytes allocated", 
+	    DXMessage("sbrk %d returned %p, %lu bytes allocated",
 		      i+1, alloc_addr_start[i], 
 		      (ulong)SUB_PTR(alloc_addr_end[i], alloc_addr_start[i]));
 	
 #if !defined(cygwin) && !defined(macos)
-	DXMessage("end address = 0x%08x, data segment extended by %lu bytes", 
+	DXMessage("end address = %p, data segment extended by %lu bytes",
 		  alloc_addr_end[i-1],
 		  (ulong)SUB_PTR(alloc_addr_end[i-1], &end));
 #endif
@@ -1093,17 +1093,17 @@ void DXPrintMemoryInfo()
 	DXMessage("using %d shared memory chunks(s) for arenas", alloc_chunks);
 	total = 0;
 	for (i=0; i<min(alloc_chunks, MAX_CHUNKS); i++) {
-	    DXMessage("chunk %d starts at 0x%08x, %lu bytes long (%d segments)", 
+	    DXMessage("chunk %d starts at %p, %lu bytes long (%d segments)",
 		      i+1, alloc_addr_start[i], 
 		      (ulong)SUB_PTR(alloc_addr_end[i], alloc_addr_start[i]), 
 		      alloc_segments[i]);
 	    total += (ulong)SUB_PTR(alloc_addr_end[i], alloc_addr_start[i]);
 	}
 	if (i > 1)
-	    DXMessage("end address = 0x%08x, total shared memory = %lu bytes", 
+	    DXMessage("end address = %p, total shared memory = %lu bytes",
 		      alloc_addr_end[i-1], total);
 	else
-	    DXMessage("end address = 0x%08x", alloc_addr_end[0]);
+	    DXMessage("end address = %p", alloc_addr_end[0]);
 	return;
     }
     return;

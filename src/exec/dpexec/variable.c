@@ -194,7 +194,7 @@ Error DXSetVariable(char *name, Object obj, int sync, int cause_execution)
     varupdateArg *va;
     int ret;
  
-    ExDebug("*1","Setting Var %s to obj %x", name, obj);
+    ExDebug("*1","Setting Var %s to obj %p", name, obj);
     if (DXProcessorId() == 0) {
         _dxf_ExUpdateGlobalDict(name, obj, cause_execution);
         return(OK);

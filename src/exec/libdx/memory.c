@@ -398,7 +398,7 @@ expand(struct arena *a, ulong n)
 	if (!a->oflo) {			/* no overflow arena, it's an error */
 	    _dxfemergency();
 	    DXSetError(ERROR_NO_MEMORY,
-		     "reached limit of %d in %s arena", a->max_size, a->name);
+		     "reached limit of %lu in %s arena", a->max_size, a->name);
 	    return ERROR;
 	} else {			/* print warning about overflow */
 	    int overflowed = a->overflowed;
@@ -441,7 +441,7 @@ expand(struct arena *a, ulong n)
 	       a->name);
     }
     if (!_dxd_exRemoteSlave)
-        EDebug("M", "%s arena is now %d bytes", a->name, a->size);
+        EDebug("M", "%s arena is now %lu bytes", a->name, a->size);
     return OK;
 }
 
@@ -503,7 +503,7 @@ aprint(struct arena *a, int how, struct printvals *v)
 			 i, l->min, l->requested, l->satisfied, m, lused[i]);
 		if (how>=3)
 		    for (b=l->block.next_free; b; b=b->next_free)
-		        EMessage("    block of size %ld at 0x%lx", FSIZE(b), b);
+		        EMessage("    block of size %lu at %p", FSIZE(b), (void *)b);
 	    }
 	    sumreq += i*l->requested;
 	    sumsat += i*l->satisfied;
@@ -840,7 +840,7 @@ amalloc(struct arena *a, ulong n)
 
     if (n > a->max_user) {
 	DXSetError(ERROR_NO_MEMORY,
-		   "block of %u bytes is too large for %s arena",
+		   "block of %lu bytes is too large for %s arena",
 		   n, a->name);
 	return NULL;
     }

@@ -107,7 +107,7 @@ Error _dxfaddobjlist(struct finfo *f, int id, Object o, char *name, int start)
 
     if (id < 0) {
 	if (DXQueryDebug("M"))
-	    DXMessage("id = -1, name = %s, o = 0x%08x", name?name:"NULL", o);
+	    DXMessage("id = -1, name = %s, o = %p", name?name:"NULL", o);
     }
 
     new = (struct objlist *)DXAllocateZero(sizeof(struct objlist));
@@ -151,7 +151,7 @@ Error _dxfaddobjlist(struct finfo *f, int id, Object o, char *name, int start)
     if (!DXInsertHashElement(f->ht, (Pointer)&he))
 	return ERROR;
 
-    DXDebug("O", "added object 0x%08x, number %d, name %s", o, id, 
+    DXDebug("O", "added object %p, number %d, name %s", o, id,
                                                        name ? name : "<NULL>");
     return OK;
 }
@@ -663,7 +663,7 @@ static void printobjlist(struct finfo *f)
     
     for (this=f->ol; this; this = this->next) {
 	
-	DXMessage("id=%d, obj=%x, name=%s", this->id, this->o, this->name);
+	DXMessage("id=%d, obj=%p, name=%s", this->id, this->o, this->name);
 	DXMessage(" used=%d, del=%d, nrefs=%d", this->oused, this->odelete,
 		  this->nrefs);
     }
@@ -731,7 +731,7 @@ Error _dxfadd_objident(HashTable ht, Object o, int id, int literal)
 	return ERROR;
 
     if (DXQueryDebug("O")) {
-	DXDebug("O", "added object 0x%08x, %s %d", 
+	DXDebug("O", "added object %p, %s %d",
 	      o, literal ? "number" : "dictionary string", id);
     }
     return OK;

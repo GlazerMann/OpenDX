@@ -912,7 +912,7 @@ CpPartitionTemplate_Irreg(Field in, CompositeField template)
 	    if (DXGetComponentAttribute(in, name, "ref"))
 	    {
 		DXWarning("component %s contains references and cannot %s\n"
-			  "partition.  It will be deleted.\n", name);
+			  "partition.  It will be deleted.\n", name, "partition");
 		DXDeleteComponent(f, name);
 		continue;
 	    }

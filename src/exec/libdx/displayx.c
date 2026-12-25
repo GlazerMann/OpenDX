@@ -1938,7 +1938,7 @@ handler_ui(int fd, struct window *w)
 	}
 	else if (event.type==PropertyNotify)
 	{
-	    DXDebug("X", "atom 0x%x, state %d",
+	    DXDebug("X", "atom 0x%lx, state %d",
 		  event.xproperty.atom, event.xproperty.state);
 	    if (event.xproperty.atom==w->flag_atom
 	      && event.xproperty.state==PropertyDelete) {

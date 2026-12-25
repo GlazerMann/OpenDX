@@ -471,7 +471,7 @@ memquery(int blocktype, Pointer start, ulong size, Pointer p)
     cp = ((size < d->smallsize) && (blocktype == MEMORY_ALLOCATED)) ? 
 	  " overflow " : " ";
 
-    DXMessage("  %4d%s%15s from 0x%08x to 0x%08x", 
+    DXMessage("  %4lu%s%15s from %p to %p",
 	      size, cp,
 	      (blocktype == MEMORY_ALLOCATED)?"allocated bytes":"free bytes", 
 	      start, end);
@@ -549,11 +549,11 @@ query_memory (struct dispinfo *d)
 
 
     if (d->memory_pixel[pixel] == color_free)
-	DXMessage("no allocated memory blocks between 0x%08x and 0x%08x", 
+	DXMessage("no allocated memory blocks between %p and %p",
 		  qstart, qend);
     else if ((d->memory_pixel[pixel] == color_alloc) || 
              (d->memory_pixel[pixel] == color_smallalloc)) {
-	DXMessage("allocated memory blocks in the range: 0x%08x to 0x%08x", 
+	DXMessage("allocated memory blocks in the range: %p to %p",
 		  qstart, qend);
 	d->query_start = qstart;
 	d->query_end = qend;

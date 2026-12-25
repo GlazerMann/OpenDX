@@ -767,10 +767,10 @@ Error size_estimate(Object o, int *header, int *body, int doattr,
     /* check for duplicates in hash table here, and if dup, only count once.
      */
 #if DEBUGHASH
-    DXDebug("H", "looking for obj %08x, current offset is %5d", o, *header);
+    DXDebug("H", "looking for obj %p, current offset is %5u", o, *header);
 #endif
     if(!FindOffset(ht, o, &dup)) {
-	DXSetError(ERROR_INTERNAL, "FindOffset: error, object %08x, offset %5d",
+	DXSetError(ERROR_INTERNAL, "FindOffset: error, object %p, offset %5u",
 		 o, *header);
 	return ERROR;
     }
@@ -1044,11 +1044,11 @@ Error writeout_object(Object o, char *dataset, HashTable ht, Pointer *header,
      *  add the byteoffset of the first occurance of the object.
      */
 #if DEBUGHASH
-    DXDebug("H", "looking for obj %08x, current offset is %5d", o, *byteoffset);
+    DXDebug("H", "looking for obj %p, current offset is %5u", o, *byteoffset);
 #endif
     if(!FindOffset(ht, o, &dupoffset)) {
-	DXSetError(ERROR_INTERNAL, "FindOffset: error, object %08x, offset %5d",
-		 o, byteoffset);
+	DXSetError(ERROR_INTERNAL, "FindOffset: error, object %p, offset %5u",
+		 o, *byteoffset);
 	return ERROR;
     }
     

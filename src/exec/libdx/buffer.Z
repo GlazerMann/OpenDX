@@ -838,8 +838,8 @@ static Array ENCODE_NAME(Field image, translationP t)			$\
 	start_p = p;							$\
     }									$\
 									$\
-    DXDebug("Y", "compaction: %d bytes in %d bytes out", 		$\
-				image_size*PIXSIZE, totknt);		$\
+    DXDebug("Y", "compaction: %lu bytes in %d bytes out", 		$\
+				(ulong)(image_size*PIXSIZE), totknt);	$\
 									$\
     a = DXNewArray(TYPE_UBYTE, CATEGORY_REAL, 1, sizeof(ubyte));	$\
     if (! a)								$\

@@ -1301,7 +1301,7 @@ PolylinesToLines(Field field)
 	if (nA != nP)
 	{
 	    DXSetError(ERROR_DATA_INVALID, 
-		"%s deps polylines but has a different size");
+		"dependencies: polylines have a different size");
 	    goto error;
 	}
 

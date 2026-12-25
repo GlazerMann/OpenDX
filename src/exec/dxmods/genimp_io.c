@@ -500,9 +500,9 @@ static int FgetBinaryData(FILE *fp, void **data, int size)
   
 parse_error:
   if (_dxd_gi_series > 1)
-    DXAddMessage("\nTrying to %s item %d from all fields of series %d",op,s+1);
+    DXAddMessage("\nTrying to %s item %d from all fields of series %d",op,s+1,_dxd_gi_series);
   else
-    DXAddMessage("\nTrying to %s item %d from all fields",op);
+    DXAddMessage("\nTrying to %s item %d from all fields",op,s+1);
 
  error:
   if (p) DXFree((Pointer)p);
