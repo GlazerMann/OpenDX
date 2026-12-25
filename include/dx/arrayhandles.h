@@ -85,10 +85,10 @@ do {									  \
     ubyte   *__scr  = (ubyte *)(_scr);					  \
     for(__i = 0; __i < __cnt; __i++)					  \
     {									  \
-	__ptrs[__i] = DXGetArrayEntry((_h), (__off)[_i], (__scr));	  \
+	__ptrs[__i] = DXGetArrayEntry((_h), (__off)[__i], (__scr));	  \
 	(__scr) += (_h)->itemSize;					  \
     }									  \
-} while(0);
+} while(0)
 
 #endif /* _DXI_ARRAYHANDLES_H_ */
 
