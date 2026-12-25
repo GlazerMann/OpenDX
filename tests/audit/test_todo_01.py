@@ -11,6 +11,9 @@ assert 'scalars.swap(parsed.scalars)' in source, 'scalars.swap(parsed.scalars)'
 source = (root / 'src/uipp/base/DXTensor.h').read_text(encoding='latin-1')
 assert 'std::vector<int> dim_sizes' in source, 'std::vector<int> dim_sizes'
 assert 'std::string strval' in source, 'std::string strval'
+source = (root / 'src/uipp/base/lex.C').read_text(encoding='latin-1')
+assert 'static const char *ReservedScriptingWords[]' in source, 'const reserved scripting words'
+assert 'const char *w, **p = ReservedScriptingWords' in source, 'const reserved-word cursor'
 
 
 import os
