@@ -290,11 +290,11 @@ typedef struct _OGLWindow
 
 
 #ifdef _WIN32
-#define GetOGLWPtr(hwnd)		(OGLWindow *)GetWindowLong((hwnd),0)
-#define SetOGLWPtr(hwnd,ptr)	SetWindowLong((hwnd),0,(LONG)(ptr))
+#define GetOGLWPtr(hwnd)		(OGLWindow *)GetWindowLongPtr((hwnd),0)
+#define SetOGLWPtr(hwnd,ptr)	SetWindowLongPtr((hwnd),0,(LONG_PTR)(ptr))
 #else
-#define GetOGLWPtr(hwnd)		(OGLWindow *)GetWindowLong((hwnd),0)
-#define SetOGLWPtr(hwnd,ptr)	SetWindowLong((hwnd),0,(WORD)(ptr))
+#define GetOGLWPtr(hwnd)		(OGLWindow *)GetWindowLongPtr((hwnd),0)
+#define SetOGLWPtr(hwnd,ptr)	SetWindowLongPtr((hwnd),0,(LONG_PTR)(ptr))
 #endif
 
 #endif
