@@ -2832,7 +2832,7 @@ ExProcessDPSENDFunction(Program *p, gfunc *gf, Object *DPSEND_obj)
 	ExDebug("*1", "tgprocid for gfunc %s is %s", _dxf_ExGFuncPathToCacheString(gf), tgprocid);
     }
     else
-	ExDebug("*1", "tgprocid for gfunc %s is NULL or UNRESOLVED!!");
+	ExDebug("*1", "tgprocid for gfunc %s is NULL or UNRESOLVED!!", _dxf_ExGFuncPathToCacheString(gf));
 
     index = *FETCH_LIST(gf->inputs, 1);
     pv = FETCH_LIST(p->vars, index);
@@ -2842,7 +2842,7 @@ ExProcessDPSENDFunction(Program *p, gfunc *gf, Object *DPSEND_obj)
 	ExDebug("*1", "srcprocid for gfunc %s is %s", _dxf_ExGFuncPathToCacheString(gf), srcprocid);
     }
     else
-	ExDebug("*1", "srcprocid for gfunc %s is NULL or UNRESOLVED!!");
+	ExDebug("*1", "srcprocid for gfunc %s is NULL or UNRESOLVED!!", _dxf_ExGFuncPathToCacheString(gf));
 
     index = *FETCH_LIST(gf->inputs, 2);
     pv = FETCH_LIST(p->vars, index);
@@ -2852,7 +2852,7 @@ ExProcessDPSENDFunction(Program *p, gfunc *gf, Object *DPSEND_obj)
 	ExDebug("*1", "tgfuncnbr for gfunc %s is %d", _dxf_ExGFuncPathToCacheString(gf), tgfuncnbr);
     }
     else
-	ExDebug("*1", "tgfuncnbr for gfunc %s is NULL or UNRESOLVED!!");
+	ExDebug("*1", "tgfuncnbr for gfunc %s is NULL or UNRESOLVED!!", _dxf_ExGFuncPathToCacheString(gf));
 
     index = *FETCH_LIST(gf->inputs, 3);
     pv = FETCH_LIST(p->vars, index);
@@ -2862,7 +2862,7 @@ ExProcessDPSENDFunction(Program *p, gfunc *gf, Object *DPSEND_obj)
 	ExDebug("*1", "tginputnbr for gfunc %s is %d", _dxf_ExGFuncPathToCacheString(gf), tginputnbr);
     }
     else
-	ExDebug("*1", "tginputnbr for gfunc %s is NULL or UNRESOLVED!!");
+	ExDebug("*1", "tginputnbr for gfunc %s is NULL or UNRESOLVED!!", _dxf_ExGFuncPathToCacheString(gf));
 
     /* Pass input object to output */
     index = *FETCH_LIST(gf->inputs, 4);	/* input 4 is the object to be passed
