@@ -1,13 +1,15 @@
-name: TODO memory-safety regressions
+name: Memory-safety regressions
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: todo-regressions-${{ github.ref }}
+  group: memory-safety-regressions-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   sanitizers:
@@ -39,9 +41,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          tests=(tests/audit/test_todo_*.py)
+          tests=(tests/audit/test_memory_safety_*.py)
           if (( ${#tests[@]} == 0 )); then
-            echo "No TODO regression probes in this branch yet."
+            echo "No memory-safety regression probes found."
             exit 1
           fi
           for test in "${tests[@]}"; do
@@ -49,3 +51,19 @@ jobs:
             timeout -k 10s 120s python3 "$test"
             echo "::endgroup::"
           done
+  regression-gate:
+    name: Memory-safety regression gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: sanitizers
+    if: ${{ always() }}
+    steps:
+      - name: Require all sanitizer jobs to pass
+        shell: bash
+        env:
+          SANITIZER_RESULT: ${{ needs.sanitizers.result }}
+        run: |
+          if [[ "$SANITIZER_RESULT" != success ]]; then
+            echo "Sanitizer matrix result: $SANITIZER_RESULT" >&2
+            exit 1
+          fi
