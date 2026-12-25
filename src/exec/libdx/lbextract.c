@@ -13,7 +13,7 @@
 
 #include <string.h>
 #include <dx/dx.h>
-
+#include <stdint.h>
 
 /*
  * simple routines for common cases
