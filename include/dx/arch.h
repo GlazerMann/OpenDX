@@ -692,9 +692,11 @@ int getopt(int,char**,char*);
 #if defined(cygwin)
 #include <sys/types.h>
 
-#define fopen(file,mode) _dxf_nu_fopen(file,mode"O_BINARY")
-#define open(path,oflag)  _open(path,oflag|O_BINARY&(~O_CREAT),0,mode"O_BINARY")
-#define creat(path,mode) _open(path, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY, mode"O_BINARY")
+/* Force binary mode on Cygwin. Mode string handling for fopen is left
+ * to the existing _dxf_nu_fopen helper when present; otherwise rely on
+ * the system open with O_BINARY. */
+#define open(path, oflag, ...)  _open((path), (oflag) | O_BINARY, ##__VA_ARGS__)
+#define creat(path, mode)       _open((path), O_WRONLY | O_CREAT | O_TRUNC | O_BINARY, (mode))
 
 #endif
 
