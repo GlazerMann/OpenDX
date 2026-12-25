@@ -188,7 +188,7 @@ DXTypeCheckV(Array a, Type type, Category category, int rank, int *shape)
     Category c;
     int i, r, s[100];
 
-    if (rank < 0 || rank > (int)(sizeof(shape)/sizeof(shape[0])))
+    if (rank < 0 || rank > (int)(sizeof(s)/sizeof(s[0])))
         DXErrorReturn(ERROR_BAD_PARAMETER, "invalid array rank");
 
     if (!DXGetArrayInfo(a, NULL, &t, &c, &r, NULL))
