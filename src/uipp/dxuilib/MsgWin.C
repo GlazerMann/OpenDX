@@ -845,7 +845,7 @@ boolean MsgWin::log(const char *file)
 	    fclose(this->logFile);
 	    delete[] this->logFileName;
 	}
-	this->logFile = fopen(file, "w");
+	this->logFile = DXSecureFopen(file, "w");
 	if (this->logFile == NULL)
 	{
 	    ErrorMessage("Failed to open %s: %s", file, strerror(errno));
@@ -864,7 +864,7 @@ boolean MsgWin::save(const char *file)
 {
     if (file)
     {
-	FILE *f = fopen(file, "w");
+	FILE *f = DXSecureFopen(file, "w");
 	if (f == NULL)
 	{
 	    ErrorMessage("Failed to open %s: %s", file, strerror(errno));

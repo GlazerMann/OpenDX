@@ -3341,7 +3341,7 @@ boolean Network::netPrintNetwork(const char *filename)
 #ifdef DXD_WIN
 	f = fopen(netfile,"a+");
 #else
-	f = fopen(netfile,"a");
+	f = DXSecureFopen(netfile,"a");
 #endif
 	if (!f) {
 	    ErrorMessage("Can not open file %s for writing", netfile); 
@@ -3421,7 +3421,7 @@ boolean Network::cfgPrintNetwork(const char *filename, PrintType dest)
 #ifdef DXD_WIN
         f = fopen(cfgfile,"a+");
 #else
-        f = fopen(cfgfile,"a");
+        f = DXSecureFopen(cfgfile,"a");
 #endif
         if (!f) {
             ErrorMessage("Can not open file %s for writing", cfgfile);

@@ -155,8 +155,8 @@ retry:
     length = sizeof (userver) - sizeof(userver.sun_path) + strlen (userver.sun_path);
 
     oldUmask = umask(0);
-    mkdir("/tmp/.DX-unix/", 0777);
-    chmod("/tmp/.DX-unix/", 0777);
+    mkdir("/tmp/.DX-unix/", 0700);
+    chmod("/tmp/.DX-unix/", 0700);
     umask(oldUmask);
 
     unlink(userver.sun_path);

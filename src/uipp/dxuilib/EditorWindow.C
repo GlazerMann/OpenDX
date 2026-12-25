@@ -4339,7 +4339,7 @@ boolean EditorWindow::printVisualProgramAsPS(const char *filename,
 				float x_pagesize, float y_pagesize,
 				boolean label_parameters)
 {
-    FILE *fout = fopen(filename,"w");
+    FILE *fout = DXSecureFopen(filename,"w");
     if (!fout) {
 	ErrorMessage("Can't open file %s for writing",filename);
 	return FALSE;
@@ -6031,7 +6031,7 @@ char* EditorWindow::createNetFileFromSelection(int& net_len, char** cfg_out, int
 #endif
     const std::string netfilename = scratch + "/selection.net";
     const std::string cfgfilename = scratch + "/selection.cfg";
-    FILE *netf = fopen(netfilename.c_str(), "w");
+    FILE *netf = DXSecureFopen(netfilename.c_str(), "w");
     char *net_buffer = NULL, *cfg_buffer = NULL;
     bool ok = false;
     if (netf) {
@@ -6282,7 +6282,7 @@ char msg[128];
     //
     // Put the file contents into the files
     //
-    if ((netf = fopen(net_file_name, "w")) == NULL) {
+    if ((netf = DXSecureFopen(net_file_name, "w")) == NULL) {
 	sprintf (msg, "Paste failed (fopen): %s", strerror(errno));
 	WarningMessage(msg);
 	return ;
@@ -6297,7 +6297,7 @@ char msg[128];
 	    (unsigned char **)&net_buffer);
 
     if ((status == Success) && (net_buffer)) {
-	if ((netf = fopen(cfg_file_name, "w")) == NULL) {
+	if ((netf = DXSecureFopen(cfg_file_name, "w")) == NULL) {
 	    sprintf (msg, "Paste failed (fopen): %s", strerror(errno));
 	    WarningMessage(msg);
 	    unlink (cfg_file_name);
@@ -7181,9 +7181,9 @@ boolean EditorWindow::javifyNetwork()
 	char uniq_file[512];
 	sprintf (uniq_file, "%s/foo.bar", tmpdir);
 	char* holder_file = UniqueFilename(uniq_file);
-	FILE* holder = fopen(holder_file, "w");
+	FILE* holder = DXSecureFopen(holder_file, "w");
 	sprintf (uniq_file, "%s.net", holder_file);
-	FILE* uniq_f = fopen(uniq_file, "w");
+	FILE* uniq_f = DXSecureFopen(uniq_file, "w");
 	
 	int ll;
 	for (ll = 0; EditorWindow::SequenceNet[ll] != NULL; ll += 1)

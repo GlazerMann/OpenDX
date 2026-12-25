@@ -1155,7 +1155,7 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
         else
             file = cmname;
 
-	fp = fopen(file,"w");
+	fp = DXSecureFopen(file,"w");
 	if (!fp) 
 	    goto error; 
 	min = this->getMinimumValue();

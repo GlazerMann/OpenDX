@@ -477,7 +477,7 @@ _dxf_write_tiff(RWImageArgs *iargs)
     /*
      * Attempt to open image file and position to start of frame(s).
      */
-    if ( (fd = creat (imagefilename, 0666 ) ) < 0 )
+    if ( (fd = creat (imagefilename, 0600 ) ) < 0 )
 	ErrorGotoPlus1 ( ERROR_DATA_INVALID,
                       "Can't open image file (%s)", imagefilename );
 

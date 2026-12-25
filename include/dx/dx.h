@@ -12,6 +12,13 @@
 
 #include <dxconfig.h>
 
+#include <fcntl.h>
+#include <stdio.h>
+#include <string.h>
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
+
 
 #ifdef HAVE_SYS_TYPES_H
 #include <sys/types.h>
@@ -109,6 +116,56 @@
 #include <vector.c>
 #include <basic.c>
 #endif
+
+static inline FILE *
+DXSecureFopen(const char *path, const char *mode)
+{
+    if (!path || !mode)
+	return NULL;
+
+    if (strchr(mode, 'r'))
+	return fopen(path, mode);
+
+#if defined(WIN32) || defined(intelnt) || defined(os2)
+    int flags = 0;
+#else
+    int flags = 0;
+#endif
+
+    if (strchr(mode, 'w'))
+	flags = O_WRONLY | O_CREAT | O_TRUNC;
+    else if (strchr(mode, 'a'))
+	flags = O_WRONLY | O_CREAT | O_APPEND;
+
+    if (strchr(mode, '+'))
+	flags = (flags & ~O_WRONLY) | O_RDWR;
+
+#if defined(WIN32) || defined(intelnt) || defined(os2)
+#ifdef O_BINARY
+    if (strchr(mode, 'b'))
+	flags |= O_BINARY;
+#endif
+    int fd = _open(path, flags, _S_IREAD | _S_IWRITE);
+    if (fd < 0)
+	return NULL;
+    FILE *fp = _fdopen(fd, mode);
+    if (!fp)
+	_close(fd);
+    return fp;
+#else
+#ifdef O_BINARY
+    if (strchr(mode, 'b'))
+	flags |= O_BINARY;
+#endif
+    int fd = open(path, flags, S_IRUSR | S_IWUSR);
+    if (fd < 0)
+	return NULL;
+    FILE *fp = fdopen(fd, mode);
+    if (!fp)
+	close(fd);
+    return fp;
+#endif
+}
 
 #ifndef NO_STD_H
 #include <stdio.h>

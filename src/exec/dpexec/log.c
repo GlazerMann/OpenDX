@@ -49,7 +49,7 @@ void _dxf_ExLogError (int errnum)
 
 int _dxf_ExLogOpen ()
 {
-    lfd = creat ("dx.log", 0666);
+    lfd = creat ("dx.log", 0600);
     if (lfd >= 0) 
 	lfp = fdopen (lfd, "w");
 

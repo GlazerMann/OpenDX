@@ -761,7 +761,7 @@ boolean JavaNet::netToApplet()
     char* ateb = "";
 #endif
 
-    this->applet_f = fopen(this->applet_file, "w");
+    this->applet_f = DXSecureFopen(this->applet_file, "w");
     if (!this->applet_f) {
 	ErrorMessage ("Unable to open %s for writing.", this->applet_file);
 	return FALSE;
@@ -922,7 +922,7 @@ ListIterator it;
     if (this->nodeList.getSize() <= 0) return FALSE;
 
     this->setOutputName(this->getFileName());
-    this->bean_f = fopen(this->bean_file, "w");
+    this->bean_f = DXSecureFopen(this->bean_file, "w");
     if (!this->bean_f) {
 	return FALSE;
     }

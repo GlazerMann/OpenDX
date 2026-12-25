@@ -253,7 +253,7 @@ write_rgb_or_fb(RWImageArgs *iargs)
             if ( ( fh[i] = open
                               ( imagefilename,
                                 (O_CREAT|O_WRONLY),
-                                0666 ) ) < 0 )
+                                0600 ) ) < 0 )
 #else
 /* os2 has a 2 parameter #define for open() _open(). This is the only file
  * where 3 parameters are required.
@@ -605,7 +605,7 @@ _dxf_WriteSizeFile ( char *name, SizeData sd )
     DXASSERTGOTO ( sd.endframe   != VALUE_UNSPECIFIED );
 
 #if !defined(os2) && !defined(intelnt) && !defined(WIN32)
-    if ( ( fh = open ( name, ( O_CREAT | O_RDWR ), 0666 ) ) < 0 )
+    if ( ( fh = open ( name, ( O_CREAT | O_RDWR ), 0600 ) ) < 0 )
 #else
 /* os2 has a 2 parameter #define for open() _open(). This is the only file
  * where 3 parameters are required.

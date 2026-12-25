@@ -885,7 +885,7 @@ ShowLoop(BVertex *first)
 
     sprintf(buf, "bad%d.dx", nShow++);
 
-    foo = fopen(buf, "w");
+    foo = DXSecureFopen(buf, "w");
     if ( foo )
     {
 	n = 0;
