@@ -76,8 +76,8 @@
 
 #define MIN(a,b) ((a)<(b)?(a):(b))
 #define ARRAY_LEN(a) (sizeof(a)/sizeof(a[0]))
-#define SWAP_HWORDS(A) (((A) >> 16) & 0x0000ffff) | (((A) << 16 ) & 0xffff0000)
-#define SWAP_BYTES(A) (((A) >> 8 ) & 0x00ff00ff) | (((A) << 8 ) & 0xff00ff00)
+#define SWAP_HWORDS(A) ((((A) >> 16) & 0x0000ffff) | (((A) << 16) & 0xffff0000))
+#define SWAP_BYTES(A)  ((((A) >> 8)  & 0x00ff00ff) | (((A) << 8)  & 0xff00ff00))
 
 /*================================= ENUMS ===================================*/
 
