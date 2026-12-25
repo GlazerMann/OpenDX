@@ -1693,7 +1693,7 @@ char *DXValue::DeleteListItem(const char *list, Type listtype, int position)
    char buf_space[1024];
    int space_size = 1024;
    boolean to_be_freed;
-   newlist= new char[len];
+   newlist= new char[len + 1];
 
    if (len > space_size) {
        buf = new char[len];
