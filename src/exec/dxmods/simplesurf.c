@@ -1704,7 +1704,7 @@ Array _dxfResampleComponentDepPosAfterSimplification(Array array,
   
       if (!vertex_weights) goto error;
 
-      vertex_data_averages = (float *) DXAllocateZero(new_nV * tensor_size * sizeof (float));
+      vertex_data_averages = (float *) DXAllocateZero((unsigned long)new_nV * tensor_size * sizeof (float));
 
       if (!vertex_data_averages) goto error;
     
@@ -1834,11 +1834,11 @@ Array _dxfResampleComponentDepConAfterSimplification(Array array,
 
       if (!new_array_data) goto error;
 
-      face_data_averages = (float *) DXAllocateZero(new_nT * tensor_size * sizeof (float));
+      face_data_averages = (float *) DXAllocateZero((unsigned long)new_nT * tensor_size * sizeof (float));
 
       if (!face_data_averages) goto error;
   
-      face_data_weights = (float *) DXAllocateZero(new_nT * tensor_size * sizeof (float));
+      face_data_weights = (float *) DXAllocateZero((unsigned long)new_nT * tensor_size * sizeof (float));
 
       if (!face_data_weights) goto error;
      

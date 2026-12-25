@@ -611,7 +611,7 @@ ReMap(Array src, int *map)
     if (! sPtr || ! dPtr)
 	goto error;
     
-    nr = n * size/sizeof(int);
+    nr = (unsigned long)n * size/sizeof(int);
     for (i = 0; i < nr; i++)
 	*dPtr++ = map[*sPtr++];
 

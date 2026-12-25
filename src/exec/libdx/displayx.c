@@ -1533,7 +1533,7 @@ display_either(Object image, int width, int height, int ox, int oy,
 		  *pixels++ = (unsigned short) pixel;
 	    }
 	    else 
-		memset(w->pixels,(unsigned char)pixel, width*height);
+		memset(w->pixels,(unsigned char)pixel, (size_t)width*height);
 
 	}
 

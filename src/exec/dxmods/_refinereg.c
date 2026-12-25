@@ -819,11 +819,11 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
      * that affects it.  Create a local buffer (if possible) for the
      * output values.  Leave the input in global memory.
      */
-    buffer = (float *)DXAllocateLocal(nOutItems * nValues * sizeof(float));
+    buffer = (float *)DXAllocateLocal((unsigned long)nOutItems * nValues * sizeof(float));
     if (! buffer)
     {
 	DXResetError();
-	buffer = (float *)DXAllocate(nOutItems * nValues * sizeof(float));
+	buffer = (float *)DXAllocate((unsigned long)nOutItems * nValues * sizeof(float));
     }
     if (! buffer)
 	goto error;
@@ -831,7 +831,7 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
     /*
      * We will be accumulating in the buffer, so we must zero it first.
      */
-    memset(buffer, 0, nOutItems * nValues * sizeof(float));
+    memset(buffer, 0, (unsigned long)nOutItems * nValues * sizeof(float));
     
     dIn  = DXGetArrayData(inArray);
     dOut = buffer;

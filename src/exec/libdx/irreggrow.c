@@ -1593,7 +1593,7 @@ AddOverlap(Pointer ptr)
 		    for (j = 0; j < newPoints; j++)
 			if (! flags[j])
 			{
-			    memcpy(dPtr, sPtr, knt*iSize);
+			    memcpy(dPtr, sPtr, (size_t)knt*iSize);
 			    dPtr += knt * iSize;
 			    sPtr += (knt+1) * iSize;
 			    knt = 0;
@@ -1602,7 +1602,7 @@ AddOverlap(Pointer ptr)
 			    knt ++;
 		    
 		    if (knt)
-			memcpy(dPtr, sPtr, knt*iSize);
+			memcpy(dPtr, sPtr, (size_t)knt*iSize);
 		    
 		    if (! DXSetComponentValue(field, names[i], (Object)dst))
 		    {
@@ -1818,7 +1818,7 @@ MakeOverlap(Field field, Boundary boundary, int nRings, char **components)
 	if (!strcmp(name, "connections"))
 	{
 	    overlap->dependencies[nComponents] = DEP_ON_CONNECTIONS;
-	    overlap->buffers[nComponents] = DXAllocate(eltKnt*vPerE*sizeof(int));
+	    overlap->buffers[nComponents] = DXAllocate((unsigned long)eltKnt*vPerE*sizeof(int));
 	    if (! overlap->buffers[nComponents])
 		goto MakeOverlap_error;
 	    
@@ -2283,7 +2283,7 @@ FindNeighborPartitions(Field *fields, int nParts)
     mins  = NULL;
     maxs  = NULL;
 
-    array = (IJ     )DXAllocate(nParts*nParts*sizeof(union ij));
+    array = (IJ     )DXAllocate((unsigned long)nParts*nParts*sizeof(union ij));
     maxs  = (Point *)DXAllocate(nParts*sizeof(Point));
     mins  = (Point *)DXAllocate(nParts*sizeof(Point));
     if ((! array) || (! mins) || (! maxs))

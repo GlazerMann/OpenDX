@@ -159,7 +159,7 @@ m_BSpline(Object *in, Object *out)
 
   point = DXAllocate(dim*sizeof(float));
   if (!point) goto error;
-  p = DXAllocate(numitems*dim*sizeof(float));
+  p = DXAllocate((unsigned long)numitems*dim*sizeof(float));
   if (!p) goto error;
   if (!DXExtractParameter(in[0], TYPE_FLOAT, dim, numitems, (Pointer)p))
      goto error;

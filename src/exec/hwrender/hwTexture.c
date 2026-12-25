@@ -402,7 +402,7 @@ _getTexture_Field(Texture t)
     else
     {
 	int Bpp = opac ? 4 : 3;
-	t->pixels = (ubyte *)tdmAllocate(Bpp*n*sizeof(ubyte));
+	t->pixels = (ubyte *)tdmAllocate((unsigned long)Bpp*n*sizeof(ubyte));
 	if (! t->pixels)
 		goto error;
 	t->myPixels = 1;	
@@ -561,7 +561,7 @@ _getTexture_CompositeField(Texture t)
     member = (Field)DXGetEnumeratedMember(cf, 0, NULL);
     t->isRGBA = (DXGetComponentValue(member, "opacities") != NULL);
     Bpp       = t->isRGBA ? 4 : 3;
-    t->pixels = (ubyte *)tdmAllocate(Bpp*n*sizeof(ubyte));
+    t->pixels = (ubyte *)tdmAllocate((unsigned long)Bpp*n*sizeof(ubyte));
     if (! t->pixels)
 	goto error;
     t->myPixels = 1;

@@ -292,7 +292,7 @@ ComputeProductArray_GetArrayData(ProductArray a, Pointer *p)
     /* XXX - is there any way to avoid this? */
     if (nterms==1) {
 
-	int size = nl * ndim * sizeof(float);
+	int size = (unsigned long)nl * ndim * sizeof(float);
 	if (!result)
 	    goto error;
 	memcpy(result, left, size);
@@ -315,7 +315,7 @@ ComputeProductArray_GetArrayData(ProductArray a, Pointer *p)
 	
 	/* allocate result */
 	if (i < nterms - 1)
-	    res = result = (float *) DXAllocate(nl*nr*ndim*sizeof(float));
+	    res = result = (float *) DXAllocate((unsigned long)nl*nr*ndim*sizeof(float));
 	else
 	    res = result = (float*)p;
 	if (!result)
@@ -454,7 +454,7 @@ ExecInput (
 
     case CLASS_ARRAY:
 	data = DXGetArrayData((Array)o);
-	bcopy (data, result, pt->metaType.items * size);
+	bcopy (data, result, (size_t)pt->metaType.items * size);
 	break;
 
     case CLASS_PRODUCTARRAY:
@@ -1957,7 +1957,7 @@ _dxfComputeCopy(
 	for (i = 0; i < pt->metaType.items; ++i)
 	    bcopy (inputs[0], ((char*)result) + i * size, size);
     else
-	bcopy (inputs[0], result, size * pt->metaType.items);
+	bcopy (inputs[0], result, (size_t)size * pt->metaType.items);
 
     return _dxfComputeInvalidCopy(outInvalid, invalids[0]);
 }

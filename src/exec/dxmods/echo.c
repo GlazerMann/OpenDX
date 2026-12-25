@@ -367,7 +367,7 @@ static void pvlist(struct einfo *ep, int nitems,
     sprintf(ep->mp, "{ ");    while(*ep->mp) ep->mp++;
     for (i=0; i<nitems; i++) {
         pvalue(ep, type, category, rank, shape, 
-               (Pointer)((long)value + i * itemsize));
+               (Pointer)((long)value + (long)i * itemsize));
         if (EndCheck(ep))
             return;
 	if (i < (nitems-1)) *ep->mp++ = ' ';

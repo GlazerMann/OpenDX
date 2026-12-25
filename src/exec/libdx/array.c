@@ -328,7 +328,7 @@ DXAddArrayData(Array a, int start, int n, Pointer data)
 
     /* copy the data */
     if (data)
-	memcpy((char *)(a->data)+start*a->size, data, n*a->size);
+	memcpy((char *)(a->data)+start*a->size, data, (size_t)n*a->size);
 
     /* record the new number of items */
     if (start+n > a->items)

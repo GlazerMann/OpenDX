@@ -2214,7 +2214,7 @@ Field _dxf_InputMIFF (FILE **fh, int width, int height, char *name,
     DXGetArrayInfo(colorsArray, NULL, &type, NULL, &rank, shape);
     pixels = DXGetArrayData(colorsArray);
     pixptr = (ubyte *)pixels;
-    pixptr += width*(height-1)*3*sizeof(ubyte);
+    pixptr += (unsigned long)width*(height-1)*3*sizeof(ubyte);
     do {
 	if (fread(&rle_entry, sizeof(rle_entry), 1, *fh) < 1)
 	    goto error;

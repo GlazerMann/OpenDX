@@ -471,7 +471,7 @@ char *ScalarListInteractor::buildDXList()
     if (count > 0 ) {
 	ScalarNode *node = (ScalarNode*)this->interactorInstance->getNode();
 	boolean ints = node->isIntegerTypeComponent();
-        list = new char[n_tuples * count * (1 + 4 + 16)  * sizeof(char)];
+        list = new char[(unsigned long)n_tuples * count * (1 + 4 + 16)  * sizeof(char)];
 	strcpy(list,"{ ");
  	char *p = list;
 	for (i=0 ; i<count ; p+=STRLEN(p), i++) {

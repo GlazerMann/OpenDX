@@ -851,7 +851,7 @@ _dxfByteSwap(void *dest, void *src, int ndata, Type t)
     
     if (t == TYPE_UBYTE) {
 	if (dest != src) 	/* DXCopy the buffers */
-	    if (!memcpy(dest, src, tsize * ndata))
+	    if (!memcpy(dest, src, (size_t)tsize * ndata))
 		DXErrorGoto(ERROR_INTERNAL,"Can not copy byte swap buffers");
 	return OK;
     }

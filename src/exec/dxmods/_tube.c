@@ -649,7 +649,7 @@ TubeArrays_Reg(Field field, int ngon, int nPoints)
 
 	    for (j = 0; j < ngon; j++)
 	    {
-		memcpy(dPtr, sPtr, nPoints*size);
+		memcpy(dPtr, sPtr, (size_t)nPoints*size);
 		dPtr += nPoints*size;
 	    }
 	}
@@ -675,7 +675,7 @@ TubeArrays_Reg(Field field, int ngon, int nPoints)
 
 	    for (j = 0; j < nTri; j++)
 	    {
-		memcpy(dPtr, sPtr, (nPoints-1)*size);
+		memcpy(dPtr, sPtr, (size_t)(nPoints-1)*size);
 		dPtr += (nPoints-1)*size;
 	    }
 	}
@@ -1565,7 +1565,7 @@ CopyArraysPartialPath(Field f, int ng, PathElt *path, int np, CList *clist)
 
 	    for (j = 1; j < ng; j++)
 	    {
-		memcpy(dPtr, dst, nu*clist[i].size);
+		memcpy(dPtr, dst, (size_t)nu*clist[i].size);
 		dPtr += nu*clist[i].size;
 	    }
 	}
@@ -1597,7 +1597,7 @@ CopyArraysPartialPath(Field f, int ng, PathElt *path, int np, CList *clist)
 
 	    for (j = 1; j < nt; j++)
 	    {
-		memcpy(dPtr, dst, (np-1)*clist[i].size);
+		memcpy(dPtr, dst, (size_t)(np-1)*clist[i].size);
 		dPtr += (np-1)*clist[i].size;
 	    }
 	}

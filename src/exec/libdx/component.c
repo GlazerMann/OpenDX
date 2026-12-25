@@ -1351,7 +1351,7 @@ static Array CopyArray(Array a)
 	if (!DXAddArrayData((Array)na, 0, nitems, NULL))
 	    goto error;
 	
-	bcopy(p, DXGetArrayData(na), nitems * DXGetItemSize(na));
+	bcopy(p, DXGetArrayData(na), (size_t)nitems * DXGetItemSize(na));
 	break;
 	
       case CLASS_REGULARARRAY:

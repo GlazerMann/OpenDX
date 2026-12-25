@@ -1642,7 +1642,7 @@ _dxfTriangleArea(float *p, float *q, float *r)
 
     S = (a + b + c)/ 2;
 
-    return sqrt(S*(S-a)*(S-b)*(S-c));
+    return sqrt((double)S*(S-a)*(S-b)*(S-c));
 }
 	
 static float 

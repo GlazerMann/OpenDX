@@ -998,7 +998,7 @@ CreateOutputReg(Field f, Array np)
     DXGetArrayInfo(np, &nSamples, NULL, NULL, NULL, NULL);
 
     cList = (int *)DXAllocate(nSamples*sizeof(int));
-    pList = (float *)DXAllocate(nSamples*ndInterp*sizeof(float));
+    pList = (float *)DXAllocate((unsigned long)nSamples*ndInterp*sizeof(float));
     if (! pList || ! cList)
 	goto error;
 
@@ -2079,7 +2079,7 @@ PlanarSurface(Field field, int vPerE,
     /*
      * DXAllocate and initialize the grid-status array.
      */
-    grid_status = (char *)DXAllocateZero(gCounts[0]*gCounts[1]*sizeof(char));
+    grid_status = (char *)DXAllocateZero((unsigned long)gCounts[0]*gCounts[1]*sizeof(char));
     if (grid_status == NULL)
 	goto error;
 
@@ -4256,7 +4256,7 @@ CreateOutputIrreg(Field f, SegList *pList, SegList *iList)
     DXInitGetNextSegListSegment(pList);
     while (NULL != (slist = DXGetNextSegListSegment(pList)))
     {
-	int size = DXGetSegListSegmentItemCount(slist) * nV * sizeof(float);
+	int size = (unsigned long)DXGetSegListSegmentItemCount(slist) * nV * sizeof(float);
 
 	memcpy(dptr, DXGetSegListSegmentPointer(slist), size);
 	dptr += size;
@@ -4442,7 +4442,7 @@ CreateOutputPolylines(Field f, SegList *pList, SegList *iList)
     DXInitGetNextSegListSegment(pList);
     while (NULL != (slist = DXGetNextSegListSegment(pList)))
     {
-	int size = DXGetSegListSegmentItemCount(slist) * nV * sizeof(float);
+	int size = (unsigned long)DXGetSegListSegmentItemCount(slist) * nV * sizeof(float);
 
 	memcpy(dptr, DXGetSegListSegmentPointer(slist), size);
 	dptr += size;
@@ -6179,7 +6179,7 @@ CreateOutputFaces(Field f, SegList *pList, SegList *iList)
     DXInitGetNextSegListSegment(pList);
     while (NULL != (slist = DXGetNextSegListSegment(pList)))
     {
-	int size = DXGetSegListSegmentItemCount(slist) * nV * sizeof(float);
+	int size = (unsigned long)DXGetSegListSegmentItemCount(slist) * nV * sizeof(float);
 
 	memcpy(dptr, DXGetSegListSegmentPointer(slist), size);
 	dptr += size;

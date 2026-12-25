@@ -826,7 +826,7 @@ W5 (XFData *arg, int id)
 
     n = r * c;
 
-    size = s * csize * sizeof (xf_type);
+    size = (unsigned long)s * csize * sizeof (xf_type);
     ALLOCATE_LOCAL (data, xf_type, size);
     ALLOCATE_LOCAL (trig, xf_type, size);
 

@@ -121,7 +121,7 @@ _dxfMeshArray_GetArrayData(MeshArray a)
     /* XXX - is there any way to avoid this? */
     if (nterms==1) {
 
-	int size = nle * nlp * sizeof(int);
+	int size = (unsigned long)nle * nlp * sizeof(int);
 	result = (int *) DXAllocate(size);
 	if (!result)
 	    goto error;
@@ -150,7 +150,7 @@ _dxfMeshArray_GetArrayData(MeshArray a)
 	nr += 1;
 	
 	/* allocate result */
-	res = result = (int *) DXAllocate(nle*nre*nlp*nrp*sizeof(int));
+	res = result = (int *) DXAllocate((unsigned long)nle*nre*nlp*nrp*sizeof(int));
 	if (!result)
 	    goto error;
 

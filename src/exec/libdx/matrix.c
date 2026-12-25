@@ -82,14 +82,14 @@ Matrix DXConcatenate(Matrix s, Matrix t)
 	for (j=0; j<3; j++) {
 	    sum = 0;
 	    for (k=0; k<3; k++)
-		sum += s.A[i][k]*t.A[k][j];
+		sum += (double)s.A[i][k]*t.A[k][j];
 	    r.A[i][j] = sum;
 	}
     }
     for (i=0; i<3; i++) {
 	sum = t.b[i];
 	for (j=0; j<3; j++)
-	    sum += s.b[j]*t.A[j][i];
+	    sum += (double)s.b[j]*t.A[j][i];
 	r.b[i] = sum;
     }	
     return r;

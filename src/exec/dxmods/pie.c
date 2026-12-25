@@ -518,8 +518,8 @@ static Error MakePie(Object In_percents, Object In_colors, int percentflag,
     if (!DXAddArrayData(wedgespositions, 0, 1, &pt2D))
       goto error;
     poscount++;
-    pt2D.x = cos(angle*drg2rad);
-    pt2D.y = sin(angle*drg2rad);
+    pt2D.x = cos((double)angle*drg2rad);
+    pt2D.y = sin((double)angle*drg2rad);
     if (!DXAddArrayData(wedgespositions, poscount, 1, &pt2D))
       goto error;
     poscount++;
@@ -528,8 +528,8 @@ static Error MakePie(Object In_percents, Object In_colors, int percentflag,
     concount=0;
     while (angle+arc < percentarray[i]+cumpercent) {
       angle += arc;
-      pt2D.x = cos(angle*drg2rad); 
-      pt2D.y = sin(angle*drg2rad); 
+      pt2D.x = cos((double)angle*drg2rad);
+      pt2D.y = sin((double)angle*drg2rad);
       if (!DXAddArrayData(wedgespositions, poscount, 1, (Pointer)&pt2D))
 	goto error;
       tri = DXTri(poscount-1, poscount, 0);
@@ -543,8 +543,8 @@ static Error MakePie(Object In_percents, Object In_colors, int percentflag,
     labelangle = cumpercent + percentarray[i]/2.0;
     cumpercent +=percentarray[i];
     angle = cumpercent;
-    pt2D.x = cos(angle*drg2rad);
-    pt2D.y = sin(angle*drg2rad);
+    pt2D.x = cos((double)angle*drg2rad);
+    pt2D.y = sin((double)angle*drg2rad);
     if (!DXAddArrayData(wedgespositions, poscount, 1, (Pointer)&pt2D))
       goto error; 
     tri = DXTri(poscount-1, poscount, 0);
@@ -563,8 +563,8 @@ static Error MakePie(Object In_percents, Object In_colors, int percentflag,
     
 
     /* now do the label */
-    labelpos.x = cos(labelangle*drg2rad);
-    labelpos.y = sin(labelangle*drg2rad);
+    labelpos.x = cos((double)labelangle*drg2rad);
+    labelpos.y = sin((double)labelangle*drg2rad);
     if (!DXAddArrayData(labelpositions, i, 1, &labelpos))
       goto error;
     

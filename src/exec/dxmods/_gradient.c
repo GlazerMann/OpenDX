@@ -1054,7 +1054,7 @@ _dxfGradientIrregular(Field field)
      * If insufficient memory is available, use the output array directly
      * to avoid an unnecessary copy.
      */
-    gradients = (float *)DXAllocateLocalZero(nPoints * pDim * sizeof(float));
+    gradients = (float *)DXAllocateLocalZero((unsigned long)nPoints * pDim * sizeof(float));
     if (! gradients)
     {
        DXResetError();
@@ -1068,7 +1068,7 @@ _dxfGradientIrregular(Field field)
 	
 	gradients = (float *)DXGetArrayData(gA);
 
-	memset(gradients, 0, nPoints * pDim * sizeof(float));
+	memset(gradients, 0, (unsigned long)nPoints * pDim * sizeof(float));
     }
     if (! gradients)
 	goto error;

@@ -378,7 +378,7 @@ resize_display(struct dispinfo *d, int new_width, int new_height)
 	
     d->win_width = new_width;
     d->win_height = new_height;
-    memset (d->memory_pixel, color_free, d->win_width * d->win_height);
+    memset (d->memory_pixel, color_free, (size_t)d->win_width * d->win_height);
 
     /* don't let X free our pixel buffer while destroying old image */
     d->memory_image->data = NULL;
@@ -517,7 +517,7 @@ report_memory (struct dispinfo *d)
     mblocks = DivideRoundedUp(d->arena_size, d->bytes_vp);
     if (wsquares > mblocks)
 	pix_set(d, (Pointer)((ubyte *)d->arena_base + d->arena_size), 
-		(wsquares - mblocks) * d->bytes_vp, color_extra);
+		(unsigned long)(wsquares - mblocks) * d->bytes_vp, color_extra);
 
     
     /* finished image.  make it available to be displayed.
@@ -675,7 +675,7 @@ init_memory_visual (struct dispinfo *d)
 
 
     d->memory_pixel = (ubyte *) DXAllocate(w * h);
-    memset (d->memory_pixel, color_free, w * h);
+    memset (d->memory_pixel, color_free, (size_t)w * h);
 
     d->memory_image = XCreateImage (d->disp,
 			   XDefaultVisual (d->disp, XDefaultScreen (d->disp)),

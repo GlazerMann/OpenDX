@@ -821,7 +821,7 @@ _dxfDivCurlIrregular(Field field)
     curlA = (Array)DXGetComponentValue(field, "curl");
     if (curlA)
     {
-	curls = (float *)DXAllocateLocalZero(nPoints * pDim * sizeof(float));
+	curls = (float *)DXAllocateLocalZero((unsigned long)nPoints * pDim * sizeof(float));
 	if (! curls)
 	{
 	    DXResetError();

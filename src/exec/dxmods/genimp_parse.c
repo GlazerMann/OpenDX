@@ -1355,7 +1355,7 @@ infoPositions(struct parse_state *ps,struct place_state *dataps)
 	    }
 	}
       n = 0;
-      if ((_dxd_gi_dataloc = (float *)DXAllocate(posnums*_dxd_gi_numdims*sizeof(float)))==NULL)
+      if ((_dxd_gi_dataloc = (float *)DXAllocate((unsigned long)posnums*_dxd_gi_numdims*sizeof(float)))==NULL)
 	goto error; 
       do 
 	{	/* DXRead the numbers */
@@ -1430,7 +1430,7 @@ infoPositions(struct parse_state *ps,struct place_state *dataps)
 	  if (n == tempi1)
 	    {
 	      if((_dxd_gi_dataloc = (float *)DXReAllocate((Pointer)_dxd_gi_dataloc,
-						size*_dxd_gi_numdims*sizeof(float)))
+						(unsigned long)size*_dxd_gi_numdims*sizeof(float)))
 		 ==NULL)
 		goto error; 
 	    }

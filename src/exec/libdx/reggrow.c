@@ -1493,7 +1493,7 @@ ShrinkIrregularArray(Array sArray, int *offs, int *oCnts,
      */
     for ( ;; )
     {
-	memcpy(loop[0].dstPtr, loop[0].srcPtr, loop[0].length*itemSize);
+	memcpy(loop[0].dstPtr, loop[0].srcPtr, (size_t)loop[0].length*itemSize);
 
 	for (j = 1; j < nDim; j++)
 	{
@@ -1952,7 +1952,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 		if (sref == NOT_REFS)
 		{
 		    memcpy(loop[0].dstPtr, loop[0].srcPtr,
-						loop[0].length*itemSize);
+						(size_t)loop[0].length*itemSize);
 		}
 		else
 		{
