@@ -13,7 +13,7 @@
 
 #include <string.h>
 #include <dx/dx.h>
-
+#include <stdint.h>
 
 /*
  * simple routines for common cases
@@ -413,8 +413,8 @@ static struct convtable typetable[NUM_TYPES][NUM_TYPES] =
 /* these could probably be macro-ized somehow */
 /* THESE MUST WORK INPLACE!!! */
 
-#define INC(ptr, size)  (Pointer)((long)(ptr) + (size))
-#define DEC(ptr, size)  (Pointer)((long)(ptr) - (size))
+#define INC(ptr, size)  (Pointer)((uintptr_t)(ptr) + (size))
+#define DEC(ptr, size)  (Pointer)((uintptr_t)(ptr) - (size))
 
 /* conversion is:  a -> a + 0i */
 static Error real2complex(int count, Pointer from, Pointer to, int itemsize)
