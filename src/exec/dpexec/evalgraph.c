@@ -380,7 +380,7 @@ if (pv->refs > pv->gv->object.refs)
     for (i = 0, ilimit = SIZE_LIST(p->wiredvars); i < ilimit; ++i)
     {
         index = *FETCH_LIST(p->wiredvars, i);
-        ExDebug("*4", "program %x, wired var %d\n", p, index);
+        ExDebug("*4", "program %p, wired var %d\n", (void *)p, index);
 	pv = FETCH_LIST(p->vars, index);
 	if (pv == NULL)
 	    _dxf_ExDie("Executive Inconsistency: _dxf_ExQueueGraph 004");
@@ -606,7 +606,7 @@ ExQueueSubGraph(Program * p)
     for (i = 0, ilimit = SIZE_LIST(p->wiredvars); i < ilimit; ++i)
     {
         index = *FETCH_LIST(p->wiredvars, i);
-        ExDebug("*4", "program %x, wired var %d\n", p, index);
+        ExDebug("*4", "program %p, wired var %d\n", (void *)p, index);
 	pv = FETCH_LIST(p->vars, index);
 	if (pv == NULL)
 	    _dxf_ExDie("Executive Inconsistency: _dxf_ExQueueGraph 004");
@@ -778,8 +778,8 @@ ExStartModules(Program *p)
     int		    oldCursor;
     gvar	    *gv;
 
-    ExDebug("*1", "In ExStartModules with program %x\n", 
-            _dxd_exContext->program);
+    ExDebug("*1", "In ExStartModules with program %p\n",
+            (void *)_dxd_exContext->program);
     /* check to see if program was deleted already */
     /*
     if(_dxd_exContext->program == NULL)
@@ -957,14 +957,14 @@ ExStartModules(Program *p)
 	    switch (origin)
 	    {
 	    case GO_FOREGROUND:
-		ExDebug("*1", "Completing %d [%08x] FOREGROUND",
-			graphId, p);
+		ExDebug("*1", "Completing %d [%p] FOREGROUND",
+			graphId, (void *)p);
 		break;
 
 	    case GO_BACKGROUND:
 		DXUIMessage("BG", "end");
-		ExDebug("*1", "Completing %d [%08x] BACKGROUND",
-			graphId, p);
+		ExDebug("*1", "Completing %d [%p] BACKGROUND",
+			graphId, (void *)p);
 		break;
 
 	    case GO_VCR:
@@ -975,13 +975,13 @@ ExStartModules(Program *p)
 		}
 		_dxf_ExVCRCallBack(graphId);
 
-		ExDebug("*1", "Completing %d [%08x] VCR frame %d %s",
-			graphId, p, frame, stop ? "STOP" : "");
+		ExDebug("*1", "Completing %d [%p] VCR frame %d %s",
+			graphId, (void *)p, frame, stop ? "STOP" : "");
 		break;
 
 	    default:
-		ExDebug("*1", "Completing %d [%08x] ???",
-			graphId, p);
+		ExDebug("*1", "Completing %d [%p] ???",
+			graphId, (void *)p);
 		break;
 	    }
 	    return;
@@ -1001,10 +1001,10 @@ ModBeginMsg(Program *p, gfunc *n, char *bell, int *len)
         _dxf_ExSPack(PACK_INTERRUPT, p->graphId, bell, *len);
     }
     if(_dxd_exRemoteSlave)
-        DXDebug("*0", "Planning [%08x] %d::%s on %s", n, 
+        DXDebug("*0", "Planning [%p] %d::%s on %s", (void *)n,
                        p->graphId, _dxf_ExGFuncPathToString(n), _dxd_exHostName);
     else
-        DXDebug("*0", "Planning [%08x] %d::%s", n, p->graphId, 
+        DXDebug("*0", "Planning [%p] %d::%s", (void *)n, p->graphId,
                        _dxf_ExGFuncPathToString(n));
 }
 
@@ -1065,7 +1065,7 @@ _execGnode(Pointer ptr)
 
     if (*_dxd_exKillGraph)
     {
-	DXDebug("*0", "Killing  [%08x] %d::%s", n, p->graphId, 
+	DXDebug("*0", "Killing  [%p] %d::%s", (void *)n, p->graphId,
 			 _dxf_ExGFuncPathToString(n));
         if(n->nout == 0 && !(n->flags & MODULE_SIDE_EFFECT))
             _dxf_ExManageCacheTable(&n->mod_path, 0, 0);
@@ -1206,8 +1206,8 @@ _execGnode(Pointer ptr)
 		 */
 		if (gv->skip && (n->flags & MODULE_ERR_CONT) == 0)
 		{
-		    DXDebug("*0", "Skipping [%08x] %d::%s",
-			    n, p->graphId, _dxf_ExGFuncPathToString(n));
+		    DXDebug("*0", "Skipping [%p] %d::%s",
+			    (void *)n, p->graphId, _dxf_ExGFuncPathToString(n));
 		    for (i = 0, ilimit = SIZE_LIST(n->outputs); i < ilimit; ++i)
 		    {
 			ip = FETCH_LIST(n->outputs, i);
@@ -1258,8 +1258,8 @@ _execGnode(Pointer ptr)
 	{
             if(nbr_inputs_inerror > 0) 
             {
-	        ExDebug("*1", "No valid inputs: Skipping [%08x] %d::%s",
-		    n, p->graphId, _dxf_ExGFuncPathToString(n));
+	        ExDebug("*1", "No valid inputs: Skipping [%p] %d::%s",
+		    (void *)n, p->graphId, _dxf_ExGFuncPathToString(n));
 	        DXWarning("#4690", _dxf_ExGFuncPathToString(n));
                 DXLoopDone(1);
             
@@ -1279,10 +1279,10 @@ _execGnode(Pointer ptr)
             } 
             if(nbr_inputs_routeoff > 0) 
             {
-                DXDebug("*0", "Skipping [%08x] %d::%s", n, p->graphId, 
+                DXDebug("*0", "Skipping [%p] %d::%s", (void *)n, p->graphId,
 			_dxf_ExGFuncPathToString(n));
-	        ExDebug("*1", "inputs all routed off: Skipping [%08x] %d::%s",
-		    n, p->graphId, _dxf_ExGFuncPathToString(n));
+	        ExDebug("*1", "inputs all routed off: Skipping [%p] %d::%s",
+		    (void *)n, p->graphId, _dxf_ExGFuncPathToString(n));
             
 	        for (i = 0, ilimit = SIZE_LIST(n->outputs); i < ilimit; ++i)
 	        {
@@ -1797,7 +1797,7 @@ ExFixSwitchSelector(Program *p, gfunc *gf, int executionTime, int requiredFlag)
      */
     if (pv->gv->skip && switchOut >= 0)
     {
-        DXDebug("*0", "Skipping [%08x] %d::%s", gf, p->graphId, 
+        DXDebug("*0", "Skipping [%p] %d::%s", (void *)gf, p->graphId,
 	                _dxf_ExGFuncPathToString(gf));
 	switchOvar->gv->skip = pv->gv->skip;
 	if (pv->gv->disable_cache)
@@ -1942,7 +1942,7 @@ ExFixRouteSelector(Program * p, gfunc * gf, int executionTime, int requiredFlag)
      */
     if (pv->gv->skip)
     {
-        DXDebug("*0", "Skipping [%08x] %d::%s", gf, p->graphId, 
+        DXDebug("*0", "Skipping [%p] %d::%s", (void *)gf, p->graphId,
 	                     _dxf_ExGFuncPathToString(gf));
 	for (i = 0, ilimit = SIZE_LIST(gf->outputs); i < ilimit; ++i)
 	{
@@ -2669,8 +2669,8 @@ ExCheckDDI(Program * p, gfunc * gf)
 	        if(rmap->output_n >= 0 && rmap->output_n < gf->nout) {
 		    _dxf_ExDefineGvar(outpv->gv, inpv->gv->obj);
 		    ExDebug("8", 
-                   "Routing input# %d (obj %08x) w/ tag 0x%08x thru output# %d",
-			rmap->input_n, outpv->gv->obj, outpv->gv->reccrc, 
+                   "Routing input# %d (obj %p) w/ tag 0x%08x thru output# %d",
+			rmap->input_n, (void *)outpv->gv->obj, outpv->gv->reccrc,
                         rmap->output_n);
 		    DXExtractInteger(inpv->gv->obj, &tmp);
 		    ExDebug("8","Value of object being passed thru is %d", tmp);
