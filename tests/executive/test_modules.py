@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: MIT
+"""Run headless OpenDX module tests against a staged installation."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+
+GRID = 'field = Construct([0 0], [1 1], [2 3], {1 2 3 4 5 6});'
+LINE = 'field = Construct([0], [1], [5], {1 2 3 4 5});'
+GROUP = 'group = CollectNamed(17, "first", 29, "second", 43, "third");'
+
+# For numeric output, compare every value in order. Use a string expectation
+# when the result is text or when the exact array grouping matters.
+NUMERIC = [
+    ("enumerate by count", 'result = Enumerate(2, 8, 4);', (2, 4, 6, 8)),
+    ("enumerate by delta", 'result = Enumerate(1, 7, delta=3);', (1, 4, 7)),
+    ("enumerate descending", 'result = Enumerate(7, 1, 4);', (7, 5, 3, 1)),
+    ("enumerate fractional", 'result = Enumerate(0.25, 1.0, 4);', (0.25, 0.5, 0.75, 1)),
+    ("enumerate vectors", 'result = Enumerate([0 1], [4 5], 3);', "{[0 1] [2 3] [4 5]}"),
+    ("compute precedence", 'result = Compute("$0 + $1 * $2", 2, 3, 4);', (14,)),
+    ("compute broadcasting", 'result = Compute("$0 + $1", {1 2 3}, 10);', (11, 12, 13)),
+    ("compute vector components", 'result = Compute("$0.x - $0.y", [9 4]);', (5,)),
+    ("compute comparison", 'result = Compute("$0 > $1", {-1 0 1}, 0);', (0, 0, 1)),
+    ("compute transcendental", 'result = Compute("sqrt($0)", {0 2 9});', (0, 2**0.5, 3)),
+    ("compute conditional", 'result = Compute("$0 < 0 ? -$0 : $0", {-2 0 3});', (2, 0, 3)),
+    ("sort signed integers", 'result = Sort({5 -2 3 5 0});', (-2, 0, 3, 5, 5)),
+    ("sort descending floats", 'result = Sort({0.5 2.5 -1.0 0.5}, 1);', (2.5, 0.5, 0.5, -1)),
+    ("statistics mean", 'result = Statistics({-3 -1 1 3});', (0,)),
+    ("statistics sample deviation and variance",
+     'mean, sd, var, lo, hi = Statistics({1 2 3}); result = List(sd, var);', (1, 1)),
+    ("statistics extrema",
+     'mean, sd, var, lo, hi = Statistics({2 -5 9 2}); result = List(lo, hi);', (-5, 9)),
+    ("statistics constant sample",
+     'mean, sd, var = Statistics({4 4 4}); result = List(mean, sd, var);', (4, 0, 0)),
+    ("histogram bin counts",
+     'hist = Histogram({0.25 0.5 1.25 2.25 2.5 2.75}, 3, 0, 3); result = Extract(hist);',
+     (2, 1, 3)),
+    ("histogram with all samples below range",
+     'hist = Histogram({-10 -5}, 2, 0, 2, 0); result = Extract(hist);', (0, 0)),
+    ("histogram includes outliers",
+     'hist = Histogram({-10 0.5 1.5 10}, 2, 0, 2, 1); result = Extract(hist);', (2, 2)),
+]
+
+STRUCTURE = [
+    ("select default first item", 'result = Select({7 11 19});', (7,)),
+    ("select indices in requested order", 'result = Select({10 20 30 40}, {3 1 3});', (40, 20, 40)),
+    ("select except indices", 'result = Select({10 20 30 40}, {2 0}, 1);', (20, 40)),
+    ("select strings", 'result = Select({"alpha" "beta" "gamma"}, 1);', "beta"),
+    ("select group member by name", GROUP + ' result = Select(group, "third");', (43,)),
+    ("select group member by index", GROUP + ' result = Select(group, 1);', (29,)),
+    ("select except group members", GROUP + ' part = Select(group, "second", 1);'
+     ' a = Select(part, 0); b = Select(part, 1); result = List(a, b);', (17, 43)),
+    ("append named group member", GROUP + ' newgroup = Append(group, 59, "fourth");'
+     ' result = Select(newgroup, "fourth");', (59,)),
+    ("replace group member", GROUP + ' newgroup = ChangeGroupMember(group, "replace", "second", 31);'
+     ' result = Select(newgroup, "second");', (31,)),
+    ("delete group member", GROUP + ' newgroup = ChangeGroupMember(group, "delete", "second");'
+     ' result = Select(newgroup, 1);', (43,)),
+    ("collect series", 'series = CollectSeries(11, 0.5, 19, 2.0); result = Select(series, 1);', (19,)),
+    ("switch uses one-based selector", 'result = Switch(2, 11, 13, 17);', (13,)),
+    ("attribute text", 'obj = Options(10, "label", "temperature"); result = Attribute(obj, "label");',
+     "temperature"),
+    ("attribute number", 'obj = Options(10, "label", "temperature", "weight", 4);'
+     ' result = Attribute(obj, "weight");', (4,)),
+    ("format text and integer", 'result = Format("%s:%04d", "sample", 7);', "sample:0007"),
+    ("format float and percent", 'result = Format("%.2f%%", 12.5);', "12.50%"),
+    ("parse multiple numbers", 'i, x = Parse("7:2.5", "%d:%f"); result = List(i, x);', (7, 2.5)),
+    ("parse text", 'result = Parse("alpha beta", "%s");', "alpha"),
+]
+
+FIELDS = [
+    ("construct field dimensions", GRID + ' result = Inquire(field, "positions grid counts");', (2, 3)),
+    ("construct position count", GRID + ' result = Inquire(field, "positions counts");', (6,)),
+    ("construct connection count", GRID + ' result = Inquire(field, "connections counts");', (2,)),
+    ("construct explicit positions",
+     'field = Construct({[2 3] [5 7] [11 13]}, data={4 8 16});'
+     ' result = Extract(field, "positions");', "{[2 3] [5 7] [11 13]}"),
+    ("extract scalar data", GRID + ' result = Extract(field);', (1, 2, 3, 4, 5, 6)),
+    ("verify populated field", GRID + ' checked = Verify(field); result = Inquire(checked, "is empty");', (0,)),
+    ("statistics over field", GRID + ' result = Statistics(field);', (3.5,)),
+    ("slice regular field", GRID + ' row = Slice(field, "x", 1); result = Extract(row);', (4, 5, 6)),
+    ("transpose regular grid", GRID + ' swapped = Transpose(field, {1 0});'
+     ' result = Extract(swapped, "positions");', "{[0 0] [1 0] [2 0] [0 1] [1 1] [2 1]}"),
+    ("transpose preserves data association", GRID + ' swapped = Transpose(field, {"y" "x"});'
+     ' result = Extract(swapped);', (1, 2, 3, 4, 5, 6)),
+    ("include values within range", LINE + ' filtered = Include(field, 2, 4); result = Extract(filtered);', (2, 3, 4)),
+    ("exclude values within range", LINE + ' filtered = Include(field, 1, 2, 1); result = Extract(filtered);', (3, 4, 5)),
+    ("categorize sorted lookup",
+     'field = Construct([0], [1], [5], {20 10 20 30 10});'
+     ' cat = Categorize(field); result = Extract(cat, "data lookup");', (10, 20, 30)),
+    ("categorize unsorted lookup",
+     'field = Construct([0], [1], [5], {20 10 20 30 10});'
+     ' cat = Categorize(field, "data", 0); result = Extract(cat, "data lookup");', (20, 10, 30)),
+    ("categorical counts", 'field = Construct([0], [1], [5], {0 1 0 2 1});'
+     ' counts = CategoryStatistics(field, "count", lookup=3); result = Extract(counts);', (2, 2, 1)),
+    ("DX text round trip", GRID + ' Export(field, "grid.dx", "dx text follows");'
+     ' grid = Import("grid.dx", format="dx"); checked = Verify(grid); result = Extract(checked);',
+     (1, 2, 3, 4, 5, 6)),
+    ("DX binary round trip", GRID + ' Export(field, "grid.dx", "dx binary follows");'
+     ' grid = Import("grid.dx", format="dx"); result = Extract(grid, "positions");',
+     "{[0 0] [0 1] [0 2] [1 0] [1 1] [1 2]}"),
+]
+
+ERRORS = [
+    ("select unknown member", GROUP + ' result = Select(group, "absent");', r"Select.*absent"),
+    ("select out-of-range index", 'result = Select({10 20}, 2);', r"Select.*between 0 and 1"),
+    ("transpose invalid dimension", GRID + ' result = Transpose(field, {"x" "q"});',
+     r"Transpose.*bad dimension letter"),
+    ("unknown inquiry", 'result = Inquire(1, "unknown property");', r"Inquire.*unrecognized inquiry string"),
+    ("import missing file", 'result = Import("missing.dx", format="dx");', r"Import.*missing\.dx"),
+]
+
+RESULT = "OPENDX_TEST_RESULT"
+ERROR_LINE = re.compile(r"^[ \t]*(?:\d+:[ \t]*)?ERROR:[ \t]*(.*)$", re.MULTILINE)
+
+
+class ExecutiveCase(unittest.TestCase):
+    def __init__(self, root, name, script, expected, *, error=False):
+        super().__init__()
+        self.root = root
+        self.name = name
+        self.script = script
+        self.expected = expected
+        self.error = error
+
+    def __str__(self):
+        return self.name
+
+    def runTest(self):
+        env = {key: value for key, value in os.environ.items() if not key.startswith("DX")}
+        env.update(DXROOT=str(self.root), DXEXECROOT=str(self.root), LC_ALL="C")
+        with tempfile.TemporaryDirectory(prefix="opendx-test-") as work:
+            run = subprocess.run(
+                [self.root / "bin_linux" / "dxexec", "-p", "1", "-M", "128"],
+                input=f'{self.script}\nEcho("{RESULT}", result);\n',
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                cwd=work,
+                env=env,
+                encoding="utf-8",
+                errors="replace",
+                timeout=30,
+                check=False,
+            )
+        self.assertEqual(run.returncode, 0, run.stdout)
+        diagnostics = ERROR_LINE.findall(run.stdout)
+        results = re.findall(
+            rf"^[ \t]*(?:\d+:[ \t]*)?ECHO:[ \t]*{RESULT}\b[ \t]*(.*)$", run.stdout, re.MULTILINE
+        )
+        if self.error:
+            self.assertEqual(len(diagnostics), 1, run.stdout)
+            self.assertRegex(diagnostics[0], self.expected)
+            self.assertFalse(any(result.strip() for result in results), run.stdout)
+            return
+
+        self.assertEqual(diagnostics, [], run.stdout)
+        self.assertEqual(len(results), 1, run.stdout)
+        actual = results[0].strip()
+        if isinstance(self.expected, str):
+            actual = re.sub(r"\{\s+", "{", actual)
+            actual = re.sub(r"\s+}", "}", actual)
+            self.assertEqual(" ".join(actual.split()), self.expected, run.stdout)
+            return
+
+        values = actual.translate(str.maketrans({char: " " for char in "{}[]"})).split()
+        self.assertEqual(len(values), len(self.expected), run.stdout)
+        for value, expected in zip(values, self.expected):
+            self.assertAlmostEqual(float(value), expected, delta=1e-5, msg=run.stdout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path, help="path to the installed dx directory")
+    root = parser.parse_args().root.resolve()
+    if not (root / "bin_linux" / "dxexec").is_file() or not (root / "lib" / "dx.mdf").is_file():
+        parser.error(f"{root} must contain bin_linux/dxexec and lib/dx.mdf")
+
+    suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in NUMERIC + STRUCTURE + FIELDS)
+    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS)
+    return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
