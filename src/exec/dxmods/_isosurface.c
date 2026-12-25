@@ -91,7 +91,7 @@ static RGBColor DEFAULT_LINE_COLOR    = { 0.7, 0.7, 0.0 };
 
                         /* sizeof unsigned int is 4 bytes, 32 bits */
 #define  NEWBIT(n)      ((Pointer)DXAllocateLocalZero((((n)+31)/32)*4))
-#define  SETBIT(a,i,v)  (((unsigned int*)(a))[((i)/32)]|=((v)<<((i)&31)))
+#define  SETBIT(a,i,v)  (((unsigned int*)(a))[((i)/32)]|=(((unsigned int)(v))<<((i)&31)))
 #define  GETBIT(a,i)    (1&(((unsigned int*)(a))[((i)/32)]>>((i)&31)))
 
 #define  NOWHITEBOX_TEST
