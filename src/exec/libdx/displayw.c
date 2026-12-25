@@ -30,11 +30,11 @@ static char *SWDefaultTitle = "Data Explorer";
 static HINSTANCE SWWindowClassRegistered = (HINSTANCE)0;
 
 #ifdef _WIN32
-#define GetSWWPtr(hwnd)		(SWWindow *)GetWindowLong((hwnd),0)
-#define SetSWWPtr(hwnd,ptr)	SetWindowLong((hwnd),0,(LONG)(ptr))
+#define GetSWWPtr(hwnd)		(SWWindow *)GetWindowLongPtr((hwnd),0)
+#define SetSWWPtr(hwnd,ptr)	SetWindowLongPtr((hwnd),0,(LONG_PTR)(ptr))
 #else
-#define GetSWWPtr(hwnd)		(SWWindow *)GetWindowLong((hwnd),0)
-#define SetSWWPtr(hwnd,ptr)	SetWindowLong((hwnd),0,(WORD)(ptr))
+#define GetSWWPtr(hwnd)		(SWWindow *)GetWindowLongPtr((hwnd),0)
+#define SetSWWPtr(hwnd,ptr)	SetWindowLongPtr((hwnd),0,(LONG_PTR)(ptr))
 #endif
 
 void *
