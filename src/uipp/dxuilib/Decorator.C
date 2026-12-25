@@ -96,7 +96,8 @@ Decorator::Decorator(void *wClass, const char *name,
 	char *cp = XGetDefault (d, "dxui", "decoratorHighlight");
 	// don't modify cp
 	if ((cp) && (cp[0])) {
-	    sscanf (cp, "%d", &HiLites);
+	    if (sscanf (cp, "%d", &HiLites) != 1)
+	        HiLites = 0;
 	}
 #endif
     }

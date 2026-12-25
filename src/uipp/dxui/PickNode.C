@@ -175,8 +175,9 @@ void PickNode::incrementIndex()
     else
     {
 	const char *s = this->getInputValueString(PICK_INDEX);
-	int   i;
-	sscanf(s, "%d", &i);
+	int i = 0;
+	if (sscanf(s, "%d", &i) != 1)
+		i = 0;
 	++i;
 	char newS[100];
 	sprintf(newS, "%d", i);

@@ -181,8 +181,8 @@ void ImageNode::getRecordEnable(int &x)
     else
       s = this->getInputValueString(RECENABLE);
     
-    if (s)
-      sscanf(s, "%d", &x);
+    if (s && sscanf(s, "%d", &x) != 1)
+      x = 0;
 }
     
 void ImageNode::getRecordResolution(int &x, int &y)
@@ -202,7 +202,8 @@ void ImageNode::getRecordResolution(int &x, int &y)
     {
       double aspect, dy;
       int tmpy;
-      sscanf(s, "%d", &x);
+      if (sscanf(s, "%d", &x) != 1)
+	x = 0;
       this->getRecordAspect(aspect);
       dy = x * aspect;
       tmpy = (int)dy;
@@ -225,7 +226,8 @@ void ImageNode::getRecordAspect(double &a)
        )
       this->getAspect(a);
     else
-      sscanf(s, "%lg", &a);
+      if (sscanf(s, "%lg", &a) != 1)
+	a = 0.0;
 }
 
 
@@ -271,7 +273,8 @@ void ImageNode::getResolution(int &x, int &y)
     if(!s || EqualString(s,"NULL"))
 	x = 640;
     else
-	sscanf(s, "%d", &x);
+	if (sscanf(s, "%d", &x) != 1)
+	    x = 640;
 
     if (this->height > 0)
 	y = this->height;
@@ -297,7 +300,8 @@ void ImageNode::getWidth(double &w)
     if(!s || EqualString(s,"NULL"))
 	w = .53589838;		// 2*tan(15 degrees)
     else
-	sscanf(s, "%lg", &w);
+	if (sscanf(s, "%lg", &w) != 1)
+	    w = .53589838;
 }
 void ImageNode::getAspect(double &a)
 {
@@ -310,7 +314,8 @@ void ImageNode::getAspect(double &a)
     if(!s || EqualString(s,"NULL"))
 	a = 0.75;
     else
-	sscanf(s, "%lg", &a);
+	if (sscanf(s, "%lg", &a) != 1)
+	    a = 0.75;
 }
 
 void ImageNode::getBackgroundColor(const char *&color)

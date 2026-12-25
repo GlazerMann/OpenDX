@@ -1792,7 +1792,7 @@ double min, max;
 		cmew->color_map_editor.g.field[i]->map[0]->line->gc);
       }
     } 
-  if ( fscanf(fp,"%lg",&min) < 0 )
+  if ( fscanf(fp,"%lg",&min) != 1 )
     {
     message = XtMalloc(strlen(filename) + 64);
     strcpy(message, "Error occurred while reading color map file \"");
@@ -1804,7 +1804,7 @@ double min, max;
     LoadHardCodeDefaults(cmew, init);
     return;
     }
-  if ( fscanf(fp,"%lg",&max) < 0 )
+  if ( fscanf(fp,"%lg",&max) != 1 )
     {
     message = XtMalloc(strlen(filename) + 64);
     strcpy(message, "Error occurred while reading color map file \"");
@@ -1844,7 +1844,7 @@ double min, max;
 		cmew->color_map_editor.g.field[i]->map[0]->line->gc);
       }
 
-    if ( fscanf(fp,"%d",&num_points) < 0 )
+    if ( fscanf(fp,"%d",&num_points) != 1 )
 	{
 	message = XtMalloc(strlen(filename) + 64);
 	strcpy(message, "Error occurred while reading color map file \"");
@@ -1858,7 +1858,7 @@ double min, max;
 	}
     for (j=0;j < num_points; j++)
   	{
-	if ( fscanf(fp,"%lg",&(cp_ptr.level)) < 0 )
+	if ( fscanf(fp,"%lg",&(cp_ptr.level)) != 1 )
 	    {
 	    message = XtMalloc(strlen(filename) + 64);
 	    strcpy(message, "Error occurred while reading color map file \"");
@@ -1870,7 +1870,7 @@ double min, max;
 	    LoadHardCodeDefaults(cmew, init);
 	    return;
 	    }
-	if ( fscanf(fp,"%lg",&(cp_ptr.value)) < 0 )
+	if ( fscanf(fp,"%lg",&(cp_ptr.value)) != 1 )
 	    {
 	    message = XtMalloc(strlen(filename) + 64);
 	    strcpy(message, "Error occurred while reading color map file \"");
@@ -1882,7 +1882,7 @@ double min, max;
 	    LoadHardCodeDefaults(cmew, init);
 	    return;
 	    }
-	if ( fscanf(fp,"%d",&(cp_ptr.wrap_around)) < 0 )
+	if ( fscanf(fp,"%d",&(cp_ptr.wrap_around)) != 1 )
 	    {
 	    message = XtMalloc(strlen(filename) + 64);
 	    strcpy(message, "Error occurred while reading color map file \"");
@@ -1894,7 +1894,7 @@ double min, max;
 	    LoadHardCodeDefaults(cmew, init);
 	    return;
 	    }
-	if ( fscanf(fp,"%d",&(cp_ptr.x)) < 0 )
+	if ( fscanf(fp,"%d",&(cp_ptr.x)) != 1 )
 	    {
 	    message = XtMalloc(strlen(filename) + 64);
 	    strcpy(message, "Error occurred while reading color map file \"");
@@ -1906,7 +1906,7 @@ double min, max;
 	    LoadHardCodeDefaults(cmew, init);
 	    return;
 	    }
-	if ( fscanf(fp,"%d",&(cp_ptr.y)) < 0 )
+	if ( fscanf(fp,"%d",&(cp_ptr.y)) != 1 )
 	    {
 	    message = XtMalloc(strlen(filename) + 64);
 	    strcpy(message, "Error occurred while reading color map file \"");
@@ -1945,7 +1945,7 @@ double min, max;
 		cmew->color_map_editor.g.field[i]->map[0]->line->gc);
       }
 
-    if ( fscanf(fp,"%d",&num_points) < 0 )
+    if ( fscanf(fp,"%d",&num_points) != 1 )
 	{
  	num_points = 1;
 	cp_ptr.level = 1.0;
@@ -1960,7 +1960,7 @@ double min, max;
 	{
 	for (j=0;j < num_points; j++)
   	    {
-	    if ( fscanf(fp,"%lg",&(cp_ptr.level)) < 0 )
+	    if ( fscanf(fp,"%lg",&(cp_ptr.level)) != 1 )
 		{
 		message = XtMalloc(strlen(filename) + 64);
 		strcpy(message,
@@ -1973,7 +1973,7 @@ double min, max;
 		LoadHardCodeDefaults(cmew, init);
 		return;
 		}
-	    if ( fscanf(fp,"%lg",&(cp_ptr.value)) < 0 )
+	    if ( fscanf(fp,"%lg",&(cp_ptr.value)) != 1 )
 		{
 		message = XtMalloc(strlen(filename) + 64);
 		strcpy(message,
@@ -1986,7 +1986,7 @@ double min, max;
 		LoadHardCodeDefaults(cmew, init);
 		return;
 		}
-	    if ( fscanf(fp,"%d",&(cp_ptr.wrap_around)) < 0 )
+	    if ( fscanf(fp,"%d",&(cp_ptr.wrap_around)) != 1 )
 		{
 		message = XtMalloc(strlen(filename) + 64);
 		strcpy(message,
@@ -1999,7 +1999,7 @@ double min, max;
 		LoadHardCodeDefaults(cmew, init);
 		return;
 		}
-	    if ( fscanf(fp,"%d",&(cp_ptr.x)) < 0 )
+	    if ( fscanf(fp,"%d",&(cp_ptr.x)) != 1 )
 		{
 		message = XtMalloc(strlen(filename) + 64);
 		strcpy(message,
@@ -2012,7 +2012,7 @@ double min, max;
 		LoadHardCodeDefaults(cmew, init);
 		return;
 		}
-	    if ( fscanf(fp,"%d",&(cp_ptr.y)) < 0 )
+	    if ( fscanf(fp,"%d",&(cp_ptr.y)) != 1 )
 		{
 		message = XtMalloc(strlen(filename) + 64);
 		strcpy(message,

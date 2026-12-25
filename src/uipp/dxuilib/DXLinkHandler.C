@@ -705,7 +705,8 @@ boolean DXLinkHandler::SetGlobalValue(const char *c, int id, void *va)
     char label[128];
     int length;
 
-    sscanf(c, "%s = %n", label, &length);
+    if (sscanf(c, "%s = %n", label, &length) != 1)
+        length = 0;
     const char *value = c+length;
     
     //
@@ -774,8 +775,9 @@ boolean DXLinkHandler::SetTabValue(const char *c, int id, void *va)
     char inout[10];
     char buffer[1024];
 
-    sscanf(c, "%[^_]_%[^_]_%d_%[^_]_%d = %n",
-	    macro, module, &inst, inout, &paramInd, &length);
+    if (sscanf(c, "%[^_]_%[^_]_%d_%[^_]_%d = %n",
+	    macro, module, &inst, inout, &paramInd, &length) != 5)
+        length = 0;
     const char *value = c+length;
 
     Network *n = theDXApplication->network;
@@ -889,7 +891,8 @@ boolean DXLinkHandler::ConnectToServer(const char *c, int id, void *va)
 {
     int port;
 
-    sscanf(c, "%d", &port);
+    if (sscanf(c, "%d", &port) != 1)
+        port = 0;
     theDXApplication->connectToServer(port);
 
     return TRUE;

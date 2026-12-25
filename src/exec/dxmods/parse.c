@@ -123,7 +123,7 @@ static Error parseit(char *inputstring, char *control, Object *out)
 	     *  from the input string.
 	     */
 	    strcat(tcp, "%n");
-	    if ((sscanf(icp, tempcontrol, &bcount) < 0) || (bcount <= 0)) {
+	    if ((sscanf(icp, tempcontrol, &bcount) != 1) || (bcount <= 0)) {
 		DXSetError(ERROR_BAD_PARAMETER,
 			   "any character other than %% must match exactly");
 		goto error;

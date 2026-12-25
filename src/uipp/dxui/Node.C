@@ -1294,7 +1294,7 @@ boolean Node::netParsePgrpComment(const char* comment,
 boolean Node::parseIOComment(boolean input, const char* comment,
 							 const char* filename, int lineno, boolean valueOnly)
 {
-	int      defaulting = 0, allowed_params, items_parsed, ionum, r, type_tmp;
+	int      defaulting = 0, allowed_params, items_parsed, ionum = 0, r, type_tmp = 0;
 	int  visible = TRUE;
 	Type     type = DXType::UndefinedType;
 	char     *value, *ioname;

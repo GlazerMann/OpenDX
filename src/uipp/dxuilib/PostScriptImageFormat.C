@@ -980,6 +980,8 @@ void PostScriptImageFormat::parsePageSize(const char *str)
     }
     if ((!cp) || (cp != dimstr)) {
 	int items_parsed = sscanf (dimstr, "%lg", &width);
+	if (items_parsed != 1)
+		width = 0;
 	if (items_parsed == 1) width_parsed = TRUE;
     }
     delete dimstr;
@@ -992,6 +994,8 @@ void PostScriptImageFormat::parsePageSize(const char *str)
 	cp++;
 	if (cp[0]) {
 	    int items_parsed = sscanf (cp, "%lg", &height);
+	    if (items_parsed != 1)
+		height = 0;
 	    if (items_parsed == 1) height_parsed = TRUE;
 	}
     }

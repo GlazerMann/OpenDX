@@ -251,7 +251,8 @@ void DisplayNode::prepareToSendValue(int index, Parameter *p)
 				DXType::WhereType,
 				FALSE);
 			int newWindowId;
-			sscanf(s, "%*[^#]##%d", &newWindowId);
+			if (sscanf(s, "%*[^#]##%d", &newWindowId) != 1)
+				newWindowId = this->windowId;
 			if (this->windowId != newWindowId)
 			{
 				char message[1000];
@@ -358,7 +359,8 @@ boolean DisplayNode::parseCommonComments(const char *comment,
 	// directly.
 	//
 	int depth;
-	sscanf(comment, " depth: value = %d", &depth);
+	if (sscanf(comment, " depth: value = %d", &depth) != 1)
+		return FALSE;
 	if (this->image != NULL)
 	    this->image->changeDepth(depth);
 	else

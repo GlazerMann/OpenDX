@@ -780,7 +780,9 @@ void ImageNode::getUp(double *up)
 	up[2] = 0.0;
     }
     else
-	sscanf(s, "[%lg %lg %lg]", &up[0], &up[1], &up[2]);
+	if (sscanf(s, "[%lg %lg %lg]", &up[0], &up[1], &up[2]) != 3) {
+	    up[0] = up[1] = up[2] = 0.0;
+	}
 }
 void ImageNode::getBox(double box[4][3])
 {
@@ -803,7 +805,8 @@ void ImageNode::getProjection(boolean &persp)
     if(!s || EqualString(s,"NULL"))
 	persp = 0;
     else
-	sscanf(s, "%d", &ii);
+	if (sscanf(s, "%d", &ii) != 1)
+		persp = 0;
 
     persp = ii != 0;
 }
@@ -818,13 +821,15 @@ void ImageNode::getViewAngle(double &angle)
     if(!s || EqualString(s,"NULL"))
 	angle = 30.0;
     else
-	sscanf(s, "%lg", &angle);
+	if (sscanf(s, "%lg", &angle) != 1)
+		angle = 30.0;
 }
 boolean ImageNode::isButtonUp()
 {
     int value;
     const char *s = this->getInputValueString(BUTTON_STATE);
-    sscanf(s, "%d", &value);
+    if (sscanf(s, "%d", &value) != 1)
+	value = 0;
     return value == 1;
 }
 void ImageNode::getApprox(boolean up, const char *&approx)
@@ -1103,7 +1108,8 @@ boolean ImageNode::netParseComment(const char* comment,
 		{
 			int in, len = (n - comment) + 6;
 			memcpy(buf, comment, len);
-			sscanf(comment+len, "%d", &in);
+			if (sscanf(comment+len, "%d", &in) != 1)
+				in = 0;
 			sprintf(buf+len, "%d%s",
 				translateInputs[in], strchr(comment+len, ']'));
 			comment = (const char *)buf;

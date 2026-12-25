@@ -4487,7 +4487,8 @@ void Network::cfgParsePanelComment(const char* comment)
 
     ASSERT(comment);
 
-    sscanf(comment, " panel[%d]", &i);
+    if (sscanf(comment, " panel[%d]", &i) != 1)
+	i = 0;
     this->parseState.control_panel = this->getPanelByInstance(i+1);
     if (NOT this->parseState.control_panel)
     	this->parseState.control_panel = this->newControlPanel(i+1);

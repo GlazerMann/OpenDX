@@ -920,12 +920,14 @@ extern "C" void DXChild_OutQueuedInputHandler(XtPointer  clientData,
                     obj->outLine);
                 if ((s = strstr(obj->outLine, "host = ")) != NULL) {
                     char buf[256];
-                    sscanf(s, "host = %s", buf);
+                    if (sscanf(s, "host = %s", buf) != 1)
+                        buf[0] = '\0';
                     theDXApplication->setServer(buf);
                     obj->setServer(buf);
                 }
                 if ((s = strstr(obj->outLine, "port = ")) != NULL) {
-                    sscanf(obj->outLine, "port = %d\n", &port);
+                    if (sscanf(obj->outLine, "port = %d\n", &port) != 1)
+                        port = 0;
                     theDXApplication->connectToServer(port, obj);
                 }
                 obj->outLine[0] = '\0';
@@ -1294,12 +1296,14 @@ DXChild::waitForConnection()
             DXChild::MakeLine(rstring, rdbuffer);
             if ((s = strstr(rdbuffer, "host = ")) != NULL) {
                 char buf[256];
-                sscanf(s, "host = %s", buf);
+                if (sscanf(s, "host = %s", buf) != 1)
+                    buf[0] = '\0';
                 theDXApplication->setServer(buf);
                 this->setServer(buf);
             }
             if ((s = strstr(rdbuffer, "port = ")) != NULL) {
-                sscanf (s, "port = %d", &port);
+                if (sscanf (s, "port = %d", &port) != 1)
+                    port = 0;
                 if (this->isQueued())
                     this->unQueue();
                 theDXApplication->connectToServer(port, this);
@@ -1333,12 +1337,14 @@ DXChild::waitForConnection()
                 DXChild::MakeLine(rstring, rdbuffer);
                 if ((s = strstr(rdbuffer, "host = ")) != NULL) {
                     char buf[256];
-                    sscanf(s, "host = %s", buf);
+                    if (sscanf(s, "host = %s", buf) != 1)
+                        buf[0] = '\0';
                     theDXApplication->setServer(buf);
                     this->setServer(buf);
                 }
                 if ((s = strstr(rdbuffer, "port = ")) != NULL) {
-                    sscanf (s, "port = %d", &port);
+                    if (sscanf (s, "port = %d", &port) != 1)
+                        port = 0;
                     if (this->isQueued())
                         this->unQueue();
                     theDXApplication->connectToServer(port, this);

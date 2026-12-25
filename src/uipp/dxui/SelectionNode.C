@@ -403,20 +403,19 @@ boolean SelectionNode::cfgParseSelectionsComment(const char *comment,
 	       	&option,
 		&nchars);
 
-    //
-    // Indicate that we expect n_options, and that we should not update
-    // outputs until this goes back to 0 (i.e. we've seen n_options
-    // 'options[...' comments.
-    //
-    SelectionNode::OptionsLeftToSet = n_options;
-
-
     if (items_parsed != 2)
     {
 	ErrorMessage("Can't parse 'selections' comment (file %s, line %d)",
 					filename, lineno);
 	return FALSE;
     }
+
+    //
+    // Indicate that we expect n_options, and that we should not update
+    // outputs until this goes back to 0 (i.e. we've seen n_options
+    // 'options[...' comments.
+    //
+    SelectionNode::OptionsLeftToSet = n_options;
 
     /*
      * Set current option(s).

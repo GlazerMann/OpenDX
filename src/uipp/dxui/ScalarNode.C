@@ -1104,6 +1104,9 @@ boolean ScalarNode::cfgParseLocalIncrementComment(
 		   &double_step,
 		   mode);
 
+    if (items_parsed != 3)
+	return FALSE;
+
     component_num++;	// 1 based indexing
     if (component_num < 1 || component_num > this->getComponentCount()) {
 	ErrorMessage(

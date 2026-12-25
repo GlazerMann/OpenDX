@@ -353,7 +353,7 @@ boolean SequencerNode::parseCommonComments(const char* comment,
 	       loop, step, pal);
 	}
 
-	if(items < expected_items)
+	if(items != expected_items)
 	{
 	    ErrorMessage("Malformed comment at line %d in file %s (ignoring)",
 					lineno, file);

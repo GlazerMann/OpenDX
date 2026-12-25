@@ -567,7 +567,7 @@ boolean UIComponent::PrintGeometryComment(FILE *f, int xpos, int ypos,
                                 int xsize, int ysize, const char *tag,
                                 const char *indent)
 {
-    float norm_xsize, norm_ysize, norm_xpos, norm_ypos;
+    float norm_xsize = 0.0f, norm_ysize = 0.0f, norm_xpos = 0.0f, norm_ypos = 0.0f;
 
     if (!tag)
         tag = "window";
