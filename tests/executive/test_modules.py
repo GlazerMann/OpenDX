@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import unittest
 
+from advanced_cases import ADVANCED, ADVANCED_ERRORS
+
 
 GRID = 'field = Construct([0 0], [1 1], [2 3], {1 2 3 4 5 6});'
 LINE = 'field = Construct([0], [1], [5], {1 2 3 4 5});'
@@ -120,12 +122,13 @@ ERROR_LINE = re.compile(r"^[ \t]*(?:\d+:[ \t]*)?ERROR:[ \t]*(.*)$", re.MULTILINE
 
 
 class ExecutiveCase(unittest.TestCase):
-    def __init__(self, root, name, script, expected, *, error=False):
+    def __init__(self, root, name, script, expected, files=None, *, error=False):
         super().__init__()
         self.root = root
         self.name = name
         self.script = script
         self.expected = expected
+        self.files = files or {}
         self.error = error
 
     def __str__(self):
@@ -135,6 +138,8 @@ class ExecutiveCase(unittest.TestCase):
         env = {key: value for key, value in os.environ.items() if not key.startswith("DX")}
         env.update(DXROOT=str(self.root), DXEXECROOT=str(self.root), LC_ALL="C")
         with tempfile.TemporaryDirectory(prefix="opendx-test-") as work:
+            for name, contents in self.files.items():
+                (Path(work) / name).write_text(contents, encoding="utf-8")
             run = subprocess.run(
                 [self.root / "bin_linux" / "dxexec", "-p", "1", "-M", "128"],
                 input=f'{self.script}\nEcho("{RESULT}", result);\n',
@@ -180,8 +185,8 @@ def main():
     if not (root / "bin_linux" / "dxexec").is_file() or not (root / "lib" / "dx.mdf").is_file():
         parser.error(f"{root} must contain bin_linux/dxexec and lib/dx.mdf")
 
-    suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in NUMERIC + STRUCTURE + FIELDS)
-    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS)
+    suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in NUMERIC + STRUCTURE + FIELDS + ADVANCED)
+    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS + ADVANCED_ERRORS)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 
