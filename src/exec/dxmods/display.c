@@ -281,7 +281,7 @@ m_Display(Object *in, Object *out)
         sprintf (cacheid, "Display.%s.%x.%d.%s",
                  type, obTag, renderEvery, renderApprox);
 
-        image = DXGetCacheEntry(cacheid, 0, 1, in[1]);
+        image = DXGetCacheEntry(cacheid, 0, 1, in[1], 0);
         if (image) {
             if (DXGetAttribute(image, "encoding type")) {
                 Field new_image = _dxf_DecodeImage(image);
@@ -333,11 +333,11 @@ m_Display(Object *in, Object *out)
                         goto error;
 
                     if (!DXSetCacheEntry(encoded_image, 0.0,
-                                         cacheid, 0, 1, in[1]))
+                                         cacheid, 0, 1, in[1], 0))
                         goto error;
                 } else {
                     if (!DXSetCacheEntry(image, 0.0,
-                                         cacheid, 0, 1, in[1]))
+                                         cacheid, 0, 1, in[1], 0))
                         goto error;
                 }
 

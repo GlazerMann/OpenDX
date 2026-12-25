@@ -42,7 +42,7 @@ Error _dxfinteract_float(char *id, Object idobj, float *min, float *max,
    strcpy(cache_label,id);
    strcat(cache_label,"_array");
 
-   temp = (Array)DXGetCacheEntry(cache_label,pos,1,idobj);
+   temp = (Array)DXGetCacheEntry(cache_label,pos,1,idobj,0);
    if (!temp)
    {
       temp =DXNewArray(TYPE_FLOAT, CATEGORY_REAL, 1, MAXPRINT-2);
@@ -67,7 +67,7 @@ Error _dxfinteract_float(char *id, Object idobj, float *min, float *max,
       if(temp){
         DXReference((Object)temp);
         if (!DXSetCacheEntry((Object)temp,CACHE_PERMANENT,cache_label,pos,1,\
-                              idobj))
+                              idobj,0))
            DXErrorGoto(ERROR_INTERNAL,"can't set cache");
       }
    }
@@ -92,7 +92,7 @@ Error _dxfinteract_float(char *id, Object idobj, float *min, float *max,
    strcpy(cache_label,id);
    strcat(cache_label,"_label");
     
-   p = (Private)DXGetCacheEntry(cache_label,0,1,idobj);
+   p = (Private)DXGetCacheEntry(cache_label,0,1,idobj,0);
    if (!p){
       old_label = (char *)DXAllocate(41); 
       if (!old_label)
@@ -103,7 +103,7 @@ Error _dxfinteract_float(char *id, Object idobj, float *min, float *max,
       strncpy(DXGetPrivateData(p),label,40);
       if (p){
          DXReference((Object)p);
-         if (!DXSetCacheEntry((Object)p,CACHE_PERMANENT,cache_label,0,1,idobj))
+         if (!DXSetCacheEntry((Object)p,CACHE_PERMANENT,cache_label,0,1,idobj,0))
             DXErrorGoto(ERROR_INTERNAL,"can't set cache");
       }
    }
@@ -276,12 +276,12 @@ int _dxfcheck_obj_cache(Object obj,char *id,int key,Object idobj)
    strcpy(cache_label,id);
    strcat(cache_label,"_object");
 
-   temp_obj = DXGetCacheEntry(cache_label,key,1,idobj);
+   temp_obj = DXGetCacheEntry(cache_label,key,1,idobj,0);
    if (!temp_obj){
       if (obj) remap=2;
       /* DXWarning("object is new, %d,exist=%d",key,remap); */
       temp_obj=obj;
-      DXSetCacheEntry(temp_obj,CACHE_PERMANENT,cache_label,key,1,idobj);
+      DXSetCacheEntry(temp_obj,CACHE_PERMANENT,cache_label,key,1,idobj,0);
    }
    else{
       if (obj!=temp_obj){
@@ -290,7 +290,7 @@ int _dxfcheck_obj_cache(Object obj,char *id,int key,Object idobj)
 	 DXDelete(temp_obj);
          temp_obj=obj;
          /* DXReference(temp_obj); */
-         DXSetCacheEntry(temp_obj,CACHE_PERMANENT,cache_label,key,1,idobj);
+         DXSetCacheEntry(temp_obj,CACHE_PERMANENT,cache_label,key,1,idobj,0);
       }
       else
        DXDelete(temp_obj);
