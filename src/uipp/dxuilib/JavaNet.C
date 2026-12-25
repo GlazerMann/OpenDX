@@ -770,7 +770,9 @@ boolean JavaNet::netToApplet()
     time_t t = time((time_t*)NULL);
     fprintf (this->applet_f, "//\n");
     fprintf (this->applet_f, "// Applet file generated automatically \n");
-    fprintf (this->applet_f, "// time: %s", ctime(&t));
+    char timeString[26];
+    DXCtime(&t, timeString, sizeof(timeString));
+    fprintf (this->applet_f, "// time: %s", timeString);
     fprintf (this->applet_f, "// DX version: %d.%d.%d (format), %d.%d.%d (DX%s)\n//\n",
 	this->getNetMajorVersion(),
 	this->getNetMinorVersion(),

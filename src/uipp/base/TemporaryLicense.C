@@ -119,10 +119,10 @@ TemporaryLicense::MakeKey
 #endif
 #if defined(ibm6000) || defined(hp700)
     time_t tvs = sysTime.tv_sec;
-    timeStruct = *localtime(&tvs);
+    DXLocalTime(&tvs, &timeStruct);
     sysTime.tv_sec = (unsigned long)tvs;
 #else
-    timeStruct = *localtime(&sysTime.tv_sec);
+    DXLocalTime(&sysTime.tv_sec, &timeStruct);
 #endif
     timeStruct.tm_mday += days;
     timeStruct.tm_mon  += timeStruct.tm_mday / 30;

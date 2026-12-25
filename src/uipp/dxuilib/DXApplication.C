@@ -5082,6 +5082,7 @@ void DXApplication::betaTimeoutCheck()
 #ifdef DXD_WIN
     char achDate[64], szDay[32], szMonth[32], szYear[32];
     int iMonth, iDaysPassed;
+    struct tm  whenBuffer;
     struct tm  *when;
     time_t now, compile_t;
 
@@ -5103,7 +5104,7 @@ void DXApplication::betaTimeoutCheck()
     if(strnicmp(szMonth, "Nov", 3) == 0) iMonth = 11;
     if(strnicmp(szMonth, "Dec", 3) == 0) iMonth = 12;
     
-    when = localtime(&now);
+    when = DXLocalTime(&now, &whenBuffer);
     when->tm_sec = when->tm_hour = when->tm_min = 0;
     when->tm_mday = atoi(szDay);
     when->tm_mon = iMonth - 1;
@@ -5155,7 +5156,8 @@ static int cum_yday[11]; // { 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334
 
 #ifndef NORMAL_TIMEZONE_CONVERSION
     int i;
-    int current_year = localtime(&today)->tm_year;
+    struct tm currentTime;
+    int current_year = DXLocalTime(&today, &currentTime)->tm_year;
     cum_yday[0] = yday[0];
     for (i=1; i<11; i++) {
 	if ((i==1) && (current_year%4))

@@ -3458,7 +3458,9 @@ boolean Network::cfgPrintNetwork(const char *filename, PrintType dest)
 	//
   	// Demarcates the beginning of the network cfg comments.
 	//
-	if (fprintf(f, "//\n// time: %s//\n", ctime(&t)) < 0) {
+	char timeString[26];
+	DXCtime(&t, timeString, sizeof(timeString));
+	if (fprintf(f, "//\n// time: %s//\n", timeString) < 0) {
 	    ret = FALSE;
 	    goto write_failed;
 	}
@@ -3713,7 +3715,9 @@ boolean Network::printHeader(FILE *f,
 		if (echoCallback)
 			(*echoCallback)(echoClientData, s);
 		time_t t = time((time_t*)NULL);
-		SPRINTF(s, "// time: %s", ctime(&t));
+		char timeString[26];
+		DXCtime(&t, timeString, sizeof(timeString));
+		SPRINTF(s, "// time: %s", timeString);
 		if (fputs(s, f) < 0) return FALSE;
 		if (echoCallback)
 			(*echoCallback)(echoClientData, s);

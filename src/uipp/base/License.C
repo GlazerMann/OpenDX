@@ -658,11 +658,15 @@ timeOut ^= 0x12345678;
   
   if (time > timeOut) {
     fprintf(stderr, "You are running an expired trial version of Data Explorer\n");
-    fprintf(stderr,"This trial key expired on %s", ctime(&timeOut));  
+    char timeString[26];
+    DXCtime(&timeOut, timeString, sizeof(timeString));
+    fprintf(stderr,"This trial key expired on %s", timeString);
     return (0);
   }
+  char timeString[26];
+  DXCtime(&timeOut, timeString, sizeof(timeString));
   fprintf(stderr,"This Data Explorer trial key will expire on %s",
-				ctime(&timeOut));  
+				timeString);
   return (1);
 #endif /* DXD_HAS_CRYPT */
 }

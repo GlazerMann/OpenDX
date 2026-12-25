@@ -548,14 +548,18 @@ static Error checkexp(char *root, lictype ltype)
 	} else {
 	  DXMessage("You are running an expired trial version of Data "
 			"Explorer.");
-    	  DXMessage("This trial key expired on %s", ctime(&timeOut));
+	    char timeString[26];
+	    DXCtime(&timeOut, timeString, sizeof(timeString));
+	    DXMessage("This trial key expired on %s", timeString);
 	}
 	return ERROR;
     }
     
     if (ltype != MPLIC) {
 	if (!suppresslicmsg)
-	    DXMessage("This trial key expires on %s", ctime(&timeOut));
+	    char timeString[26];
+	    DXCtime(&timeOut, timeString, sizeof(timeString));
+	    DXMessage("This trial key expires on %s", timeString);
         _dxd_ExHasLicense = TRUE;
     }
 
