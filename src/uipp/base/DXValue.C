@@ -909,7 +909,7 @@ boolean DXValue::setValue(const char* string,
 						delete this->string;
 						// Copy this so we don't waste space (1024 above).
 						this->string = DuplicateString(newval); 
-						delete newval;
+						delete[] newval;
 						break;
 					case DXType::IntegerType:
 					case DXType::FlagType:
@@ -1522,7 +1522,10 @@ boolean DXValue::ClampVSIValue(const char *val, Type valtype,
 			maxlen = 2 * clampedlen; 
 		    else
 			maxlen = clampedlen + newchars;  
-		    clamped = (char*)REALLOC(clamped, maxlen);
+		    char *grown = new char[maxlen];
+		    strcpy(grown, clamped);
+		    delete[] clamped;
+		    clamped = grown;
 		    p = clamped;
 		    clampedlen = 0;	// Set correctly below.
 		}
@@ -1533,17 +1536,23 @@ boolean DXValue::ClampVSIValue(const char *val, Type valtype,
 		clampedlen += l;
 	    }
 	    if (newval)
-		delete newval;
+		delete[] newval;
 	}
 	if (reset) {
 	    if (clamped) {
 		if (maxlen - clampedlen <= 1)
-		    p = clamped = (char*)REALLOC(clamped, maxlen + 2);
+		{
+		    maxlen += 2;
+		    char *grown = new char[maxlen];
+		    strcpy(grown, clamped);
+		    delete[] clamped;
+		    p = clamped = grown;
+		}
 		strcat(p,"}");
 	    }
 	} else {
 	    if (clamped)
-		delete clamped;
+		delete[] clamped;
 	    clamped = NULL;
 	}
 	if (clampedval)

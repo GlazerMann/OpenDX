@@ -73,7 +73,7 @@ ListEditor::~ListEditor()
 
 //
 // Build a DX style list out of the current list items. 
-// The returned string must be deleted by the caller. 
+// The returned string must be freed by the caller.
 // When the string is empty, NULL is returned. 
 //
 #define CHUNKSIZE 64 
@@ -99,7 +99,7 @@ char *ListEditor::buildDXList()
 	    }
 	    if (s) {
 		strcat(p,s);
-		delete s;
+		XtFree(s);
 	    }
 	    if (i == count) 
 	       strcat(p," ");

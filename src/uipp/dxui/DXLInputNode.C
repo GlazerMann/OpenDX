@@ -103,7 +103,7 @@ boolean     DXLInputNode::sendValues(boolean ignoreDirty )
     if (p->isNeededValue(ignoreDirty)) {
 	char *vs = this->valuesString("");
  	pif->send(DXPacketIF::FOREGROUND, vs);	
-	delete vs;
+	delete[] vs;
     }
     return TRUE;
 }

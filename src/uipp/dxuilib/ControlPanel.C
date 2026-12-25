@@ -384,7 +384,7 @@ ControlPanel::~ControlPanel()
     //
     // Delete the strings that were allocated
     //
-    if (this->comment) delete this->comment;
+    if (this->comment) delete[] this->comment;
 
     //
     // Delete the commands (after the command interfaces).
@@ -1960,10 +1960,12 @@ boolean ControlPanel::cfgParseCommentComment(const char *comment,
     {
 	int newsize = 2 + STRLEN(this->comment) + STRLEN(comment) 
 					        - keyword_size;
-	this->comment =
-	    (char*)REALLOC(this->comment,newsize * sizeof(char));
-	strcat(this->comment, "\n");
-	strcat(this->comment, comment + keyword_size);
+	char *new_comment = new char[newsize];
+	strcpy(new_comment, this->comment);
+	strcat(new_comment, "\n");
+	strcat(new_comment, comment + keyword_size);
+	delete[] this->comment;
+	this->comment = new_comment;
 	c = this->comment;
     } else
         c = (char*)(comment + keyword_size);
@@ -3504,7 +3506,7 @@ void ControlPanel::setPanelComment(const char *comment)
 
     if (this->comment != comment) {
        if (this->comment)
-	    delete this->comment;
+	    delete[] this->comment;
 
        if (comment && STRLEN(comment)) {
 	    this->comment = DuplicateString(comment);

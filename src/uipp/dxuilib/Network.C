@@ -2059,13 +2059,14 @@ void Network::netParseCommentComment(const char* comment)
     }
     else
     {
-	this->comment =
-	    (char*)REALLOC
-		(this->comment,
-		 (2 + STRLEN(this->comment) + STRLEN(comment) -
-		 STRLEN(" comment: ")) * sizeof(char));
-	strcat(this->comment, "\n");
-	strcat(this->comment, comment + STRLEN(" comment: "));
+	int newsize = 2 + STRLEN(this->comment) + STRLEN(comment) -
+		      STRLEN(" comment: ");
+	char *new_comment = new char[newsize];
+	strcpy(new_comment, this->comment);
+	strcat(new_comment, "\n");
+	strcat(new_comment, comment + STRLEN(" comment: "));
+	delete[] this->comment;
+	this->comment = new_comment;
     }
     this->setNetworkComment(this->comment);
 
@@ -5006,7 +5007,7 @@ void Network::setNetworkComment(const char *comment)
 	if (comment != this->comment) {
 		this->setDirty();
 		if (this->comment)
-			delete this->comment;
+			delete[] this->comment;
 		if (comment && STRLEN(comment)) {
 			this->comment = DuplicateString(comment);
 		} else {

@@ -114,7 +114,7 @@ void ScalarListNode::doRangeCheckComponentValue(int component,
 #if 1
     if (DXValue::ClampVSIValue(val,output_type,mins,maxs,&clamped)) {
 	this->setOutputValue(1,clamped,DXType::UndefinedType,TRUE);
-        delete clamped;
+        delete[] clamped;
     }
 #else
     ListIterator iterator(this->instanceList);
@@ -267,24 +267,27 @@ boolean ScalarListNode::adjustOutputDimensions(int old_dim, int new_dim)
 	char *vec = DXValue::AdjustVectorDimensions(buf,new_dim, 0.0, 
 				this->isIntegerTypeComponent());
 	if (!vec) {
-	    delete value;
+	    delete[] value;
 	    return FALSE;
 	}
 	int veclen = STRLEN(vec);
 	if (valuelen + veclen + 1 >= maxlen - 1 ) {
 	    // The +1 and -1 above are to make sure we have room for '}'.
-	    value = (char*)REALLOC((void*)value, 
-					(maxlen + CHUNK) * sizeof(char));
+	    char *grown = new char[maxlen + CHUNK];
+	    strcpy(grown, value);
+	    delete[] value;
+	    value = grown;
+	    v = value + valuelen;
 	    maxlen += CHUNK;
 	}
 	sprintf(v,"%s ",vec);
 	v += veclen + sizeof(char); 
 	valuelen += veclen + sizeof(char);
-	delete vec;
+	delete[] vec;
     }
     strcat(v,"}");
     this->setOutputValue(1,value,DXType::VectorListType,TRUE);
-    delete value;
+    delete[] value;
     return TRUE;
 
 }

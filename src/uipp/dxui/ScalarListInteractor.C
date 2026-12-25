@@ -147,14 +147,14 @@ void ScalarListInteractor::stepperCallback(Widget widget,
 	
 	XmNumericListReplaceSelectedVector((XmNumericListWidget)
 							this->valueList,vec);
-	delete vec;
+	delete[] vec;
 
 	/*
 	 * Get the interactor value, store it, and send it.
 	 */
 	char *s = this->buildDXList();
 	sln->setOutputValue(1,s, DXType::UndefinedType, TRUE);
-	if (s) delete s;
+	if (s) delete[] s;
     }
 
 }
@@ -244,7 +244,7 @@ void ScalarListInteractor::updateDisplayedInteractorValue()
 
 	// Next vector
 	count++;
-  	delete s;
+	FREE(s);
     }
 
     int *decimal_places = new int[n_tuples];
@@ -259,10 +259,10 @@ void ScalarListInteractor::updateDisplayedInteractorValue()
 		    XmNvectors,       vectors,
 		    NULL);
 
-    delete decimal_places;
+    delete[] decimal_places;
 
     for (i=count-1 ; i>=0 ; i--)
-	FREE((void*)vectors[i]);
+	delete[] vectors[i];
 
     FREE((void*)vectors);
     
@@ -338,9 +338,9 @@ void ScalarListInteractor::handleInteractivePartStateChange(
 		NULL);
 
 	for (i=0 ; i<count ; i++)
-	    delete vectors[i];
-	delete vectors;
-	delete decimalPlaces;
+	    delete[] vectors[i];
+	delete[] vectors;
+	delete[] decimalPlaces;
     }
 
 
@@ -363,7 +363,7 @@ void ScalarListInteractor::handleInteractivePartStateChange(
     if (clamped_vector) {
 	char *s = this->buildDXList();
 	sln->setOutputValue(1,s);
-	if (s) delete s;
+	if (s) delete[] s;
     }
 #else
     this->updateDisplayedInteractorValue();
@@ -406,8 +406,8 @@ void ScalarListInteractor::addCallback(Widget w, XtPointer callData)
     //
     char *val = this->buildDXList();
     node->setOutputValue(1, val);
-    if (val) delete val;
-    delete v;
+    if (val) delete[] val;
+    delete[] v;
 
 }
 extern "C" void ScalarListInteractor_DeleteCB(Widget w,
@@ -445,14 +445,14 @@ void ScalarListInteractor::deleteCallback(Widget w, XtPointer callData)
 	//
 	char *val = this->buildDXList();
 	node->setOutputValue(1, val);
-	if (val) delete val;
+	if (val) delete[] val;
     }
 }
 
 //
 // Build a DX style list of  the items in the list.
 // Returns a string representing the list of items; the string must be
-// freed by the caller.
+// deleted by the caller.
 // When the string is empty, the string "NULL" is returned.
 //
 #define CHUNKSIZE 64

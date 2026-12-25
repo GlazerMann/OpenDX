@@ -547,7 +547,7 @@ void ColormapEditor::handleStateChange()
     int *hist = node->getHistogram(&nhist);
     XmColorMapEditorLoadHistogram(this->colormapEditor,hist,nhist);
     if (hist)
-	delete hist;
+	FREE(hist);
 
     if (node->isNBinsAlterable())
 	 this->nBinsCmd->activate();
