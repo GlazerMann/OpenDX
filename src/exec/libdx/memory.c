@@ -499,7 +499,7 @@ aprint(struct arena *a, int how, struct printvals *v)
 	    if (how>=2) {
 		for (m=0, b=l->block.next_free; b; b=b->next_free)
 		    m++;
-		EMessage("list %d: %d min, %d req, %d sat, %d free, %d used",
+		EMessage("list %d: %lu min, %d req, %d sat, %d free, %d used",
 			 i, l->min, l->requested, l->satisfied, m, lused[i]);
 		if (how>=3)
 		    for (b=l->block.next_free; b; b=b->next_free)
