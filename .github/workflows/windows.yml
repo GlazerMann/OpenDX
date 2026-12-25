@@ -60,6 +60,7 @@ jobs:
             pkgconf
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-gcc-libs
+            mingw-w64-ucrt-x86_64-gdb
             mingw-w64-ucrt-x86_64-make
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-libjpeg-turbo
@@ -137,13 +138,39 @@ jobs:
             || { echo "configure failed"; tail -n 300 config.log; exit 1; }
 
           echo "=== make ==="
-          make -j2 -k 2>&1 | tee make.log
+          # Do not use -k: a failed dxexec link must fail the job so smoke
+          # does not later report a cryptic exit 127 for a missing binary.
+          set +e
+          make -j2 2>&1 | tee make.log
+          make_status=${PIPESTATUS[0]}
+          set -e
+          if [ "$make_status" -ne 0 ]; then
+            echo "make failed with status $make_status" >&2
+            tail -n 80 make.log >&2 || true
+            exit "$make_status"
+          fi
 
           echo "=== make install ==="
           make install
 
+          echo "=== verify installed executive ==="
+          find "$PREFIX" -type f \( -name 'dxexec' -o -name 'dxexec.exe' \) -print || true
+          if [ ! -x "$PREFIX/dx/bin_mingw/dxexec.exe" ] && [ ! -x "$PREFIX/dx/bin_mingw/dxexec" ]; then
+            echo "ERROR: expected executive under $PREFIX/dx/bin_mingw/" >&2
+            ls -la "$PREFIX/dx" 2>/dev/null || true
+            ls -la "$PREFIX/dx"/bin_* 2>/dev/null || true
+            exit 1
+          fi
+
       - name: Run the installed headless executive
+        env:
+          DX_CI_DIAGNOSE_SMOKE: '1'
         run: |
           set -euo pipefail
+          export PATH="/ucrt64/bin:$PATH"
           prefix="$(cygpath -u "$RUNNER_TEMP")/odx"
+          echo "uname=$(uname -s)"
+          echo "prefix=$prefix"
+          ls -la "$prefix/dx"/bin_* 2>/dev/null || true
+          find "$prefix" -name 'dxexec*' -print 2>/dev/null || true
           bash scripts/ci-smoke-test.sh "$prefix/dx" --headless
