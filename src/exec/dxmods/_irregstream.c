@@ -1208,7 +1208,7 @@ error:
     (x)[3] = -((x)[0]*(p)[0] + (x)[1]*(p)[1] + (x)[2]*(p)[2]);  \
 }
 
-#define DOT(a,b)        ((a)[0]*(b)[0] + (a)[1]*(b)[1] + (a)[2]+(b)[2])
+#define DOT(a,b)        ((a)[0]*(b)[0] + (a)[1]*(b)[1] + (a)[2]*(b)[2])
 #define POINTPLANE(a,b) ((a)[0]*(b)[0] + (a)[1]*(b)[1] + (a)[2]*(b)[2] + a[3])
 #define NEGATEPLANE(a)		\
 {				\
