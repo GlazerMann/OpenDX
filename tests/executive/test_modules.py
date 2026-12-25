@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from advanced_cases import ADVANCED, ADVANCED_ERRORS
+from analysis_cases import ANALYSIS, ANALYSIS_ERRORS
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
 
 
@@ -200,9 +201,9 @@ def main():
     if not (root / "bin_linux" / "dxexec").is_file() or not (root / "lib" / "dx.mdf").is_file():
         parser.error(f"{root} must contain bin_linux/dxexec and lib/dx.mdf")
 
-    successful_cases = NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE
+    successful_cases = NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
-    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS)
+    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 
