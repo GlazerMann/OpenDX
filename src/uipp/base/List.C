@@ -550,5 +550,5 @@ void List::sort(ListElementCmpFunc cmpFunc)
     for (i=0 ; i<size ; i++)
 	this->appendElement(sd[i]);
 
-    delete sd; 
+    delete[] sd;
 }
