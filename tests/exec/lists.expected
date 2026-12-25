@@ -1,0 +1,25 @@
+ECHO:  enumerate delta { [0]  [2.5]  [5]  [7.5]  [10]  }
+ECHO:  enumerate count { [0]  [0.25]  [0.5]  [0.75]  [1]  }
+ERROR:  /Enumerate:0: Operation not implemented: method must be `linear'
+ECHO:  enumerate vector { [0 0]  [1 2]  [2 4]  }
+ECHO:  statistics 5  2.13809  4.57143  2  9
+ECHO:  sort { 1  1  3  4  5  }
+ECHO:  sort descending { 5  4  3  1  1  }
+ECHO:  histogram median 2.33333
+Field.  5 components.
+ECHO:  format 3 items at 2.50 each
+ECHO:  format vector [2.5]
+ECHO:  parse 12
+ECHO:  list { 1  2  3  }
+ECHO:  select item 20
+ECHO:  switch b
+ECHO:  route x
+ECHO:  direction [0 0 5]
+ERROR:  /Categorize:0: Bad type: Categorize requires field input
+ECHO:  item count 3
+ECHO:  rank 0
+ERROR:  /Statistics:0: Missing data: input is missing data component
+ERROR:  /Format:0: Bad parameter: integer must be specified
+ERROR:  /Parse:0: Bad parameter: format 1 did not match input
+ERROR:  /Sort:0: Operation not implemented: Unimplemented Class
+ERROR:  /Select:0: Bad parameter: 'which item' must be an integer or integer list between 0 and 1

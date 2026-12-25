@@ -8,6 +8,7 @@ on:
       - '.github/workflows/coverage.yml'
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
+      - 'tests/exec/**'
       - 'src/uipp/dxuilib/local.mk*'
       - 'src/uipp/dxuilib/net.y'
       - 'src/uipp/dxuilib/net.lex'
@@ -46,6 +47,10 @@ jobs:
       - name: Smoke-test the installed executive
         shell: bash
         run: bash scripts/ci-smoke-test.sh "$RUNNER_TEMP/odx/dx"
+      - name: Run executive script tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: python3 tests/exec/run.py "$RUNNER_TEMP/odx/dx"
       - name: Report source coverage
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash

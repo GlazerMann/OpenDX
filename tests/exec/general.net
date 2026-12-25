@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: MIT
+// General-format importer: regular grid, scattered points and a series
+a = Import("regular.general", format="general");  Print(a, "o");
+sa = Statistics(a);                               Echo("regular", sa);
+ab, abc = ShowBox(a);                             Echo("regular centre", abc);
+b = Import("scatter.general", format="general");  Print(b, "o");
+bv = Select(b, "value"); sb = Statistics(bv);     Echo("scatter value", sb);
+bw = Select(b, "wind");  Print(bw, "o");
+c = Import("series.general", format="general");   Print(c, "o");
+n = Inquire(c, "member count");                   Echo("series members", n);
+d = Import("series.general", format="general", start=1, end=1); ds = Statistics(d); Echo("second member", ds);
+e = Import("missing.general", format="general");

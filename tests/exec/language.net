@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+// Script language: macros, state, iteration and introspection modules
+macro square(v) -> (r)
+{
+    r = Compute("$0 * $0", v);
+}
+macro sumsq(a, b) -> (r)
+{
+    x = square(a);
+    y = square(b);
+    r = Compute("$0 + $1", x, y);
+}
+a = sumsq(3, 4);                                  Echo("nested macro", a);
+s = 10 + 2 * 3;                                   Echo("expression", s);
+v = [1,2,3] + [3,2,1];                            Echo("vector expression", v);
+l = {1, 2, 3} * 2;                                Echo("list expression", l);
+range = {1 .. 9 : 2};                             Echo("range", range);
+obj, link = GetGlobal(0, 0, "state");            Echo("get global", obj);
+SetGlobal(5, link, "state");
+obj2, link2 = GetLocal(0, 0, "local");           Echo("get local", obj2);
+SetLocal(6, link2, "local");
+obj3, link3 = Get("start");                      Echo("get initial", obj3);
+Set("next", link3);
+u = Verify(3, "$0 > 2");                          Echo("verify", u);
+Trace("memory", 0);
+Trace("time", 1);
+t = Compute("$0 + 1", 1);
+Usage("memory", 0);
+Trace("time", 0);
+Describe({1,2,3}, "structure");
+Message("hello from a test", "message");
+Message("careful now", "warning");
+Message("broken on purpose", "error");
+x1 = nosuchmodule(1);
+x2 = Compute("$0", 1, 2, 3);
+Verify(1, "$0 > 2");

@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+// Irregular meshes (triangles, tetrahedra), streaklines and renderer variants
+g = Construct([-1,-1,-1], {[0.5,0,0],[0,0.5,0],[0,0,0.5]}, [5,5,5]);
+gm = Mark(g, "positions");
+dm = Compute("float($0.x + 2*$0.y + 3*$0.z)", gm);
+f = Replace(dm, g, "data", "data");
+iso = Isosurface(f, 0.3);                          a = Measure(iso, "area"); Echo("tilted surface", a);
+ic0 = Mark(iso, "positions"); ic1 = Compute("float($0.x)", ic0);
+icol = Replace(ic1, iso, "data", "data");
+ref = Refine(icol, 1);                             ra = Measure(ref, "area"); Echo("refined area", ra);
+// Both of these reject a triangulated surface.
+red = Reduce(icol, 2);
+tmap = MapToPlane(icol, [0,0,0], [0,0,1]);
+rg = Regrid(icol, f);                              rs = Statistics(rg);
+flat0 = Slice(f, 2, 2);
+s = Sample(flat0, 20);
+tets = Connect(s);
+vec = Gradient(f);
+curl0 = Compute("[-$0.y, $0.x, 0.1]", gm);
+vf = Replace(curl0, g, "data", "data");
+dv, cu = DivCurl(vf);                              cs = Statistics(cu); Echo("curl magnitude", cs);
+start = {[0.5,0,-0.9], [0,0.5,-0.9]};
+lines = Streamline(vf, start, head=2.0);           Print(lines, "o");
+curled = Streamline(vf, start, curl=cu, flag=1);
+rib = Ribbon(curled, 0.05);
+v0 = Options(vf, "series position", 0.0); v1 = Options(vf, "series position", 1.0);
+ser = CollectSeries(v0, 0.0, v1, 1.0);
+s1 = Streakline("streak", v0, start=[0.5,0,0]);
+s2 = Streakline("streak2", ser, start=[0.5,0,0]);  Print(s2, "o");
+colored = AutoColor(f, min=-3, max=3);
+cam = AutoCamera(colored, "diagonal", resolution=64);
+slc = Slice(colored, 0, 2);
+bound = ShowBoundary(colored);                     i1 = Render(bound, cam);
+vcam = AutoCamera(colored, "diagonal", resolution=32); vol = Render(colored, vcam);
+bytes = Compute("byte($0 + 6)", f); dly = AutoColor(bytes, delayed=1);                     i2 = Render(dly, cam);
+cdep = Post(colored, "connections");  cb = ShowBoundary(cdep);  i3 = Render(cb, cam);
+ciso = AutoColor(icol, opacity=0.4);               i4 = Render(ciso, cam);
+shaded = Shade(iso, specular=1.0, shininess=5);
+dots0 = Sample(shaded, 50);                        i5 = Render(dots0, cam);
+ll = Color(lines, "cyan");                         i6 = Render(ll, cam);
+light = Light([1,1,1], "white");  amb = AmbientLight("red");
+lit0 = Color(shaded, "white");  lit = Collect(lit0, light, amb);  i7 = Render(lit, cam);
+clip = ClipPlane(colored, [0,0,0], [1,1,0]);       i8 = Render(clip, cam);
+big = Scale(colored, [3,3,3]);                     i9 = Render(big, cam);
+scr = Caption("screen", [0.1,0.1]);
+opts = Options(ciso, "shade", 0);                  i10 = Render(opts, cam);

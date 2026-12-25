@@ -1,0 +1,10 @@
+file = series.dat
+grid = 2 x 2
+format = ascii
+interleaving = field
+header = lines 1
+series = 2, 0, 1, separator = lines 1
+field = v
+structure = scalar
+type = int
+end

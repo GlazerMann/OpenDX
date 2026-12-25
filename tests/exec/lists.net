@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: MIT
+// List construction and statistics
+a = Enumerate(0, 10, delta=2.5);                Echo("enumerate delta", a);
+b = Enumerate(0.0, 1.0, count=5);               Echo("enumerate count", b);
+c = Enumerate(1, 8, method="log", count=4);     // only linear is implemented
+d = Enumerate([0,0], [2,4], count=3);           Echo("enumerate vector", d);
+mean, sd, var, min, max = Statistics({2, 4, 4, 4, 5, 5, 7, 9});
+Echo("statistics", mean, sd, var, min, max);
+s = Sort({3, 1, 4, 1, 5});                      Echo("sort", s);
+sd1 = Sort({3, 1, 4, 1, 5}, descending=1);      Echo("sort descending", sd1);
+h, median = Histogram({1, 1, 2, 3, 3, 3}, bins=3);
+Echo("histogram median", median);
+Print(h, "d");
+f1 = Format("%d items at %.2f %s", 3, 2.5, "each"); Echo("format", f1);
+f2 = Format("[%g]", 2.5);             Echo("format vector", f2);
+p1 = Parse("12 34.5", "%d %f");                 Echo("parse", p1);
+l = List({1, 2, 3});                            Echo("list", l);
+sel = Select({10, 20, 30}, 1);                  Echo("select item", sel);
+sw = Switch(2, "a", "b", "c");                  Echo("switch", sw);
+r0 = Route(1, "x");                             Echo("route", r0);
+dir = Direction(0, 0, 5);                       Echo("direction", dir);
+cat = Categorize({"b", "a", "b", "c"});         Print(cat, "d");
+n = Inquire({1,2,3}, "items");             Echo("item count", n);
+ev = Inquire({1,2,3}, "rank");                  Echo("rank", ev);
+// error paths
+x1 = Statistics("abc");
+x2 = Enumerate(0, 10, delta=0);
+x3 = Format("%d %d", 1);
+x4 = Parse("abc", "%d");
+x5 = Sort("abc");
+x6 = Select({1,2}, 9);
