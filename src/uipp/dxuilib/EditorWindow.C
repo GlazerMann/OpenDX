@@ -5709,7 +5709,7 @@ EditorWorkSpace *ws = NULL;
 				dest->getNameString(), source->getNameString());
 			    strcat (msg, 
 				"Try the \'Edit/Select Tools/Select Connected\' option");
-			    ErrorMessage(msg);
+			    ErrorMessage("%s", msg);
 			}
 			break;
 		    }
@@ -5754,7 +5754,7 @@ EditorWorkSpace *ws = NULL;
 				source->getNameString(), dest->getNameString());
 			    strcat (msg, "Suggestion: "
 				"Try the \'Edit/Select Tools/Select Connected\' option");
-			    ErrorMessage(msg);
+			    ErrorMessage("%s", msg);
 			}
 			break;
 		    }
@@ -6284,7 +6284,7 @@ char msg[128];
     //
     if ((netf = fopen(net_file_name, "w")) == NULL) {
 	sprintf (msg, "Paste failed (fopen): %s", strerror(errno));
-	WarningMessage(msg);
+	WarningMessage("%s", msg);
 	return ;
     }
     fwrite ((char*)value, sizeof(char), *length, netf);
@@ -6299,7 +6299,7 @@ char msg[128];
     if ((status == Success) && (net_buffer)) {
 	if ((netf = fopen(cfg_file_name, "w")) == NULL) {
 	    sprintf (msg, "Paste failed (fopen): %s", strerror(errno));
-	    WarningMessage(msg);
+	    WarningMessage("%s", msg);
 	    unlink (cfg_file_name);
 	    return ;
 	}

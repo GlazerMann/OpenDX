@@ -907,7 +907,7 @@ void PostScriptImageFormat::parsePictureSize(const char *str)
 		"These values (%s) would change the\n%s\n%s", str,
 		"aspect ratio of the image.  You must push the",
 		"\'Allow Rerendering\' toggle, first.");
-	    WarningMessage (msg);
+	    WarningMessage ("%s", msg);
 	}
     }
 

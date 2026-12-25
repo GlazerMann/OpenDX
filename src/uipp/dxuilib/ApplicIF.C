@@ -93,7 +93,7 @@ void ApplicIF::HandleApplicationError(void *clientData, char *message)
 
     if (app)
     {
-	ErrorMessage(message);
+	ErrorMessage("%s", message);
 	app->disconnectFromApplication(TRUE);
     }
 }

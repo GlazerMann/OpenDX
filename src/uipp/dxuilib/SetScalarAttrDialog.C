@@ -1014,7 +1014,7 @@ extern "C" void SetScalarAttrDialog_NumberWarningCB(Widget w,
 
     if(w != sad->incrementNumber)
     {
-        ModalWarningMessage(sad->getRootWidget(), warning->message);
+        ModalWarningMessage(sad->getRootWidget(), "%s", warning->message);
         return;
     }
 
@@ -1033,7 +1033,7 @@ extern "C" void SetScalarAttrDialog_NumberWarningCB(Widget w,
         strcat(message, colon);
     }
 
-    ModalWarningMessage(sad->getRootWidget(), message);
+    ModalWarningMessage(sad->getRootWidget(), "%s", message);
 
     delete message;
 }

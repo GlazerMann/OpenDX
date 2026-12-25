@@ -141,6 +141,7 @@ static void pcurse(Type t, Category c, int rank, int *shape,
 static void pstring(char *cp, int newline);
 static void pchar(char cp);
 static void pcharlist(char *cp, int length);
+static void print_data_values(int numtype, int numcat, Pointer data);
 static void pattrib(Object o, struct prt_info *p);
 static void sattrib(Object o, struct prt_info *p);
 static void init_sum(struct sum_info *s);
@@ -170,6 +171,61 @@ static void Group_Summary (Group group, struct prt_info *p);
 static void Screen_Summary (Screen screen, struct prt_info *p);
 static void Interpolator_Summary (Interpolator interp, struct prt_info *p);
 static void Summary_Print(struct sum_info *s);
+
+#define PRINT_DATA_VALUES(type, scalar, pair, quad)			\
+{									\
+    type *v = (type *)data;						\
+    switch (numcat) {							\
+      case 0: DXMessage(scalar, v[0]); break;				\
+      case 1: DXMessage(pair, v[0], v[1]); break;			\
+      case 2: DXMessage(quad, v[0], v[1], v[2], v[3]); break;		\
+    }									\
+}
+
+static void
+print_data_values(int numtype, int numcat, Pointer data)
+{
+    switch (numtype) {
+      case 1:
+	PRINT_DATA_VALUES(ubyte, "%02x", "(%02x,%02x)",
+			  "(%02x,%02x,%02x,%02x)");
+	break;
+      case 2:
+	PRINT_DATA_VALUES(ubyte, "%3u", "(%3u,%3u)",
+			  "(%3u,%3u,%3u,%3u)");
+	break;
+      case 3:
+	PRINT_DATA_VALUES(byte, "%3d", "(%3d,%3d)",
+			  "(%3d,%3d,%3d,%3d)");
+	break;
+      case 4:
+	PRINT_DATA_VALUES(ushort, "%6u", "(%6u,%6u)",
+			  "(%6u,%6u,%6u,%6u)");
+	break;
+      case 5:
+	PRINT_DATA_VALUES(short, "%6d", "(%6d,%6d)",
+			  "(%6d,%6d,%6d,%6d)");
+	break;
+      case 6:
+	PRINT_DATA_VALUES(uint, "%9u", "(%9u,%9u)",
+			  "(%9u,%9u,%9u,%9u)");
+	break;
+      case 7:
+	PRINT_DATA_VALUES(int, "%9d", "(%9d,%9d)",
+			  "(%9d,%9d,%9d,%9d)");
+	break;
+      case 8:
+	PRINT_DATA_VALUES(float, "%14.8g", "(%14.8g,%14.8g)",
+			  "(%14.8g,%14.8g,%14.8g,%14.8g)");
+	break;
+      case 9:
+	PRINT_DATA_VALUES(double, "%24.18g", "(%24.18g,%24.18g)",
+			  "(%24.18g,%24.18g,%24.18g,%24.18g)");
+	break;
+    }
+}
+
+#undef PRINT_DATA_VALUES
 
 
 #if DEBUG
@@ -452,7 +508,7 @@ static void Array_Print (Array array, struct prt_info *p)
     int i, k;
     int numtype, numcat;
     int split = 0;
-    char *format, *space;
+    int formatwidth;
     char *cp;
     int increment;
 
@@ -510,8 +566,7 @@ static void Array_Print (Array array, struct prt_info *p)
 	} else
 	    DXMessage("data values:\n");
 	
-	format = ap[numtype][numcat].format;
-	space = ap[numtype][numcat].space;
+	formatwidth = ap[numtype][numcat].formatwidth;
 	stride = (rank > 0 && shape[rank-1] <= ap[numtype][numcat].stride) ? 
 	                          shape[rank-1] : ap[numtype][numcat].stride;
 	increment = ap[numtype][numcat].increment;
@@ -524,13 +579,13 @@ static void Array_Print (Array array, struct prt_info *p)
     for(i=0; i<items*tshape; i++, dp+=increment) { \
 	switch(numcat) { \
 	  case 0: \
-	    DXMessage(format, *dp); \
+	    print_data_values(numtype, numcat, dp); \
 	    break; \
 	  case 1: \
-	    DXMessage(format, *dp, *(dp+1)); \
+	    print_data_values(numtype, numcat, dp); \
 	    break; \
 	  case 2: \
-	    DXMessage(format, *dp, *(dp+1), *(dp+2), *(dp+3)); \
+	    print_data_values(numtype, numcat, dp); \
 	    break; \
 	} \
 	if(!((i+1)%stride)) { \
@@ -548,7 +603,7 @@ static void Array_Print (Array array, struct prt_info *p)
 	    INDENT(p->level); \
 	    i = (items - pitems) * tshape - 1; \
 	    for(k = 0; k < (i+1)%stride; k++) \
-		DXMessage(space, " "); \
+		DXMessage("%*s", formatwidth, " "); \
 \
 	    dp = (type *)DXGetArrayData(array) + i * increment; \
 	} \

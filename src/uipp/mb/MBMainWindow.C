@@ -4199,7 +4199,7 @@ void MBMainWindow::reallyBuild(void *data)
 	system(system_command);
 	sprintf(&gen_msg[STRLEN(gen_msg)], "%s/%s.make", path, fname);
     }
-    InfoMessage(gen_msg);
+    InfoMessage("%s", gen_msg);
 
     sprintf(system_command, "rm \"%s/%s.mb\"", tmpdir, fname);
     system(system_command);

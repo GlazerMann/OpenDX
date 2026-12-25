@@ -1704,9 +1704,9 @@ static void GenerateModuleMessage(Dictionary *nodes, char *msg, boolean error)
     }
 
     if (error)
-	ErrorMessage(message);
+	ErrorMessage("%s", message);
     else
-	WarningMessage(message);
+	WarningMessage("%s", message);
     delete message;
 }
 /*****************************************************************************/
@@ -5880,7 +5880,7 @@ error:
 	if (errmsg)
 	   *errmsg = DuplicateString(errbuf);
 	else
-	    ErrorMessage(errbuf);
+	    ErrorMessage("%s", errbuf);
     }
     return NULL;
 
@@ -6644,7 +6644,7 @@ void Network::addEditorMessage (const char* msg)
     if (!this->editorMessages)
 	this->editorMessages = new List;
     if (this->editor) {
-	InfoMessage (msg);
+	InfoMessage ("%s", msg);
     } else {
 	char* cp = DuplicateString(msg);
 	this->editorMessages->appendElement((void*)cp);
@@ -6660,7 +6660,7 @@ void Network::showEditorMessages ()
     ListIterator it(*this->editorMessages);
     char* msg;
     while ( (msg = (char*)it.getNext()) ) {
-	if (notify) InfoMessage (msg);
+	if (notify) InfoMessage ("%s", msg);
 	delete msg;
     }
     this->editorMessages->clear();

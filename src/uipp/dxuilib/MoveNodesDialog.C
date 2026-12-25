@@ -245,7 +245,7 @@ boolean MoveNodesDialog::applyCallback(Dialog *)
 	    sprintf (msg, "Page %s doesn't exist.", name);
 	else
 	    sprintf (msg, "Page doesn't exist.");
-	ErrorMessage (msg);
+	ErrorMessage ("%s", msg);
 	retVal = FALSE;
     }
     EditorWindow* editor = this->selector->getEditor();
@@ -255,7 +255,7 @@ boolean MoveNodesDialog::applyCallback(Dialog *)
     if ((retVal) && (editor->pagifySelectedNodes(ews) == FALSE)) {
 	char msg[128];
 	sprintf (msg, "Unable to move selected items to %s", name);
-	ErrorMessage (msg);
+	ErrorMessage ("%s", msg);
 	retVal = FALSE;
     }
 

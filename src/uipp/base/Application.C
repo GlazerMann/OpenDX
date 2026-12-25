@@ -499,9 +499,7 @@ int Application::handleXError(Display *display, XErrorEvent *event)
     XGetErrorDatabaseText(display, "XlibMessage", "XError",
         "X Error", mesg, BUFSIZ);
     fprintf(stderr, "%s:  %s\n", mesg, buffer);
-    XGetErrorDatabaseText(display, "XlibMessage", "MajorCode",
-        "Request Major code %d", mesg, BUFSIZ);
-    fprintf(stderr, mesg, event->request_code);
+    fprintf(stderr, "Request Major code %d", event->request_code);
     if (event->request_code < 128) {
         sprintf(number, "%d", event->request_code);
         XGetErrorDatabaseText(display, "XRequest", number, "", buffer, BUFSIZ);
@@ -509,9 +507,7 @@ int Application::handleXError(Display *display, XErrorEvent *event)
         sprintf(buffer, "Extension %d", event->request_code);
     }
     fprintf(stderr, " (%s)\n  ", buffer);
-    XGetErrorDatabaseText(display, "XlibMessage", "MinorCode",
-        "Request Minor code %d", mesg, BUFSIZ);
-    fprintf(stderr, mesg, event->minor_code);
+    fprintf(stderr, "Request Minor code %d", event->minor_code);
     if (event->request_code >= 128) {
         sprintf(mesg, "Extension %d.%d",
             event->request_code, event->minor_code);
@@ -519,20 +515,14 @@ int Application::handleXError(Display *display, XErrorEvent *event)
         fprintf(stderr, " (%s)", buffer);
     }
     fputs("\n  ", stderr);
-    XGetErrorDatabaseText(display, "XlibMessage", "ResourceID",
-        "ResourceID 0x%x", mesg, BUFSIZ);
-    fprintf(stderr, mesg, event->resourceid);
+    fprintf(stderr, "ResourceID 0x%lx", event->resourceid);
     fputs("\n  ", stderr);
-    XGetErrorDatabaseText(display, "XlibMessage", "ErrorSerial",
-        "Error Serial #%d", mesg, BUFSIZ);
-    fprintf(stderr, mesg, event->serial);
+    fprintf(stderr, "Error Serial #%lu", event->serial);
     fputs("\n  ", stderr);
 
 #if defined(XlibSpecificationRelease) && XlibSpecificationRelease <= 4
     // R5 does not allow one to get at display->request.
-    XGetErrorDatabaseText(display, "XlibMessage", "CurrentSerial",
-        "Current Serial #%d", mesg, BUFSIZ);
-    fprintf(stderr, mesg, display->request);
+    fprintf(stderr, "Current Serial #%lu", display->request);
     fputs("\n", stderr);
 #endif
 

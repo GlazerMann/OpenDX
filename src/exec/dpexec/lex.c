@@ -294,9 +294,6 @@ void _dxf_ExLexError ()
 }
  
  
-static char *pfserr = "Float value not representable in single precision:  %s";
-static char *piserr = "%s value not representable as a%s32 bit integer:  %s";
-
 static int
 ParseFString (char *yytext, float *fp)
 {
@@ -320,7 +317,7 @@ ok:
     return (TRUE);
 
 bad:
-    DXUIMessage ("ERROR", pfserr, yytext);
+    DXUIMessage ("ERROR", "Float value not representable in single precision:  %s", yytext);
     *fp = (float) 0.0;
     return (FALSE);
 }
@@ -380,7 +377,8 @@ f8:
 	    *fp = fval;
      }
 #endif
-	    DXUIMessage ("ERROR", piserr, "Octal", " ", yytext);
+	    DXUIMessage ("ERROR", "%s value not representable as a%s32 bit integer:  %s",
+			 "Octal", " ", yytext);
 	    return (FALSE);
 
 	case 10:
@@ -408,7 +406,8 @@ f10:
 	    DXWarning ("#4530");
 	    *fp = fval;
 #endif
-	    DXUIMessage ("ERROR", piserr, "Decimal", " signed ", yytext);
+	    DXUIMessage ("ERROR", "%s value not representable as a%s32 bit integer:  %s",
+			 "Decimal", " signed ", yytext);
 	    return (FALSE);
 i10:
 	    for (i = 0; i < yyleng; i++)
@@ -452,7 +451,8 @@ f16:
 	    DXWarning ("#4520", "hex");
 	    *fp = fval;
 #endif
-	    DXUIMessage ("ERROR", piserr, "Hex", " ", yytext);
+	    DXUIMessage ("ERROR", "%s value not representable as a%s32 bit integer:  %s",
+			 "Hex", " ", yytext);
 	    return (FALSE);
 
 	default:

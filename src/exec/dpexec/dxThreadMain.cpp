@@ -1827,7 +1827,7 @@ void _dxf_ExDie (char *format, ...)
     va_end(arg);
 
     if(_dxd_exRemoteSlave && _dxd_exMasterfd >= 0)
-        DXUIMessage("ERROR", buffer);
+        DXUIMessage("ERROR", "%s", buffer);
     else {
         fputs  (buffer, stdout);
         fputs  ("\n",   stdout);

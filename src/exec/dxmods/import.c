@@ -511,7 +511,7 @@ Object _dxfget_ncdf(struct parmlist *p)
     /* if you failed a second time, restore the first error message 
      */
     if (overwrite == 1)
-	DXSetError(firstrc, firsterr);
+	DXSetError(firstrc, "%s", firsterr);
 
     /* fall thru */
 

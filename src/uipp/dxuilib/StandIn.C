@@ -1639,7 +1639,7 @@ void StandIn::disarmTab(Widget widget, XtPointer cdata)
                 {
 		    if(!nodePtr->isInputDefaulting(i)){
 		    	if(widget == t_widget) break;
-			ErrorMessage(connect_error);
+			ErrorMessage("%s", connect_error);
 			break;
 		    }
                     if (node2->typeMatchOutputToInput(param2,
@@ -1648,7 +1648,7 @@ void StandIn::disarmTab(Widget widget, XtPointer cdata)
                         to_node = nodePtr;
                         to_param = i;
                     } else { 
-			ErrorMessage(type_error);
+			ErrorMessage("%s", type_error);
                     }
 		    break;
                 }
@@ -1671,7 +1671,7 @@ void StandIn::disarmTab(Widget widget, XtPointer cdata)
                             to_node = nodePtr;
                             to_param = i;
                         } else {
-			    ErrorMessage(type_error);
+			    ErrorMessage("%s", type_error);
                         }
                         break;
                     }
@@ -1779,7 +1779,7 @@ void StandIn::disarmTab(Widget widget, XtPointer cdata)
 		 * disconnecting existing arcs.
 		 */
 		if (node2 != to_node)
-		    ErrorMessage(cycle_error);
+		    ErrorMessage("%s", cycle_error);
             }
         } else {
             if (!network->checkForCycle(to_node, workspace->dst.node)) {
@@ -1791,7 +1791,7 @@ void StandIn::disarmTab(Widget widget, XtPointer cdata)
             } else  {
 		/* see comment above about existing arcs */
 		if (to_node != workspace->dst.node)
-		    ErrorMessage(cycle_error);
+		    ErrorMessage("%s", cycle_error);
             }
 
         }

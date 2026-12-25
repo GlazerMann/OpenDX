@@ -1250,7 +1250,7 @@ void PageSelector_CommitNameChangeCB (Widget w, XtPointer clientData, XtPointer)
 	// because the text widget has a grab which will be broken by ErrorMessage.
 	//
 	psel->hidePageNamePrompt();
-	ErrorMessage (errMsg);
+	ErrorMessage ("%s", errMsg);
     }
     if (cp) delete cp ;
 }
