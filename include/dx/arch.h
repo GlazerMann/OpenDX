@@ -50,7 +50,7 @@ DXCtime(const time_t *timep, char *buf, size_t bufsize)
 #endif
 
 #if (HAS_S_ISDIR == 0)
-#define S_ISDIR(x) ((x) & (S_IFDIR))
+#define S_ISDIR(x) (((x) & S_IFMT) == S_IFDIR)
 #endif
 
 #if (HAS_M_PI == 0)
