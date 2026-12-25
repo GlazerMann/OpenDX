@@ -970,8 +970,11 @@ void SequencerNode::ProcessFrameInterrupt(void *clientData, int id, void *p)
 
     vcr = sequencer->getVCRWidget();
 
-    parsed = sscanf(line,"%s %d %d", buffer, &frame, &next_frame);
-    ASSERT(parsed == 3);
+    parsed = sscanf(line,"%9s %d %d", buffer, &frame, &next_frame);
+    if (parsed != 3) {
+        ErrorMessage("Malformed sequencer frame message");
+        return;
+    }
 
     sequencer->current         = frame;
     sequencer->next            = next_frame;
