@@ -60,7 +60,7 @@ void _dxfPermute(
 		memset (out, '\0', size);
 	
 	else if (is == size && os == size)
-	    memcpy (out, in, n * size);
+	    memcpy (out, in, (size_t)n * size);
 	
 	else if (size == sizeof(unsigned int))
 	    for (k=0; k<n; k++, out+=os, in+=is)

@@ -1141,7 +1141,7 @@ static Error init_perdim(struct perdim **pdp, int dim)
 	goto error;
     if (((*pdp)->slicecnt = (int **)DXAllocateZero(dim * sizeof(int *))) == NULL)
 	goto error;
-    if (((*pdp)->deltas = (float *)DXAllocate(dim * dim * sizeof(float))) == NULL)
+    if (((*pdp)->deltas = (float *)DXAllocate((unsigned long)dim * dim * sizeof(float))) == NULL)
 	goto error;
     
     return OK;
@@ -1870,7 +1870,7 @@ static Error VectorAllocAndExtract(Object o, Type expected_t, int len, Pointer *
     if ((*d_ptr = DXAllocate(datasize * len)) == NULL)
 	goto error;
 
-    memcpy(*d_ptr, s_ptr, datasize * len);
+    memcpy(*d_ptr, s_ptr, (size_t)datasize * len);
     
     DXDelete((Object)a);
     return OK;

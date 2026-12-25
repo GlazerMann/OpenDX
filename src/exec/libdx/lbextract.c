@@ -627,7 +627,7 @@ ConvertArrayContents(Array from, Array to, int squeeze)
 
     switch (typetable[fi][ti].conversion) {
       case CONV_EQUAL:
-        memcpy(todp, fromdp, fromcount * DXGetItemSize(from));
+        memcpy(todp, fromdp, (size_t)fromcount * DXGetItemSize(from));
         break;
         
       case CONV_ALLOWED:
@@ -1159,7 +1159,7 @@ Object DXExtractParameter(Object o, Type t, int dim, int count, Pointer p)
     if(at == t) {
 	if (p)
 	    memcpy(p, DXGetArrayData((Array)o), 
-		   nitems * DXGetItemSize((Array)o));
+		   (size_t)nitems * DXGetItemSize((Array)o));
 	return o;
     }
 
@@ -1177,7 +1177,7 @@ Object DXExtractParameter(Object o, Type t, int dim, int count, Pointer p)
     }
 
     if (p)
-	memcpy(p, DXGetArrayData(na), nitems * DXGetItemSize(na));
+	memcpy(p, DXGetArrayData(na), (size_t)nitems * DXGetItemSize(na));
 
     DXDelete((Object)na);
     return o;

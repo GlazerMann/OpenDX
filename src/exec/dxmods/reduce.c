@@ -149,7 +149,7 @@ m_Reduce(Object *in, Object *out)
 	    DXErrorReturn(ERROR_BAD_PARAMETER, 
 		    "illegal reduction specification");
 
-	if ((factors = (float *)DXAllocate(nDim*nFactors*sizeof(float))) == NULL)
+	if ((factors = (float *)DXAllocate((unsigned long)nDim*nFactors*sizeof(float))) == NULL)
 	    DXErrorReturn(ERROR_NO_MEMORY, "error allocating factor array");
 
 	if (!DXExtractParameter(in[1], TYPE_FLOAT, nDim, 
@@ -1166,8 +1166,8 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
 	/*								\
 	 * Initialize accumulator and buffer				\
 	 */								\
-	memset(sumPtr, 0, nElts*sizeof(float));				\
-	memset(buf, 0, filter*nElts*sizeof(float));			\
+	memset(sumPtr, 0, (unsigned long)nElts*sizeof(float));		\
+	memset(buf, 0, (unsigned long)filter*nElts*sizeof(float));	\
 									\
 	bufI = filter;							\
 	stride = filter;						\
@@ -1392,11 +1392,11 @@ ReduceSumAxis(Pointer inBuf, Pointer outBuf, int filter, int nDim, int nElts,
      * Get buffer and accumulator that will span the
      * box filter in the current filter axis.
      */
-    buf = (float *)DXAllocateLocal(filter*nElts*sizeof(float));
+    buf = (float *)DXAllocateLocal((unsigned long)filter*nElts*sizeof(float));
     if (! buf)
     {
 	DXResetError();
-	buf = (float *)DXAllocate(filter*nElts*sizeof(float));
+	buf = (float *)DXAllocate((unsigned long)filter*nElts*sizeof(float));
     }
     if (! buf)
 	goto error;
@@ -1885,8 +1885,8 @@ InvalidateData(Field original, Field reduced, int *filter, int invalid)
 	     * by scaling.  This gives us the range of output points
 	     * that are affected by this input point.
 	     */
-	    min[i] = floor(min[i] * axisScale[i]);
-	    max[i] = floor(max[i] * axisScale[i]);
+	    min[i] = floor((double)min[i] * axisScale[i]);
+	    max[i] = floor((double)max[i] * axisScale[i]);
 
 	    /*
 	     * initialize the loop

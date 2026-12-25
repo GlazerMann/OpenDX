@@ -38,7 +38,7 @@ Array _dxfPostArray( Field, char *, char * );
 			       						\
 				for (k = 0; k < vPerI; k++)		\
 				{					\
-				    *dPtr = *fPtr * d;			\
+				    *dPtr = (double)*fPtr * d;		\
 				    fPtr ++;				\
 				    dPtr ++;				\
 				}					\

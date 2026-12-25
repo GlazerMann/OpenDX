@@ -561,7 +561,7 @@ mark(
         y = o.y + s.y + sgn.y*fs + 
  	    (sgn.y*hdir>0? 0 : sgn.y*fs*labelscale*width);
       else
-        y = o.y + s.y + sgn.y*fs + major*s.y + 
+        y = o.y + s.y + sgn.y*fs + (double)major*s.y +
  	    (sgn.y*hdir>0? 0 : sgn.y*fs*labelscale*width);
 
 
@@ -593,7 +593,7 @@ mark(
         x = o.x + s.x + sgn.x*fs + 
 	   (sgn.x*hdir>0? 0 : sgn.x*fs*width*labelscale);
       else
-        x = o.x + s.x + sgn.x*fs + major*s.x +
+        x = o.x + s.x + sgn.x*fs + (double)major*s.x +
 	   (sgn.x*hdir>0? 0 : sgn.x*fs*width*labelscale);
 
       if (i==0)
@@ -648,8 +648,8 @@ mark(
               major*s.y + 
 	    + (fliplx*sgn.y < 0 ? fs*ascent*labelscale : 0); 
 	
-	t = DXScale(fliplx*sgn.x*fs*reverse*LABELSCALE*labelscale, 
-                    fliplx*sgn.y*fs*LABELSCALE*labelscale, 0); 
+	t = DXScale((double)fliplx*sgn.x*fs*reverse*LABELSCALE*labelscale,
+                    (double)fliplx*sgn.y*fs*LABELSCALE*labelscale, 0);
 	xform = DXNewXform((Object)text, t);
 	xform = DXNewXform((Object)xform, DXTranslate(DXVec(x,y,z)));
 	if (!xform) goto error;
@@ -674,8 +674,8 @@ mark(
 	
 	y = o.y  + s.y/2 + 
 	  LABELSCALE*fliply*sgn.y*fs*width*labelscale/2 *reverse;
-	t = DXScale(fliply*sgn.y*fs *reverse*LABELSCALE*labelscale, 
-                    fliply*sgn.x*fs*LABELSCALE*labelscale, 0);
+	t = DXScale((double)fliply*sgn.y*fs *reverse*LABELSCALE*labelscale,
+                    (double)fliply*sgn.x*fs*LABELSCALE*labelscale, 0);
 	xform = DXNewXform((Object)text, t);
 	xform = DXNewXform((Object)xform, DXRotateZ(-90*DEG));
 	xform = DXNewXform((Object)xform, DXTranslate(DXVec(x,y,z)));
@@ -772,8 +772,8 @@ void _dxfaaxes_delta(float *o, float *s, float scale, int *n, float *l, float *d
     }
     
     /* scaled size and origin as given to us */
-    ss = *s * scale;
-    so = *o * scale;
+    ss = (double)*s * scale;
+    so = (double)*o * scale;
     
     /*
      * Find k and i such that

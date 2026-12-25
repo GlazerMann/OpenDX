@@ -342,14 +342,14 @@ static
       hdir = sgn.z * flip;
       vdir = flip;
       x = locs[i] + 
-           sgn.x*offset + (sgn.x*vdir>0? sgn.x*ascent*fs*labelscale
+           sgn.x*offset + (sgn.x*vdir>0? (double)sgn.x*ascent*fs*labelscale
                                                  : 0);
       if (!fliptics) 
         y = o.y + s.y + sgn.y*fs*labelscale*widthonechar + 
              (sgn.y*hdir>0? 0 : sgn.y*fs*labelscale*width);
       else
         y = o.y + s.y + sgn.y*fs*labelscale*widthonechar + 
-             major*s.y +
+             (double)major*s.y +
              (sgn.y*hdir>0? 0 : sgn.y*fs*labelscale*width);
       t = DXScale(hdir*fs*labelscale, vdir*fs*labelscale, 1);
       t = DXConcatenate(t, DXRotateZ(90*DEG));
@@ -722,7 +722,7 @@ static
       /* here */
       y = locs[i] + sgn.y*offset; 
          /* (sgn.y*vdir>0? 0 : sgn.y*ascent*fs*labelscale); */
-      t = DXScale(labelscale*hdir*fs, labelscale*vdir*fs, 1);
+      t = DXScale((double)labelscale*hdir*fs, (double)labelscale*vdir*fs, 1);
       t = DXConcatenate(t, DXTranslate(DXVec(x, y, z)));
       xform = DXNewXform((Object)text, t);
       if (!xform) goto error;
@@ -754,10 +754,10 @@ static
       
       if (!fliptics) 
         x = o.x + s.x + sgn.x*fs*(1 + labelscale*(maxwidth*LABELOFFSET)) -
-	  flipl*ascent*fs*labelscale; 
+	  (double)flipl*ascent*fs*labelscale;
       else
         x = o.x + s.x + major*s.x + sgn.x*fs*(1 + labelscale*(maxwidth*LABELOFFSET)) -
-	  flipl*ascent*fs*labelscale; 
+	  (double)flipl*ascent*fs*labelscale;
       y = o.y  + s.y/2 + LABELSCALE*flipl*sgn.y*fs*labelscale*width/2 *reverse;
       t = DXScale(LABELSCALE*flipl*sgn.y*fs*labelscale *reverse, 
                   LABELSCALE*flipl*sgn.x*fs*labelscale, 0);
@@ -1717,8 +1717,8 @@ _dxfaxes_delta(float *o, float *s, float scale, int *n, float *l, float *d,
     }
 
     /* scaled size and origin as given to us */
-    ss = *s * scale;
-    so = *o * scale;
+    ss = (double)*s * scale;
+    so = (double)*o * scale;
 
     /*
      * Find k and i such that

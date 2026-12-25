@@ -726,7 +726,7 @@ _dxf_ALLOCATE_PIXEL_ARRAY (void *ctx, int width, int height)
 
   ENTRY(("_dxf_ALLOCATE_PIXEL_ARRAY(0x%x, %d, %d)",ctx, width, height));
   
-  ret = tdmAllocateLocal(width*height*sizeof(int32)) ;
+  ret = tdmAllocateLocal((unsigned long)width*height*sizeof(int32)) ;
 
   EXIT(("ret = 0x%x", ret));
   return ret ;

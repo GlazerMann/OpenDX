@@ -988,7 +988,7 @@ omitnamedgroup(Group g, Object names)
     }
 
     /* sort the list so it's easier to look up names in it */
-    memcpy(namelist, cp, namlen*count);
+    memcpy(namelist, cp, (size_t)namlen*count);
 
     qsort((Pointer)namelist, count, namlen, str_compare);
 

@@ -713,7 +713,7 @@ MakeRR(Array or, Array de, Array co)
 	goto error;
     }
 
-    deltas = (float *)DXAllocate(dim*dim*sizeof(float));
+    deltas = (float *)DXAllocate((unsigned long)dim*dim*sizeof(float));
     if (! deltas)
         goto error;
 

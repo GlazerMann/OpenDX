@@ -323,7 +323,7 @@ import_Group(FILE **datafp)
 
   /*size = _dxfnumGridPoints();*/ 
 
-  if (!(XF = (void**)DXAllocateLocalZero(_dxd_gi_series*_dxd_gi_numflds*sizeof(void*))))
+  if (!(XF = (void**)DXAllocateLocalZero((unsigned long)_dxd_gi_series*_dxd_gi_numflds*sizeof(void*))))
       goto error;
 
   for (d = i = 0; i < _dxd_gi_series; i++)
@@ -798,7 +798,7 @@ make_positions(void *XF)
 	  else if (_dxd_gi_pos_type[i] == IRREGULAR)
 	    {
 	      if (!(mixpositions =
-		    (float *)DXAllocate(_dxd_gi_numdims*_dxd_gi_dimsize[i]*sizeof(float))))
+		    (float *)DXAllocate((unsigned long)_dxd_gi_numdims*_dxd_gi_dimsize[i]*sizeof(float))))
 		  goto error;
 
 	      for (k=0; k<_dxd_gi_dimsize[i]*_dxd_gi_numdims; k++)

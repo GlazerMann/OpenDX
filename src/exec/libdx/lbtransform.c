@@ -886,8 +886,8 @@ error:
 							\
 	for (j = 0; j < nDin; j++)			\
 	{						\
-	    fo += io[j]*matrix->A[j][i];		\
-	    fd += id[j]*matrix->A[j][i];		\
+	    fo += (double)io[j]*matrix->A[j][i];	\
+	    fd += (double)id[j]*matrix->A[j][i];	\
 	}						\
 							\
 	oo[i] = (type)(fo + round);			\
@@ -1009,7 +1009,7 @@ ApplyTransform_RegularArray(Array array, Matrix *matrix, int norm)
 	fo = matrix->b[i];				\
 							\
 	for (j = 0; j < nDin; j++)			\
-	    fo += io[j]*matrix->A[j][i];		\
+	    fo += (double)io[j]*matrix->A[j][i];	\
 							\
 	oo[i] = (type)(fo + round);			\
     }							\
@@ -1019,7 +1019,7 @@ ApplyTransform_RegularArray(Array array, Matrix *matrix, int norm)
 {							\
     type *oo = (type *)outVector;			\
     double foo = 0.0;					\
-    for (i = 0; i < nDout; i++) foo += oo[i]*oo[i];     \
+    for (i = 0; i < nDout; i++) foo += (double)oo[i]*oo[i]; \
     if (foo != 0.0)					\
 	for (i = 0; i < nDout; i++) oo[i] /= foo;	\
 }
@@ -1145,7 +1145,7 @@ ApplyTransform_ConstantArray(Array array, Matrix *matrix, int norm)
 	    double f = m->b[j];						   \
 									   \
 	    for (k = 0; k < nDin; k++)					   \
-		f += ip[k] * m->A[k][j];				   \
+		f += (double)ip[k] * m->A[k][j];			   \
 	    								   \
 	    op[j] = (type)(f + round);					   \
 	}								   \
@@ -1159,7 +1159,7 @@ ApplyTransform_ConstantArray(Array array, Matrix *matrix, int norm)
     type *op = (type *)outPointer;		   			   \
     for (j = 0; j < count; j++, op += nDout)				   \
     {									   \
-	for (i = 0, foo = 0.0; i < nDout; i++) foo += op[i]*op[i];	   \
+	for (i = 0, foo = 0.0; i < nDout; i++) foo += (double)op[i]*op[i]; \
 	if (foo != 0.0)							   \
 	{								   \
 	    foo = 1.0 / sqrt(foo);					   \

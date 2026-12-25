@@ -1376,7 +1376,7 @@ MakeTable(HashTable h, int knt, int nVerts)
     int *table;
     Hash hash;
 
-    table = (int *)DXAllocate(knt*nVerts*sizeof(int));
+    table = (int *)DXAllocate((unsigned long)knt*nVerts*sizeof(int));
     if (! table)
 	goto error;
     

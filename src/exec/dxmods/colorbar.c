@@ -1297,10 +1297,10 @@ drawbar:
       shape.width = max.x - min.x;
       shape.height = max.y - min.y;
       newo = (Object)DXNewXform(o, DXTranslate(
-			   DXPt(shape.width*(-translation.x
+			   DXPt((double)shape.width*(-translation.x
 					     +
 					     (min.x/(min.x-max.x))), 
-				shape.height*(-translation.y + 
+				(double)shape.height*(-translation.y +
 					      (min.y/(min.y-max.y))),
 				0.0))); 
       if (!newo) goto error;
@@ -1365,9 +1365,9 @@ drawbar:
       shape.width = max.y - min.y;
       shape.height = max.x - min.x;
       newo = (Object)DXNewXform(o,
-				DXTranslate(DXPt(shape.height*(-translation.x +
+				DXTranslate(DXPt((double)shape.height*(-translation.x +
                                       (min.x/(min.x-max.x))),
-				       shape.width*(-translation.y +
+				       (double)shape.width*(-translation.y +
 						    (min.y/(min.y-max.y))),
 						 0.0)));
       if (!newo) goto error;
@@ -1381,8 +1381,8 @@ drawbar:
 				(Object)DXNewXform((Object)outo, 
 						   DXScale(scalewidth, 
 							   scaleheight, 1.0)), 
-				DXTranslate(DXPt(shape.width*(-translation.x), 
-                                   shape.height*(-translation.y + 
+				DXTranslate(DXPt((double)shape.width*(-translation.x),
+                                   (double)shape.height*(-translation.y +
 					      (minvalue/(minvalue-maxvalue))),
 						 0.0))); 
       if (!newo) goto error;
@@ -1394,9 +1394,9 @@ drawbar:
 				(Object)DXNewXform((Object)outo, 
 						   DXScale(scaleheight, 
 							   scalewidth,  1.0)),
-				DXTranslate(DXPt(shape.height*(-translation.x +
+				DXTranslate(DXPt((double)shape.height*(-translation.x +
 				      (minvalue/(minvalue-maxvalue))), 
-						 -translation.y*shape.width, 
+						 (double)-translation.y*shape.width,
 						 0.0)));
       if (!newo) goto error;
     }

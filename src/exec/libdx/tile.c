@@ -398,7 +398,7 @@ DXRender(Object o, Camera camera, char *format)
 	count->regular = 0;
 	count->fast = 1;
 	count->pcount = 
-		(struct pcount *)DXAllocateZero(ci*ci*sizeof(struct pcount));
+		(struct pcount *)DXAllocateZero((unsigned long)ci*ci*sizeof(struct pcount));
 	if (!count->pcount) goto error;
 	c.o = (Object)_dxfXShade(o, camera, count, box);
 	if (!c.o)

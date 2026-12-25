@@ -1817,7 +1817,7 @@ Irreg_Interpolate(InstanceVars I, POINT_TYPE *pt, VECTOR_TYPE *vec)
 	{
 	    vdata = ip->vectors + iP->P.nDim*elt[prim[i]];
 	    for (j = 0; j < iP->P.nDim; j++)
-		vec[j] += iI->w[i]*vdata[j];
+		vec[j] += (double)iI->w[i]*vdata[j];
 	}
     }
     else

@@ -119,8 +119,8 @@ _dxfComputePowComplexFloatFloat(complexFloat x, float y)
 
     k = pow(_dxfComputeAbsComplexFloat(x), y);
 
-    REAL(result) = k * cos(y * _dxfComputeArgComplexFloat(x));
-    IMAG(result) = k * sin(y * _dxfComputeArgComplexFloat(x));
+    REAL(result) = k * cos((double)y * _dxfComputeArgComplexFloat(x));
+    IMAG(result) = k * sin((double)y * _dxfComputeArgComplexFloat(x));
 
     return result;
 }

@@ -1910,7 +1910,7 @@ Loop_Area(int nParts, Segments *segs, float *measure)
     /*
      * Create a directly-addressable points table
      */
-    points = (float *)DXAllocate(nPts*nDim*sizeof(float));
+    points = (float *)DXAllocate((unsigned long)nPts*nDim*sizeof(float));
     if (! points)
 	goto error;
     

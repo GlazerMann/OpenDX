@@ -521,16 +521,16 @@ _dxfPostToPositions(Field field, char **comp)
 	    /*
 	     * Now create a local array buffer
 	     */
-	    accumulator = (byte *)DXAllocateLocal(nPositions*vPerI*sizeof(float));
+	    accumulator = (byte *)DXAllocateLocal((unsigned long)nPositions*vPerI*sizeof(float));
 	    if (! accumulator)
 	    {
 		DXResetError();
-		accumulator = (byte *)DXAllocate(nPositions*vPerI*sizeof(float));
+		accumulator = (byte *)DXAllocate((unsigned long)nPositions*vPerI*sizeof(float));
 	    }
 	    if (! accumulator)
 		goto error;
 	    
-	    memset(accumulator, 0, nPositions*vPerI*sizeof(float));
+	    memset(accumulator, 0, (unsigned long)nPositions*vPerI*sizeof(float));
 	    memset(knts, 0, nPositions * sizeof(byte));
 
 	    nArray = DXNewArrayV(type, c, r, s);
@@ -576,7 +576,7 @@ _dxfPostToPositions(Field field, char **comp)
 		    loop[j].pPtr  = accumulator;
 		    loop[j].kPtr  = knts;
 		    loop[j].kSkip = pSkip[j];
-		    loop[j].pSkip = pSkip[j]*vPerI*sizeof(float);
+		    loop[j].pSkip = (unsigned long)pSkip[j]*vPerI*sizeof(float);
 		    loop[j].cSkip = cSkip[j]*itemSize;
 		}
 
@@ -892,16 +892,16 @@ _dxfPostToConnections(Field field, char **comp)
 	    /*
 	     * Now create a local array buffer
 	     */
-	    accumulator = (byte *)DXAllocateLocal(nConnections*vPerI*sizeof(float));
+	    accumulator = (byte *)DXAllocateLocal((unsigned long)nConnections*vPerI*sizeof(float));
 	    if (! accumulator)
 	    {
 		DXResetError();
-		accumulator = (byte *)DXAllocate(nConnections*vPerI*sizeof(float));
+		accumulator = (byte *)DXAllocate((unsigned long)nConnections*vPerI*sizeof(float));
 	    }
 	    if (! accumulator)
 		goto error;
 	    
-	    memset(accumulator, 0, nConnections*vPerI*sizeof(float));
+	    memset(accumulator, 0, (unsigned long)nConnections*vPerI*sizeof(float));
 	    memset(knts, 0, nConnections * sizeof(byte));
 
 	    nArray = DXNewArrayV(type, c, r, s);
@@ -948,7 +948,7 @@ _dxfPostToConnections(Field field, char **comp)
 		    loop[j].kPtr  = knts;
 		    loop[j].kSkip = cSkip[j];
 		    loop[j].pSkip = pSkip[j]*itemSize;
-		    loop[j].cSkip = cSkip[j]*vPerI*sizeof(float);
+		    loop[j].cSkip = (unsigned long)cSkip[j]*vPerI*sizeof(float);
 		}
 
 

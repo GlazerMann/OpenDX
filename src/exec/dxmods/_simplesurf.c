@@ -1707,7 +1707,7 @@ int _dxfCreateSimplificationDataStructure(SimpData *simp_data, float *vertex_dat
 
       float *old_vertex_data = simp_data->vx_data;
 
-      simp_data->vx_data = (float *) DXAllocateZero(simp_data->nV * simp_data->data_dim * sizeof (float));
+      simp_data->vx_data = (float *) DXAllocateZero((unsigned long)simp_data->nV * simp_data->data_dim * sizeof (float));
 
       if (!simp_data->vx_data) goto error;
 
@@ -2846,7 +2846,7 @@ int _dxfBuildSimplifiedSurface(SimpData *simp_data, int *new_nV, float **new_v,
 
   if (simp_data->vx_data)
     {
-      *new_vertex_data = (float *) DXAllocateZero (*new_nV * simp_data->data_dim * sizeof (float));
+      *new_vertex_data = (float *) DXAllocateZero ((unsigned long)*new_nV * simp_data->data_dim * sizeof (float));
 
       if (!(*new_vertex_data)) goto error;
     }
@@ -3437,7 +3437,7 @@ float _dxfNormalize3Vector(Vertex v)
   register u_char j;
   register double norm;
 
-  for (norm=0.0,j=0;j<3;j++) norm+=v[j]*v[j];
+  for (norm=0.0,j=0;j<3;j++) norm+=(double)v[j]*v[j];
 
 
   if (norm>0.0)
@@ -3758,7 +3758,7 @@ int _dxfSimplifiedBoundaryVertexLocation(SimpData *simp_data, int v0, int v1,
 
 	      A = cos_uv_2 + sin_uv_2 * a2 / (a+c)/(a-c);
 	      B = 2. * cos_uv * c;
-	      C = (c+a)*(c-a); /* c^2-a^2 */
+	      C = (double)(c+a)*(c-a); /* c^2-a^2 */
 
 	      _dxfSolveQuadraticEquation(A, B, C, &sol1, &sol2, eps2);
 
@@ -4122,7 +4122,7 @@ int _dxfErrorTestDataOnSurfaceUpdate(SimpData *simp_data, int new_v, int old_v,
 
   new_error_link = (new_v == 3) ?
     alpha_n_v2 * simp_data->vx_data_error[new_v2] + alpha_n_v3 * simp_data->vx_data_error[new_v3]:
-    (new_v == 2) ? alpha_n_v2 * simp_data->vx_data_error[new_v2]:
+    (new_v == 2) ? (double)alpha_n_v2 * simp_data->vx_data_error[new_v2]:
     0.0;
 
 
@@ -5598,9 +5598,9 @@ int _dxfTriangle3DBarycentricCoordinates2(Vertex *tri, Vertex w, Vertex wp, Vert
     {
       x3 = w[j] - tri[origin][j];
 
-      a += x1[j] * x1[j];
-      b += x1[j] * x2[j];
-      c += x2[j] * x2[j];
+      a += (double)x1[j] * x1[j];
+      b += (double)x1[j] * x2[j];
+      c += (double)x2[j] * x2[j];
       d += x1[j] * x3;
       e += x2[j] * x3;
     }
@@ -6862,7 +6862,7 @@ int  _dxfPositionVertexLSConstraints2(Plane *star_plane, u_short star_val, Verte
     /* height of the plane (+/-) z + delta = 0 */
 
     delta = 
-    star_plane[star_val][3] *
+    (double)star_plane[star_val][3] *
     star_plane[star_val][2]; 
 
   /* 2) write the quadratic constraints associated with the planes */

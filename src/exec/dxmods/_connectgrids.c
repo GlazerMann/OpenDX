@@ -1377,10 +1377,10 @@ static Error ConnectRadiusIrregular(Field ino, Field base, float radius,
   pos_ino_ptr = (float *)DXGetArrayData(positions_ino);
   
   /* make a buffer to hold the distances and flags */
-  flagbuf = (ubyte *)DXAllocateLocalZero((numitemsbase*numitemsino*sizeof(ubyte)));
+  flagbuf = (ubyte *)DXAllocateLocalZero(((unsigned long)numitemsbase*numitemsino*sizeof(ubyte)));
   if (!flagbuf) goto error;
   distancebuf = 
-    (float *)DXAllocateLocalZero((numitemsbase*numitemsino*sizeof(float)));
+    (float *)DXAllocateLocalZero(((unsigned long)numitemsbase*numitemsino*sizeof(float)));
   if (!distancebuf) goto error;
   
   if (out_invalidhandle) {

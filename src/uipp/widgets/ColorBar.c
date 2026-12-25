@@ -160,13 +160,13 @@ XWindowAttributes attributes;
     else if (bar->depth == 15 || bar->depth == 16)
     {
 	bar->ximage->data =
-     		XtMalloc(2 * (bar->image_width) * 
+        XtMalloc((unsigned long)2 * (bar->image_width) *
 		bar->image_height * sizeof(char));
     }
     else
     {
 	bar->ximage->data =
-      		XtMalloc(4 * (bar->image_width) * 
+        XtMalloc((unsigned long)4 * (bar->image_width) *
 		bar->image_height * sizeof(char));
     }
 

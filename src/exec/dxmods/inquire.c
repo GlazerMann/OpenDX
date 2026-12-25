@@ -1258,7 +1258,7 @@ static Object qdeltas(Object o)
 	    return NULL;
 	}
 	
-	deltas = (float *)DXAllocate(rank * rank * sizeof(float));
+	deltas = (float *)DXAllocate((unsigned long)rank * rank * sizeof(float));
 	if (!deltas)
 	    return NULL;
 	

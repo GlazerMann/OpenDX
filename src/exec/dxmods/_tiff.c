@@ -2271,7 +2271,7 @@ Field _dxf_InputTIFF
 	    
 	    if (type == TYPE_FLOAT)
 	    {
-	        int n = read(fh, buf, width*file_data.samplesperpixel.val);
+	        int n = read(fh, buf, (size_t)width*file_data.samplesperpixel.val);
 		float *fptr = ((float *)pixels) + 3*y*width;
 		ubyte *cptr = (ubyte *)buf;
 
@@ -2289,8 +2289,8 @@ Field _dxf_InputTIFF
 	    {
 		ubyte *fptr = ((ubyte *)pixels) + 3*y*width;
 		
-		if (read(fh, fptr, width*file_data.samplesperpixel.val)
-			!= width*file_data.samplesperpixel.val)
+		if (read(fh, fptr, (size_t)width*file_data.samplesperpixel.val)
+			!= (long)width*file_data.samplesperpixel.val)
 		{
 		    DXSetError(ERROR_INTERNAL,
 			"error reading in a scan-line from tiff file");
@@ -2387,8 +2387,8 @@ Field _dxf_InputTIFF
 		if (striplines == 0)
 		    SEEK_TO_STRIP;
 	    
-		if (read(fh, buf, width*file_data.samplesperpixel.val)
-			    != width*file_data.samplesperpixel.val)
+		if (read(fh, buf, (size_t)width*file_data.samplesperpixel.val)
+			    != (long)width*file_data.samplesperpixel.val)
 		{
 		    DXSetError(ERROR_INTERNAL,
 			    "error reading in a scan-line from tiff file");

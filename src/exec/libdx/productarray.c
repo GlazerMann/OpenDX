@@ -145,7 +145,7 @@ _dxfProductArray_GetArrayData(ProductArray a)
     /* XXX - is there any way to avoid this? */
     if (nterms==1) {
 
-	int size = nl * ndim * sizeof(float);
+	int size = (unsigned long)nl * ndim * sizeof(float);
 	result = (float *) DXAllocate(size);
 	if (!result)
 	    goto error;
@@ -168,7 +168,7 @@ _dxfProductArray_GetArrayData(ProductArray a)
 	/*ASSERT(terms[i]->shape[0]==ndim);*/
 	
 	/* allocate result */
-	res = result = (float *) DXAllocate(nl*nr*ndim*sizeof(float));
+	res = result = (float *) DXAllocate((unsigned long)nl*nr*ndim*sizeof(float));
 	if (!result)
 	    goto error;
 

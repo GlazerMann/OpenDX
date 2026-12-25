@@ -296,7 +296,7 @@ PseudoKey _dxf_cat_hashkey( Key key )
 		 s = (( ubyte * ) h->p) + (j * indsize);
 	
         for ( hash = 0, i = 0; i < indsize; i++, s++ ) {
-            hash = ( hash << ONE_EIGHTH ) + prime2[ hash % NPRIMES ] * 
+            hash = ( hash << ONE_EIGHTH ) + (long)prime2[ hash % NPRIMES ] *
                         ( *s ? *s : prime1[ i % NPRIMES ] );
             if ( ( tmp = hash & HIGH_BITS ) ) {
                 hash = ( hash ^ ( tmp >> THREE_FOURTHS ) );

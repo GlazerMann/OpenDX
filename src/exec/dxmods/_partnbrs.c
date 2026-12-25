@@ -163,7 +163,7 @@ RegularPartitionNeighbors(CompositeField cf)
     
     memset(grid, -1, sizeof(grid));
     
-    indices = (int *)DXAllocate(nDim*nPartitions*sizeof(int));
+    indices = (int *)DXAllocate((unsigned long)nDim*nPartitions*sizeof(int));
     if (! indices)
 	goto error;
 
