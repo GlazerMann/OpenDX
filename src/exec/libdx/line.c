@@ -35,8 +35,8 @@
 
 
 #define ABS(x) ((x)<0? -(x) : (x))
-#define FLOOR(x) ((int)((x)+10000.0)-10000)
-#define ROUND(x) ((int)((x)+10000.5)-10000)
+#define FLOOR(x) ((int)(x) - ((x) < (int)(x)))
+#define ROUND(x) ((x) >= 0 ? (int)((x) + 0.5) : (int)((x) - 0.5))
 
 /*
  * For translucent lines, we can assume that ->back has

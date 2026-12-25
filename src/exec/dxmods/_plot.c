@@ -44,8 +44,8 @@ static RGBColor BACKGROUNDCOLOR = {0.0, 0.0, 0.0};
 #define SGN(x) ((x)<0? -1 : 1)
 
 #define E .0001                                         /* fuzz */
-#define FL(x) ((x)+E>0? (int)((x)+E) : (int)((x)+E)-1)  /* fuzzy floor */
-#define CL(x) ((x)-E>0? (int)((x)-E)+1 : (int)((x)-E))  /* fuzzy ceiling */
+#define FL(x) (((x)+E)>0? (int)((x)+E) : (int)((x)+E)-1)  /* fuzzy floor */
+#define CL(x) (((x)-E)>0? (int)((x)-E)+1 : (int)((x)-E))  /* fuzzy ceiling */
 
 #define BETWEEN(a, x, b) (((a)<(x) && (x)<(b)) || ((b)<(x) && (x)<(a)))
 

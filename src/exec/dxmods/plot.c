@@ -111,11 +111,11 @@ static Error  DrawDashed(Array, Array, int *, int *, int,
 
 #define E .0001                                                  /* fuzz */
 #define EPS_SCALE     80                                         /* reduction for markers*/
-#define FFLOOR(x) ((x)+E>0? (int)((x)+E) : (int)((x)+E)-1)       /* fuzzy floor */
-#define FCEIL(x) ((x)-E>0? (int)((x)-E)+1 : (int)((x)-E))        /* fuzzy ceiling */
+#define FFLOOR(x) (((x)+E)>0? (int)((x)+E) : (int)((x)+E)-1)     /* fuzzy floor */
+#define FCEIL(x)  (((x)-E)>0? (int)((x)-E)+1 : (int)((x)-E))     /* fuzzy ceiling */
 
-#define FLOOR(x) (x)>0? (int)(x) : (int)((x)-1)                  /* floor */
-#define CEIL(x) (x)>0? (int)((x)+1) : (int)(x)                   /* ceiling */
+#define FLOOR(x) ((int)(x) - ((x) < (int)(x)))                   /* floor */
+#define CEIL(x)  ((int)(x) + ((x) > (int)(x)))                   /* ceiling */
 
 
 #define ABS(x)      (((x) < 0.0) ? (- (x)) : (x))
