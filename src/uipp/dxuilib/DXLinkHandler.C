@@ -1050,7 +1050,12 @@ boolean DXLinkHandler::SetProbePoint(const char *c, int id, void *va)
 	return FALSE;
     }
 
-    sscanf(c, "%s %d [%f, %f, %f]", probeName, &n, &x, &y, &z);
+    if (sscanf(c, "%99s %d [%f, %f, %f]", probeName, &n, &x, &y, &z) != 5)
+    {
+	delete l;
+	a->sendPacket(DXPacketIF::PKTERROR, id, "invalid probe point");
+	return FALSE;
+    }
 
     n = n == 1 ? -1 : 0;
 
@@ -1063,6 +1068,8 @@ boolean DXLinkHandler::SetProbePoint(const char *c, int id, void *va)
 	    pn->setCursorValue(n, (double)x, (double)y, (double)z);
 	    break;
 	}
+
+    delete l;
 
     //
     // If we were in exec-on-change, then we just caused an execution,
