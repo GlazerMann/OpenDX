@@ -2242,7 +2242,8 @@ static void ExMakeGfunc(node_function ndfunc, _ntype type, int instance,
             int rerun_attr;
 	    if(_dxf_ExHasIntegerAttribute(inAttrs[i], ATTR_RERUNKEY, &rerun_attr)) {
                 if(found) 
-                    DXWarning("Multiple rerun keys found for module %s, using first occurence of rerun key");
+                    DXWarning("Multiple rerun keys found for module %s, using first occurence of rerun key",
+                              fnode.name);
                 else {
                     fnode.flags |= MODULE_ASYNCNAMED; 
                     fnode.rerun_index = i;
