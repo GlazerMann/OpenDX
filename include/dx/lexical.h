@@ -18,7 +18,7 @@ extern "C" {
  * Lexical vector operations
  */
 
-#define X(x,y) x/**/y
+#define X(x,y) x##y
 
 
 /*
@@ -103,10 +103,10 @@ extern "C" {
     X(A,b) = X(B,b))
 
 #define LerpRGB(A,t,B,C) (			\
-    _t  =  1 - t,				\
+    _t  =  1 - (t),				\
     X(A,r)  =  X(B,r)*t  +  X(C,r)*_t,		\
     X(A,g)  =  X(B,g)*t  +  X(C,g)*_t,		\
-    X(A,b)  =  X(B,b)*t  +  X(C,b)*_t)		\
+    X(A,b)  =  X(B,b)*(t)  +  X(C,b)*_t)
 
 
 /*
