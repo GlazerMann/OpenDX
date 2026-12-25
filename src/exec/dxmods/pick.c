@@ -759,7 +759,7 @@ GetPicksFromCache(char *tag, Object *in)
     
     sprintf(buf, "%s.picks", tag);
 
-    obj = DXGetCacheEntry(buf, 0, 1, in[OBJECT_ARG]);
+    obj = DXGetCacheEntry(buf, 0, 1, in[OBJECT_ARG], 0);
 
     DXFree((Pointer)buf);
     return (Field)obj;
@@ -776,7 +776,7 @@ PutPicksIntoCache(char *tag, Object *in, Field f)
     sprintf(buf, "%s.picks", tag);
 
     e = DXSetCacheEntry((Object)f, CACHE_PERMANENT, buf, 0, 1,
-						    in[OBJECT_ARG]);
+						    in[OBJECT_ARG], 0);
 
     DXFree((Pointer)buf);
     return e;

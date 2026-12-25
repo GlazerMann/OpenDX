@@ -2331,7 +2331,7 @@ GetCacheObject(Object *in, CacheObject *co, Object *obj)
 
 	if (frame != 0)
 	{
-	    pco = (Private)DXGetCacheEntry("Streakline", 0, 1, in[NAME_ARG]);
+	    pco = (Private)DXGetCacheEntry("Streakline", 0, 1, in[NAME_ARG], 0);
 	    if (! pco)
 	    {
 		DXSetError(ERROR_BAD_PARAMETER, 
@@ -2342,7 +2342,7 @@ GetCacheObject(Object *in, CacheObject *co, Object *obj)
 	else
 	{
 	    DXSetCacheEntry(NULL, CACHE_PERMANENT,
-			    "Streakline", 0, 1, in[NAME_ARG]);
+			    "Streakline", 0, 1, in[NAME_ARG], 0);
 	    pco = NULL;
 	}
     }
@@ -2383,7 +2383,7 @@ SetCacheObject(Object *in, CacheObject co)
     if (in[HOLD_ARG])
     {
 	if (! DXSetCacheEntry((Object)pco, CACHE_PERMANENT,
-						"Streakline", 0, 1, in[NAME_ARG]))
+						"Streakline", 0, 1, in[NAME_ARG], 0))
 	    return ERROR;
     }
     else
