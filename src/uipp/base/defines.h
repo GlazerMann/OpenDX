@@ -18,6 +18,8 @@
 #include <stdlib.h>
 
 #include <dx/arch.h>
+#include <dx/secureio.h>
+#include <dx/unixsocket.h>
 
 #if defined(HAVE_WINDOWS_H) && (defined(intelnt) || defined(WIN32))
   #include <windows.h>

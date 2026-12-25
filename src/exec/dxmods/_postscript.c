@@ -228,7 +228,7 @@ output_ps(RWImageArgs *iargs, int colormode,int filetype)
         if (!_dxf_BuildImageFileName(imagefilename,MAX_IMAGE_NAMELEN,
                         iargs->basename, iargs->imgtyp,iargs->startframe,0))
                 goto error;
-        if ( (fp = fopen (imagefilename, "w" )) == 0 )
+        if ( (fp = DXSecureFopen (imagefilename, "w" )) == 0 )
             ErrorGotoPlus1 ( ERROR_DATA_INVALID,
                           "Can't open image file (%s)", imagefilename );
     } else {
@@ -2048,7 +2048,7 @@ output_miff(RWImageArgs *iargs)
 
 	if (!fptr) 
 	{
-	    if ( (fp = fopen (imagefilename, "w+" )) == 0 )
+	    if ( (fp = DXSecureFopen (imagefilename, "w+" )) == 0 )
 		ErrorGotoPlus1 ( ERROR_DATA_INVALID,
 			      "Can't open image file (%s)", imagefilename );
 	} else {

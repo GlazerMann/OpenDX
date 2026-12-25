@@ -83,7 +83,7 @@ _dxfSetupServer(int pport, int *psock,
 #if DXD_SOCKET_UNIXDOMAIN_OK
     int usock = -1;
     struct sockaddr_un userver;
-    int oldUmask;
+    memset(&userver, 0, sizeof(userver));
 #endif
     struct linger sl;
     socklen_t length;
@@ -151,13 +151,17 @@ retry:
 
 #if DXD_SOCKET_UNIXDOMAIN_OK
     userver.sun_family = AF_UNIX;
-    sprintf(userver.sun_path, "/tmp/.DX-unix/DX%d", port);
+    if (DXBuildUnixSocketPath(userver.sun_path,
+			      sizeof(userver.sun_path), port) < 0) {
+	perror("DXBuildUnixSocketPath");
+	goto error;
+    }
     length = sizeof (userver) - sizeof(userver.sun_path) + strlen (userver.sun_path);
 
-    oldUmask = umask(0);
-    mkdir("/tmp/.DX-unix/", 0777);
-    chmod("/tmp/.DX-unix/", 0777);
-    umask(oldUmask);
+    if (DXEnsureUnixSocketDirectory() < 0) {
+	perror("DXEnsureUnixSocketDirectory");
+	goto error;
+    }
 
     unlink(userver.sun_path);
 

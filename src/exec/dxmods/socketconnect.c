@@ -152,7 +152,12 @@ m_SocketConnection(Object *in, Object *out)
 
 	memset((char *)&s.usrv, 0, sizeof(s.usrv));
 	s.usrv.sun_family = AF_UNIX;
-	sprintf(s.usrv.sun_path,"/tmp/.DX-unix/DX%d", port);
+	if (DXBuildUnixSocketPath(s.usrv.sun_path,
+				  sizeof(s.usrv.sun_path), port) < 0 ||
+	    DXEnsureUnixSocketDirectory() < 0) {
+	    DXSetError(ERROR_INTERNAL, "unable to create Unix socket directory");
+	    return ERROR;
+	}
 	length = sizeof (s.usrv) - sizeof(s.usrv.sun_path) + strlen(s.usrv.sun_path);
 
 	unlink(s.usrv.sun_path);

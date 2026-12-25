@@ -585,7 +585,7 @@ DumpLoop(BVertex *p0)
     int n = 0;
     BVertex *b0, *b1;
     
-    fd = fopen("dump.out", "w");
+    fd = DXSecureFopen("dump.out", "w");
 
     b0 = b1 = p0;
     do
@@ -885,7 +885,7 @@ ShowLoop(BVertex *first)
 
     sprintf(buf, "bad%d.dx", nShow++);
 
-    foo = fopen(buf, "w");
+    foo = DXSecureFopen(buf, "w");
     if ( foo )
     {
 	n = 0;

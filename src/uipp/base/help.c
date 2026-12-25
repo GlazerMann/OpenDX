@@ -249,7 +249,7 @@ char *BuildHelpIndex(RefWidget, IndexTable, Entries)
     fname = mktemp(name);
 
     sprintf(str, "%s/%s", "/tmp", fname);
-    outfile = fopen(str,"w");
+    outfile = DXSecureFopen(str,"w");
 
     if (outfile == NULL)
     {

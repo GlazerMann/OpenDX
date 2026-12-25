@@ -151,7 +151,7 @@ do_makefile(char *basename, Module *mod)
 
     sprintf(buf, "%s.make", basename);
 
-    fd = fopen(buf, "w");
+    fd = DXSecureFopen(buf, "w");
     if (! fd)
     {
 	ErrorMessage("error opening output file");
@@ -353,7 +353,7 @@ do_mdf(char *basename, Module *mod, Parameter **in, Parameter **out)
 
     sprintf(buf, "%s.mdf", basename);
 
-    fd = fopen(buf, "w");
+    fd = DXSecureFopen(buf, "w");
     if (! fd)
     {
 	ErrorMessage("error opening output file");
@@ -530,7 +530,7 @@ do_builder(char *basename, Module *mod, Parameter **in, Parameter **out)
 
     sprintf(buf, "%s.c", basename);
 
-    fd = fopen(buf, "w");
+    fd = DXSecureFopen(buf, "w");
     if (! fd)
     {
 	ErrorMessage("error opening output file");

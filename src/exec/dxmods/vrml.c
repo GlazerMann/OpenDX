@@ -62,7 +62,7 @@ Error _dxfExportVRML(Object dxobject, char *filename)
      strcpy(wrlname,filename);
      strcat(wrlname,".wrl");
    }
-   fp = fopen(wrlname,"w");
+   fp = DXSecureFopen(wrlname,"w");
 
    if (!fp){
       DXSetError(ERROR_INTERNAL, "unable to open output file base on %s",

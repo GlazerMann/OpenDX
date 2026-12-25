@@ -3340,9 +3340,9 @@ boolean Network::netPrintNetwork(const char *filename)
 	// FIXME: should we do this .cm files?
 	//
 #ifdef DXD_WIN
-	f = fopen(netfile,"a+");
+	f = DXSecureFopen(netfile,"a+");
 #else
-	f = fopen(netfile,"a");
+	f = DXSecureFopen(netfile,"a");
 #endif
 	if (!f) {
 	    ErrorMessage("Can not open file %s for writing", netfile); 
@@ -3360,7 +3360,7 @@ boolean Network::netPrintNetwork(const char *filename)
     file = netfile;
 #endif
  
-    f = fopen (file, "w");
+    f = DXSecureFopen (file, "w");
 
     if (f == NULL)  {
         ErrorMessage("Can not open file %s for writing", netfile); 
@@ -3420,9 +3420,9 @@ boolean Network::cfgPrintNetwork(const char *filename, PrintType dest)
         // allow us to overright 444 files if the directory is writable.
         //
 #ifdef DXD_WIN
-        f = fopen(cfgfile,"a+");
+        f = DXSecureFopen(cfgfile,"a+");
 #else
-        f = fopen(cfgfile,"a");
+        f = DXSecureFopen(cfgfile,"a");
 #endif
         if (!f) {
             ErrorMessage("Can not open file %s for writing", cfgfile);
@@ -3440,7 +3440,7 @@ boolean Network::cfgPrintNetwork(const char *filename, PrintType dest)
     file = cfgfile;
 #endif	// HAS_RENAME
 	
-    f = fopen (file, "w");
+    f = DXSecureFopen (file, "w");
 
     ret = TRUE;
     if (f == NULL)  {
@@ -5907,7 +5907,7 @@ boolean Network::saveAsCCode(const char *filename)
 	nf = (char*)filename;
     }
 
-    FILE *f = fopen(nf,"w");
+    FILE *f = DXSecureFopen(nf,"w");
     boolean rcode; 
     if (f) {
 	rcode = this->printAsCCode(f);

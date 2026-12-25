@@ -284,7 +284,7 @@ ListIterator it;
     //
     // HTML
     //
-    this->html_f = fopen (this->html_file, "w");
+    this->html_f = DXSecureFopen (this->html_file, "w");
     if (!this->html_f) {
 	ErrorMessage ("Unable to open %s for writing.", this->html_file);
 	return FALSE;
@@ -535,7 +535,7 @@ ListIterator it;
     //
     // Makefile
     //
-    this->make_f = fopen (this->make_file, "w");
+    this->make_f = DXSecureFopen (this->make_file, "w");
     if (this->make_f == NUL(FILE*)) {
 	ErrorMessage ("Unable to open %s for writing.", this->make_file);
 	return FALSE;
@@ -761,7 +761,7 @@ boolean JavaNet::netToApplet()
     char* ateb = "";
 #endif
 
-    this->applet_f = fopen(this->applet_file, "w");
+    this->applet_f = DXSecureFopen(this->applet_file, "w");
     if (!this->applet_f) {
 	ErrorMessage ("Unable to open %s for writing.", this->applet_file);
 	return FALSE;
@@ -922,7 +922,7 @@ ListIterator it;
     if (this->nodeList.getSize() <= 0) return FALSE;
 
     this->setOutputName(this->getFileName());
-    this->bean_f = fopen(this->bean_file, "w");
+    this->bean_f = DXSecureFopen(this->bean_file, "w");
     if (!this->bean_f) {
 	return FALSE;
     }

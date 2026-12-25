@@ -99,7 +99,7 @@ Object _dxfExportArray(Object o, char *filename, char *format)
    }
 
    /* should we add an extension ? */
-   f.dfp = fopen(filename,"w+");
+   f.dfp = DXSecureFopen(filename,"w+");
    if (!f.dfp) {
       DXSetError(ERROR_BAD_PARAMETER,"#12248",filename);
       goto error;

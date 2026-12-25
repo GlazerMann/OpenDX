@@ -186,7 +186,9 @@ _dxl_MakeConnection(DXLConnection *connection, int port, const char *host)
 
         memset(&userver, 0, sizeof(userver));
         userver.sun_family = AF_UNIX;
-        sprintf(userver.sun_path, "/tmp/.DX-unix/DX%d", port);
+        if (DXBuildUnixSocketPath(userver.sun_path,
+                                  sizeof(userver.sun_path), port) < 0)
+            goto error;
         connection->fd = socket(AF_UNIX, SOCK_STREAM, 0);
         if (connection->fd >= 0 &&
             connect(connection->fd, (struct sockaddr *)&userver,

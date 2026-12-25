@@ -96,7 +96,7 @@ Boolean		ret;
     // Create the net file
     //
     sprintf(netfilename, "%s/dx%d.net", theDXApplication->getTmpDirectory(), getpid());
-    netf = fopen(netfilename, "w");
+    netf = DXSecureFopen(netfilename, "w");
     if (!netf) {
         WarningMessage("DXDropSite:no file write permission");
 	return FALSE;
@@ -111,7 +111,7 @@ Boolean		ret;
     if(cfg_len > 0)
     {
         sprintf(cfgfilename, "%s/dx%d.cfg", theDXApplication->getTmpDirectory(), getpid());
-        cfgf = fopen(cfgfilename, "w");
+        cfgf = DXSecureFopen(cfgfilename, "w");
         fwrite(&(buf[header_len+net_len]),
             sizeof(char), (unsigned int)cfg_len, cfgf);
         fclose(cfgf);
