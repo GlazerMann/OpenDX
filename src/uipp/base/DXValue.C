@@ -1067,7 +1067,7 @@ boolean strip_all_zeros)
     // Use a format that will preserver the precision.  %#g prints 
     // 407.0000006 as 407.0000 and drops the 6.
     //
-    sprintf(buf, "%.*g", precision, value);
+    snprintf(buf, 64, "%.*g", precision, value);
 
     //
     // If the number is not in exponential form and does not
