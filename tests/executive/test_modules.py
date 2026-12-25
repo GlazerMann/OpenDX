@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from advanced_cases import ADVANCED, ADVANCED_ERRORS
+from pipeline_cases import PIPELINE, PIPELINE_ERRORS
 
 
 GRID = 'field = Construct([0 0], [1 1], [2 3], {1 2 3 4 5 6});'
@@ -122,13 +123,14 @@ ERROR_LINE = re.compile(r"^[ \t]*(?:\d+:[ \t]*)?ERROR:[ \t]*(.*)$", re.MULTILINE
 
 
 class ExecutiveCase(unittest.TestCase):
-    def __init__(self, root, name, script, expected, files=None, *, error=False):
+    def __init__(self, root, name, script, expected, files=None, artifacts=None, *, error=False):
         super().__init__()
         self.root = root
         self.name = name
         self.script = script
         self.expected = expected
         self.files = files or {}
+        self.artifacts = artifacts or {}
         self.error = error
 
     def __str__(self):
@@ -139,7 +141,11 @@ class ExecutiveCase(unittest.TestCase):
         env.update(DXROOT=str(self.root), DXEXECROOT=str(self.root), LC_ALL="C")
         with tempfile.TemporaryDirectory(prefix="opendx-test-") as work:
             for name, contents in self.files.items():
-                (Path(work) / name).write_text(contents, encoding="utf-8")
+                path = Path(work) / name
+                if isinstance(contents, bytes):
+                    path.write_bytes(contents)
+                else:
+                    path.write_text(contents, encoding="utf-8")
             run = subprocess.run(
                 [self.root / "bin_linux" / "dxexec", "-p", "1", "-M", "128"],
                 input=f'{self.script}\nEcho("{RESULT}", result);\n',
@@ -152,6 +158,15 @@ class ExecutiveCase(unittest.TestCase):
                 timeout=30,
                 check=False,
             )
+            for name, (size, prefix, marker) in self.artifacts.items():
+                path = Path(work) / name
+                self.assertTrue(path.is_file(), f"Missing output {name}\n{run.stdout}")
+                content = path.read_bytes()
+                if size is not None:
+                    self.assertEqual(len(content), size, name)
+                self.assertTrue(content.startswith(prefix), name)
+                if marker:
+                    self.assertIn(marker, content, name)
         self.assertEqual(run.returncode, 0, run.stdout)
         diagnostics = ERROR_LINE.findall(run.stdout)
         results = re.findall(
@@ -185,8 +200,9 @@ def main():
     if not (root / "bin_linux" / "dxexec").is_file() or not (root / "lib" / "dx.mdf").is_file():
         parser.error(f"{root} must contain bin_linux/dxexec and lib/dx.mdf")
 
-    suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in NUMERIC + STRUCTURE + FIELDS + ADVANCED)
-    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS + ADVANCED_ERRORS)
+    successful_cases = NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE
+    suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
+    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 
