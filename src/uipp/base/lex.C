@@ -486,7 +486,7 @@ boolean IsAllWhiteSpace(const char *string)
 
 boolean IsReservedScriptingWord(const char *word)
 {
-    static char *ReservedScriptingWords[] = {
+    static const char *ReservedScriptingWords[] = {
 	// Reserved key words
 	    "begin",
 	    "cancel",
@@ -518,7 +518,7 @@ boolean IsReservedScriptingWord(const char *word)
 	    "stop",
 	    NULL
     };      
-    char *w, **p = ReservedScriptingWords;
+    const char *w, **p = ReservedScriptingWords;
 
     while ( (w = *p) ) {
         if (EqualString(w,word))
