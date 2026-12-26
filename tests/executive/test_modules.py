@@ -48,6 +48,63 @@ NUMERIC = [
      'hist = Histogram({-10 -5}, 2, 0, 2, 0); result = Extract(hist);', (0, 0)),
     ("histogram includes outliers",
      'hist = Histogram({-10 0.5 1.5 10}, 2, 0, 2, 1); result = Extract(hist);', (2, 2)),
+    ("histogram excludes mixed scalar outliers",
+     'hist = Histogram({-10 0.25 1.25 10}, 2, 0, 2, 0); result = Extract(hist);', (1, 1)),
+    ("histogram excludes a value just below the lower bound",
+     'hist = Histogram({-0.125 0.25 1.25}, 2, 0, 2, 0); result = Extract(hist);', (1, 1)),
+    ("histogram includes both exact range endpoints",
+     'hist = Histogram({-0.125 0.0 1.0 2.0 2.125}, 2, 0, 2, 0); result = Extract(hist);', (1, 2)),
+    ("histogram defaults to discarding outliers with explicit bounds",
+     'hist = Histogram({-10 0.25 1.25 10}, 2, 0, 2); result = Extract(hist);', (1, 1)),
+    ("histogram with inferred bounds includes the sample maximum",
+     'hist = Histogram({0.0 0.5 1.5 2.0}, 2); result = Extract(hist);', (2, 2)),
+    ("histogram sum excludes scalar outliers",
+     'hist = Histogram({-10 0.25 1.25 10}, 2, 0, 2, 0); result = Extract(hist, "sum");', (0.25, 1.25)),
+    ("histogram median excludes scalar outliers",
+     'hist, result = Histogram({-10 0.25 1.25 10 11}, 2, 0, 2, 0);', (1,)),
+    ("histogram vector excludes outliers on any axis",
+     'hist = Histogram({[0.25 0.25] [0.25 1.25] [1.25 0.25] [1.25 1.25] [3.0 3.0]},'
+     ' [2 2], [0 0], [2 2], [0 0]); result = Extract(hist);', (1, 1, 1, 1)),
+    ("histogram vector scalar bounds and flag exclude outliers",
+     'hist = Histogram({[0.25 0.25] [1.25 1.25] [-1.0 0.25] [0.25 3.0]},'
+     ' 2, 0, 2, 0); result = Extract(hist);', (1, 0, 0, 1)),
+    ("histogram vector includes x outliers but excludes y outliers",
+     'hist = Histogram({[-1.0 0.25] [-2.0 0.75] [3.0 1.25] [0.25 -1.0] [1.25 3.0] [1.25 0.25]},'
+     ' [2 2], [0 0], [2 2], [1 0]); result = Extract(hist);', (2, 0, 1, 1)),
+    ("histogram vector excludes x outliers but includes y outliers",
+     'hist = Histogram({[-1.0 0.25] [-2.0 0.75] [3.0 1.25] [0.25 -1.0] [1.25 3.0] [1.25 0.25]},'
+     ' [2 2], [0 0], [2 2], [0 1]); result = Extract(hist);', (1, 0, 1, 1)),
+    ("histogram vector excludes all points when one axis is outside",
+     'hist = Histogram({[3.0 0.25] [3.0 1.25]}, [2 2], [0 0], [2 2], [0 1]);'
+     ' result = Extract(hist);', (0, 0, 0, 0)),
+    ("histogram vector with constant first axis counts each sample once",
+     'hist = Histogram({[1.25 0.25] [1.25 1.25]}, [2 2], [0 0], [2 2], 0);'
+     ' result = Extract(hist);', (0, 0, 1, 1)),
+    ("histogram constant vectors occupy exactly one multidimensional bin",
+     'hist = Histogram({[1.25 1.25] [1.25 1.25]}, [2 2], [0 0], [2 2], 0);'
+     ' result = Extract(hist);', (0, 0, 0, 2)),
+    ("histogram constant vectors excluded on one axis leave every bin empty",
+     'hist = Histogram({[1.25 3.0] [1.25 3.0]}, [2 2], [0 0], [2 2], [1 0]);'
+     ' result = Extract(hist);', (0, 0, 0, 0)),
+    ("histogram clamps wholly outlying vectors into the correct corner",
+     'hist = Histogram({[-1.0 3.0] [-2.0 4.0]}, [2 2], [0 0], [2 2], 1);'
+     ' result = Extract(hist);', (0, 2, 0, 0)),
+    ("histogram vector sum includes only accepted data",
+     'hist = Histogram({[0.25 0.5] [1.25 1.5] [3.0 3.0]}, [2 2], [0 0], [2 2], 0);'
+     ' result = Extract(hist, "sum");', (0.25, 0.5, 0, 0, 0, 0, 1.25, 1.5)),
+    ("histogram vector median for clipped constant-axis data",
+     'hist, result = Histogram({[-2.0 7.0] [-1.0 8.0]}, [2 2], [0 0], [6 6], 1);', (1.5, 4.5)),
+    ("histogram constant 3D vectors occupy the correct non-square bin",
+     'hist = Histogram({[1.25 2.25 0.25] [1.25 2.25 0.25]},'
+     ' [2 3 2], [0 0 0], [2 3 2], 0); result = Extract(hist);',
+     (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0)),
+    ("histogram constant vector sum belongs to the same bin as its count",
+     'hist = Histogram({[1.25 1.5] [1.25 1.5]}, [2 2], [0 0], [2 2], 0);'
+     ' result = Extract(hist, "sum");', (0, 0, 0, 0, 0, 0, 2.5, 3)),
+    ("histogram ignores invalid field positions even with outlier inclusion",
+     'f = Construct([0], [1], [4], {-2.0 0.25 1.25 3.0});'
+     ' selected = Include(f, 0, 2, cull=0); hist = Histogram(selected, 2, 0, 2, 1);'
+     ' result = Extract(hist);', (1, 1)),
 ]
 
 STRUCTURE = [

@@ -1230,14 +1230,28 @@ static Error FullAllocHistinfo(struct histinfo *hp, int datadim, int setdef)
     return OK;
 }
 
-static int boundBinIndex(int index, int numbins)
+/* Return -1 for excluded samples; clamp only when the outlier policy permits
+ * it.  Compare the value before converting to an integer bin, so a value just
+ * below the minimum cannot truncate to zero.  The upper endpoint is included
+ * in the last bin, and roundoff at that endpoint must not create an extra bin.
+ */
+static int histogramBinIndex(double value, const struct histinfo *hp,
+                             const struct perdim *pd, int axis)
 {
-	if(index < 0)
-		return 0;
-	else if(index >= numbins)
-		return numbins-1;
-	
-	return index;
+    double offset;
+
+    if (value < hp->md_min[axis])
+        return hp->md_inoutlo[axis] ? 0 : -1;
+    if (value > hp->md_max[axis])
+        return hp->md_inouthi[axis] ? hp->md_bins[axis] - 1 : -1;
+
+    offset = (value - hp->md_min[axis]) / pd->binsize[axis];
+    if (!(offset >= 0.0))
+        return -1;
+    if (offset >= hp->md_bins[axis])
+        return hp->md_bins[axis] - 1;
+
+    return (int)offset;
 }
 
 static Field
@@ -1267,7 +1281,6 @@ HistogramND(struct histinfo *hp, int empty)
     float *hsum = NULL;  /* sum of each histogram data bin */
     Pointer od = NULL;   /* original data */
     int accum;
-    int outofrange;
     
     struct perdim *pd;
 
@@ -1472,108 +1485,79 @@ HistogramND(struct histinfo *hp, int empty)
      * a lot of code complexity.
      */
 
-#define INDEX(hp, maxdim, thisindex) \
-    index = 0; \
-    for (j=1; j<maxdim; j++) { \
-	index *= hp->md_bins[j]; \
-	index += thisindex; \
-    }
-
 #define ADDSUM(type) \
-    hsum[index*hp->dim + j] += (float)(((type *)od)[i*hp->dim + j]) 
+    hsum[index*hp->dim + j] += (float)(((type *)od)[i*hp->dim + j])
 
-    /* XXX md - fill in slicecnt for median calc if field is partitioned.
+    /* Resolve the shortcut without touching the output.  If any entire
+     * axis is excluded, every sample is excluded.  If an axis varies
+     * within the histogram range, fall back to the ordinary item loop.
      */
     exitearly = 1;
-    outofrange = 0;
     if (!hp->invalid) {
-	for (i=0; i<hp->dim; i++) {
-	    if (pd->dmaxlist[i] < hp->md_min[i]) {
-		/* if all below min, put them in bin 0 if i/o flag set */
-		if (hp->md_inoutlo[i]) {
-		    INDEX(hp, i, 0);
-		    hd[index] = nitems;
-		    hp->md_median[i] = hp->md_min[i] + (0.5 * hp->md_bins[i]);
-		    totalcnt = nitems;
-		    pd->thisbin[i] = 0;
-		} else
-		    outofrange++;
-		
-	    } else if (pd->dminlist[i] > hp->md_max[i]) {
-		/* if all above max, put in maxbin if i/o flag set */
-		if (hp->md_inouthi[i]) {
-		    INDEX(hp, i, hp->md_bins[i]-1);
-		    hd[index] = nitems;
-		    hp->md_median[i] = hp->md_max[i] - (0.5 * hp->md_bins[i]);
-		    totalcnt = nitems;
-		    pd->thisbin[i] = hp->md_bins[i]-1;
-		} else
-		    outofrange++;
-		
-	    } else if (pd->dminlist[i] == pd->dmaxlist[i]) {
-		/* if all are the same, put them all into one bin enmass */
-		pd->thisbin[i] = boundBinIndex( (int)((pd->dmaxlist[i] - hp->md_min[i]) / pd->binsize[i]), 
-		    hp->md_bins[i]);
-		INDEX(hp, i, pd->thisbin[i]);
-		hd[index] = nitems;
-		hp->md_median[i] = pd->dminlist[i];
-		totalcnt = nitems;
-	    } else {
-		/* can't use this code, drop down and loop per item */
-		exitearly = 0;
-		break;
-	    }
-	}
-	
-	/* if all the data is in one bin or out of range, compute sum
-	 * and then we're done.
-	 */
-	if (exitearly) {
-	    if (outofrange == hp->dim)
-		goto done;
-	    
-	    else if (outofrange == 0) {
-			index = pd->thisbin[0];
-			for (k=1; k<hp->dim; k++) {
-		    	index *= hp->md_bins[k];
-		    	index += pd->thisbin[k];
-			}
-		
-		od = DXGetArrayData(data);
-		for (i=0; i<nitems; i++) {
-		    switch(type) {
-		      case TYPE_UBYTE:
-			for (j=0; j<hp->dim; j++) ADDSUM(ubyte); break;
-		      case TYPE_BYTE:
-			for (j=0; j<hp->dim; j++) ADDSUM(byte); break;
-		      case TYPE_USHORT:
-			for (j=0; j<hp->dim; j++) ADDSUM(ushort); break;
-		      case TYPE_SHORT:
-			for (j=0; j<hp->dim; j++) ADDSUM(short); break;
-		      case TYPE_UINT:
-			for (j=0; j<hp->dim; j++) ADDSUM(uint); break;
-		      case TYPE_INT:
-			for (j=0; j<hp->dim; j++) ADDSUM(int); break;
-		      case TYPE_FLOAT:
-			for (j=0; j<hp->dim; j++) ADDSUM(float); break;
-		      case TYPE_DOUBLE:
-			for (j=0; j<hp->dim; j++) ADDSUM(double); break;
-		      default:
-			DXSetError(ERROR_DATA_INVALID, "#10320", "histogram data");
-			goto error;
-		    }
-		}
-		goto done;
-	    }
-	    /* else fall through into the following code */
-	}
+        for (i=0; i<hp->dim; i++) {
+            if (pd->dmaxlist[i] < hp->md_min[i] ||
+                pd->dminlist[i] > hp->md_max[i] ||
+                pd->dminlist[i] == pd->dmaxlist[i]) {
+                pd->thisbin[i] = histogramBinIndex(pd->dminlist[i], hp, pd, i);
+                if (pd->thisbin[i] < 0) {
+                    for (k=0; k<hp->dim; k++)
+                        hp->md_median[k] = 0.0;
+                    goto done;
+                }
+            } else {
+                exitearly = 0;
+                break;
+            }
+        }
+
+        if (exitearly) {
+            index = pd->thisbin[0];
+            for (k=1; k<hp->dim; k++) {
+                index *= hp->md_bins[k];
+                index += pd->thisbin[k];
+            }
+            hd[index] = nitems;
+            totalcnt = nitems;
+
+            for (k=0; k<hp->dim; k++) {
+                if (pd->dmaxlist[k] < hp->md_min[k])
+                    hp->md_median[k] = hp->md_min[k] + 0.5 * pd->binsize[k];
+                else if (pd->dminlist[k] > hp->md_max[k])
+                    hp->md_median[k] = hp->md_max[k] - 0.5 * pd->binsize[k];
+                else
+                    hp->md_median[k] = pd->dminlist[k];
+            }
+
+            od = DXGetArrayData(data);
+            for (i=0; i<nitems; i++) {
+                switch(type) {
+                  case TYPE_UBYTE:
+                    for (j=0; j<hp->dim; j++) ADDSUM(ubyte); break;
+                  case TYPE_BYTE:
+                    for (j=0; j<hp->dim; j++) ADDSUM(byte); break;
+                  case TYPE_USHORT:
+                    for (j=0; j<hp->dim; j++) ADDSUM(ushort); break;
+                  case TYPE_SHORT:
+                    for (j=0; j<hp->dim; j++) ADDSUM(short); break;
+                  case TYPE_UINT:
+                    for (j=0; j<hp->dim; j++) ADDSUM(uint); break;
+                  case TYPE_INT:
+                    for (j=0; j<hp->dim; j++) ADDSUM(int); break;
+                  case TYPE_FLOAT:
+                    for (j=0; j<hp->dim; j++) ADDSUM(float); break;
+                  case TYPE_DOUBLE:
+                    for (j=0; j<hp->dim; j++) ADDSUM(double); break;
+                  default:
+                    DXSetError(ERROR_DATA_INVALID, "#10320", "histogram data");
+                    goto error;
+                }
+            }
+            goto done;
+        }
     }
 
-
-    
 #define THISVAL(type) (((type *)od)[i*hp->dim + j])
-#define THISBIN(type) (boundBinIndex((int)((THISVAL(type) - hp->md_min[j]) \
-			/ pd->binsize[j]), hp->md_bins[j]))
+#define THISBIN(type) histogramBinIndex(THISVAL(type), hp, pd, j)
 
     totalcnt = 0;
     od = DXGetArrayData(data);
@@ -1611,18 +1595,9 @@ HistogramND(struct histinfo *hp, int empty)
 		goto error;
 	    }
 	    
-	    /* three cases: below, above, or within range */
-	    if (pd->thisbin[j] < 0) {
-		if (hp->md_inoutlo[j]) {
-		    pd->thisbin[j] = 0;
-		} else
-		    break;
-	    } else if (pd->thisbin[j] >= hp->md_bins[j]) {
-		if (hp->md_inouthi[j]) {
-		    pd->thisbin[j] = hp->md_bins[j]-1;
-		} else
-		    break;
-	    }
+	    /* A rejected coordinate excludes the whole sample. */
+	    if (pd->thisbin[j] < 0)
+		break;
 	}
 
 	/* did we exit early because at least one axis was out of range? */
