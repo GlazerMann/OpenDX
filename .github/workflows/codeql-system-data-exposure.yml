@@ -8,6 +8,11 @@ on:
     # Weekly, aligned with the main CodeQL workflow.
     - cron: "23 2 * * 2"
   workflow_dispatch:
+    inputs:
+      debug:
+        description: Retain the CodeQL database and diagnostic logs
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -24,3 +29,4 @@ jobs:
     with:
       category: "/language:c-cpp/query-set:system-data-exposure"
       query_id: 'cpp/system-data-exposure'
+      debug: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}

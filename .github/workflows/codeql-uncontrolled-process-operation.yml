@@ -8,6 +8,11 @@ on:
     # Weekly, aligned with the main CodeQL workflow.
     - cron: "23 2 * * 2"
   workflow_dispatch:
+    inputs:
+      debug:
+        description: Retain the CodeQL database and diagnostic logs
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -24,3 +29,4 @@ jobs:
     with:
       category: "/language:c-cpp/query-set:uncontrolled-process-operation"
       query_id: 'cpp/uncontrolled-process-operation'
+      debug: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}
