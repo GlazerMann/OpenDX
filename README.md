@@ -40,6 +40,17 @@ operations in parallel and can reuse cached intermediate results when
 parameters change. The software renderer supports irregular-grid volume
 rendering and combined surface and volume representations.
 
+## Running trusted workloads
+
+OpenDX networks and custom modules are executable workloads, not passive
+visualization data. Run only networks and modules from trusted sources. Use
+an unprivileged account and keep runtime binaries, libraries and module search
+locations under the control of the account administrator. On shared systems,
+run each workload under its own identity or in an isolated execution environment
+with only the necessary files, credentials and network access. Do not expose the
+executive directly to untrusted clients. Disabling one execution feature does
+not make OpenDX a sandbox for arbitrary networks.
+
 ## Examples and documentation
 
 The [sample gallery](dxsamples/GALLERY.md) shows bundled historical previews

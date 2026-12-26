@@ -306,6 +306,12 @@ it worked fine UP.
 
 PFI DXLoadObjFile(char *fname, char *envvar)
 {
+#if defined(DX_DISABLE_DYNAMIC_MODULES)
+    (void)fname;
+    (void)envvar;
+    DXSetError(ERROR_NOT_IMPLEMENTED, "Dynamic modules disabled in this build");
+    return NULL;
+#else
     Handle handle;
     int (*func)();
     char *foundname = NULL;
@@ -355,6 +361,7 @@ PFI DXLoadObjFile(char *fname, char *envvar)
 
     DXFree((Pointer)foundname);
     return func;
+#endif
 }
 
 Error DXLoadAndRunObjFile(char *fname, char *envvar)
@@ -444,6 +451,12 @@ Error DXUnloadObjFile(char *fname, char *envvar)
 
 PFI DXLoadObjFile(char *fname, char *envvar)
 {
+#if defined(DX_DISABLE_DYNAMIC_MODULES)
+    (void)fname;
+    (void)envvar;
+    DXSetError(ERROR_NOT_IMPLEMENTED, "Dynamic modules disabled in this build");
+    return NULL;
+#else
     Handle handle;
     int (*func)();
     char *foundname = NULL;
@@ -495,6 +508,7 @@ PFI DXLoadObjFile(char *fname, char *envvar)
 
     DXFree((Pointer)foundname);
     return func;
+#endif
 }
 
 Error DXLoadAndRunObjFile(char *fname, char *envvar)
@@ -571,6 +585,12 @@ Error DXUnloadObjFile(char *fname, char *envvar)
 
 PFI DXLoadObjFile(char *fname, char *envvar)
 {
+#if defined(DX_DISABLE_DYNAMIC_MODULES)
+    (void)fname;
+    (void)envvar;
+    DXSetError(ERROR_NOT_IMPLEMENTED, "Dynamic modules disabled in this build");
+    return NULL;
+#else
     char  szName[128], szStr[128];
     HINSTANCE hinst;
     FARPROC	func;
@@ -628,6 +648,7 @@ PFI DXLoadObjFile(char *fname, char *envvar)
 
     DXFree((Pointer)foundname);
     return (PFI) func;
+#endif
 }
 
 
