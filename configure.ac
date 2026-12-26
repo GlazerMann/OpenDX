@@ -1333,6 +1333,14 @@ else
     AC_DEFINE(ENABLE_SMP_LINUX, 0)
 fi
 
+AC_ARG_ENABLE([dynamic-modules],
+    [AS_HELP_STRING([--disable-dynamic-modules], [disable loading custom executable modules in restricted builds])],
+    [], [enable_dynamic_modules=yes])
+AS_CASE([$enable_dynamic_modules],
+    [yes], [],
+    [no], [AC_DEFINE([DX_DISABLE_DYNAMIC_MODULES], [1], [disable loading custom executable modules in restricted builds])],
+    [AC_MSG_ERROR([--enable-dynamic-modules accepts only yes or no])])
+
 dnl Enable instrumentation only after all compiler and linker probes.
 dnl Keep instrumentation out of the configure-time probes.
 AC_ARG_ENABLE([coverage],
