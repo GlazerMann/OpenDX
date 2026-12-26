@@ -11,6 +11,7 @@
 
 
 #include <stdarg.h>
+#include <string.h>
 #include "dxlP.h"
 #include "dxl.h"
 
@@ -91,27 +92,32 @@ static DXLError _dxl_ManageExecuteHandlers(DXLConnection *conn, int install,
 static DXLError
 DXLExecuteCtl(DXLConnection *conn, DXLExecuteCtlEnum ectl, char *name, char **args)
 {
-   int i, sts = ERROR;
+   int i, length, sts = ERROR;
+   size_t used, remaining;
    const char *cmd = NULL;
    char namestr[1024];
 
-   if (name)
-       sprintf(namestr, "%s(\n", name);
-   else
-       sprintf(namestr, "main(\n");
-    
-   if (args)
-   {
-       for (i = 0; args[i]; i++)
-       {
-	   strcat(namestr, args[i]);
-	   if (args[i+1])
-	       strcat(namestr, ",");
+   if (!conn->dxuiConnected &&
+       (ectl == DXLEXECUTEONCE || ectl == DXLEXECUTEONCHANGE)) {
+       length = snprintf(namestr, sizeof(namestr), "%s(\n", name ? name : "main");
+       if (length < 0 || (size_t)length >= sizeof(namestr))
+           return ERROR;
+       used = (size_t)length;
+
+       for (i = 0; args && args[i]; i++) {
+           remaining = sizeof(namestr) - used;
+           length = snprintf(namestr + used, remaining, "%s%s",
+                             i ? "," : "", args[i]);
+           if (length < 0 || (size_t)length >= remaining)
+               return ERROR;
+           used += (size_t)length;
        }
+
+       if (sizeof(namestr) - used < sizeof(");\n"))
+           return ERROR;
+       memcpy(namestr + used, ");\n", sizeof(");\n"));
    }
 
-   strcat(namestr, ");\n");
-	    
    switch (ectl) {
 	case DXLEXECUTEONCE: 	
 	    if (conn->dxuiConnected) {
@@ -232,7 +238,10 @@ exDXLExecuteOnceNamedWithArgs(DXLConnection *conn, char *name, ...)
     for (i = 0; i < 100; i++)
 	if ((args[i] = va_arg(arg, char *)) == NULL)
 	    break;
-    
+    va_end(arg);
+    if (i == 100)
+        return ERROR;
+
     return exDXLExecuteOnceNamedWithArgsV(conn, name, args);
 }
 
@@ -253,7 +262,10 @@ exDXLExecuteOnChangeNamedWithArgs(DXLConnection *conn, char *name, ...)
     for (i = 0; i < 100; i++)
 	if ((args[i] = va_arg(arg, char *)) == NULL)
 	    break;
-    
+    va_end(arg);
+    if (i == 100)
+        return ERROR;
+
     return exDXLExecuteOnChangeNamedWithArgsV(conn, name, args);
 }
 

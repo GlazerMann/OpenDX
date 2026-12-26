@@ -67,16 +67,15 @@ DXLError
 DXLGetValue(DXLConnection *conn, const char *varname, 
 		const int valueLen, char *value)
 {
-    int l = strlen(varname);
-    char *buffer = MALLOC(l + 16);
+    char *buffer;
     int sts;
 
-    if (!conn->dxuiConnected) {
-	FREE(buffer);
-	return ERROR;
-    }
+    if (!conn->dxuiConnected)
+        return ERROR;
 
-    sprintf(buffer, "query value %s",varname) ;
+    buffer = _dxl_Format("query value %s", varname);
+    if (!buffer)
+        return ERROR;
     sts = DXLQuery(conn, buffer, valueLen, value);
     FREE(buffer);
     return sts >= 0 ? OK : ERROR;
@@ -88,11 +87,11 @@ DXLGetInputValue(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const int valueLen, char *value)
 {
-    int l = strlen(macro) + strlen(module);
-    char *varname = MALLOC(l + 64);
+    char *varname = _dxl_Format("%s_%s_%d_in_%d", macro, module, instance, number);
     int sts;
 
-    sprintf(varname, "%s_%s_%d_in_%d", macro, module, instance, number);
+    if (!varname)
+        return ERROR;
     sts = DXLGetValue(conn, varname, valueLen, value);
     FREE(varname);
     return sts;
@@ -168,11 +167,11 @@ DXLGetOutputValue(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const int valueLen, char *value)
 {
-    int l = strlen(macro) + strlen(module);
-    char *varname = MALLOC(l + 50);
+    char *varname = _dxl_Format("%s_%s_%d_out_%d", macro, module, instance, number);
     int sts;
 
-    sprintf(varname, "%s_%s_%d_out_%d", macro, module, instance, number);
+    if (!varname)
+        return ERROR;
     sts = DXLGetValue(conn, varname, valueLen, value);
     FREE(varname);
     return sts;

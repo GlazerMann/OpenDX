@@ -36,9 +36,12 @@ DXLError
 uiDXLOpenColorMapEditorByLabel(DXLConnection *conn, char *label)
 {
     char buf[1024];
+    int length;
     if (!conn->dxuiConnected)
         return ERROR;
-    sprintf(buf, "open colormapEditor label=%s", label);
+    length = snprintf(buf, sizeof(buf), "open colormapEditor label=%s", label);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -46,9 +49,12 @@ DXLError
 uiDXLOpenColorMapEditorByTitle(DXLConnection *conn, char *title)
 {
     char buf[1024];
+    int length;
     if (!conn->dxuiConnected)
         return ERROR;
-    sprintf(buf, "open colormapEditor title=%s", title);
+    length = snprintf(buf, sizeof(buf), "open colormapEditor title=%s", title);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -56,9 +62,12 @@ DXLError
 uiDXLOpenControlPanelByName(DXLConnection *conn, char *name)
 {
     char buf[1024];
+    int length;
     if (!conn->dxuiConnected)
         return ERROR;
-    sprintf(buf, "open controlpanel title=%s", name);
+    length = snprintf(buf, sizeof(buf), "open controlpanel title=%s", name);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -82,9 +91,12 @@ DXLError
 uiDXLOpenImageByLabel(DXLConnection *conn, char *label)
 {
     char buf[1024];
+    int length;
     if (!conn->dxuiConnected)
         return ERROR;
-    sprintf(buf, "open image label=%s", label);
+    length = snprintf(buf, sizeof(buf), "open image label=%s", label);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -92,8 +104,11 @@ DXLError
 uiDXLOpenImageByTitle(DXLConnection *conn, char *title)
 {
     char buf[1024];
-    sprintf(buf, "open image title=%s", title);
+    int length;
     if (!conn->dxuiConnected)
+        return ERROR;
+    length = snprintf(buf, sizeof(buf), "open image title=%s", title);
+    if (length < 0 || (size_t)length >= sizeof(buf))
         return ERROR;
     return DXLSend(conn, buf);
 }
@@ -102,18 +117,15 @@ DXLError
 uiDXLSetRenderMode(DXLConnection *conn, char *title, int rendermode)
 {
     char buf[1024];
-    char mode[3];
+    int length;
+    const char *mode = rendermode == 0 ? "sw" : "hw";
 
     if (!conn->dxuiConnected)
         return ERROR;
 
-    if (rendermode==0) {
-      strcpy(mode, "sw");
-    } else {
-      strcpy(mode, "hw");
-    } /* endif */
-
-    sprintf(buf, "render-mode %s title=%s",mode,title);
+    length = snprintf(buf, sizeof(buf), "render-mode %s title=%s",mode,title);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     printf("%s\n",buf);
     return DXLSend(conn, buf);
 }

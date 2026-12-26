@@ -172,53 +172,34 @@ DXLError
 DXLSetValue(DXLConnection *conn, const char *var, const char *value)
 {
     int sts;
-    if (conn->dxuiConnected) {
-	char *buffer = MALLOC(strlen(var)+ strlen(value) +
-				strlen("set receiver %s = %s"));
-	if (conn->majorVersion <= 2)
-	    sprintf(buffer, "set receiver %s = %s",var, value);
-	else
-	    sprintf(buffer, "set value %s = %s",var, value);
-	sts = DXLSend(conn, buffer);
-	FREE(buffer);
-    } else {
-	char *name = MALLOC(strlen(var) + 3);
-	sprintf(name, "\"%s\"", var);
-	exDXLExecuteOnceNamedWithArgs(conn, "SetDXLInputNamed", name, value, 0);
-	FREE(name);
-	sts = OK;
-    }
-
-    return sts;
-}
-
-#if 0
-static DXLError
-DXLSetTabValue(DXLConnection *conn, const char *var, const char *value)
-{
-    int sts;
-    char *buffer = MALLOC(strlen(var)+ strlen(value) + 16);
+    char *buffer;
 
     if (conn->dxuiConnected) {
-	if (conn->majorVersion <= 2)
-	    sprintf(buffer, "set value %s = %s",var, value);
-	else
-	    sprintf(buffer, "set tab %s = %s",var, value);
+        buffer = conn->majorVersion <= 2
+            ? _dxl_Format("set receiver %s = %s", var, value)
+            : _dxl_Format("set value %s = %s", var, value);
+        if (!buffer)
+            return ERROR;
+        sts = DXLSend(conn, buffer);
     } else {
-	sprintf(buffer, "%s = %s;",var, value);
+        buffer = _dxl_Format("\"%s\"", var);
+        if (!buffer)
+            return ERROR;
+        char *args[] = {buffer, (char *)value, NULL};
+        sts = exDXLExecuteOnceNamedWithArgsV(conn, "SetDXLInputNamed", args);
     }
-    sts = DXLSend(conn, buffer);
+
     FREE(buffer);
-
     return sts;
 }
-#endif 
 
 DXLError
 DXLSetInteger(DXLConnection *conn, const char *gvarname, const int value)
 {
     char buf[128];
-    sprintf(buf,"%d",value);
+    int length = snprintf(buf, sizeof(buf), "%d",value);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSetValue(conn,gvarname,buf);
 }
 
@@ -226,16 +207,19 @@ DXLError
 DXLSetScalar(DXLConnection *conn, const char *gvarname, const double value)
 {
     char buf[128];
-    sprintf(buf,"%.*g",8,value);
+    int length = snprintf(buf, sizeof(buf), "%.*g",8,value);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSetValue(conn,gvarname,buf);
 }
 DXLError
 DXLSetString(DXLConnection *conn, const char *gvarname, const char *value)
 {
-    int r, l = strlen(value) + 3; 
-    char *buffer = MALLOC(l);
+    int r;
+    char *buffer = _dxl_Format("\"%s\"",value);
 
-    sprintf(buffer, "\"%s\"",value);
+    if (!buffer)
+        return ERROR;
     r = DXLSetValue(conn,gvarname,buffer);
     FREE(buffer);
     return r;
@@ -246,11 +230,11 @@ DXLSetInputValue(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const char *value)
 {
-    int l = strlen(macro) + strlen(module);
-    char *varname = MALLOC(l + 32);
+    char *varname = _dxl_Format("%s_%s_%d_in_%d", macro, module, instance, number);
     int sts;
 
-    sprintf(varname, "%s_%s_%d_in_%d", macro, module, instance, number);
+    if (!varname)
+        return ERROR;
     sts = DXLSetValue(conn, varname, value);
     FREE(varname);
     return sts;
@@ -262,7 +246,9 @@ DXLSetInputInteger(DXLConnection *conn,
     const int value)
 {
     char buf[128];
-    sprintf(buf,"%d",value);
+    int length = snprintf(buf, sizeof(buf), "%d",value);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSetInputValue(conn,macro,module,instance,number,buf);
 }
 
@@ -271,19 +257,25 @@ DXLSetInputScalar(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const double value)
 {
-    char buf[128];
-    sprintf(buf,"%f",value);
-    return DXLSetInputValue(conn,macro,module,instance,number,buf);
+    char *buffer = _dxl_Format("%f", value);
+    int sts;
+
+    if (!buffer)
+        return ERROR;
+    sts = DXLSetInputValue(conn, macro, module, instance, number, buffer);
+    FREE(buffer);
+    return sts;
 }
 DXLError
 DXLSetInputString(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const char *value)
 {
-    int r, l = strlen(value) + 3; 
-    char *buffer = MALLOC(l);
+    int r;
+    char *buffer = _dxl_Format("\"%s\"",value);
 
-    sprintf(buffer, "\"%s\"",value);
+    if (!buffer)
+        return ERROR;
     r = DXLSetInputValue(conn,macro,module,instance,number,buffer);
     FREE(buffer);
     return r;
@@ -294,11 +286,11 @@ DXLSetOutputValue(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const char *value)
 {
-    int l = strlen(macro) + strlen(module);
-    char *varname = MALLOC(l + 32);
+    char *varname = _dxl_Format("%s_%s_%d_out_%d", macro, module, instance, number);
     int sts;
 
-    sprintf(varname, "%s_%s_%d_out_%d", macro, module, instance, number);
+    if (!varname)
+        return ERROR;
     sts = DXLSetValue(conn, varname, value);
     FREE(varname);
     return sts;
@@ -310,7 +302,9 @@ DXLSetOutputInteger(DXLConnection *conn,
     const int value)
 {
     char buf[128];
-    sprintf(buf,"%d",value);
+    int length = snprintf(buf, sizeof(buf), "%d",value);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSetOutputValue(conn,macro,module,instance,number,buf);
 }
 
@@ -320,7 +314,9 @@ DXLSetOutputScalar(DXLConnection *conn,
     const double value)
 {
     char buf[128];
-    sprintf(buf,"%.*g",8,value);
+    int length = snprintf(buf, sizeof(buf), "%.*g",8,value);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSetOutputValue(conn,macro,module,instance,number,buf);
 }
 DXLError
@@ -328,10 +324,11 @@ DXLSetOutputString(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const char *value)
 {
-    int r, l = strlen(value) + 3; 
-    char *buffer = MALLOC(l);
+    int r;
+    char *buffer = _dxl_Format("\"%s\"",value);
 
-    sprintf(buffer, "\"%s\"",value);
+    if (!buffer)
+        return ERROR;
     r = DXLSetOutputValue(conn,macro,module,instance,number,buffer);
     FREE(buffer);
     return r;

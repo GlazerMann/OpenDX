@@ -11,6 +11,7 @@
 
 
 #include <stdio.h>
+#include <stdarg.h>
 #include <ctype.h>
 #include <limits.h>
 
@@ -111,7 +112,7 @@ int _DXLNumPackets = (sizeof(_DXLPacketTypes)/sizeof(_DXLPacketTypes[0]));
 DXLEvent*
 DXLNewEvent(int serialId, DXLPacketTypeEnum ptype, const char *msg)
 {
-    int msgsize = 0;
+    size_t msgsize = 0;
 
     DXLEvent *event = (DXLEvent*)malloc(sizeof(DXLEvent));
     if (!event)
@@ -121,6 +122,10 @@ DXLNewEvent(int serialId, DXLPacketTypeEnum ptype, const char *msg)
     event->type = ptype;
     if (msg) {
         msgsize = strlen(msg) + 1;
+        if (msgsize > INT_MAX) {
+            free(event);
+            return NULL;
+        }
         if (msgsize > DXL_EVENT_BUF_SIZE)
             event->contents = malloc(msgsize*sizeof(char));
         else
@@ -129,12 +134,12 @@ DXLNewEvent(int serialId, DXLPacketTypeEnum ptype, const char *msg)
             free(event);
             return NULL;
         }
-        strcpy(event->contents,msg);
+        memcpy(event->contents, msg, msgsize);
     } else {
         event->contents = event->buffer;
         event->buffer[0] = '\0';
     }
-    event->contentsSize = msgsize;
+    event->contentsSize = (int)msgsize;
     event->next = NULL;
     return event;
 }
@@ -186,8 +191,7 @@ DXLSend(DXLConnection *conn, const char *string)
     }
     else if (conn->macroDef)
     {
-	DXLSendUnpacketized(conn, string);
-	return OK;
+	return DXLSendUnpacketized(conn, string);
     }
     else
     {
@@ -207,6 +211,7 @@ int     /* packet id that was sent, -1 on error */
 DXLSendPacket(DXLConnection *conn, DXLPacketTypeEnum ptype, const char *string)
 {
     size_t size = STRLEN(string);
+    size_t capacity;
     int l;
     char *buffer;
     int packetId, sts     = 0;
@@ -216,24 +221,31 @@ DXLSendPacket(DXLConnection *conn, DXLPacketTypeEnum ptype, const char *string)
         ptype <= 0 || size > INT_MAX - 50 || conn->id == INT_MAX)
         return -1;
     l = (int)size;
-    buffer = malloc(size + 50);
+    capacity = size + 50;
+    buffer = malloc(capacity);
     if (!buffer)
         return -1;
-    packetId = conn->id++;
+    packetId = conn->id;
 
 
     if (ptype == PACK_MACRODEF)
-        l = SPRINTF(buffer,"|%d|%s|0|\n", packetId, _DXLPacketTypes[ptype]);
+        l = snprintf(buffer, capacity,"|%d|%s|0|\n", packetId, _DXLPacketTypes[ptype]);
     else if (ptype == PACK_INTERRUPT)
     {
-        l = SPRINTF(buffer,"|%d|%s|1|0|\n", packetId, _DXLPacketTypes[ptype]);
+        l = snprintf(buffer, capacity,"|%d|%s|1|0|\n", packetId, _DXLPacketTypes[ptype]);
     }
     else if (l == 0)
-        l = SPRINTF(buffer,"|%d|%s|0||\n", packetId, _DXLPacketTypes[ptype]);
+        l = snprintf(buffer, capacity,"|%d|%s|0||\n", packetId, _DXLPacketTypes[ptype]);
     else
-        l = SPRINTF(buffer,
+        l = snprintf(buffer, capacity,
             "|%d|%s|%d|%s|\n", packetId, _DXLPacketTypes[ptype], l, string);
-    
+
+    if (l < 0 || (size_t)l >= capacity) {
+        free(buffer);
+        return -1;
+    }
+    conn->id++;
+
 #ifdef DEBUG_MESSAGES
     if (first)
     {
@@ -922,19 +934,54 @@ error:
     return 0;
 }
 
+/* Allocate enough space for the complete command, including its terminator. */
+char *_dxl_Format(const char *format, ...)
+{
+    va_list args;
+    int length, written;
+    size_t capacity;
+    char *buffer;
+
+    va_start(args, format);
+    length = vsnprintf(NULL, 0, format, args);
+    va_end(args);
+    if (length < 0)
+        return NULL;
+
+    capacity = (size_t)length + 1;
+    buffer = malloc(capacity);
+    if (!buffer)
+        return NULL;
+
+    va_start(args, format);
+    written = vsnprintf(buffer, capacity, format, args);
+    va_end(args);
+    if (written < 0 || (size_t)written >= capacity) {
+        free(buffer);
+        return NULL;
+    }
+    return buffer;
+}
+
 DXLError DXLSendUnpacketized(DXLConnection *conn, const char *string)
 {
+    size_t size;
     int length, r;
     char *newString;
 
-    if (conn->fd < 0)
+    if (!conn || conn->fd < 0 || !string)
         return ERROR;
 
-    length = STRLEN(string) + 1;
-    newString = malloc((length + 1) * sizeof(char));
-    strcpy(newString, string);
-    newString[length-1] = '\n';
-    newString[length]   = '\0';
+    size = strlen(string);
+    if (size > INT_MAX - 1)
+        return ERROR;
+    length = (int)size + 1;
+    newString = malloc(size + 2);
+    if (!newString)
+        return ERROR;
+    memcpy(newString, string, size);
+    newString[size] = '\n';
+    newString[size + 1] = '\0';
 
     if (conn->debugMessaging)
         fprintf(stderr, "Sending -> %s", newString);
@@ -965,17 +1012,21 @@ DXLError DXLSendUnpacketized(DXLConnection *conn, const char *string)
 
 DXLError DXLSendImmediate(DXLConnection *conn, const char *string)
 {
-    int length, r;
+    size_t size;
+    int r;
     char *newString;
 
-    if (conn->fd < 0)
+    if (!conn || conn->fd < 0 || !string)
         return ERROR;
 
-    length = STRLEN(string) + 1;
-    newString = malloc((length + 1) * sizeof(char));
-
-    strcpy(newString, "$");
-    strcat(newString, string);
+    size = strlen(string);
+    if (size > INT_MAX - 2)
+        return ERROR;
+    newString = malloc(size + 2);
+    if (!newString)
+        return ERROR;
+    newString[0] = '$';
+    memcpy(newString + 1, string, size + 1);
 
     r = DXLSendUnpacketized(conn,newString);
 
