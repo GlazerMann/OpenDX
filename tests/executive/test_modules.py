@@ -11,7 +11,12 @@ import unittest
 
 from advanced_cases import ADVANCED, ADVANCED_ERRORS
 from analysis_cases import ANALYSIS, ANALYSIS_ERRORS
+from collection_cases import COLLECTION_CASES
+from coverage_cases import COVERAGE_CASES
+from numeric_dispatch_cases import NUMERIC_DISPATCH_CASES
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
+from spatial_cases import SPATIAL_CASES
+from verification_cases import VERIFICATION_CASES, VERIFICATION_ERRORS
 
 
 GRID = 'field = Construct([0 0], [1 1], [2 3], {1 2 3 4 5 6});'
@@ -258,9 +263,14 @@ def main():
     if not (root / "bin_linux" / "dxexec").is_file() or not (root / "lib" / "dx.mdf").is_file():
         parser.error(f"{root} must contain bin_linux/dxexec and lib/dx.mdf")
 
-    successful_cases = NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
+    successful_cases = (
+        NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
+        + COVERAGE_CASES + VERIFICATION_CASES + SPATIAL_CASES
+        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES
+    )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
-    suite.addTests(ExecutiveCase(root, *case, error=True) for case in ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS)
+    error_cases = ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS + VERIFICATION_ERRORS
+    suite.addTests(ExecutiveCase(root, *case, error=True) for case in error_cases)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 

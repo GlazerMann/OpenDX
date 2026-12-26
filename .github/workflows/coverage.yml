@@ -56,6 +56,8 @@ jobs:
         run: python3 tests/exec/run.py "$RUNNER_TEMP/odx/dx"
       - name: Test headless executive modules
         run: python3 tests/executive/test_modules.py "$RUNNER_TEMP/odx/dx"
+      - name: Test the libDX C API
+        run: bash tests/executive/run-libdx-api.sh . "$RUNNER_TEMP/odx/dx"
       - name: Run sample programs and GUI smoke tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
