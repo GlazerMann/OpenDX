@@ -242,7 +242,7 @@ m_ReadImage ( Object *in, Object *out )
     if (I_name)
     {
         if ( !DXExtractString ( I_name, &filename ) || ( filename == NULL ) )
-            DXErrorGoto2 ( ERROR_MISSING_DATA, "#10200", "name" )
+            DXErrorGoto2 ( ERROR_MISSING_DATA, "#10200", "name" );
 
         else if ( strchr ( filename, ':' ) ) {
 #if DXD_HAS_LIBIOP
@@ -272,11 +272,11 @@ m_ReadImage ( Object *in, Object *out )
     if ( I_format )
     {
         if ( !DXExtractString ( I_format, &format ) || ( format == NULL ) )
-            DXErrorGoto2 ( ERROR_MISSING_DATA, "#10200", "format" )
+            DXErrorGoto2 ( ERROR_MISSING_DATA, "#10200", "format" );
 		
         else if (!(imginfo = _dxf_ImageInfoFromFormat(format)) )
             DXErrorGoto3
-                ( ERROR_BAD_PARAMETER, "#10210", format, "the file format" )
+                ( ERROR_BAD_PARAMETER, "#10210", format, "the file format" );
 		    
 	imgflags = imginfo->flags; 
 	imgtyp = imginfo->type;
@@ -346,7 +346,7 @@ m_ReadImage ( Object *in, Object *out )
              ||
              ( param_sizes.startframe < 0 ) )
             DXErrorGoto2
-                ( ERROR_DATA_INVALID, "#10030",  "start" )
+                ( ERROR_DATA_INVALID, "#10030",  "start" );
     }
     else
         param_sizes.startframe = VALUE_UNSPECIFIED;
@@ -357,7 +357,7 @@ m_ReadImage ( Object *in, Object *out )
              ||
              ( param_sizes.endframe < 0 ) )
             DXErrorGoto2
-                ( ERROR_DATA_INVALID, "#10030", "end" )
+                ( ERROR_DATA_INVALID, "#10030", "end" );
     } 
     else
         param_sizes.endframe = VALUE_UNSPECIFIED;
@@ -366,7 +366,7 @@ m_ReadImage ( Object *in, Object *out )
     {
         if ( !DXExtractInteger ( I_delta, &delta ) || ( delta < 1 ) )
             DXErrorGoto2
-                ( ERROR_DATA_INVALID, "#10020",  "delta" )
+                ( ERROR_DATA_INVALID, "#10020",  "delta" );
     }
     else
         delta = 1;
@@ -377,7 +377,7 @@ m_ReadImage ( Object *in, Object *out )
              ||
              ( param_sizes.width <= 0 ) )
             DXErrorGoto2
-                ( ERROR_DATA_INVALID, "#10020", "width" )
+                ( ERROR_DATA_INVALID, "#10020", "width" );
     }
     else
         param_sizes.width = VALUE_UNSPECIFIED;
@@ -388,7 +388,7 @@ m_ReadImage ( Object *in, Object *out )
              ||
              ( param_sizes.height <= 0 ) )
             DXErrorGoto2
-                ( ERROR_DATA_INVALID, "#10020",  "height" )
+                ( ERROR_DATA_INVALID, "#10020",  "height" );
     }
     else
         param_sizes.height = VALUE_UNSPECIFIED;

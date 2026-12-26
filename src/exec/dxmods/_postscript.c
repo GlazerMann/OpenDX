@@ -355,7 +355,7 @@ bad_write:
     if ( iargs->pipe == NULL )
         DXErrorGoto
             ( ERROR_DATA_INVALID,
-              "Can't write PostScript file." )
+              "Can't write PostScript file." );
     else
         DXErrorGoto
             ( ERROR_BAD_PARAMETER,
@@ -399,7 +399,7 @@ put_ps_setup(FILE *fout, int frames, struct ps_spec *spec)
    return OK;
 
 bad_write:
-    DXErrorGoto(ERROR_DATA_INVALID, "Can't write PostScript file.")
+    DXErrorGoto(ERROR_DATA_INVALID, "Can't write PostScript file.");
 
 error:
    return ERROR;
@@ -2169,7 +2169,7 @@ bad_write:
     if ( iargs->pipe == NULL )
         DXErrorGoto
             ( ERROR_DATA_INVALID,
-              "Can't write miff file." )
+              "Can't write miff file." );
     else
         DXErrorGoto
             ( ERROR_BAD_PARAMETER,

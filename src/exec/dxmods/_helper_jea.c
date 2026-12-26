@@ -439,7 +439,7 @@ Error _dxf_GetComponentData ( Object         in_object,
                                  comp_data [ position ].name ) ) == NULL )
         DXErrorGoto2
             ( ERROR_MISSING_DATA,
-              "\"%s\" component absent.", comp_data [ position ].name )
+              "\"%s\" component absent.", comp_data [ position ].name );
 
     if ( comp_data [ position ].element_type != NULL )
     {
@@ -1056,7 +1056,7 @@ _dxf_GetEnumeratedImage ( Object o, int n )
         if ( n == 0 ) 
             return ( (Field) o );
         else
-            DXErrorGoto ( ERROR_ASSERTION, "_dxf_GetEnumeratedImage(Field,n!=0)" )
+            DXErrorGoto ( ERROR_ASSERTION, "_dxf_GetEnumeratedImage(Field,n!=0)" );
     }
     else if ( ( class == CLASS_GROUP )
               &&
@@ -1075,7 +1075,7 @@ _dxf_GetEnumeratedImage ( Object o, int n )
     else if ( DXGetError() != ERROR_NONE )
         goto error;
     else
-        DXErrorGoto ( ERROR_INTERNAL, "Illegal object type" )
+        DXErrorGoto ( ERROR_INTERNAL, "Illegal object type" );
 
     return NULL;
 
@@ -1138,7 +1138,7 @@ _dxf_GetImageAttributes ( Object o, SizeData *sd )
         }
 
     else if ( DXGetError() == ERROR_NONE )
-        DXErrorGoto ( ERROR_INTERNAL, "Illegal object type" )
+        DXErrorGoto ( ERROR_INTERNAL, "Illegal object type" );
     else
         goto error;
 
@@ -1270,7 +1270,7 @@ Error _get_image_deltas ( Object image, float *deltas, int *set )
                 DXErrorGoto2
                     ( ERROR_DATA_INVALID,
                       "#10612", /* only regular positions for %s supported */
-                      "images" )
+                      "images" );
 
             /* Direction is a consideration Only.  Not the magnitude. */
 
@@ -1437,7 +1437,7 @@ Error _dxf_GetImageOrigin ( Field image, int *xorigin, int *yorigin )
 	DXErrorGoto2
 	    ( ERROR_DATA_INVALID,
 	      "#10610", /* only regular connections for %s supported */
-	      "images" )
+	      "images" );
     
     DXDebug ( "A", 
          "_dxf_GetImageOrigin ( [%p], (=%d), (=%d) )", image, *xorigin, *yorigin );
@@ -1470,7 +1470,7 @@ Field _dxf_SetImageOrigin ( Field image, int xorigin, int yorigin )
         DXErrorGoto2
             ( ERROR_DATA_INVALID,
               "#10612", /* only regular positions for %s supported */
-              "images" )
+              "images" );
 
     if ( !_dxf_GetComponentData ( (Object)image,
 				  QUAD_CONNECTIONS_COMP,
@@ -1530,7 +1530,7 @@ Field _dxf_SetImageOrigin ( Field image, int xorigin, int yorigin )
         DXErrorGoto2
             ( ERROR_DATA_INVALID,
               "#10610", /* only regular connections for %s supported */
-              "images" )
+              "images" );
     error:
         ERROR_SECTION;
         return ERROR;

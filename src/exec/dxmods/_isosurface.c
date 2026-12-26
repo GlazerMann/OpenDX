@@ -77,7 +77,7 @@ extern int _dxd_isosurface_task_counter;
 #ifdef DXD_LONG_HASHKEY
 #endif
 #define TST_HASH_INTS if(sizeof(PointId)!=sizeof(int32))\
-                      DXErrorGoto(ERROR_UNEXPECTED,"64 bit porting error")
+                      DXErrorGoto(ERROR_UNEXPECTED,"64 bit porting error");
 
 /* the following function resides in the file: showboundary.m */
 Array _dxf_resample_array
@@ -234,7 +234,7 @@ Pointer copy_seglist_to_memory
             DXErrorGoto2
                 ( ERROR_INTERNAL,
                   "#11800", /* C standard library call, %s, returns error */
-                  "memcpy()" )
+                  "memcpy()" );
     }
 
     DXASSERTGOTO ( items == count );
@@ -6430,7 +6430,7 @@ CompositeField copy_grow_save ( CompositeField input )
          else
              DXErrorGoto
                  ( ERROR_INTERNAL,
-                   "DXCopy: returned error but didn't set the ErrorCode" )
+                   "DXCopy: returned error but didn't set the ErrorCode" );
      else
          if ( DXGetError() != ERROR_NONE ) 
              DXMessageGoto
@@ -6444,7 +6444,7 @@ CompositeField copy_grow_save ( CompositeField input )
          else
              DXErrorGoto
                  ( ERROR_INTERNAL,
-                   "DXGrow: returned error but didn't set the ErrorCode" )
+                   "DXGrow: returned error but didn't set the ErrorCode" );
      else
          if ( DXGetError() != ERROR_NONE ) 
              DXMessageGoto

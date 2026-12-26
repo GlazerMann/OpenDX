@@ -74,10 +74,10 @@ typedef void *Pointer;
 #endif
 
 Error DXSetError(ErrorCode e, char *message, ...);
-#define DXErrorReturn(e,s) {DXSetError(e,s); return ERROR;}
-#define DXErrorGoto(e,s) {DXSetError(e,s); goto error;}
-#define DXErrorGoto2(e,s1,s2) {DXSetError(e,s1,s2); goto error;}
-#define DXErrorGoto3(e,s1,s2,s3) {DXSetError(e,s1,s2,s3); goto error;}
+#define DXErrorReturn(e,s)       do { DXSetError((e),(s)); return ERROR; } while (0)
+#define DXErrorGoto(e,s)         do { DXSetError((e),(s)); goto error; } while (0)
+#define DXErrorGoto2(e,s1,s2)    do { DXSetError((e),(s1),(s2)); goto error; } while (0)
+#define DXErrorGoto3(e,s1,s2,s3) do { DXSetError((e),(s1),(s2),(s3)); goto error; } while (0)
 
 
 #define ASSERT           _dxdAssert

@@ -157,7 +157,7 @@ m_Isosurface ( Object *in,  Object *out )
              ( add_normals > 1 ) )
             DXErrorGoto2
                 ( ERROR_BAD_PARAMETER,
-                  "#10070", /* %s must be either 0 or 1 */ "'flag' parameter" )
+                  "#10070", /* %s must be either 0 or 1 */ "'flag' parameter" );
 
         else if ( !add_normals && I_gradient )
             DXWarning

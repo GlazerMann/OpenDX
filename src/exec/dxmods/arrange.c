@@ -106,13 +106,13 @@ m_Arrange ( Object *in, Object *out )
     biny = NULL;
     
     if ( !I_group )
-        DXErrorGoto2 ( ERROR_MISSING_DATA, "#10000", "'group' parameter" )
+        DXErrorGoto2 ( ERROR_MISSING_DATA, "#10000", "'group' parameter" );
 
     else if ( ( DXGetObjectClass ( I_group ) != CLASS_FIELD ) &&
               ( DXGetObjectClass ( I_group ) != CLASS_GROUP )   )
         DXErrorGoto2
             ( ERROR_BAD_PARAMETER, "#10190", /* %s must be a field or a group */
-              "\'group\' parameter" )
+              "\'group\' parameter" );
 
     if ( I_horizontal )
     {
@@ -187,7 +187,7 @@ m_Arrange ( Object *in, Object *out )
    
     if ( transposed == 1 )
         DXErrorGoto
-            ( ERROR_NOT_IMPLEMENTED, "#11712" )
+            ( ERROR_NOT_IMPLEMENTED, "#11712" );
             /* transposed images not supported,... deltas are {[0,1],[1,0]} */
 
     offset = ( (unsigned int) num_images + (unsigned int)(limit-1) )
