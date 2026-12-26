@@ -174,13 +174,13 @@ Field field_show_connections ( Field in_field, char *dummy, int dummysize )
     if ( ERROR == ( posi = (Array) DXGetComponentValue
                                        ( in_field, "positions" ) ) )
         DXErrorGoto2 ( ERROR_DATA_INVALID, 
-                       "#10240", /* missing %s component */ "\"positions\"" )
+                       "#10240", /* missing %s component */ "\"positions\"" );
 
 
     else if ( DXGetObjectClass ( (Object) posi ) != CLASS_ARRAY )
         DXErrorGoto2 ( ERROR_BAD_CLASS,
                        "#4414", /* `%s' component is not an array */
-                       "\"positions\"" )
+                       "\"positions\"" );
 
     else if ( !DXGetArrayInfo ( posi, &np, NULL, NULL, NULL, NULL ) )
         goto error;
@@ -240,17 +240,17 @@ Field field_show_connections ( Field in_field, char *dummy, int dummysize )
                 ( ERROR_MISSING_DATA,
                   "#10255", /* %s component is missing the `%s' attribute */
                   "\"connections\"",
-                  "element type" )
+                  "element type" );
 
         else if ( DXGetObjectClass ( conn_element ) != CLASS_STRING)
             DXErrorGoto2 ( ERROR_BAD_CLASS,
                           "#11080", /* name for object %d must be a string */
-                          "connections component element type" )
+                          "connections component element type" );
 
         else if ( ERROR == ( conn_elem_name
                                  = DXGetString ( (String) conn_element ) ) )
             DXErrorGoto ( ERROR_INTERNAL,
-                        "connections element type string not retrievable" )
+                        "connections element type string not retrievable" );
 
         /*
          * Will invalidity be a factor?
@@ -276,7 +276,7 @@ Field field_show_connections ( Field in_field, char *dummy, int dummysize )
         DXErrorGoto2
             ( ERROR_MISSING_DATA,
               "#10240", /* missing %s component */
-              "\"connections\" or (\"face\",\"loop\",\"edge\")" )
+              "\"connections\" or (\"face\",\"loop\",\"edge\")" );
 
     htab.count = 0;
     if ( ERROR == ( htab.table = DXCreateHash
@@ -338,7 +338,7 @@ Field field_show_connections ( Field in_field, char *dummy, int dummysize )
         DXErrorGoto2
             ( ERROR_INTERNAL,
               "#11380", /* %s is an invalid connections type */
-              conn_elem_name )
+              conn_elem_name );
 
     /*
      * Destroy connections dependent color, data.
@@ -539,7 +539,7 @@ Error process_faces_loops_edges
     if((ERROR==(array=(Array)DXGetComponentValue(field,I_c)))|| \
        (!DXGetArrayInfo(array,&O_n,NULL,NULL,NULL,NULL))|| \
        (ERROR==(O_p=(int*)DXGetArrayData(array)))) \
-        DXErrorGoto(ERROR_DATA_INVALID,EE)
+        DXErrorGoto(ERROR_DATA_INVALID,EE);
 
     ERROR_GET_DAT ( "faces", face_ptr, nf, "#13180" /* bad faces */ );
     ERROR_GET_DAT ( "loops", loop_ptr, nl, "#13190" /* no loops */  );

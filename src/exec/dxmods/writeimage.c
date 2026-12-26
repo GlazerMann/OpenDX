@@ -114,7 +114,7 @@ m_WriteImage ( Object *in, Object *out )
 
     if ( !I_image )
 	DXErrorGoto2
-            ( ERROR_MISSING_DATA, "#10000", "'image'" )
+            ( ERROR_MISSING_DATA, "#10000", "'image'" );
     else
     {
         switch ( iargs.imgclass = DXGetObjectClass ( I_image ) )
@@ -159,7 +159,7 @@ m_WriteImage ( Object *in, Object *out )
     
             default:
                 DXErrorGoto
-                    ( ERROR_BAD_PARAMETER, "'image' is not an image" )
+                    ( ERROR_BAD_PARAMETER, "'image' is not an image" );
         }
 
     }
@@ -182,7 +182,7 @@ m_WriteImage ( Object *in, Object *out )
 	char *p;
         if ( !DXExtractString ( I_file, &filename ) || ( filename == NULL ) )
             DXErrorGoto2
-                ( ERROR_MISSING_DATA, "#10200", "'name'" )
+                ( ERROR_MISSING_DATA, "#10200", "'name'" );
 
 	p = filename;
 	while (*p && (*p == ' ' || *p == '\t')) p++;
@@ -218,11 +218,11 @@ m_WriteImage ( Object *in, Object *out )
     {
         if ( !DXExtractString ( I_format, &format ) || ( format == NULL ) )
             DXErrorGoto2
-                ( ERROR_MISSING_DATA, "#10200", "'format'" )
+                ( ERROR_MISSING_DATA, "#10200", "'format'" );
 
         if (!(imginfo = _dxf_ImageInfoFromFormat(format)))
             DXErrorGoto3
-                ( ERROR_BAD_PARAMETER, "#10210", format, "the file format" )
+                ( ERROR_BAD_PARAMETER, "#10210", format, "the file format" );
 
         iargs.imgtyp = imginfo->type;
 
@@ -234,10 +234,10 @@ m_WriteImage ( Object *in, Object *out )
         if (Output_to_ADASD) {
 	    if (!(imginfo->flags & ADASD_OK)) 
                 DXErrorGoto2 ( ERROR_NOT_IMPLEMENTED,
-                  "format '%s' is not supported on the PVS disk array",format )
+                  "format '%s' is not supported on the PVS disk array",format );
         } else if (imginfo->flags & ADASD_ONLY) {
                 DXErrorGoto2 ( ERROR_NOT_IMPLEMENTED,
-                  "format '%s' is only supported on the PVS disk array",format )
+                  "format '%s' is only supported on the PVS disk array",format );
         }
     }
     else
@@ -268,7 +268,7 @@ m_WriteImage ( Object *in, Object *out )
 	
             if ( (imginfo->flags & ADASD_OK) == 0)
                 DXErrorGoto ( ERROR_NOT_IMPLEMENTED,
-                 "The file format indicated in 'name' is not supported on the disk array." )
+                 "The file format indicated in 'name' is not supported on the disk array." );
         }
         else
         {
@@ -285,7 +285,7 @@ m_WriteImage ( Object *in, Object *out )
 
             if ( imginfo->flags & ADASD_ONLY) 
                 DXErrorGoto ( ERROR_NOT_IMPLEMENTED,
-                 "The file format indicated in 'name' is only supported on the PVS disk array." )
+                 "The file format indicated in 'name' is only supported on the PVS disk array." );
         }
     }
 
@@ -294,7 +294,7 @@ m_WriteImage ( Object *in, Object *out )
     {
         if ( !DXExtractInteger ( I_frame, &iargs.startframe ) || 
 		(iargs.startframe < 0))
-            DXErrorGoto2 ( ERROR_DATA_INVALID, "#10030", "'frame'" )
+            DXErrorGoto2 ( ERROR_DATA_INVALID, "#10030", "'frame'" );
     }
     else
        iargs.startframe = VALUE_UNSPECIFIED;

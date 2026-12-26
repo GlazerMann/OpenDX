@@ -69,7 +69,7 @@ int m_ShowBoundary ( Object *in, Object *out )
     if ( I_input == NULL )
         DXErrorGoto2
             ( ERROR_MISSING_DATA, 
-              "#10000", /* %s must be specified */ "Object" )
+              "#10000", /* %s must be specified */ "Object" );
 #if 0
     /*
      * Perform this check here because DXCopy ( Array ) does nothing and

@@ -1129,7 +1129,7 @@ component_info _dxf_SetIterator ( component_info input )
                     DXErrorGoto2
                         ( ERROR_DATA_INVALID,
                           "#11380", /* %s is an invalid connections type */
-                          input->std_attribs[(int)DX_ELEMENT_TYPE]->value )
+                          input->std_attribs[(int)DX_ELEMENT_TYPE]->value );
                     break;
 
                 case NONE:

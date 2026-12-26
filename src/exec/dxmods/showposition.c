@@ -144,7 +144,7 @@ Field show_positions ( Field input, char *data, int size )
 
     if ( !DXExists ( (Object) input, "positions" ) )
         DXErrorGoto
-            ( ERROR_DATA_INVALID, "No \"positions\" component in field" )
+            ( ERROR_DATA_INVALID, "No \"positions\" component in field" );
 
     if ( ERROR == ( output = (Field) DXCopy ( (Object)input, COPY_STRUCTURE ) ))
         goto error;

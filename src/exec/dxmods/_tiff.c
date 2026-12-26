@@ -1219,7 +1219,7 @@ TiffHeader * read_tiff_header
         DXErrorGoto2
             ( ERROR_DATA_INVALID,
               "#11800", /* C standard library call, %s, returns error */
-              "lseek()" )
+              "lseek()" );
 
     if ( hdr->ifd_offset > file_last )
     {
@@ -1236,7 +1236,7 @@ TiffHeader * read_tiff_header
         DXErrorGoto2
             ( ERROR_DATA_INVALID,
               "#10911", /* Seeking to offset %d in binary file failed */
-              hdr->ifd_offset )
+              hdr->ifd_offset );
 
     return hdr;
 
@@ -1270,7 +1270,7 @@ TiffField * read_tiff_field
         DXErrorGoto2
             ( ERROR_DATA_INVALID,
               "#11800", /* C standard library call, %s, returns error */
-              "lseek()" )
+              "lseek()" );
     else
         save += 4;
 
@@ -1916,7 +1916,7 @@ Field _dxf_InputTIFF
     if ( !file_data.width.set )
         DXErrorGoto
             ( ERROR_DATA_INVALID,
-              "Required TIFF field `ImageWidth' is missing" )
+              "Required TIFF field `ImageWidth' is missing" );
     else
         if ( file_data.width.val != image_data.width )
             DXErrorGoto
@@ -1926,7 +1926,7 @@ Field _dxf_InputTIFF
     if ( !file_data.height.set )
         DXErrorGoto
             ( ERROR_DATA_INVALID,
-              "Required TIFF field `ImageLength' is missing" )
+              "Required TIFF field `ImageLength' is missing" );
     else
         if ( file_data.height.val != image_data.height )
             DXErrorGoto
