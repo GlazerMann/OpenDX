@@ -14,9 +14,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <stdint.h>
-#if defined(_WIN32)
 #include <stdlib.h>
-#endif
 
 #define NO_STD_H
 #include <dx/dx.h>
