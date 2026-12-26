@@ -70,6 +70,14 @@ AC_SUBST(LOCALMAKE)
 dnl First set up all the possible configure command line options
 dnl
 
+AC_ARG_ENABLE([system-module],
+    [AS_HELP_STRING([--disable-system-module], [disable the System module in restricted builds])],
+    [], [enable_system_module=yes])
+AS_CASE([$enable_system_module],
+    [yes], [],
+    [no], [AC_DEFINE([DX_DISABLE_SYSTEM_MODULE], [1], [disable the System module in restricted builds])],
+    [AC_MSG_ERROR([--enable-system-module accepts only yes or no])])
+
 dnl For the time being, require a command-line arg to build with SMP 
 dnl support on linux platforms
 AC_ARG_ENABLE(smp_linux,

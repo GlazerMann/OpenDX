@@ -21,6 +21,12 @@
 int
 m_System(Object *in, Object *out)
 {
+#if defined(DX_DISABLE_SYSTEM_MODULE)
+    (void)in;
+    (void)out;
+    DXSetError(ERROR_NOT_IMPLEMENTED, "System module disabled in this build");
+    return ERROR;
+#else
     static char format[] = "/bin/sh -c \"%s\" </dev/null";
     char *cmd;
 #if defined(intelnt) || defined(WIN32)
@@ -82,4 +88,5 @@ m_System(Object *in, Object *out)
 	DXErrorReturn(ERROR_BAD_PARAMETER, "bad command string");
 
     return OK;
+#endif
 }
