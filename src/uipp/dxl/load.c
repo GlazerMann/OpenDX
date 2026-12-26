@@ -20,11 +20,11 @@
 int
 DXLLoadMacroFile(DXLConnection *conn, const char *file)
 {
-    int l = strlen(file);
-    char *buffer = MALLOC(l + 50);
+    char *buffer = _dxl_Format("load macroFile %s", file);
     int sts;
 
-    sprintf(buffer, "load macroFile %s", file);
+    if (!buffer)
+        return ERROR;
     sts = DXLSend(conn, buffer);
     FREE(buffer);
     return sts;
@@ -33,11 +33,11 @@ DXLLoadMacroFile(DXLConnection *conn, const char *file)
 int
 DXLLoadMacroDirectory(DXLConnection *conn, const char *dir)
 {
-    int l = strlen(dir);
-    char *buffer = MALLOC(l + 50);
+    char *buffer = _dxl_Format("load macroDirectory %s", dir);
     int sts;
 
-    sprintf(buffer, "load macroDirectory %s", dir);
+    if (!buffer)
+        return ERROR;
     sts = DXLSend(conn, buffer);
     FREE(buffer);
     return sts;

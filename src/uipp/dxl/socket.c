@@ -84,19 +84,6 @@ extern int _dxl_FreeMessageHandler_1();
 	
 extern DXLConnection *DXLNewConnection();
 
-#ifdef NON_ANSI_SPRINTF
-int
-_DXLsprintf(char *s, const char* format, ...)
-{
-    va_list ap;
-    va_start(ap,format);
-    vsprintf(s,(char*)format,ap);
-    va_end(ap);
-    return strlen(s);
-}
-
-#endif
-
 #define DXL_QUEUE_LENGTH	1
 
 static int basePort = DXL_BASE_PORT;
@@ -407,6 +394,7 @@ DXLIsHostLocal(const char *host)
     int  hostnameFound;
 #if defined(HAVE_SIGPIPE)
     struct utsname Uts_Name;
+    size_t length;
 
     if (strcmp ("unix", host) == 0)
 	return TRUE;
@@ -416,12 +404,17 @@ DXLIsHostLocal(const char *host)
 	fprintf(stderr, "%s: Invalid host", host);
 	return(0);
     }
-    strcpy(remoteHostname, he->h_name);
+    length = strlen(he->h_name);
+    if (length >= sizeof(remoteHostname))
+        return FALSE;
+    memcpy(remoteHostname, he->h_name, length + 1);
 
     if (uname(&Uts_Name) >= 0 && (he=gethostbyname(Uts_Name.nodename)) != NULL)
     {
-	strcpy(localHostname, he->h_name);
-	hostnameFound = 1;
+	length = strlen(he->h_name);
+	hostnameFound = length < sizeof(localHostname);
+	if (hostnameFound)
+	    memcpy(localHostname, he->h_name, length + 1);
     }
     else
     {
@@ -433,7 +426,10 @@ DXLIsHostLocal(const char *host)
 	fprintf(stderr, "%s: Invalid host", "localhost");
 	return (0);
     }
-    strcpy(localhostHostname, he->h_name);
+    length = strlen(he->h_name);
+    if (length >= sizeof(localhostHostname))
+        return FALSE;
+    memcpy(localhostHostname, he->h_name, length + 1);
 
     return ((hostnameFound && strcmp (localHostname, remoteHostname) == 0) ||
 	    strcmp (localhostHostname, remoteHostname) == 0);

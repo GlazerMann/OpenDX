@@ -245,11 +245,7 @@ DXLError DXLClearEvent(DXLEvent *event);
 DXLError DXLCopyEvent(DXLEvent *dst, DXLEvent *src);
 DXLError DXLProcessEventList(DXLConnection *conn);
 
-#ifdef NON_ANSI_SPRINTF
-#define SPRINTF _DXLsprintf
-#else
-#define SPRINTF sprintf
-#endif
+char *_dxl_Format(const char *format, ...);
 
 DXLError DXLSendUnpacketized(DXLConnection *conn, const char *string);
 DXLError DXLSendImmediate(DXLConnection *conn, const char *string);

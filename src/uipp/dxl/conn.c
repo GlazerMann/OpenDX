@@ -150,7 +150,7 @@ ConnectTo(const char *host,
 		   int *remin,
 		   int *remout,
 		   int *remerr,
-		   char *errstr);
+		   char *errstr, size_t errsize);
 
 static int verbose = 0;
 
@@ -286,7 +286,7 @@ static int
 DXLStartChild(const char *string, const char *host, int* inp, int* outp, int* errp)
 {
     int in, out, err;
-    static char errorstr[256];
+    char errorstr[256];
     char *argv[256];
     char  pi[256];
     int port;
@@ -295,7 +295,7 @@ DXLStartChild(const char *string, const char *host, int* inp, int* outp, int* er
   #else
     int child;
   #endif
-    int i, n;
+    int i, length;
     char *c, *s;
 #if defined(macos)
     char **environ = *_NSGetEnviron();
@@ -324,9 +324,9 @@ DXLStartChild(const char *string, const char *host, int* inp, int* outp, int* er
  	}
     }
 
-    n = strlen(string) + 1;
-    s = (char*)malloc(n);
-    strncpy(s, string, n);
+    s = strdup(string);
+    if (!s)
+        return -1;
 
     i = 0;
     c = s;
@@ -350,14 +350,18 @@ DXLStartChild(const char *string, const char *host, int* inp, int* outp, int* er
 	}
     }
 
-    if (i == 250)
+    if (i == 0 || i == 250)
     {
-	fprintf(stderr, "too many arguments to Data Explorer (limit 250)\n");
+	fprintf(stderr, "Expected 1 to 249 Data Explorer arguments\n");
 	free(s);
 	return -1;
     }
 
-    sprintf(pi, "%d", DXLGetBasePort());
+    length = snprintf(pi, sizeof(pi), "%d", DXLGetBasePort());
+    if (length < 0 || (size_t)length >= sizeof(pi)) {
+        free(s);
+        return -1;
+    }
 
     argv[i++] = "-appPort";
     argv[i++] = pi;
@@ -369,7 +373,7 @@ DXLStartChild(const char *string, const char *host, int* inp, int* outp, int* er
     argv[i++] = NULL;		
 
     child = ConnectTo(host, NULL, NULL, i, argv, environ,
-			    &in, &out, &err, errorstr);
+			    &in, &out, &err, errorstr, sizeof(errorstr));
     if (inp) *inp = in;
     if (outp) *outp = out;
     if (errp) *errp = err;
@@ -607,12 +611,12 @@ ConnectTo(const char *host,
 		   int *remin,
 		   int *remout,
 		   int *remerr,
-		   char *errstr)
+		   char *errstr, size_t errsize)
 {
     char s[BUFSIZ];
     char script_name[500],cmd[1000];
     FILE *fp;
-    int i;
+    int i, length;
 #if defined(intelnt) || defined(OS2) || defined(WIN32)
     int *in[2], *out[2], *err[2];
 #else
@@ -649,20 +653,17 @@ ConnectTo(const char *host,
 #if defined(HAVE_SYS_UTSNAME_H)
     struct utsname Uts_Name;
     char *local_rsh_cmd;
+#endif
 
+    *remin = *remout = *remerr = -1;
+    *errstr = '\0';
+
+#if defined(HAVE_SYS_UTSNAME_H)
     local_rsh_cmd = getenv( "DXRSH" );
     if ( !local_rsh_cmd )
       local_rsh_cmd = RSH;
 
 
-
-    /*
-     * Initialize return values (to default negative results).
-     */
-    *remin  = -1;
-    *remout = -1;
-    *remerr = -1;
-    *errstr = '\0';
 
     /*
      * Check to see if "host" is a valid hostname.
@@ -687,8 +688,7 @@ ConnectTo(const char *host,
 	            pathEnv = ep[i];
 
     if (DXLIsHostLocal(host)) {
-	char *path;
-	char *opath;
+	const char *path;
 	struct stat sbuffer;
 
 	if (verbose) printf ("local\n");
@@ -712,43 +712,33 @@ ConnectTo(const char *host,
 	 * path name.
 	 */
 	if (*fargv[0] != '.' && *fargv[0] != '/') {
-	    path = strchr (pathEnv, '=') + 1;
-	    opath = path = strdup(path);
-	    if (path == NULL) {
-		fprintf(stderr, "strdup() error: %s", strerror(errno));
-		goto error_return;
-	    }
+	    size_t commandLength = strlen(av[0]);
+	    int found = 0;
+	    if (!pathEnv)
+		pathEnv = defaultPath;
+	    path = strchr(pathEnv, '=') + 1;
 	    while (*path) {
-		for (i = 0; 
-		     *path != '\0' && *path != ':'; 
-		     ++i, ++path) {
-		    s[i] = *path;
-		}
-		if (*path == ':') {
+		const char *entry = path;
+		size_t entryLength = strcspn(path, ":");
+
+		path += entryLength;
+		if (*path == ':')
 		    ++path;
-		}
-		s[i] = '\0';
-		strcat (s, "/");
-		strcat (s, av[0]);
-		if (stat (s, &sbuffer) < 0) {
-		    /* if the file doesn't exist, go on */
-		    if (errno == ENOENT) {
-			/* We have no more paths to search */
-			if (*path == '\0') {
-			    goto error_return;
-			}
-		    }
-		    /* Ignore bad stats, we just can't find it */
+		if (entryLength > sizeof(s) - 2 ||
+		    commandLength > sizeof(s) - entryLength - 2)
 		    continue;
-		}
-		/* If it's executable, and a regular file, we're done. */
-		if ((sbuffer.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) != 0 &&
-		    (sbuffer.st_mode & S_IFREG) != 0) {
-		    break;	/* out of while(*path) */
+		memcpy(s, entry, entryLength);
+		s[entryLength] = '/';
+		memcpy(s + entryLength + 1, av[0], commandLength + 1);
+		if (stat(s, &sbuffer) == 0 && S_ISREG(sbuffer.st_mode) &&
+		    (sbuffer.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) != 0) {
+		    found = 1;
+		    break;
 		}
 	    }
+	    if (!found)
+		goto error_return;
 	    fargv[0] = s;
-	    free (opath);
 	}
     }
     else {		/* Host is NOT local */
@@ -775,7 +765,10 @@ ConnectTo(const char *host,
 	    fprintf(stderr, "uname() error: %s", strerror(errno));
 	    goto error_return;
 	}
-	sprintf(script_name,"/tmp/dx-%s:%d",Uts_Name.nodename,getpid());
+	length = snprintf(script_name, sizeof(script_name), "/tmp/dx-%s:%d",
+	                  Uts_Name.nodename, getpid());
+	if (length < 0 || (size_t)length >= sizeof(script_name))
+	    goto error_return;
 	findx=0;
 	fargv[findx++] = RSH;
 	fargv[findx++] = (char *)host;
@@ -783,11 +776,14 @@ ConnectTo(const char *host,
 	if (user != NULL) {
 	    fargv[findx++] = "-l";
 	    fargv[findx++] = (char *)user;
-	    sprintf(cmd, "%s -c \"%s %s -l %s 'cat > %s' > /dev/null 2>&1\"",
+	    length = snprintf(cmd, sizeof(cmd), "%s -c \"%s %s -l %s 'cat > %s' > /dev/null 2>&1\"",
 		BSH, local_rsh_cmd, host, user, script_name);
 	} else
-	    sprintf(cmd, "%s -c \"%s %s 'cat > %s' > /dev/null 2>&1\"",
+	    length = snprintf(cmd, sizeof(cmd), "%s -c \"%s %s 'cat > %s' > /dev/null 2>&1\"",
 		BSH, local_rsh_cmd, host, script_name);
+
+	if (length < 0 || (size_t)length >= sizeof(cmd))
+	    goto error_return;
 
 	fargv[findx++] = BSH;
 	fargv[findx++] = script_name; 
@@ -933,7 +929,7 @@ ConnectTo(const char *host,
     return (child);
 
 error_return:
-    sprintf(errstr,"Could not connect using '%s'\n",fargv[0]);
+    snprintf(errstr, errsize, "Could not connect using '%s'\n", av[0]);
     if (fargv != NULL)
 	free ((char*)fargv);
     return (0);
@@ -1031,15 +1027,15 @@ error_return:
     }
 
 error_return:
-    sprintf(errstr,"Could not connect using '%s'\n", args[0]);
+    snprintf(errstr, errsize, "Could not connect using '%s'\n", av[0]);
     return (0);
 
 #endif    /*    OS2    */
 
 #if defined(intelnt) || defined(WIN32)
 
-    char         args[1000];
     char         exename[255];
+    size_t       used;
 
     char         *Envs, *cEnv;
     int          ReturnCodes, rc, iHostIsLocal;
@@ -1071,37 +1067,31 @@ error_return:
     if (user != NULL)
 	fprintf (stdout, "Different user on local machine ignored\n");
 
-    strcpy(exename,av[0]);
-    for (i=0;i<strlen(exename);i++)
-	if (exename[i]=='/')
-	    exename[i]='\\';
+    length = snprintf(exename, sizeof(exename), "%s", av[0]);
+    if (length < 0 || (size_t)length >= sizeof(exename))
+        goto error_return;
+    for (i = 0; exename[i]; i++)
+        if (exename[i] == '/')
+            exename[i] = '\\';
 
-    if ((strstr(exename,".bat") || strstr(exename,".BAT"))  && iHostIsLocal)
-    {
-	strcpy(cmd,"command.com /C "); 
-
-	strcat(cmd,exename);
-    }
+    if ((strstr(exename, ".bat") || strstr(exename, ".BAT")) && iHostIsLocal)
+        length = snprintf(cmd, sizeof(cmd), "command.com /C %s", exename);
+    else if (!iHostIsLocal)
+        length = snprintf(cmd, sizeof(cmd), "rsh %s %s", host, exename);
     else
-    {
-	strcpy(cmd, "");
+        length = snprintf(cmd, sizeof(cmd), "%s", exename);
+    if (length < 0 || (size_t)length >= sizeof(cmd))
+        goto error_return;
+    used = (size_t)length;
 
-	if(! iHostIsLocal) {
-	    strcat(cmd, "rsh ");
-	    strcat(cmd, host);
-	    strcat(cmd, " ");
-	}
-
-	strcat(cmd,exename);
-    }
-
-    for (i=1;i<ac;i++)
-    {
-	if (av[i] && *av[i])
-	{
-	    strcat(cmd, " ");
-	    strcat(cmd, av[i]);
-	}
+    for (i = 1; i < ac; i++) {
+        if (av[i] && *av[i]) {
+            size_t remaining = sizeof(cmd) - used;
+            length = snprintf(cmd + used, remaining, " %s", av[i]);
+            if (length < 0 || (size_t)length >= remaining)
+                goto error_return;
+            used += (size_t)length;
+        }
     }
 
     Envs = NULL;
@@ -1160,7 +1150,7 @@ error_return:
     }
 
 error_return:
-    sprintf(errstr,"Could not connect using '%s'\n",cmd);
+    snprintf(errstr, errsize, "Could not connect using '%s'\n", av[0]);
     return (NULL);
 
 #endif		

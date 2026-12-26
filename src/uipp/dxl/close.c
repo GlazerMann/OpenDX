@@ -38,7 +38,10 @@ int
 uiDXLCloseColorMapEditorByLabel(DXLConnection *conn, char *label)
 {
     char buf[1024];
-    sprintf(buf, "close colormapEditor label=%s", label);
+    int length;
+    length = snprintf(buf, sizeof(buf), "close colormapEditor label=%s", label);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -46,7 +49,10 @@ int
 uiDXLCloseColorMapEditorByTitle(DXLConnection *conn, char *title)
 {
     char buf[1024];
-    sprintf(buf, "close colormapEditor title=%s", title);
+    int length;
+    length = snprintf(buf, sizeof(buf), "close colormapEditor title=%s", title);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -60,7 +66,10 @@ int
 uiDXLCloseImageByLabel(DXLConnection *conn, char *label)
 {
     char buf[1024];
-    sprintf(buf, "close image label=%s", label);
+    int length;
+    length = snprintf(buf, sizeof(buf), "close image label=%s", label);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 
@@ -68,7 +77,10 @@ int
 uiDXLCloseImageByTitle(DXLConnection *conn, char *title)
 {
     char buf[1024];
-    sprintf(buf, "close image title=%s", title);
+    int length;
+    length = snprintf(buf, sizeof(buf), "close image title=%s", title);
+    if (length < 0 || (size_t)length >= sizeof(buf))
+        return ERROR;
     return DXLSend(conn, buf);
 }
 

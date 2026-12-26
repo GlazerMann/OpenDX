@@ -42,8 +42,6 @@ uiDXLResetServer(DXLConnection *conn)
          */
 	sts = DXLSendImmediate(conn, "sync");
         if (sts) {
-	    char buffer[256];
-
 	    /*
 	     * Stop an execution, in case one is in progress. 
 	     */
@@ -53,8 +51,7 @@ uiDXLResetServer(DXLConnection *conn)
 	     * Clear the executives cache (this is what we are really
  	     * after).
 	     */
-            sprintf(buffer, "Executive(\"flush cache\");\n");
-	    DXLSend(conn,buffer);
+	    DXLSend(conn, "Executive(\"flush cache\");\n");
 	    sts = DXLSendImmediate(conn, "sync");
         } 
     }
@@ -65,11 +62,14 @@ uiDXLResetServer(DXLConnection *conn)
 DXLError
 DXLLoadVisualProgram(DXLConnection *conn, const char *file)
 {
-    int l = strlen(file);
     int sts;
-    char *buffer = MALLOC(l + 32);
+    char *buffer = conn->dxuiConnected
+        ? _dxl_Format("open network %s", file)
+        : _dxl_Format("include \"%s\"", file);
+    if (!buffer)
+        return ERROR;
+
     if (conn->dxuiConnected) {
-        sprintf(buffer, "open network %s", file);
         sts = DXLSend(conn, buffer);
     } else  {
         /*
@@ -79,7 +79,6 @@ DXLLoadVisualProgram(DXLConnection *conn, const char *file)
          *      to initialize conn->id = 1.
          */
         if (DXLSync(conn)) {
-            sprintf(buffer, "include \"%s\"", file);
             sts = DXLSendUnpacketized(conn, buffer);
             /*
              * FIXME: stop the program from executing.
@@ -99,37 +98,9 @@ DXLLoadVisualProgram(DXLConnection *conn, const char *file)
 DXLError
 exDXLLoadScript(DXLConnection *conn, const char *file)
 {
-    int l = strlen(file);
-    int sts=0;
-    char *buffer = MALLOC(l + 32);
-    if (conn->dxuiConnected) {
-        sts = ERROR;
-    } else  {
-#if 11
-        sts = DXLLoadVisualProgram(conn,file);
-#else
-        /*
-         * We must sync, before we do the include to be sure that we
-         * get a non-zero packet id on subsequent DXLSync() calls.
-         * FIXME: Is it sufficient to do a sync only when conn->id == 0 or
-         *      to initialize conn->id = 1.
-         */
-        if (DXLSync(conn)) {
-            sprintf(buffer, "include \"%s\"", file);
-            sts = DXLSendUnpacketized(conn, buffer);
-            /*
-             * FIXME: stop the program from executing.
-             */
-            if (sts)
-                DXLSync(conn); /* wait for the program to finish executing */
-        } else
-            sts = ERROR;
-#endif
-    }
-
-    FREE(buffer);
-    return sts;
-
+    if (conn->dxuiConnected)
+        return ERROR;
+    return DXLLoadVisualProgram(conn, file);
 }
 
 /*
@@ -139,12 +110,12 @@ exDXLLoadScript(DXLConnection *conn, const char *file)
 DXLError
 uiDXLLoadConfig(DXLConnection *conn, const char *file)
 {
-    int l = strlen(file);
     int sts;
 
     if (conn->dxuiConnected) {
-        char *buffer = MALLOC(l + 50);
-        sprintf(buffer, "open config %s", file);
+        char *buffer = _dxl_Format("open config %s", file);
+        if (!buffer)
+            return ERROR;
         sts = DXLSend(conn, buffer);
         FREE(buffer);
     } else {

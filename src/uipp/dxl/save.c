@@ -20,14 +20,15 @@
 DXLError
 uiDXLSaveVisualProgram(DXLConnection *conn, const char *file)
 {
-    int l = strlen(file);
     int sts;
-    char *buffer = MALLOC(l + 32);
 
     if (conn->dxuiConnected)
     {
-	sprintf(buffer, "save network %s", file);
+	char *buffer = _dxl_Format("save network %s", file);
+	if (!buffer)
+	    return ERROR;
 	sts = DXLSend(conn, buffer);
+	FREE(buffer);
     }
     else
     {
@@ -35,6 +36,5 @@ uiDXLSaveVisualProgram(DXLConnection *conn, const char *file)
 	sts = ERROR;
     }
 	
-    FREE(buffer);
     return sts;
 }
