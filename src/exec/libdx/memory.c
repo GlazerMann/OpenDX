@@ -1748,7 +1748,7 @@ int _dxf_initmemory(void)
     EMessage("Small arena limit is %.1f MB", (float)(small_size >> 20));
 #else
     if (!_dxd_exRemoteSlave) {
-        char tmpbuf[80];
+        char tmpbuf[101];
         sprintf(tmpbuf, 
           "Memory cache will use %ld MB (%ld for small items, %ld for large)\n\n", 
 	  ((large_size + small_size) >> 20),
