@@ -14,8 +14,8 @@
 #include "queue.h"
 
 
-#define	Q_LOCK(l,q)		if (l) DXlock (&(q)->lock, exJID)
-#define	Q_UNLOCK(l,q)		if (l) DXunlock (&(q)->lock, exJID)
+#define	Q_LOCK(l,q) do { if (l) DXlock (&(q)->lock, exJID); } while (0)
+#define	Q_UNLOCK(l,q) do { if (l) DXunlock (&(q)->lock, exJID); } while (0)
 
 
 typedef struct _EXQueueElement

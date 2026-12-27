@@ -41,11 +41,15 @@ extern int *_dxd_exProcessorStatus;
 Error _dxf_ExInitStatus	(int n, int flag);
 void _dxf_ExCleanupStatus	(void);
 
-#define	set_status(_s)	if (_dxd_exProcessorStatus) _dxd_exProcessorStatus[_dxd_exMyPID] = (_s)
+#define set_status(_s) \
+    do { \
+        if (_dxd_exProcessorStatus) \
+            _dxd_exProcessorStatus[_dxd_exMyPID] = (_s); \
+    } while (0)
 #define	get_status() \
 		(_dxd_exProcessorStatus ? _dxd_exProcessorStatus[_dxd_exMyPID] : PS_NONE)
 #else
-#define	set_status(_s)   FALSE
+#define set_status(_s) do { } while (0)
 #define	get_status()     FALSE
 #endif
 
