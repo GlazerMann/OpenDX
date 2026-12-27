@@ -15,6 +15,7 @@ from collection_cases import COLLECTION_CASES
 from coverage_cases import COVERAGE_CASES
 from numeric_dispatch_cases import NUMERIC_DISPATCH_CASES
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
+from representation_cases import REPRESENTATION_CASES, REPRESENTATION_ERRORS
 from spatial_cases import SPATIAL_CASES
 from verification_cases import VERIFICATION_CASES, VERIFICATION_ERRORS
 
@@ -266,10 +267,13 @@ def main():
     successful_cases = (
         NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
         + COVERAGE_CASES + VERIFICATION_CASES + SPATIAL_CASES
-        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES
+        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES
     )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
-    error_cases = ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS + VERIFICATION_ERRORS
+    error_cases = (
+        ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS
+        + VERIFICATION_ERRORS + REPRESENTATION_ERRORS
+    )
     suite.addTests(ExecutiveCase(root, *case, error=True) for case in error_cases)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
