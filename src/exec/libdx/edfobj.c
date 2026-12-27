@@ -557,8 +557,9 @@ static Object numberedobjfunc(struct finfo *f, int *numlist, int idflag,
 	    
 	    matched = 0;
 	    for (ip=numlist; *ip >= 0; ip++) {
-		if ((!idflag && ((USER_ID(*ip) != this->id)))
-		    || (idflag && (*ip != this->id)))
+		int id = idflag ? *ip : _dxfEncodeObjectID(*ip, 0);
+
+		if (id < 0 || id != this->id)
 		    continue;
 		
 		matched = 1;

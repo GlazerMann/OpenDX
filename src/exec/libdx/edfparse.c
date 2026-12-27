@@ -3147,13 +3147,16 @@ static Error local_objectid(struct finfo *f, int *objnum, char *what)
     /* remote objects not allowed here */
     if (match_keyword(f, KW_FILE)) {
 	DXSetError(ERROR_DATA_INVALID, 
-		   "`file' keyword not allowed for identifying %s", what);
+		   "`file' keyword not allowed for identifying %s",
+		   what ? what : "default object");
 	return ERROR;
     }
 
     /* is it a simple number? */
     if (_dxfmatchint(f, &value)) {
-	*objnum = USER_ID(value);
+	*objnum = _dxfEncodeObjectID(value, 0);
+	if (*objnum < 0)
+	    DXErrorReturn(ERROR_DATA_INVALID, "object number out of range");
 	return OK;
     }
     
@@ -3173,6 +3176,13 @@ static Error local_objectid(struct finfo *f, int *objnum, char *what)
 	    return ERROR;
 	
 	*objnum = value;
+	return OK;
+    }
+
+    if (!what) {
+	if (DXGetError() != ERROR_NONE)
+	    return ERROR;
+	*objnum = -1;
 	return OK;
     }
 
@@ -3197,6 +3207,8 @@ remote_objectid(struct finfo *f, int *objnum, char *what)
     /* get a unique id here and assign an objlist id struct to it.
      */
     value = _dxfgetuniqueid(f->d);
+    if (value < 0)
+	return ERROR;
     rc = _dxfaddobjlist(f, value, NULL, NULL, 0);
     if (!rc)
 	return ERROR;
@@ -3743,10 +3755,10 @@ static Error parse_default(struct finfo *f)
 	/* parse for more objects - not an error if no others */
 	/* alloc commas here? */
 	rc = local_objectid(f, &objnum, NULL);
-	if(!rc || objnum < 0) {
-	    DXResetError();
+	if (!rc)
+	    return ERROR;
+	if (objnum < 0)
 	    break;
-	}
     
 #if DEBUG_MSG
 	DXDebug("O", "setting default object %d", objnum);
