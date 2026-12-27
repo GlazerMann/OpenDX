@@ -269,8 +269,11 @@ _dxfInitialize(TrisRI2DInterpolator ti)
 	register int j;
 
 	for (j = 0; j < 3; j++)
+	{
 	    points[j] = (float *)
-		DXGetArrayEntry(ti->pHandle, *tri++, (Pointer)(pbuf+2*j));
+		DXGetArrayEntry(ti->pHandle, *tri, (Pointer)(pbuf+2*j));
+	    tri++;
+	}
 
 	_dxfAddItemToSearchGrid(ti->grid, points, 3, i);
     }

@@ -63,20 +63,22 @@ ArrayHandle DXCreateArrayHandle(Array);
 Error       DXFreeArrayHandle(ArrayHandle);
 Pointer     DXCalculateArrayEntry(ArrayHandle, int, Pointer);
 
-#define DXGetArrayEntry(_h, _off, _scr)				  	  \
-	(((_h)->data != NULL) ?				       	  	  \
-	    (Pointer)(((ubyte *)((_h)->data)) + (_off)*(_h)->itemSize) 	  \
-	  : ((_h)->cdata != NULL) ? (_h)->cdata 			  \
-	  : DXCalculateArrayEntry((_h), (_off), (_scr)))
+/* Use a side-effect-free handle expression. Scratch storage is used only
+ * for calculated entries.
+ */
+#define DXGetArrayEntry(_h, _off, _scr) \
+    (((_h)->data != NULL) \
+        ? (Pointer)((ubyte *)(_h)->data + (_off) * (_h)->itemSize) \
+        : ((_h)->cdata != NULL) ? ((void)(_off), (_h)->cdata) \
+        : DXCalculateArrayEntry((_h), (_off), (_scr)))
 
-#define DXIterateArray(_h, _off, last, _scr)				  \
-	(((_h)->data != NULL) ?					  	  \
-		(((_off) == 0) ?					  \
-			  (_h)->data					  \
-			: (Pointer)(((ubyte *)last) + (_h)->itemSize))	  \
-	      : (((_h)->cdata != NULL) ?				  \
-			  (_h)->cdata 				  	  \
-			: DXCalculateArrayEntry((_h), (_off), (_scr))))
+/* The previous entry is used only after the first materialized entry. */
+#define DXIterateArray(_h, _off, last, _scr) \
+    (((_h)->data != NULL) \
+        ? (((_off) == 0) ? (_h)->data \
+            : (Pointer)((ubyte *)(last) + (_h)->itemSize)) \
+        : ((_h)->cdata != NULL) ? ((void)(_off), (_h)->cdata) \
+        : DXCalculateArrayEntry((_h), (_off), (_scr)))
 
 #define DXGetArrayEntries(_h, _cnt, _off, _ptrs, _scr)			  \
 do {									  \
