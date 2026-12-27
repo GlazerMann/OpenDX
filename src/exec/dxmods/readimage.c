@@ -64,6 +64,19 @@ static Error join_image_path(char *path, size_t size, const char *dir, const cha
     }
     return OK;
 }
+
+static Error append_image_frame(char *name, size_t capacity, int frame, const char *ext)
+{
+    size_t len = strlen(name);
+    int written = snprintf(name + len, capacity - len, ".%d%s%s",
+                           frame, *ext ? "." : "", ext);
+    if (written < 0 || (size_t)written >= capacity - len) {
+        DXSetError(ERROR_BAD_PARAMETER, "Image frame filename is too long");
+        return ERROR;
+    }
+    return OK;
+}
+
 Field DXMakeImageFormat(int width, int height, char *format);
 
 /* The raw readers use int byte counts; seek offsets must also fit off_t. */
@@ -85,18 +98,6 @@ static int rawFrameOffset(int frame, long frame_size_bytes, off_t *offset)
     bytes = frame * frame_size_bytes;
     *offset = (off_t)bytes;
     return *offset >= 0 && (long)*offset == bytes;
-}
-
-static Error append_image_frame(char *name, size_t capacity, int frame, const char *ext)
-{
-    size_t len = strlen(name);
-    int written = snprintf(name + len, capacity - len, ".%d%s%s",
-                           frame, *ext ? "." : "", ext);
-    if (written < 0 || (size_t)written >= capacity - len) {
-        DXSetError(ERROR_BAD_PARAMETER, "Image frame filename is too long");
-        return ERROR;
-    }
-    return OK;
 }
 
 int
