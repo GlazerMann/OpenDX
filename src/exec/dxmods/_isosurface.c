@@ -6434,7 +6434,7 @@ CompositeField copy_grow_save ( CompositeField input )
      else
          if ( DXGetError() != ERROR_NONE ) 
              DXMessageGoto
-                 ( "DXCopy: set the ErrorCode but didn't return error" )
+                 ( "DXCopy: set the ErrorCode but didn't return error" );
          /* else: properly succeeded */
 
     if ( !DXGrowV ( (Object) copy, 1, GROW_NONE, growl ) )
@@ -6448,7 +6448,7 @@ CompositeField copy_grow_save ( CompositeField input )
      else
          if ( DXGetError() != ERROR_NONE ) 
              DXMessageGoto
-                 ( "DXGrow: set the ErrorCode but didn't return error" )
+                 ( "DXGrow: set the ErrorCode but didn't return error" );
          /* else: properly succeeded */
 
     SavedCopies.cf [ ++SavedCopies.used ] = copy;
@@ -6562,7 +6562,7 @@ Error iso_added_task ( Pointer args )
 
     if ( !DXStatistics ( argcast->self, "data", &min, &max, NULL, NULL ) )
         DXMessageGoto
-            ( "Statistics on field \"data\" component" )
+            ( "Statistics on field \"data\" component" );
 
     switch ( DXGetObjectClass ( argcast->parent[0] ) )
     {
@@ -7266,7 +7266,7 @@ Object _dxf_IsosurfaceObject ( iso_arg_type iso_arg )
 
     if ( DXGetError() != ERROR_NONE )
         DXMessageGoto
-            ( "'process_part' set the error code, but didn't return error" )
+            ( "'process_part' set the error code, but didn't return error" );
 
 #if 0
     if ( !DXProcessParts ( (Object) base,
