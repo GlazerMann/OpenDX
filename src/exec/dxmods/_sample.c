@@ -2116,7 +2116,8 @@ PlanarSurface(Field field, int vPerE,
 	    float *p;
 	    int ii, jj;
 	
-	    p = (float *)DXGetArrayEntry(pHandle, *elt++, pBuf+j*gDim);
+	    p = (float *)DXGetArrayEntry(pHandle, *elt, pBuf+j*gDim);
+	    elt++;
 	    
 	    for (ii = 0; ii < 2; ii++)
 	    {
@@ -2372,8 +2373,8 @@ CurvedSurface(Field field,
 	{
 	    float *p, p0[3], pBuf[MAX_V_PER_E];
 	
-	    p = (float *)DXGetArrayEntry(pHandle, *connections++,
-							(Pointer)pBuf);
+	    p = (float *)DXGetArrayEntry(pHandle, *connections, (Pointer)pBuf);
+	    connections++;
 
 	    p0[0] = p[0] - gOrigin[0];
 	    p0[1] = p[1] - gOrigin[1];
