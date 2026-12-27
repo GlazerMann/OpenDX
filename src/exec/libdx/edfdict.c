@@ -524,23 +524,25 @@ char *_dxfdictname(struct dict *d, int slot)
 
 
 /* mark an existing string in the dictionary as an alias for an object.
- *  generate a new unique object id and return it.  the SYS_ID() macro
- *  makes sure internally generated numbers don't collide with numbers
- *  assigned to objects by the user.
+ *  generate a new unique object id and return it.
  */
 Error _dxfsetdictalias(struct dict *d, int slot, int *value)
 {
     struct dinfo *di;
+    int id;
 
     if (!d || !slot)
         return ERROR;
 
     di = (struct dinfo *)((byte *)d->dicttab + slot);
 
+    id = _dxfgetuniqueid(d);
+    if (id < 0)
+        return ERROR;
+
     di->type = ALIAS;
-    di->value = SYS_ID(d->nextid);
-    *value = SYS_ID(d->nextid);
-    d->nextid++;
+    di->value = id;
+    *value = id;
 
 #if DEBUG_MSG
     DXDebug("D", "setting %s to alias value %d", di->contents, di->value);
@@ -605,7 +607,11 @@ int _dxfgetuniqueid(struct dict *d)
     if (!d)
 	return -1;
     
-    value = SYS_ID(d->nextid);
+    value = _dxfEncodeObjectID(d->nextid, 1);
+    if (value < 0) {
+        DXSetError(ERROR_DATA_INVALID, "too many object identifiers");
+        return -1;
+    }
     d->nextid++;
 
     return value;
