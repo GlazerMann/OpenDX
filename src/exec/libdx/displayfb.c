@@ -125,7 +125,8 @@ traverse(Object o, struct arg *arg)
 	/* XXX - performance critical code follows. */
 	if (fmap) {
 
-	    int r, g, b, zero = FBPIXEL(0,0,0);
+	    int r, g, b;
+	    uint32_t zero = FBPIXEL(0,0,0);
 	    f.byte = pixels.byte + p*width;
 
 	    for (y=0; y<height; y++) {
@@ -142,7 +143,7 @@ traverse(Object o, struct arg *arg)
 			tt->r = r;	/* for as long as possible */
 			tt->a = 0xff;
 		    } else
-			*(int *)tt = zero;
+			*(uint32_t *)tt = zero;
 		    ff.byte++;
 		    tt += d1;
 		}
@@ -153,7 +154,8 @@ traverse(Object o, struct arg *arg)
 	} else {
 
 	    char *conv = (char *)_dxd_convert + UNSIGN(0);
-	    int r, g, b, zero = FBPIXEL(0,0,0);
+	    int r, g, b;
+	    uint32_t zero = FBPIXEL(0,0,0);
 	    f.rgb = pixels.rgb + p*width;
 
 	    for (y=0; y<height; y++) {
@@ -172,7 +174,7 @@ traverse(Object o, struct arg *arg)
 			tt->r = r;	/* for as long as possible */
 			tt->a = 0xff;
 		    } else
-			*(int *)tt = zero;
+			*(uint32_t *)tt = zero;
 		    ff.rgb++;
 		    tt += d1;
 		}
@@ -350,10 +352,10 @@ DXDisplayFB(Object o, char *name, int x, int y)
 	if (DXGetObjectClass(o)==CLASS_FIELD) {
 	    for (i=0, pp=arg.fb;  i<newh-oldh;  i++, pp+=neww)
 		for (j=0, p=pp;  j<neww;  j++, p++)
-		    *(int*)p = FBPIXEL(0,0,0);
+		    *(uint32_t *)p = FBPIXEL(0,0,0);
 	    for (i=i, pp=pp;  i<newh;  i++, pp+=neww)
 		for (j=oldw, p=pp+oldw;  j<neww;  j++, p++)
-		    *(int*)p = FBPIXEL(0,0,0);
+		    *(uint32_t *)p = FBPIXEL(0,0,0);
 	} else {
 	    /* zero whole thing if composite, to avoid holes */
 	    struct arg2 arg2;
@@ -473,14 +475,14 @@ Field
 _dxf_ZeroFBPixels(Field image, int left, int right, int top, int bot, RGBColor c)
 {
     int bwidth, n, bheight, iwidth, iheight, x, y;
-    int *tt, *t, *pixels;
-    int pix;
+    uint32_t *tt, *t, *pixels;
+    uint32_t pix;
     int r, g, b;
 
     bwidth = right-left;
-    n = bwidth * sizeof(int);
+    n = bwidth * sizeof(*pixels);
     bheight = top-bot;
-    pixels = (int *) _dxf_GetFBPixels(image);
+    pixels = (uint32_t *) _dxf_GetFBPixels(image);
 
     DXGetImageSize(image, &iwidth, &iheight);
     tt = pixels + (iheight-bot-1)*iwidth + left;
