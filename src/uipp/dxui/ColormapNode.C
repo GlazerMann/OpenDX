@@ -1099,10 +1099,10 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 	    goto error; 
 	
 	// Get the line containing the min
-	if (!fgets(buffer,128, fp) || sscanf(buffer,"%lg", &min) < 0)  
+	if (!fgets(buffer,128, fp) || sscanf(buffer,"%lg", &min) != 1)
 	    goto error;
 	// Get the line containing the max 
-	if (!fgets(buffer,128, fp) || sscanf(buffer,"%lg", &max) < 0) 
+	if (!fgets(buffer,128, fp) || sscanf(buffer,"%lg", &max) != 1)
 	    goto error;
 
 	this->deferMinMaxUpdates();

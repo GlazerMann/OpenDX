@@ -300,8 +300,9 @@ NodeDefinition *nd;
 	    ts = this->editor->getToolSelector();
 	    category = new char[len];
 	    toolname = new char[len];
-	    sscanf ((char *)value, "%[^:]:%s", category, toolname);
-	    nd = ts->definitionOf (category, toolname);
+	    nd = NULL;
+	    if (sscanf((char *)value, "%[^:]:%s", category, toolname) == 2)
+		nd = ts->definitionOf(category, toolname);
 	    if (nd) {
 		this->editor->addNode(nd, x,y, this);
 		retVal = TRUE;

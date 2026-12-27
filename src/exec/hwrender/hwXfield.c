@@ -1312,10 +1312,13 @@ _dxf_parameters(dxObject o, attributeP old)
       new->buttonDown.density = density;
       new->buttonUp.density = density;
     } else if(DXExtractString (options, &densityString)) {
-      new->buttonDown.density = new->buttonUp.density = -1;
-      sscanf(densityString,"%d,%d",
-	     &new->buttonDown.density,&new->buttonUp.density);
-      if(new->buttonUp.density == -1) 
+      int parsed = sscanf(densityString, "%d,%d",
+                          &new->buttonDown.density, &new->buttonUp.density);
+      if (parsed < 1) {
+        EXIT(("ERROR"));
+        DXErrorReturn(ERROR_BAD_PARAMETER,"#13360");
+      }
+      if (parsed == 1 || new->buttonUp.density == -1)
 	new->buttonUp.density = new->buttonDown.density;
     } else {
       EXIT(("ERROR"));

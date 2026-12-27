@@ -1362,8 +1362,8 @@ int _dxf_initmemory(void)
     s = (char *) getenv("FIND_ME");
     if (s) {
 	Pointer x;
-	sscanf(s, "0x%x", &x);
-	DXFindAlloc(x);
+	if (sscanf(s, "%p", &x) == 1)
+	    DXFindAlloc(x);
     }
 #endif
 

@@ -288,8 +288,8 @@ int SendWidgetText (Widget w, FILE *infile, Bool ManPage,char *ref)
                                             strncpy(tabBuf,buffer+TAGLEN,strlen(buffer) - TAGLEN);
                                             tabCount = 0;
                                             for (i=0; i<strlen(tabBuf); i++)
-                                              if (tabBuf[i] == ',') {
-                                                sscanf(&tabBuf[i+1], "%d", &tabs[tabCount]);
+                                              if (tabBuf[i] == ',' && tabCount < MAX_TAB_COUNT &&
+                                                  sscanf(&tabBuf[i+1], "%d", &tabs[tabCount]) == 1) {
                                                 tabCount++;
                                               }
                                             XmMultiTextSetTabStops(w, tabs, tabCount);
@@ -354,8 +354,8 @@ int SendWidgetText (Widget w, FILE *infile, Bool ManPage,char *ref)
                    strncpy(tabBuf,buffer+TAGLEN,strlen(buffer) - TAGLEN);
                    tabCount = 0;
                    for (i=0; i<strlen(tabBuf); i++)
-                     if (tabBuf[i] == ',') {
-                       sscanf(&tabBuf[i+1], "%d", &tabs[tabCount]);
+                     if (tabBuf[i] == ',' && tabCount < MAX_TAB_COUNT &&
+                         sscanf(&tabBuf[i+1], "%d", &tabs[tabCount]) == 1) {
                        tabCount++;
                      }
                    XmMultiTextSetTabStops(w, tabs, tabCount);

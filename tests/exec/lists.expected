@@ -23,3 +23,4 @@ ERROR:  /Format:0: Bad parameter: integer must be specified
 ERROR:  /Parse:0: Bad parameter: format 1 did not match input
 ERROR:  /Sort:0: Operation not implemented: Unimplemented Class
 ERROR:  /Select:0: Bad parameter: 'which item' must be an integer or integer list between 0 and 1
+ERROR:  /Parse:0: Bad parameter: any character other than % must match exactly

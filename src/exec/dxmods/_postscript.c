@@ -2039,7 +2039,7 @@ output_miff(RWImageArgs *iargs)
 	       if ((seqptr=strstr(buff, NSCENES_STRING))) break;
 	   } 
 	   seqptr += strlen(NSCENES_STRING);
-	   if (!sscanf(seqptr,"%d", &init_nframes)) goto error;
+	   if (sscanf(seqptr,"%d", &init_nframes) != 1) goto error;
 	   if (fseek(fp, fptr, SEEK_SET)) goto error;
 	   if (fprintf(fp, NSCENES_STRING) < 0) goto error;
 	   if (fprintf(fp, "%06d\n", init_nframes+frames) < 0) goto error;

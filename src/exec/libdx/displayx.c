@@ -4571,8 +4571,8 @@ getOneMapTranslation(Display *dpy, translationT *d, int force)
     int 		nPrivate, nShared;
 
     str = getenv("DX8BITCMAP");
-    if (str)
-	sscanf(str, "%f", &approximationTolerance);
+    if (str && sscanf(str, "%f", &approximationTolerance) != 1)
+	approximationTolerance = APPROX_TOLERANCE;
     
     if (approximationTolerance < 0)
 	return ERROR;

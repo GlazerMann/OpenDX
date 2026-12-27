@@ -597,10 +597,8 @@ PIC_info *info, FILE *outfs)
 		{
 			int axis_type; 
 			float deg1, deg2;
-			sscanf( &note.text[8], "%d", &axis_type);
-			if(axis_type == AXT_A) {
-				sscanf(&note.text[8], "%d %g %g ", &axis_type, 
-				&deg1, &deg2);
+			if (sscanf(&note.text[8], "%d %g %g", &axis_type, &deg1, &deg2) == 3 &&
+			    axis_type == AXT_A) {
 				fprintf(outfs, "attribute \"AXIS_ANGLE1\" value %g\n", deg1);
 				fprintf(outfs, "attribute \"AXIS_ANGLE2\" value %g\n", deg2);
 			}
@@ -610,10 +608,8 @@ PIC_info *info, FILE *outfs)
 		{
 			int axis_type; 
 			float deg1, deg2;
-			sscanf( &note.text[8], "%d", &axis_type);
-			if(axis_type == AXT_A) {
-				sscanf(&note.text[8], "%d %g %g ", &axis_type, 
-				&deg1, &deg2);
+			if (sscanf(&note.text[8], "%d %g %g", &axis_type, &deg1, &deg2) == 3 &&
+			    axis_type == AXT_A) {
 				fprintf(outfs, "attribute \"AXIS_ANGLE3\" value %g\n", deg1);
 				fprintf(outfs, "attribute \"AXIS_ANGLE4\" value %g\n", deg2);
 			}
@@ -625,9 +621,8 @@ PIC_info *info, FILE *outfs)
 			float origin, inc;
 			int axis_type;
 
-			sscanf( &note.text[8], "%d %g %g ", &axis_type, &origin, &inc );
-
-			if ( axis_type == AXT_RGB )
+			if (sscanf(&note.text[8], "%d %g %g", &axis_type, &origin, &inc) == 3 &&
+			    axis_type == AXT_RGB)
 			{
 				fprintf( outfs, "attribute \"CHANNEL\" value %g\n", origin );
 				fprintf( outfs, "attribute \"TOTAL_CHANNELS\" value %g\n", inc );
@@ -699,9 +694,9 @@ PIC_info *info )
 			( strncmp( note.text, "AXIS_2", 6 ) == 0 )) /* Horizontal Axis */
 		{
 			axis = 0;
-			sscanf( &note.text[7], " %d %g %g ", &axis_type, 
-			&info->origin[ axis ], &info->delta[ axis ] );
-			if ( axis_type != AXT_D )
+			if (sscanf(&note.text[7], "%d %g %g", &axis_type,
+			           &info->origin[axis], &info->delta[axis]) != 3 ||
+			    axis_type != AXT_D)
 			{
 				fprintf( stderr, "Unsupported file.  Axis %d (AXIS_%c) is not a "
 					"distance in microns.\n",
@@ -713,9 +708,9 @@ PIC_info *info )
 			( strncmp( note.text, "AXIS_3", 6 ) == 0 )) /* Vertical Axis */
 		{
 			axis = 1;
-			sscanf( &note.text[7], " %d %g %g ", &axis_type, 
-			&info->origin[ axis ], &info->delta[ axis ] );
-			if ( axis_type != AXT_D )
+			if (sscanf(&note.text[7], "%d %g %g", &axis_type,
+			           &info->origin[axis], &info->delta[axis]) != 3 ||
+			    axis_type != AXT_D)
 			{
 				fprintf( stderr, "Unsupported file.  Axis %d (AXIS_%c) is not a "
 					"distance in microns.\n",
@@ -727,11 +722,13 @@ PIC_info *info )
 			( strncmp( note.text, "AXIS_4", 6 ) == 0 )) /* Z Axis */
 		{
 			axis = 2;
-			sscanf( &note.text[7], " %d ", &axis_type);
-			if(axis_type == AXT_D) 
-				sscanf(&note.text[7], " %d %g %g ", &axis_type, 
-				&info->origin[ axis ], &info->delta[ axis ] );
-			else {
+			if (sscanf(&note.text[7], "%d", &axis_type) == 1 && axis_type == AXT_D) {
+				if (sscanf(&note.text[7], "%*d %g %g",
+				           &info->origin[axis], &info->delta[axis]) != 2) {
+					fprintf(stderr, "Invalid AXIS_4 distance note.\n");
+					exit(1);
+				}
+			} else {
 #ifdef DEBUG
 				fprintf(stderr, "Unimplemented AXIS_4\n");
 #endif
@@ -742,9 +739,8 @@ PIC_info *info )
 			( strncmp( note.text, "AXIS_9", 6 ) == 0 ))
 		{
 			float origin, inc;
-			sscanf( &note.text[6], " %d %g %g ", &axis_type, &origin, &inc );
-
-			if ( axis_type != AXT_RGB )
+			if (sscanf(&note.text[6], "%d %g %g", &axis_type, &origin, &inc) != 3 ||
+			    axis_type != AXT_RGB)
 			{
 				fprintf( stderr, "Unsupported file.  AXIS_9 type is not RGB.\n" );
 				exit(1);

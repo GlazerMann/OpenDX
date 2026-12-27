@@ -294,7 +294,8 @@ boolean PanelAccessManager::cfgParseInaccessibleComment(const char *comment,
 
     p++;
 
-    sscanf(comment, "%*s %s", name);
+    if (sscanf(comment, "%*s %31s", name) != 1)
+	return FALSE;
     if (EqualString(name, "panels:"))
     {
       SkipWhiteSpace(p);
