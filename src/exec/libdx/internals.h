@@ -11,6 +11,8 @@
 #ifndef _INTERNALS_H_
 #define _INTERNALS_H_
 
+#include <stdint.h>
+
 #if !defined(DX_NATIVE_WINDOWS) && !defined(DX_HEADLESS)
 #include <X11/X.h>
 #endif
@@ -92,7 +94,9 @@ union hl {				/* union to take apart float */
 struct fbpixel {			/* a frame buffer pixel */
     unsigned char b, g, r, a;
 };
-#define FBPIXEL(r,g,b) ((0xff<<24) | (r<<16) |  (g<<8) | (b<<0 ))
+#define FBPIXEL(r,g,b) \
+    ((UINT32_C(0xff) << 24) | ((uint32_t)(r) << 16) | \
+     ((uint32_t)(g) << 8) | (uint32_t)(b))
 
 Field _dxf_MakeFBImage(int width, int height);
 struct fbpixel *_dxf_GetFBPixels(Field i);
