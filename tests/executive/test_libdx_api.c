@@ -660,6 +660,342 @@ static void call_module(void)
     CHECK(DXDelete(sum));
 }
 
+/*
+ * Affine data are reproduced exactly by multilinear interpolation. Use both
+ * ascending and descending axes and keep the outside point between valid
+ * samples to check where DXInterpolate stops writing.
+ */
+static void interpolation_on_regular_grids(void)
+{
+    const enum interp_init modes[] = {
+        INTERP_INIT_DELAY, INTERP_INIT_IMMEDIATE, INTERP_INIT_PARALLEL,
+    };
+    int counts[] = {2, 2, 2};
+    float origin[] = {0, 0, 0};
+
+    for (int dimension = 1; dimension <= 3; ++dimension) {
+        for (int sign = -1; sign <= 1; sign += 2) {
+            float deltas[9] = {0};
+            float samples[12] = {0};
+            float data[8];
+            int corners = 1 << dimension;
+
+            for (int axis = 0; axis < dimension; ++axis) {
+                deltas[axis * dimension + axis] = (float)sign;
+                samples[axis] = sign * .25f;
+                samples[dimension + axis] = sign * .75f;
+                samples[2 * dimension + axis] = sign * 2.0f;
+                samples[3 * dimension + axis] = sign * .5f;
+            }
+            for (int corner = 0; corner < corners; ++corner) {
+                data[corner] = 5;
+                for (int axis = 0; axis < dimension; ++axis) {
+                    if (corner & (1 << (dimension - axis - 1)))
+                        data[corner] += (float)(axis + 1);
+                }
+            }
+
+            Field field = DXNewField();
+            Array positions = DXMakeGridPositionsV(dimension, counts, origin, deltas);
+            Array connections = DXMakeGridConnectionsV(dimension, counts);
+            Array values = DXNewArray(TYPE_FLOAT, CATEGORY_REAL, 0);
+            CHECK(field && positions && connections && values);
+            CHECK(DXAddArrayData(values, 0, corners, data));
+            CHECK(DXSetStringAttribute((Object)values, "dep", "positions"));
+            CHECK(DXSetComponentValue(field, "positions", (Object)positions));
+            CHECK(DXSetComponentValue(field, "connections", (Object)connections));
+            CHECK(DXSetComponentValue(field, "data", (Object)values));
+            CHECK(DXEndField(field));
+            CHECK(DXReference((Object)field));
+
+            float scale = dimension * (dimension + 1) / 2.0f;
+            for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); ++i) {
+                Interpolator interp = DXNewInterpolator((Object)field, modes[i], 0);
+                CHECK(interp);
+
+                int remaining = 4;
+                float result[] = {-1, -1, -1, -1};
+                CHECK(DXInterpolate(interp, &remaining, samples, result));
+                CHECK(remaining == 2);
+                CHECK(fabsf(result[0] - (5 + .25f * scale)) < 1e-5f);
+                CHECK(fabsf(result[1] - (5 + .75f * scale)) < 1e-5f);
+                CHECK(result[2] == -1 && result[3] == -1);
+
+                remaining = 1;
+                CHECK(DXInterpolate(interp, &remaining, samples + 3 * dimension, result));
+                CHECK(remaining == 0);
+                CHECK(fabsf(result[0] - (5 + .5f * scale)) < 1e-5f);
+
+                if (modes[i] != INTERP_INIT_DELAY) {
+                    Interpolator copy = (Interpolator)DXCopy((Object)interp, COPY_STRUCTURE);
+                    CHECK(copy && copy != interp);
+                    remaining = 2;
+                    CHECK(DXInterpolate(copy, &remaining, samples, result));
+                    CHECK(remaining == 0);
+                    CHECK(fabsf(result[1] - (5 + .75f * scale)) < 1e-5f);
+                    CHECK(DXDelete((Object)copy));
+                }
+                CHECK(DXDelete((Object)interp));
+            }
+            CHECK(DXDelete((Object)field));
+        }
+    }
+}
+
+static void product_and_mesh_layouts(void)
+{
+    float origin1 = 1, origin2 = 10, delta1 = 2, delta2 = 4;
+    Array x = (Array)DXNewRegularArray(TYPE_FLOAT, 1, 3, &origin1, &delta1);
+    Array y = (Array)DXNewRegularArray(TYPE_FLOAT, 1, 2, &origin2, &delta2);
+    CHECK(x && y);
+    ProductArray product = DXNewProductArray(2, x, y);
+    CHECK(product);
+
+    Array terms[2];
+    int count;
+    CHECK(DXGetProductArrayInfo(product, &count, terms) == product);
+    CHECK(count == 2 && terms[0] == x && terms[1] == y);
+    CHECK(DXGetArrayInfo((Array)product, &count, NULL, NULL, NULL, NULL) && count == 6);
+
+    ArrayHandle handle = DXCreateArrayHandle((Array)product);
+    CHECK(handle);
+    const float expected[] = {11, 15, 13, 17, 15, 19};
+    for (int i = 0; i < 6; ++i) {
+        float scratch;
+        float *value = DXCalculateArrayEntry(handle, i, &scratch);
+        CHECK(value && *value == expected[i]);
+    }
+    CHECK(DXFreeArrayHandle(handle));
+    CHECK(DXDelete((Object)product));
+
+    Array row = (Array)DXNewPathArray(3);
+    Array column = (Array)DXNewPathArray(4);
+    CHECK(row && column);
+    MeshArray mesh = DXNewMeshArray(2, row, column);
+    CHECK(mesh);
+    CHECK(DXGetMeshArrayInfo(mesh, &count, terms) == mesh);
+    CHECK(count == 2 && terms[0] == row && terms[1] == column);
+    int offsets[] = {5, 9};
+    int got[2];
+    CHECK(DXSetMeshOffsets(mesh, offsets) == mesh);
+    CHECK(DXGetMeshOffsets(mesh, got) == mesh && got[0] == 5 && got[1] == 9);
+    handle = DXCreateArrayHandle((Array)mesh);
+    CHECK(handle);
+    for (int i = 0; i < 6; ++i) {
+        int scratch[4];
+        int start = 4 * (i / 3) + i % 3;
+        int *value = DXCalculateArrayEntry(handle, i, scratch);
+        CHECK(value && value[0] == start && value[1] == start + 1);
+        CHECK(value[2] == start + 4 && value[3] == start + 5);
+    }
+    CHECK(DXFreeArrayHandle(handle));
+    CHECK(DXDelete((Object)mesh));
+}
+
+static Field label_part(Field input, char *args, int size)
+{
+    if (size != sizeof(int)) {
+        DXSetError(ERROR_INTERNAL, "unexpected test argument size");
+        return NULL;
+    }
+
+    int label;
+    memcpy(&label, args, sizeof(label));
+    Field copy = (Field)DXCopy((Object)input, COPY_STRUCTURE);
+    if (!copy)
+        return NULL;
+    if (!DXSetIntegerAttribute((Object)copy, "label", label)) {
+        DXDelete((Object)copy);
+        return NULL;
+    }
+    return copy;
+}
+
+static void nested_part_processing(void)
+{
+    Field first = DXNewField();
+    Field second = DXNewField();
+    Field replacement = DXNewField();
+    Group nested = DXNewGroup();
+    Group root = DXNewGroup();
+    CHECK(first && second && replacement && nested && root);
+    CHECK(DXSetMember(nested, "inner", (Object)second));
+    CHECK(DXSetMember(root, "outer", (Object)first));
+    CHECK(DXSetMember(root, "nested", (Object)nested));
+    CHECK(DXGetPart((Object)root, 0) == first);
+    CHECK(DXGetPart((Object)root, 1) == second);
+    CHECK(DXGetPartClass((Object)root, 1, CLASS_FIELD) == (Object)second);
+    CHECK(!DXGetPart((Object)root, 2));
+    CHECK(DXSetPart((Object)root, 1, replacement));
+    CHECK(DXGetPart((Object)root, 1) == replacement);
+
+    for (int preserve = 0; preserve <= 1; ++preserve) {
+        int label = 7 + preserve;
+        Object result = DXProcessParts((Object)root, label_part, &label, sizeof(label), 1, preserve);
+        CHECK(result && result != (Object)root);
+        for (int i = 0; i < 2; ++i) {
+            int actual;
+            Field part = DXGetPart(result, i);
+            CHECK(part && part != DXGetPart((Object)root, i));
+            CHECK(DXGetIntegerAttribute((Object)part, "label", &actual) && actual == label);
+            CHECK(!DXGetAttribute((Object)DXGetPart((Object)root, i), "label"));
+        }
+        CHECK(DXDelete(result));
+    }
+    CHECK(DXDelete((Object)root));
+}
+
+static void string_lists_and_attributes(void)
+{
+    char *items[] = {"", "humid", "very dry"};
+    Array list = DXMakeStringListV(3, items);
+    CHECK(list);
+    Array other = DXMakeStringList(3, items[0], items[1], items[2]);
+    CHECK(other);
+    for (int i = 0; i < 3; ++i) {
+        char *text = NULL;
+        CHECK(DXExtractNthString((Object)list, i, &text));
+        CHECK(text && strcmp(text, items[i]) == 0);
+        CHECK(DXExtractNthString((Object)other, i, &text));
+        CHECK(text && strcmp(text, items[i]) == 0);
+    }
+    char *text = NULL;
+    CHECK(!DXExtractNthString((Object)list, 3, &text));
+    CHECK(DXDelete((Object)list) && DXDelete((Object)other));
+
+    String original = DXNewString("Kelvin");
+    CHECK(original);
+    CHECK(DXSetStringAttribute((Object)original, "unit", "K"));
+    String recipient = DXNewString("temperature");
+    CHECK(recipient && DXCopyAttributes((Object)recipient, (Object)original));
+    CHECK(strcmp(DXGetString(original), "Kelvin") == 0);
+    CHECK(strcmp(DXGetString(recipient), "temperature") == 0);
+    CHECK(DXGetStringAttribute((Object)recipient, "unit", &text) && strcmp(text, "K") == 0);
+    CHECK(DXDeleteAttribute((Object)recipient, "unit"));
+    CHECK(!DXGetAttribute((Object)recipient, "unit") && DXGetAttribute((Object)original, "unit"));
+    CHECK(DXDelete((Object)recipient) && DXDelete((Object)original));
+}
+
+static void interpolation_on_irregular_lines(void)
+{
+    const enum interp_init modes[] = {
+        INTERP_INIT_DELAY, INTERP_INIT_IMMEDIATE, INTERP_INIT_PARALLEL,
+    };
+    float point_data[] = {0, 1, 3, 6};
+    int edge_data[][2] = {{1, 2}, {2, 3}, {0, 1}};
+    float vertex_data[] = {4, 6, 10, 16};
+    float edge_value = 21;
+    float samples[] = {4.5f, 2, .25f, -2};
+
+    for (int per_connection = 0; per_connection <= 1; ++per_connection) {
+        Field field = DXNewField();
+        Array positions = DXNewArray(TYPE_FLOAT, CATEGORY_REAL, 1, 1);
+        Array connections = DXNewArray(TYPE_INT, CATEGORY_REAL, 1, 2);
+        Array values = per_connection
+            ? (Array)DXNewConstantArray(3, &edge_value, TYPE_FLOAT, CATEGORY_REAL, 0)
+            : DXNewArray(TYPE_FLOAT, CATEGORY_REAL, 0);
+        CHECK(field && positions && connections && values);
+        CHECK(DXAddArrayData(positions, 0, 4, point_data));
+        CHECK(DXAddArrayData(connections, 0, 3, edge_data));
+        CHECK(DXSetComponentValue(field, "positions", (Object)positions));
+        CHECK(DXSetConnections(field, "lines", connections));
+        if (per_connection) {
+            CHECK(DXSetStringAttribute((Object)values, "dep", "connections"));
+        } else {
+            CHECK(DXAddArrayData(values, 0, 4, vertex_data));
+            CHECK(DXSetStringAttribute((Object)values, "dep", "positions"));
+        }
+        CHECK(DXSetComponentValue(field, "data", (Object)values));
+        CHECK(DXEndField(field));
+        CHECK(DXReference((Object)field));
+
+        const float vertex_expected[] = {13, 8, 4.5f};
+        const float edge_expected[] = {edge_value, edge_value, edge_value};
+        const float *expected = per_connection ? edge_expected : vertex_expected;
+        for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); ++i) {
+            Interpolator interp = DXNewInterpolator((Object)field, modes[i], 0);
+            CHECK(interp);
+            CHECK(DXLocalizeInterpolator(interp));
+            int remaining = 4;
+            float result[] = {-1, -1, -1, -1};
+            CHECK(DXInterpolate(interp, &remaining, samples, result));
+            CHECK(remaining == 1 && result[3] == -1);
+            for (int j = 0; j < 3; ++j)
+                CHECK(fabsf(result[j] - expected[j]) < 1e-5f);
+
+            Interpolator copy = (Interpolator)DXCopy((Object)interp, COPY_STRUCTURE);
+            CHECK(copy && copy != interp);
+            CHECK(DXDelete((Object)interp));
+            remaining = 1;
+            CHECK(DXInterpolate(copy, &remaining, samples + 1, result));
+            CHECK(remaining == 0 && fabsf(result[0] - expected[1]) < 1e-5f);
+            CHECK(DXDelete((Object)copy));
+        }
+        CHECK(DXDelete((Object)field));
+    }
+}
+
+static void surface_components(void)
+{
+    Field surface = DXNewField();
+    CHECK(surface);
+    Point square[] = {{0, 0, 0}, {0, 1, 0}, {1, 0, 0}, {1, 1, 0}};
+    Quadrilateral quad = {0, 1, 2, 3};
+    RGBColor front[] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    RGBColor back[] = {{0, .5, 0}, {0, 0, .5}, {.5, 0, 0}};
+    float opacity[] = {.25f, .5f, .75f};
+    CHECK(DXAddPoints(surface, 0, 4, square));
+    CHECK(DXAddQuad(surface, 0, quad));
+    CHECK(DXAddFrontColors(surface, 0, 3, front));
+    CHECK(DXAddFrontColor(surface, 3, DXRGB(1, 1, 0)));
+    CHECK(DXAddBackColors(surface, 0, 3, back));
+    CHECK(DXAddBackColor(surface, 3, DXRGB(.25, .25, .25)));
+    CHECK(DXAddOpacities(surface, 0, 3, opacity));
+    CHECK(DXAddOpacity(surface, 3, 1));
+    CHECK(DXAddFaceNormal(surface, 0, DXVec(0, 0, 1)));
+    CHECK(DXEndField(surface));
+
+    char *dependency;
+    Array normals = (Array)DXGetComponentValue(surface, "normals");
+    CHECK(normals && DXGetStringAttribute((Object)normals, "dep", &dependency));
+    CHECK(strcmp(dependency, "connections") == 0);
+    Vector *normal_data = DXGetArrayData(normals);
+    CHECK(normal_data);
+    check_point(normal_data[0], DXVec(0, 0, 1));
+    CHECK(DXGetConnections(surface, "quads"));
+    CHECK(!DXGetConnections(surface, "triangles"));
+
+    const char *color_components[] = {"front colors", "back colors"};
+    for (size_t side = 0; side < sizeof(color_components) / sizeof(color_components[0]); ++side) {
+        Array colors = (Array)DXGetComponentValue(surface, (char *)color_components[side]);
+        int count;
+        CHECK(colors && DXGetArrayInfo(colors, &count, NULL, NULL, NULL, NULL) && count == 4);
+        CHECK(DXGetStringAttribute((Object)colors, "dep", &dependency));
+        CHECK(strcmp(dependency, "positions") == 0);
+        RGBColor *entries = DXGetArrayData(colors);
+        RGBColor expected = side == 0 ? DXRGB(1, 1, 0) : DXRGB(.25, .25, .25);
+        CHECK(entries && entries[3].r == expected.r && entries[3].g == expected.g &&
+              entries[3].b == expected.b);
+    }
+    Array opacities = (Array)DXGetComponentValue(surface, "opacities");
+    CHECK(opacities);
+    float *values = DXGetArrayData(opacities);
+    CHECK(values && values[0] == .25f && values[1] == .5f && values[2] == .75f && values[3] == 1);
+    CHECK(DXDelete((Object)surface));
+
+    Field volume = DXNewField();
+    Point corners[] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    Tetrahedron cell = {0, 1, 2, 3};
+    CHECK(volume && DXAddPoints(volume, 0, 4, corners));
+    CHECK(DXAddTetrahedron(volume, 0, cell));
+    CHECK(DXEndField(volume));
+    Array tetrahedra = DXGetConnections(volume, "tetrahedra");
+    CHECK(tetrahedra && DXTypeCheck(tetrahedra, TYPE_INT, CATEGORY_REAL, 1, 4));
+    int *indices = DXGetArrayData(tetrahedra);
+    CHECK(indices && indices[0] == 0 && indices[1] == 1 && indices[2] == 2 && indices[3] == 3);
+    CHECK(DXDelete((Object)volume));
+}
+
 int main(void)
 {
     static const struct {
@@ -685,6 +1021,12 @@ int main(void)
         { "field geometry and mutation", field_geometry_and_mutation },
         { "images and RGB output", images_and_rgb_output },
         { "call module", call_module },
+        { "interpolation on regular grids", interpolation_on_regular_grids },
+        { "interpolation on irregular lines", interpolation_on_irregular_lines },
+        { "surface components", surface_components },
+        { "product and mesh layouts", product_and_mesh_layouts },
+        { "nested part processing", nested_part_processing },
+        { "string lists and attributes", string_lists_and_attributes },
     };
 
     DXInitModules();
