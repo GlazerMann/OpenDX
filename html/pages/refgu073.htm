@@ -363,6 +363,11 @@ output.
 The Import module waits for the program to execute, reads the output of
 the program, and imports the objects with the same options as if
 reading directly from a file.
+<P>
+Filenames referenced inside native DX or general-array files are opened as
+filesystem paths. This also applies to general-array template filenames in
+the <TT><STRONG>format</STRONG></TT> parameter. To use a filter, specify it
+in the <TT><STRONG>name</STRONG></TT> parameter.
 <P><STRONG>Example Visual Programs</STRONG>
 <P>
 Nearly every example visual program uses the Import module.

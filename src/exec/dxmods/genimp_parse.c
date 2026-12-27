@@ -156,7 +156,7 @@ _dxf_gi_InputInfoTable(char *table, char *format, FILE **datafp)
 {
   FILE *fp;
   char *p, *headerfile;
-  int i;
+  int i, header_filter = 0;
   struct parse_state ps;
   struct place_state dataps;
 
@@ -182,7 +182,9 @@ _dxf_gi_InputInfoTable(char *table, char *format, FILE **datafp)
   if (headerfile[0] == '\0') 
      goto done;
 
-  if(!(_dxf_gi_OpenFile(headerfile, &fp, 1)))	/* 1 = info file */
+  /* Only the caller's name parameter can designate a filter. */
+  header_filter = !PARAM_SPECIFIED(PARAM_File) && headerfile[0] == '!';
+  if (!_dxf_gi_OpenFile(headerfile, &fp, 1, header_filter))
     goto error;
 
   if (!InitFileTok(&ps,fp,headerfile))
@@ -221,7 +223,11 @@ _dxf_gi_InputInfoTable(char *table, char *format, FILE **datafp)
      }
   }
   DXResetError();		/* Ignore EOF error from FileTok() */
-  _dxfclose_dxfile(fp,headerfile);
+  if (header_filter)
+    _dxfclose_dxfile(fp, headerfile);
+  else
+    fclose(fp);
+  fp = NULL;
 
   /* free parse_state->line */
   DXFree(ps.line);
@@ -245,8 +251,13 @@ done:
 parse_error:
   DXAddMessage(" (file %s: line %d)",headerfile,ps.lineno);
 error:
-  if (fp)
-   _dxfclose_dxfile(fp,headerfile);
+  if (fp) {
+    if (header_filter)
+      _dxfclose_dxfile(fp, headerfile);
+    else
+      fclose(fp);
+  }
+  *datafp = dataps.fp;
   if (headerfile)
    DXFree(headerfile);
 
@@ -431,7 +442,8 @@ MakeupDefault(char *name,int linenum)
    */
   if (!PARAM_SPECIFIED(PARAM_File)){
     _dxd_gi_filename = (char *)DXAllocate(strlen(name) +1);
-    strcpy(_dxd_gi_filename, name);    
+    strcpy(_dxd_gi_filename, name);
+    _dxd_gi_data_filter = name[0] == '!';
     if (!PARAM_SPECIFIED(PARAM_Header)){
       _dxd_gi_header.size= linenum;
       _dxd_gi_header.type = SKIP_LINES;
@@ -1849,6 +1861,7 @@ parse_template(char *format, char **filename)
    SET_PARAM_SPECIFIED(PARAM_File);
    _dxd_gi_filename = (char *)DXAllocate(strlen(*filename) +1);
    strcpy(_dxd_gi_filename,*filename);
+   _dxd_gi_data_filter = (*filename)[0] == '!';
 
    ps.line=NULL;
    if (!strncmp(format,"template",8)){
@@ -2121,7 +2134,7 @@ parse_datafile(struct place_state *dataps)
    /* if header statement exists adjust accordingly */
    if (read_header==1){		/* header marker was already read */
       DXWarning("header info not before data, cannot pipe");
-      if (_dxd_gi_filename[0]=='!'){
+      if (_dxd_gi_data_filter){
          DXSetError(ERROR_DATA_INVALID,
          "can't use filter if header info is after begining of data");
           goto error;
@@ -2134,7 +2147,7 @@ parse_datafile(struct place_state *dataps)
       case(SKIP_LINES):
 	 if (_dxd_gi_header.size < dataps->lines){
 	    DXWarning("header info not before data, cannot pipe");
-	    if (_dxd_gi_filename[0]=='!'){
+	    if (_dxd_gi_data_filter){
 	       DXSetError(ERROR_DATA_INVALID,
 	       "can't use filter if header info is after begining of data");
 	       goto error;
@@ -2147,7 +2160,7 @@ parse_datafile(struct place_state *dataps)
       case(SKIP_BYTES):
 	 if (_dxd_gi_header.size < dataps->bytes){
 	    DXWarning("header info not before data, cannot pipe");
-	    if (_dxd_gi_filename[0]=='!'){
+	    if (_dxd_gi_data_filter){
 	       DXSetError(ERROR_DATA_INVALID,
 	       "can't use filter if header info is after begining of data");
 	       goto error;
