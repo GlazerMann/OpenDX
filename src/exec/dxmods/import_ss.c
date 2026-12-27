@@ -274,8 +274,9 @@ Error import_all(char *filename,char **varlist,char **categorize,struct file_inf
   char *outname;
 
 /* open the file */
-  if (!(fs->fp = _dxfopen_dxfile(filename,NULL,&outname,".ss")))
-	   return ERROR;
+  if (!(fs->fp = _dxfopen_dxfile_literal(filename, NULL, &outname, ".ss")))
+    return ERROR;
+  DXFree(outname);
 
 /* initialize the column_info struct */
   ds = NULL;

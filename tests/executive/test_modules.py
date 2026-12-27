@@ -13,6 +13,7 @@ from advanced_cases import ADVANCED, ADVANCED_ERRORS
 from analysis_cases import ANALYSIS, ANALYSIS_ERRORS
 from collection_cases import COLLECTION_CASES
 from coverage_cases import COVERAGE_CASES
+from import_path_cases import IMPORT_PATH_CASES, IMPORT_PATH_ERRORS
 from numeric_dispatch_cases import NUMERIC_DISPATCH_CASES
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
 from representation_cases import REPRESENTATION_CASES, REPRESENTATION_ERRORS
@@ -206,6 +207,7 @@ class ExecutiveCase(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="opendx-test-") as work:
             for name, contents in self.files.items():
                 path = Path(work) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
                 if isinstance(contents, bytes):
                     path.write_bytes(contents)
                 else:
@@ -267,12 +269,12 @@ def main():
     successful_cases = (
         NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
         + COVERAGE_CASES + VERIFICATION_CASES + SPATIAL_CASES
-        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES
+        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES + IMPORT_PATH_CASES
     )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
     error_cases = (
         ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS
-        + VERIFICATION_ERRORS + REPRESENTATION_ERRORS
+        + VERIFICATION_ERRORS + REPRESENTATION_ERRORS + IMPORT_PATH_ERRORS
     )
     suite.addTests(ExecutiveCase(root, *case, error=True) for case in error_cases)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1

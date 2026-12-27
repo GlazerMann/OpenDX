@@ -542,6 +542,7 @@ extern int    _dxfgetuniqueid(struct dict *d);
 
 extern FILE * _dxfopen_dxfile(char *inname, char *auxname, char **outname, 
 			      char *ext);
+extern FILE *_dxfopen_dxfile_literal(char *name, char *auxname, char **outname, char *ext);
 extern Error  _dxfclose_dxfile(FILE *fptr, char *filename);
 extern Error  _dxfparse_file(struct finfo *f, Object *retobj);
 

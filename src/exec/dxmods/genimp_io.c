@@ -174,54 +174,29 @@ error:
     FN:  open the data file 
 */
 Error
-_dxf_gi_OpenFile(char *name, FILE **fp, int infofile)
+_dxf_gi_OpenFile(char *name, FILE **fp, int infofile, int allow_filter)
 {
-  int i;
-  char *outname, *f;
-  static char infopath[256];	/* Save the path when opening the info file */
- 
+  char *outname = NULL;
+  char *parent = infofile ? NULL : _dxd_gi_infopath;
 
-  /* try to open the filename as given, and save the name 
-   *  for error messages later.
-   */
-  outname = NULL;
-  if (!infofile && (strlen(infopath) > 0)) {
-      if (!(*fp = _dxfopen_dxfile(name,infopath,&outname,".general")))
-	 goto error;
-  }
-  else{
-      if (!(*fp = _dxfopen_dxfile(name,NULL,&outname,".general")))
-	 goto error;
-      /* 
-       * Save the path to the info file so that we can use it to open the
-       * the data file if necessary.
-       */
-      if (infofile) {
-	if (strchr(outname,'/'))  {
-	    strcpy(infopath,outname);
-	    for (i=strlen(outname)-1 ; i>=0 ; i--) {
-		if (infopath[i] == '/') {
-		    infopath[i+1] = '\0';
-		    break;	
-		}
-	    }
-	} else
-	    infopath[0] = '\0';
-      } 
-   }
-   DXFree(outname);
-   return OK;
-
-error:
-  if (outname) DXFree(outname);
-  infopath[0] = '\0';
-  if (infofile)
-	f = "general import file";
+  if (allow_filter)
+    *fp = _dxfopen_dxfile(name, parent, &outname, ".general");
   else
-	f = "data file";
-  DXSetError(ERROR_BAD_PARAMETER, "#10903", f, name);
-  return ERROR;
-} 
+    *fp = _dxfopen_dxfile_literal(name, parent, &outname, ".general");
+
+  if (!*fp) {
+    DXSetError(ERROR_BAD_PARAMETER, "#10903",
+               infofile ? "general import file" : "data file", name);
+    return ERROR;
+  }
+
+  if (infofile && !allow_filter)
+    _dxd_gi_infopath = outname;
+  else
+    DXFree(outname);
+
+  return OK;
+}
 
 
 /*
@@ -237,7 +212,7 @@ int _dxf_gi_importDatafile(void **data,FILE **fp)
   /*size = _dxfnumGridPoints();*/
   size = _dxfnumGridPoints(-1);
   
-  if(!*fp && !_dxf_gi_OpenFile(_dxd_gi_filename, fp, 0)) /* 0 = data file */
+  if (!*fp && !_dxf_gi_OpenFile(_dxd_gi_filename, fp, 0, _dxd_gi_data_filter))
     goto error;
 
   if ((_dxd_gi_header.type != SKIP_NOTHING)&& !skip_header(*fp,&_dxd_gi_header))
@@ -1570,7 +1545,8 @@ _dxf_gi_extract(struct place_state *dataps,int *read_header)
    int read[MAX_POS_DIMS*3];
 
    /* open the data file if not already open */
-   if(!dataps->fp && !_dxf_gi_OpenFile(_dxd_gi_filename, &dataps->fp, 0))
+   if (!dataps->fp &&
+       !_dxf_gi_OpenFile(_dxd_gi_filename, &dataps->fp, 0, _dxd_gi_data_filter))
       return ERROR;
    
    /* how many offset are there? */

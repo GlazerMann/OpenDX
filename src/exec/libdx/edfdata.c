@@ -673,7 +673,7 @@ Error _dxfreadremote(struct finfo *f, Array a, int id, int type)
      */
     _dxfdupfinfo(f, &nf);
 
-    nf.fd = _dxfopen_dxfile((*gpp)->fname, f->fname, &nf.fname,".dx");
+    nf.fd = _dxfopen_dxfile_literal((*gpp)->fname, f->fname, &nf.fname,".dx");
     if (!nf.fd) {
 	rc = ERROR;
 	goto done;

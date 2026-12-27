@@ -18,6 +18,8 @@
 
 /* GLOBAL variables : Do not depend on these initializations!! */
 char	*_dxd_gi_filename=NULL;	/* input data file name (w/wo full paths) */
+char    *_dxd_gi_infopath = NULL;
+int     _dxd_gi_data_filter = 0;
 int	_dxd_gi_numdims=0;		/* dimensionality 			  */
 int	_dxd_gi_dimsize[MAX_POS_DIMS]={0};/* dimension sizes			  */
 int	_dxd_gi_series=0;		/* total number of records (time steps)	  */
@@ -86,15 +88,23 @@ Object _dxf_gi_get_gen(struct parmlist *p)
   if(!(gr = import_Group(&datafp)))
     goto error;
 
-  if (datafp)
-    _dxfclose_dxfile(datafp,_dxd_gi_filename);
+  if (datafp) {
+    if (_dxd_gi_data_filter)
+      _dxfclose_dxfile(datafp, _dxd_gi_filename);
+    else
+      fclose(datafp);
+  }
   genimpcleanup();
 
   return gr;
   
  error:
-  if (datafp)
-    _dxfclose_dxfile(datafp,_dxd_gi_filename);
+  if (datafp) {
+    if (_dxd_gi_data_filter)
+      _dxfclose_dxfile(datafp, _dxd_gi_filename);
+    else
+      fclose(datafp);
+  }
   genimpcleanup();
 
   if ( DXGetError() == ERROR_NONE )
@@ -128,6 +138,8 @@ SetDefault(void)
   _dxd_gi_seriesvalues = NULL;
   _dxd_gi_dataloc = NULL;
   _dxd_gi_filename = NULL;
+  _dxd_gi_infopath = NULL;
+  _dxd_gi_data_filter = 0;
 
   _dxd_gi_numflds = 0; 
 
@@ -273,6 +285,7 @@ genimpcleanup(void)
   if(_dxd_gi_dataloc)
     DXFree((Pointer)_dxd_gi_dataloc);
 
+  DXFree(_dxd_gi_infopath);
   if (_dxd_gi_filename)
     DXFree((Pointer)_dxd_gi_filename);
 

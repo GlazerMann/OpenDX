@@ -131,7 +131,7 @@ struct place_state {
 };
 
 Error _dxf_gi_InputInfoTable   (char *, char *,FILE **);
-Error _dxf_gi_OpenFile         (char *, FILE **, int);
+Error _dxf_gi_OpenFile         (char *, FILE **, int, int);
 Error _dxd_gi_extract		(struct place_state *);
 
 Object _dxf_gi_get_gen(struct parmlist *);
@@ -141,6 +141,8 @@ int _dxfnumGridPoints(int );
 Error _dxf_gi_extract(struct place_state *,int *);
 
 extern char *_dxd_gi_filename; /* input data file name (w/wo full paths)*/
+extern char *_dxd_gi_infopath; /* resolved header path for companion lookup */
+extern int _dxd_gi_data_filter; /* filter explicitly requested by the caller */
 extern int _dxd_gi_numdims; 			/* dimensionality */
 extern int _dxd_gi_dimsize[MAX_POS_DIMS]; 	/* dimension sizes */
 extern int _dxd_gi_series; 			/* total number of time steps */
@@ -167,6 +169,7 @@ extern struct header _dxd_gi_serseparat; /* header for series separator */
 extern struct infoplace **_dxd_gi_fromfile; /* hold headerinfo placement */
 
 FILE *_dxfopen_dxfile(char *name,char *auxname,char **outname,char *ext);
+FILE *_dxfopen_dxfile_literal(char *name, char *auxname, char **outname, char *ext);
 Error _dxfclose_dxfile(FILE *fp,char *filename);
 
 #endif /* _GENIMP_H_ */

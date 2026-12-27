@@ -3391,9 +3391,11 @@ static Error remote_object(struct finfo *f, int value, Object *o)
     if (!gpp)
 	goto done;
 
-    newf.fd = _dxfopen_dxfile((*gpp)->fname, f->fname, &newf.fname,".dx");
-    if (!newf.fd)
+    newf.fd = _dxfopen_dxfile_literal((*gpp)->fname, f->fname, &newf.fname,".dx");
+    if (!newf.fd) {
+        rc = ERROR;
 	goto done;
+    }
     
     /* really copy struct contents to new file struct */
     newf.gb = **gpp;
@@ -3404,7 +3406,7 @@ static Error remote_object(struct finfo *f, int value, Object *o)
     rc = _dxfinitfinfo(&newf);
     if (!rc) {
 	if (newf.fd)
-	    _dxfclose_dxfile(newf.fd, newf.fname);
+	    fclose(newf.fd);
 	DXFree((Pointer)newf.fname);
        	return rc;
     }
@@ -3442,7 +3444,7 @@ static Error remote_object(struct finfo *f, int value, Object *o)
   done:
 	DXDebug("F", "trying at (1) to close remote `%s'", newf.fname);
     if (newf.fd)
-	_dxfclose_dxfile(newf.fd, newf.fname);
+	fclose(newf.fd);
     DXFree((Pointer)newf.fname);
 
     _dxffreefinfo(&newf);

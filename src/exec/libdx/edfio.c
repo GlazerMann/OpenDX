@@ -500,19 +500,24 @@ Object _dxfImportDX_FD(FILE *fptr)
  *  if the environment variable is defined.  if auxname is defined, use
  *  the basename of that directory first before using the search path.
  */
-FILE *_dxfopen_dxfile(char *inname, char *auxname, char **outname,char *ext)
+static FILE *open_dxfile(char *inname, char *auxname, char **outname,
+                         char *ext, int allow_filter)
 {
     FILE *fd = NULL;
     char *datadir = NULL, *cp;
     char *basename = NULL;
-    int bytes = 0;
+    size_t bytes;
     int rc;
 
     *outname = NULL;
+    if (!inname || !*inname) {
+        DXSetError(ERROR_BAD_PARAMETER, "#10200", "file name");
+        return NULL;
+    }
 
     /* support for external filters
      */
-    if (inname[0] == '!') {
+    if (allow_filter && inname[0] == '!') {
 	if (inname[1] == '\0') {
 	    DXSetError(ERROR_BAD_PARAMETER, "#10200", "external filter name");
 	    return NULL;
@@ -529,6 +534,7 @@ FILE *_dxfopen_dxfile(char *inname, char *auxname, char **outname,char *ext)
 	 *  that case and give a more reasonable error message.
 	 */
 	if ((rc=fgetc(fd)) == EOF) {
+	    pclose(fd);
 	    DXSetError(ERROR_BAD_PARAMETER, "#10722", inname+1);
 	    return NULL;
 	} else
@@ -757,6 +763,18 @@ FILE *_dxfopen_dxfile(char *inname, char *auxname, char **outname,char *ext)
     
     return NULL;
  
+}
+
+/* An explicit Import argument may use the documented external-filter syntax. */
+FILE *_dxfopen_dxfile(char *inname, char *auxname, char **outname, char *ext)
+{
+    return open_dxfile(inname, auxname, outname, ext, 1);
+}
+
+/* Names read from a data file must always be treated as filesystem paths. */
+FILE *_dxfopen_dxfile_literal(char *inname, char *auxname, char **outname, char *ext)
+{
+    return open_dxfile(inname, auxname, outname, ext, 0);
 }
 
 /* take care of pipes, if supported on this architecture
