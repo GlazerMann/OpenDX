@@ -4492,7 +4492,14 @@ void Network::cfgParsePanelComment(const char* comment)
 
     ASSERT(comment);
 
-    sscanf(comment, " panel[%d]", &i);
+    int index_end = 0;
+    if (sscanf(comment, " panel[%d]%n", &i, &index_end) != 1 ||
+        index_end == 0 || i < 0 || i == INT_MAX) {
+        ErrorMessage("Invalid panel index at %s:%d",
+                     Network::ParseState::parse_file, yylineno);
+        this->parseState.error_occurred = TRUE;
+        return;
+    }
     this->parseState.control_panel = this->getPanelByInstance(i+1);
     if (NOT this->parseState.control_panel)
     	this->parseState.control_panel = this->newControlPanel(i+1);

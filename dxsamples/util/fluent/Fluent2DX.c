@@ -47,7 +47,7 @@ int main(int argc, char *argv[])
     char  text[500];
     char  *found, **speciesnames = NULL;
     char  s[2], speciesname[500];
-    int	  axisym, index, numi, numj, numk, i, j, k;
+    int	  index, numi, numj, numk, i, j, k;
     int   neighbor[8];
     int	  celli, cellj, cellk;
     int	  celltype, celltypenumber;
@@ -87,8 +87,11 @@ int main(int argc, char *argv[])
     while (fgets(text, 500, input) != NULL){
 	found = strstr(text, "GRID SIZE");
 	if (found){
-		fgets(text, 500, input);
-		sscanf(text, "%d %d %d %d", &celli, &cellj, &cellk, &axisym);
+		if (!fgets(text, 500, input) ||
+		    sscanf(text, "%d %d %d", &celli, &cellj, &cellk) != 3) {
+		    fprintf(stderr, "Invalid GRID SIZE in %s\n", unvfile);
+		    exit(1);
+		}
 		numi = celli - 1;
 		numj = cellj - 1;
 		if(cellk==1) numk=1; else numk = cellk-1;
@@ -108,11 +111,16 @@ int main(int argc, char *argv[])
 	}
 	found = strstr(text, "CELL TYPE TABLE");
 	if (found){
-	    fgets(text, 500, input);
-	    sscanf(text, "%d", &nactct);
+	    if (!fgets(text, 500, input) || sscanf(text, "%d", &nactct) != 1) {
+		fprintf(stderr, "Invalid CELL TYPE TABLE count in %s\n", unvfile);
+		exit(1);
+	    }
 	    for (i=0; i<nactct; i++){
-		fgets(text, 500, input);
-		sscanf(text, "%d %s", &celltypenumber, s);
+		if (!fgets(text, 500, input) ||
+		    sscanf(text, "%d %1s", &celltypenumber, s) != 2) {
+		    fprintf(stderr, "Invalid CELL TYPE TABLE entry in %s\n", unvfile);
+		    exit(1);
+		}
 		if(s[0] == 'I'){
 		    inlets[ninlets++]= celltypenumber;
 		}
@@ -556,8 +564,10 @@ int main(int argc, char *argv[])
 
 	found = strstr(text, "SPECIES");
 	if (found){
-	    fgets(text, 500, input);
-	    sscanf(text, "%d", &nspecies);
+	    if (!fgets(text, 500, input) || sscanf(text, "%d", &nspecies) != 1) {
+		fprintf(stderr, "Invalid SPECIES count in %s\n", unvfile);
+		exit(1);
+	    }
 	    speciesnames=(char**)malloc(nspecies*sizeof(char*));
 	    for (speciescount=0; speciescount<nspecies; speciescount++){
 		fgets(text, 500, input);

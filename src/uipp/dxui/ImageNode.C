@@ -730,10 +730,8 @@ void ImageNode::getTo(double *to)
     else
 	s = this->getInputSetValueString(TO);
 
-    if(!s || EqualString(s,"NULL"))
+    if (!s || sscanf(s, "[%lg %lg %lg]", &to[0], &to[1], &to[2]) != 3)
 	to[0] = to[1] = to[2] = 0.0;
-    else
-	sscanf(s, "[%lg %lg %lg]", &to[0], &to[1], &to[2]);
 }
 void ImageNode::getFrom(double *from)
 {
@@ -743,14 +741,12 @@ void ImageNode::getFrom(double *from)
     else
 	s = this->getInputSetValueString(FROM);
 
-    if(!s || EqualString(s,"NULL"))
+    if (!s || sscanf(s, "[%lg %lg %lg]", &from[0], &from[1], &from[2]) != 3)
     {
 	from[0] = 0.0;
 	from[1] = 0.0;
 	from[2] = 1.0;
     }
-    else
-	sscanf(s, "[%lg %lg %lg]", &from[0], &from[1], &from[2]);
 }
 void ImageNode::getThrottle(double &a)
 {
@@ -773,14 +769,12 @@ void ImageNode::getUp(double *up)
     else
 	s = this->getInputSetValueString(UP);
 
-    if(!s || EqualString(s,"NULL"))
+    if (!s || sscanf(s, "[%lg %lg %lg]", &up[0], &up[1], &up[2]) != 3)
     {
 	up[0] = 0.0;
 	up[1] = 1.0;
 	up[2] = 0.0;
     }
-    else
-	sscanf(s, "[%lg %lg %lg]", &up[0], &up[1], &up[2]);
 }
 void ImageNode::getBox(double box[4][3])
 {
@@ -800,12 +794,7 @@ void ImageNode::getProjection(boolean &persp)
     else
 	s = this->getInputValueString(PROJECTION);
 
-    if(!s || EqualString(s,"NULL"))
-	persp = 0;
-    else
-	sscanf(s, "%d", &ii);
-
-    persp = ii != 0;
+    persp = s && sscanf(s, "%d", &ii) == 1 && ii != 0;
 }
 void ImageNode::getViewAngle(double &angle)
 {
@@ -815,17 +804,14 @@ void ImageNode::getViewAngle(double &angle)
     else
 	s = this->getInputValueString(VIEWANGLE);
 
-    if(!s || EqualString(s,"NULL"))
+    if (!s || sscanf(s, "%lg", &angle) != 1)
 	angle = 30.0;
-    else
-	sscanf(s, "%lg", &angle);
 }
 boolean ImageNode::isButtonUp()
 {
     int value;
     const char *s = this->getInputValueString(BUTTON_STATE);
-    sscanf(s, "%d", &value);
-    return value == 1;
+    return s && sscanf(s, "%d", &value) == 1 && value == 1;
 }
 void ImageNode::getApprox(boolean up, const char *&approx)
 {
@@ -844,7 +830,8 @@ void ImageNode::getDensity(boolean up, int &density)
 	s = this->getInputDefaultValueString(param);
     else
 	s = this->getInputValueString(param);
-    sscanf(s, "%d", &density);
+    if (!s || sscanf(s, "%d", &density) != 1)
+	density = 1;
 }
 
 
@@ -1101,11 +1088,18 @@ boolean ImageNode::netParseComment(const char* comment,
 		const char *n = strstr(comment, "input[");
 		if (n)
 		{
-			int in, len = (n - comment) + 6;
+			int in, index_end = 0;
+			size_t len = (n - comment) + 6;
+			if (len >= sizeof(buf) ||
+			    sscanf(comment + len, "%d ]%n", &in, &index_end) != 1 ||
+			    index_end == 0 || in < 0 ||
+			    (size_t)in >= sizeof(translateInputs) / sizeof(translateInputs[0]))
+			    return FALSE;
+			int written = snprintf(buf + len, sizeof(buf) - len, "%d%s",
+			                       translateInputs[in], comment + len + index_end - 1);
+			if (written < 0 || (size_t)written >= sizeof(buf) - len)
+			    return FALSE;
 			memcpy(buf, comment, len);
-			sscanf(comment+len, "%d", &in);
-			sprintf(buf+len, "%d%s",
-				translateInputs[in], strchr(comment+len, ']'));
 			comment = (const char *)buf;
 		}
 	}

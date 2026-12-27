@@ -703,9 +703,13 @@ boolean DXLinkHandler::SetGlobalValue(const char *c, int id, void *va)
     Network *n = theDXApplication->network;
     Node *node = NULL;
     char label[128];
-    int length;
+    int length = 0;
 
-    sscanf(c, "%s = %n", label, &length);
+    if (sscanf(c, "%127s = %n", label, &length) != 1 || length == 0) {
+        DXLinkHandler *a = (DXLinkHandler*)va;
+        a->sendPacket(DXPacketIF::PKTERROR, id, "Expected a variable assignment");
+        return FALSE;
+    }
     const char *value = c+length;
     
     //
@@ -769,13 +773,17 @@ boolean DXLinkHandler::SetTabValue(const char *c, int id, void *va)
     char module[100];
     int  inst;
     int  paramInd;
-    int  length;
+    int  length = 0;
     DXLinkHandler *a = (DXLinkHandler*)va;
     char inout[10];
     char buffer[1024];
 
-    sscanf(c, "%[^_]_%[^_]_%d_%[^_]_%d = %n",
-	    macro, module, &inst, inout, &paramInd, &length);
+    if (sscanf(c, "%99[^_]_%99[^_]_%d_%9[^_]_%d = %n",
+               macro, module, &inst, inout, &paramInd, &length) != 5 ||
+        length == 0) {
+        a->sendPacket(DXPacketIF::PKTERROR, id, "Expected a parameter assignment");
+        return FALSE;
+    }
     const char *value = c+length;
 
     Network *n = theDXApplication->network;
@@ -846,8 +854,11 @@ boolean DXLinkHandler::QueryValue(const char *c, int id, void *va)
     char inout[10];
     char buffer[1024];
 
-    sscanf(c, "%[^_]_%[^_]_%d_%[^_]_%d",
-	    macro, module, &inst, inout, &paramInd);
+    if (sscanf(c, "%99[^_]_%99[^_]_%d_%9[^_]_%d",
+               macro, module, &inst, inout, &paramInd) != 5) {
+        a->sendPacket(DXPacketIF::PKTERROR, id, "Expected a parameter name");
+        return FALSE;
+    }
 
     Network *n = theDXApplication->network;
     ListIterator li(theDXApplication->macroList);
@@ -889,7 +900,11 @@ boolean DXLinkHandler::ConnectToServer(const char *c, int id, void *va)
 {
     int port;
 
-    sscanf(c, "%d", &port);
+    if (sscanf(c, "%d", &port) != 1) {
+        DXLinkHandler *a = (DXLinkHandler*)va;
+        a->sendPacket(DXPacketIF::PKTERROR, id, "Expected a server port number");
+        return FALSE;
+    }
     theDXApplication->connectToServer(port);
 
     return TRUE;

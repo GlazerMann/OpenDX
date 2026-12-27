@@ -1076,8 +1076,8 @@ char string[32];
      */
     if (checkStep) {
        sprintf(string, "%8.1e", sw->stepper.value_step.d);
-       sscanf(string, "%d.%de%d", &d1, &d2, &expon);
-       if ((expon<0)&&(-expon>sw->stepper.decimal_places)) 
+       if (sscanf(string, "%d.%de%d", &d1, &d2, &expon) == 3 &&
+           expon < 0 && -expon > sw->stepper.decimal_places)
        {
 	   XmNumberWarningCallbackStruct nws;
 	   nws.message = MESSAGE4;
@@ -1152,7 +1152,8 @@ static Boolean IncrementStepper( XmStepperWidget sw,
 	XtSetArg(wargs[1], XmNcrossOver,  &cross_over);
 	XtGetValues(sw->stepper.child[0], wargs, 2);
 	sprintf(string, "%8.1e", value);
-	sscanf(string, "%d.%de%d", &d1, &d2, &expon2);
+	if (sscanf(string, "%d.%de%d", &d1, &d2, &expon2) != 3)
+	    expon2 = 0;
 	if (expon2 < 0)
 	{
 	    if (( -expon2 > sw->stepper.decimal_places) &&

@@ -75,8 +75,11 @@ boolean CmdEntry::parse(const char *c, int id)
 	for( ; next && *next && isspace(*next); ++next)
 	    ;
 	char s[100];
-	sscanf(next, "%s", s);
-	for(next = c + STRLEN(s); next && *next && isspace(*next); ++next)
+	int length;
+	if (!next || sscanf(next, "%99s%n", s, &length) != 1 ||
+	    (next[length] && !isspace((unsigned char)next[length])))
+	    return FALSE;
+	for(next += length; next && *next && isspace(*next); ++next)
 	    ;
 	CmdEntry *e = (CmdEntry*)this->dictionary->findDefinition(s);
 	if (e)

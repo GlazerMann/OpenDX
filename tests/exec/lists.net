@@ -29,3 +29,4 @@ x3 = Format("%d %d", 1);
 x4 = Parse("abc", "%d");
 x5 = Sort("abc");
 x6 = Select({1,2}, 9);
+x7 = Parse("12-34", "%d:%d");

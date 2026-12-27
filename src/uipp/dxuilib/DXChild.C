@@ -1298,12 +1298,13 @@ DXChild::waitForConnection()
             DXChild::MakeLine(rstring, rdbuffer);
             if ((s = strstr(rdbuffer, "host = ")) != NULL) {
                 char buf[256];
-                sscanf(s, "host = %s", buf);
-                theDXApplication->setServer(buf);
-                this->setServer(buf);
+                if (sscanf(s, "host = %255s", buf) == 1) {
+                    theDXApplication->setServer(buf);
+                    this->setServer(buf);
+                }
             }
-            if ((s = strstr(rdbuffer, "port = ")) != NULL) {
-                sscanf (s, "port = %d", &port);
+            if ((s = strstr(rdbuffer, "port = ")) != NULL &&
+                sscanf(s, "port = %d", &port) == 1) {
                 if (this->isQueued())
                     this->unQueue();
                 theDXApplication->connectToServer(port, this);
@@ -1337,12 +1338,13 @@ DXChild::waitForConnection()
                 DXChild::MakeLine(rstring, rdbuffer);
                 if ((s = strstr(rdbuffer, "host = ")) != NULL) {
                     char buf[256];
-                    sscanf(s, "host = %s", buf);
-                    theDXApplication->setServer(buf);
-                    this->setServer(buf);
+                    if (sscanf(s, "host = %255s", buf) == 1) {
+                        theDXApplication->setServer(buf);
+                        this->setServer(buf);
+                    }
                 }
-                if ((s = strstr(rdbuffer, "port = ")) != NULL) {
-                    sscanf (s, "port = %d", &port);
+                if ((s = strstr(rdbuffer, "port = ")) != NULL &&
+                    sscanf(s, "port = %d", &port) == 1) {
                     if (this->isQueued())
                         this->unQueue();
                     theDXApplication->connectToServer(port, this);
@@ -1444,9 +1446,10 @@ DXChild::waitForConnection()
                 DXChild::MakeLine(rstring, rdbuffer);
                 if ((s = strstr(rdbuffer, "host = ")) != NULL) {
                     char buf[256];
-                    sscanf(s, "host = %s", buf);
-                    theDXApplication->setServer(buf);
-                    this->setServer(buf);
+                    if (sscanf(s, "host = %255s", buf) == 1) {
+                        theDXApplication->setServer(buf);
+                        this->setServer(buf);
+                    }
                 }
                 if (strstr (rdbuffer, "Server appears to be in use")) {
                     result = 1;

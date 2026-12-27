@@ -1332,23 +1332,20 @@ static Type _dxf_isnumber(char *p,int *d, float *ff)
 {
   int ret,ret1,type;
   float f;
-  char string[250];
-  char percent[1];
+  char string[2];
+  char percent[2];
   
   *ff = 0;
   *d = 0;
 /* use scanf statements to find out if a number */
-  ret1 = sscanf(p,"$%g %1s %s",&f,percent,string); 
-  ret = sscanf(p,"%g %1s %s",&f,percent,string);
+  ret1 = sscanf(p,"$%g %1s %1s",&f,percent,string);
+  ret = sscanf(p,"%g %1s %1s",&f,percent,string);
   if (ret == 1 || (ret == 2 && !strcmp(percent,"%")) ||
      (ret1 == 1) || (ret1 == 2 && !strcmp(percent,"%"))){
     type = 1;				/* A floating point number */
-    if (!strchr(p,'.')){
-      if (f < (float)DXD_MAX_INT){
-		sscanf(p+(*p=='$'), "%d", d);
-        type = 2;  /* An integer */
-      }
-    }
+    if (!strchr(p, '.') && f >= (float)DXD_MIN_INT &&
+        f < (float)DXD_MAX_INT && sscanf(p + (*p == '$'), "%d", d) == 1)
+      type = 2;  /* An integer */
   }
   else {
     type = 0;		/* A string */

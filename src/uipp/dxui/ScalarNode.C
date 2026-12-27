@@ -1099,19 +1099,10 @@ boolean ScalarNode::cfgParseLocalIncrementComment(
 	
     items_parsed =
 	    sscanf(comment,
-		   " local increment[%d]: value = %lf, mode = %s",
+		   " local increment[%d]: value = %lf, mode = %31s",
 		   &component_num, // Ignoring component number (always 0?)
 		   &double_step,
 		   mode);
-
-    component_num++;	// 1 based indexing
-    if (component_num < 1 || component_num > this->getComponentCount()) {
-	ErrorMessage(
-  "'local increment' comment references undefined component (file %s, line %d)",
-				filename, lineno);
-	return FALSE;
-    }
-	
 
     if (items_parsed != 3)
     {
@@ -1120,6 +1111,14 @@ boolean ScalarNode::cfgParseLocalIncrementComment(
 				filename, lineno);
 	return FALSE;
     }
+
+    if (component_num < 0 || component_num >= this->getComponentCount()) {
+	ErrorMessage(
+  "'local increment' comment references undefined component (file %s, line %d)",
+				filename, lineno);
+	return FALSE;
+    }
+    component_num++;	// 1 based indexing
 #else
 	uiuModelessErrorMessageDialog
 	    (_parse_widget,
