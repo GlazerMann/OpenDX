@@ -22,8 +22,8 @@
 #include "sysvars.h"
 #include "distp.h"
 
-#define	DICT_LOCK(l,d)		if (l) DXlock (&(d)->lock, exJID)
-#define	DICT_UNLOCK(l,d)	if (l) DXunlock (&(d)->lock, exJID)
+#define	DICT_LOCK(l,d) do { if (l) DXlock (&(d)->lock, exJID); } while (0)
+#define	DICT_UNLOCK(l,d) do { if (l) DXunlock (&(d)->lock, exJID); } while (0)
 
 typedef struct _EXDictElement 	   	   *EXDictElement;
 typedef struct _EXDictElementSorted	   *EXDictElementSorted;

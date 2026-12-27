@@ -64,7 +64,7 @@ extern "C" {
 
 extern int yyparse();
 
-#define	LIST_CREATE(_e)	      	if(_e) _e->last = _e;
+#define LIST_CREATE(_e) do { if ((_e)) (_e)->last = (_e); } while (0)
 #define	LIST_APPEND(_l, _e)\
 {\
     if (!_l) {\
