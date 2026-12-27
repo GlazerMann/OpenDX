@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include <defines.h>
 #include <fcntl.h>
 #include <stdlib.h>
@@ -250,86 +251,44 @@ char* GetFileBaseName(const char* pathname, const char* extension)
 
 char* GetFullFilePath(const char* oldPath)
 {
-    char path[2048];
-
     ASSERT(oldPath);
 
-    if (oldPath[0] == '\0')
-    {
-        (void)getcwd(path, 1024);
-    }
-    else if (oldPath[0] == '.')
-    {
-        (void)getcwd(path, 1024);
-        (void)strcat(path, "/");
-        (void)strcat(path, oldPath);
-    }
-    else if (oldPath[0] == '~')
-    {
-#ifdef DXD_OS_NON_UNIX     //SMH home directory not really defined in NT
+    std::string path = oldPath;
+    if (path.empty()) {
+        char cwd[4096];
+        if (getcwd(cwd, sizeof(cwd)))
+            path = cwd;
+    } else if (path[0] == '~') {
+#ifdef DXD_OS_NON_UNIX
         printf("Can't use ~ when running ui on NT or Windows\n");
 #else
-        char* home;
-
-        if (oldPath[1] == '/' || oldPath[1] == '\0')
-        {
+        size_t slash = path.find('/');
+        std::string user = path.substr(1, slash == std::string::npos ? slash : slash - 1);
+        const char *home = NULL;
+        if (user.empty()) {
             home = getenv("HOME");
-            if (home == NULL)
-            {
-                strcpy(path, oldPath);
-            }
-            else
-            {
-                strcpy(path, home);
-                strcat(path, oldPath + 1);
-            }
+        } else {
+            struct passwd *entry = getpwnam(user.c_str());
+            if (entry)
+                home = entry->pw_dir;
         }
-        else
-        {
-            char user[1024];
-            struct passwd *ent;
-            int i;
-
-            /*
-             * Get username.
-             */
-            for (i = 1; oldPath[i] && oldPath[i] != '/'; ++i)
-            {
-                user[i - 1] = oldPath[i];
-            }
-            user[i -1] = '\0';
-            ent = getpwnam(user);
-
-            if (ent == NULL)
-            {
-                strcpy(path, oldPath);
-            }
-            else
-            {
-                strcpy(path, ent->pw_dir);
-                strcat(path, oldPath + i);
-            }
-        }
-#endif    
-    }
-#ifndef DXD_NON_UNIX_DIR_SEPARATOR
-    else if (oldPath[0] != '/')
-#else
-    //SMH recognize NT drive letters as root pat
-    else if (!( (oldPath[0] == '/') || (oldPath[0] == '\\') ||
-		((oldPath[1] == ':')&&(isalpha(oldPath[0]))) ))
+        if (home)
+            path = std::string(home) + (slash == std::string::npos ? "" : path.substr(slash));
 #endif
-    {
-        getcwd(path, 1024);
-        strcat(path, "/");
-        strcat(path, oldPath);
-    }
-    else
-    {
-        strcpy(path, oldPath);
+    } else {
+        bool absolute = path[0] == '/';
+#ifdef DXD_NON_UNIX_DIR_SEPARATOR
+        absolute = absolute || path[0] == '\\' ||
+            (path.size() >= 2 && path[1] == ':' && isalpha((unsigned char)path[0]));
+#endif
+        if (!absolute) {
+            char cwd[4096];
+            if (getcwd(cwd, sizeof(cwd)))
+                path = std::string(cwd) + '/' + path;
+        }
     }
 
-    return FilterDottedPath(path);
+    return FilterDottedPath(path.c_str());
 }
 
 char* FilterDottedPath(const char* oldPath)

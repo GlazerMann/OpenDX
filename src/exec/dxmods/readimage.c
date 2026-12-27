@@ -49,17 +49,21 @@ INPUTS:
 #define COLORS_PIXEL 3
 #define SPECIFIED(a) 	((a) != VALUE_UNSPECIFIED)
 
-#define CONCAT_PATHS(a, b, c) \
-	if (strlen(b)+strlen(c)<MAX_IMAGE_NAMELEN) \
-	    sprintf(a, "%s%s", b, c); \
-	else \
-	    strcpy(a, c); 
-
 static Field InputADASD     (int width, int height, int frame, char* fname, char *colortype);
 static Field InputRGB       (int width, int height, int fh, char *colortype);
 static Field InputR_G_B     (int width, int height, int fh[3], char *colortype);
 
-static int   get_subpath(char *env_str, int count, char *subpath, int subpathsize);
+static int get_subpath(const char **next, char *subpath, size_t capacity);
+
+static Error join_image_path(char *path, size_t size, const char *dir, const char *name)
+{
+    int written = snprintf(path, size, "%s%s", dir, name);
+    if (written < 0 || (size_t)written >= size) {
+        DXSetError(ERROR_BAD_PARAMETER, "Image file path is too long");
+        return ERROR;
+    }
+    return OK;
+}
 Field DXMakeImageFormat(int width, int height, char *format);
 
 /* The raw readers use int byte counts; seek offsets must also fit off_t. */
@@ -81,6 +85,18 @@ static int rawFrameOffset(int frame, long frame_size_bytes, off_t *offset)
     bytes = frame * frame_size_bytes;
     *offset = (off_t)bytes;
     return *offset >= 0 && (long)*offset == bytes;
+}
+
+static Error append_image_frame(char *name, size_t capacity, int frame, const char *ext)
+{
+    size_t len = strlen(name);
+    int written = snprintf(name + len, capacity - len, ".%d%s%s",
+                           frame, *ext ? "." : "", ext);
+    if (written < 0 || (size_t)written >= capacity - len) {
+        DXSetError(ERROR_BAD_PARAMETER, "Image frame filename is too long");
+        return ERROR;
+    }
+    return OK;
 }
 
 int
@@ -120,8 +136,7 @@ m_ReadImage ( Object *in, Object *out )
     char      originalname[MAX_IMAGE_NAMELEN];
     char      imagefilename[MAX_IMAGE_NAMELEN];
     char      sizefilename[MAX_IMAGE_NAMELEN];
-    char      *envstr_DXDATA;
-    int       try_count;
+    const char *envstr_DXDATA, *next_dir;
     int       got_file;
     int       found_subpath=0;
     char      user_path[MAX_IMAGE_PATHLEN];
@@ -255,7 +270,7 @@ m_ReadImage ( Object *in, Object *out )
 #endif
 #endif
 	}
-	if (strlen(filename) > MAX_IMAGE_NAMELEN) {
+	if (strlen(filename) >= sizeof(originalname)) {
             DXSetError( ERROR_DATA_INVALID, "#12210", "name");
 	    goto error;
 	}
@@ -266,7 +281,7 @@ m_ReadImage ( Object *in, Object *out )
 
     strcpy(basename,originalname);
 
-    envstr_DXDATA = (char *)getenv("DXDATA");
+    envstr_DXDATA = next_dir = getenv("DXDATA");
     *user_path = '\0';
     
     if ( I_format )
@@ -406,9 +421,10 @@ m_ReadImage ( Object *in, Object *out )
 	 * thus the frame number is ignored.
    	 */
 
-	try_count = 0;
+	next_dir = envstr_DXDATA;
 	do {
-	    CONCAT_PATHS(user_basename, user_path, basename);
+	    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+	        goto error;
 	    if (!_dxf_BuildImageFileName(sizefilename, MAX_IMAGE_NAMELEN, user_basename, 
 				         imgtyp, VALUE_UNSPECIFIED,0))
 		goto error;
@@ -416,7 +432,7 @@ m_ReadImage ( Object *in, Object *out )
 		goto error;
 	} while ( !(got_file = (SPECIFIED(filed_sizes.width) && SPECIFIED(filed_sizes.height)))
 	  	  &&
-		  (get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path))) );
+		  (get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename))) );
 	found_subpath = *user_path != '\0';
 
 	/* 
@@ -430,16 +446,17 @@ m_ReadImage ( Object *in, Object *out )
 					 imgtyp, VALUE_UNSPECIFIED,0))
 		goto error;
 	    same_name = strcmp(sizefilename,filename) == 0;
-	    try_count = 0;
+	    next_dir = envstr_DXDATA;
 	    if (!same_name) do {
-		CONCAT_PATHS(user_basename, user_path, filename);
+		if (!join_image_path(user_basename, sizeof(user_basename), user_path, filename))
+		    goto error;
 		if (!_dxf_ReadImageSizesADASD(user_basename, &filed_sizes))
 		    goto error;
 	    } while ( !(got_file = (SPECIFIED(filed_sizes.width) && SPECIFIED(filed_sizes.height)))
 		      &&
 		      !found_subpath
 		      &&
-		      (get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path))) );
+		      (get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(filename))) );
 	    found_subpath = *user_path != '\0';
 	    if (!got_file) {
 		if (same_name) {
@@ -465,12 +482,13 @@ m_ReadImage ( Object *in, Object *out )
             case img_typ_fb:
             default:
 
-	        strcpy(sizefilename,basename);
-        	strcat(sizefilename,".size");
+                if (!join_image_path(sizefilename, sizeof(sizefilename), basename, ".size"))
+                    goto error;
 
-		try_count=0;
+		next_dir = envstr_DXDATA;
 		do {
-		    CONCAT_PATHS(user_basename, user_path, sizefilename);
+		    if (!join_image_path(user_basename, sizeof(user_basename), user_path, sizefilename))
+		        goto error;
 		    if (!_dxf_ReadSizeFile(user_basename, &filed_sizes))
 		        goto error;
 		} while ( !(got_file = (SPECIFIED(filed_sizes.width))
@@ -478,15 +496,16 @@ m_ReadImage ( Object *in, Object *out )
 			  &&
 			  !found_subpath
 			  &&
-			  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+			  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(sizefilename)) );
 		found_subpath = *user_path != '\0';
                 break;
 
             case img_typ_gif:
 
-		try_count=0;
+		next_dir = envstr_DXDATA;
 		do {
-		    CONCAT_PATHS(user_basename, user_path, basename);
+		    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+		        goto error;
 		    if ( !_dxf_BuildGIFReadFileName
 			     ( gifopts.name,
 			       MAX_IMAGE_NAMELEN,
@@ -504,7 +523,7 @@ m_ReadImage ( Object *in, Object *out )
 			  &&
 			  !found_subpath
 			  &&
-			  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+			  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
 		if (!got_file)
 		    DXErrorGoto2
 		      (ERROR_BAD_PARAMETER,
@@ -525,9 +544,10 @@ m_ReadImage ( Object *in, Object *out )
 
             case img_typ_tiff:
 
-		try_count=0;
+		next_dir = envstr_DXDATA;
 		do {
-		    CONCAT_PATHS(user_basename, user_path, basename);
+		    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+		        goto error;
 		    if ( !_dxf_BuildTIFFReadFileName
 			     ( tiffopts.name,
 			       MAX_IMAGE_NAMELEN,
@@ -545,7 +565,7 @@ m_ReadImage ( Object *in, Object *out )
 			  &&
 			  !found_subpath
 			  &&
-			  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+			  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
 		if (!got_file)
 		    DXErrorGoto2
 		      (ERROR_BAD_PARAMETER,
@@ -565,9 +585,10 @@ m_ReadImage ( Object *in, Object *out )
 
             case img_typ_miff:
 
-		try_count=0;
+		next_dir = envstr_DXDATA;
 		do {
-		    CONCAT_PATHS(user_basename, user_path, basename);
+		    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+		        goto error;
 		    if (!_dxf_BuildImageFileName(miffopts.name, MAX_IMAGE_NAMELEN, user_basename, 
 						imgtyp, 0, 0))
 			goto error;
@@ -579,7 +600,7 @@ m_ReadImage ( Object *in, Object *out )
 			  &&
 			  !found_subpath
 			  &&
-			  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+			  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
 		if (!got_file)
 		    DXErrorGoto2
 		      (ERROR_BAD_PARAMETER,
@@ -599,9 +620,10 @@ m_ReadImage ( Object *in, Object *out )
 
             case img_typ_im:
 
-		try_count=0;
+		next_dir = envstr_DXDATA;
 		do {
-		    CONCAT_PATHS(user_basename, user_path, basename);
+		    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+		        goto error;
 		    if ( !_dxf_BuildIMReadFileName
 			     ( imopts.name,
 			       MAX_IMAGE_NAMELEN,
@@ -619,7 +641,7 @@ m_ReadImage ( Object *in, Object *out )
 			  &&
 			  !found_subpath
 			  &&
-			  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+			  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
 		if (!got_file)
 		    DXErrorGoto2
 		      (ERROR_BAD_PARAMETER,
@@ -726,9 +748,10 @@ m_ReadImage ( Object *in, Object *out )
 
         /* XXX - tiff name considerations */
 
-	try_count=0;
+	next_dir = envstr_DXDATA;
 	do {
-	    CONCAT_PATHS(user_basename, user_path, basename);
+	    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+	        goto error;
 	    if (!_dxf_BuildImageFileName(imagefilename, MAX_IMAGE_NAMELEN, user_basename, 
 						imgtyp, image_sizes.startframe,0))
 		return ERROR;
@@ -736,7 +759,7 @@ m_ReadImage ( Object *in, Object *out )
 		  &&
 		  !found_subpath
 		  &&
-		  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+		  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
 	found_subpath = *user_path != '\0';
 
         if (i<0)  {
@@ -776,7 +799,8 @@ m_ReadImage ( Object *in, Object *out )
     {
 
 	do {
-	    CONCAT_PATHS(user_basename, user_path, basename);
+	    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
+	        goto error;
 	    if ( !channels_in_one_file )
 		if ( !_dxf_BuildImageFileName(imagefilename, MAX_IMAGE_NAMELEN,
 					      user_basename, imgtyp,
@@ -795,7 +819,7 @@ m_ReadImage ( Object *in, Object *out )
 		  !channels_in_one_file &&
 		  (fd<0) &&
 		  !found_subpath &&
-		  get_subpath(envstr_DXDATA, try_count++, user_path, sizeof(user_path)) );
+		  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
 
 	found_subpath = *user_path != '\0';
 	if (!Input_from_ADASD && !channels_in_one_file)
@@ -873,12 +897,9 @@ m_ReadImage ( Object *in, Object *out )
 			     !_dxf_RemoveExtension ( gifopts.name )   )
 			    goto error;
 
-		    sprintf
-			( &gifopts.name [ strlen( gifopts.name ) ],
-			  (gifopts.ext_sel==0)? ".%d.gif" :
-			  (gifopts.ext_sel==1)? ".%d.gif"  :
-						 ".%d",
-			  frame );
+		    if (!append_image_frame(gifopts.name, sizeof(gifopts.name), frame,
+			                    gifopts.ext_sel == 0 ? "gif" : gifopts.ext_sel == 1 ? "gif" : ""))
+			goto error;
 		}
 		image = _dxf_InputGIF(image_sizes.width,
 		    image_sizes.height, gifopts.name,
@@ -899,12 +920,9 @@ m_ReadImage ( Object *in, Object *out )
 			     !_dxf_RemoveExtension ( tiffopts.name )   )
 			    goto error;
 
-		    sprintf
-			( &tiffopts.name [ strlen ( tiffopts.name ) ],
-			  (tiffopts.ext_sel==0)? ".%d.tiff" :
-			  (tiffopts.ext_sel==1)? ".%d.tif"  :
-						 ".%d",
-			  frame );
+		    if (!append_image_frame(tiffopts.name, sizeof(tiffopts.name), frame,
+			                    tiffopts.ext_sel == 0 ? "tiff" : tiffopts.ext_sel == 1 ? "tif" : ""))
+			goto error;
 		}
 		image = _dxf_InputTIFF(image_sizes.width,
 		    image_sizes.height, tiffopts.name,
@@ -925,12 +943,9 @@ m_ReadImage ( Object *in, Object *out )
 			     !_dxf_RemoveExtension ( miffopts.name )   )
 			    goto error;
 
-		    sprintf
-			( &miffopts.name [ strlen ( miffopts.name ) ],
-			  (miffopts.ext_sel==0)? ".%d.miff" :
-			  (miffopts.ext_sel==1)? ".%d.mif"  :
-						 ".%d",
-			  frame );
+		    if (!append_image_frame(miffopts.name, sizeof(miffopts.name), frame,
+			                    miffopts.ext_sel == 0 ? "miff" : miffopts.ext_sel == 1 ? "mif" : ""))
+			goto error;
 		}
 		image = _dxf_InputMIFF(&fh_miff, image_sizes.width,
 		    image_sizes.height, miffopts.name,
@@ -977,8 +992,9 @@ m_ReadImage ( Object *in, Object *out )
 			 !_dxf_RemoveExtension ( imopts.name ) )
 			goto error;
 
-		    sprintf( &imopts.name [ strlen ( imopts.name ) ],
-			     ".%d.%s", frame, extension );
+		    if (!append_image_frame(imopts.name, sizeof(imopts.name), frame,
+			                    extension))
+			goto error;
 		}
 		image = _dxf_InputIM(image_sizes.width,
 			   image_sizes.height, imopts.name,
@@ -1417,30 +1433,31 @@ error:
 #endif
 }
 
-static int get_subpath(char *env_str, int count, char *subpath, int subpathsize)
+/* Skip empty or overlong directory entries and continue the search. */
+static int get_subpath(const char **next, char *subpath, size_t capacity)
 {
-    int i;
-    char *s;
-#ifndef DXD_OS_NON_UNIX
-#   define PATH_SEP_CHAR ':'
+#ifdef DXD_OS_NON_UNIX
+    const char *separator = ";";
 #else
-#   define PATH_SEP_CHAR ';'
+    const char *separator = ":";
 #endif
-
+    const char *dir = *next;
     *subpath = '\0';
-    for (s=env_str,i=0;i<count && s && *s;i++)
-    {
-	s = strchr(s, PATH_SEP_CHAR);
-	if (s && *s)
-	    s++;
+
+    while (dir && *dir) {
+        size_t len = strcspn(dir, separator);
+        int slash = len && dir[len - 1] != '/';
+        *next = dir[len] ? dir + len + 1 : NULL;
+
+        if (len && len + slash < capacity) {
+            memcpy(subpath, dir, len);
+            if (slash)
+                subpath[len++] = '/';
+            subpath[len] = '\0';
+            return 1;
+        }
+        dir = *next;
     }
-    if (s && *s)
-	strncpy(subpath, s, subpathsize);
-    s = strchr(subpath, PATH_SEP_CHAR);
-    if (s && *s)
-	*s = '\0';
-    if (*subpath && (subpath[strlen(subpath)-1] != '/'))
-	strcat(subpath,"/");
-    
-    return (int) *subpath;
+
+    return 0;
 }

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 
 #include "defines.h"
 
@@ -3980,9 +3981,8 @@ void MBMainWindow::build(int flag)
     char          *fname;
     char          *path;
     char          *dest_file;
-    char	  title[512];
-    char	  build_name[512];
-    char	  exists_msg[512];
+    const std::string title_prefix = "Module Builder: ";
+    std::string exists_msg = "Overwrite existing file(s)?\n";
     boolean	  c_exists;
     boolean	  mdf_exists;
     boolean	  makefile_exists;
@@ -4007,15 +4007,13 @@ void MBMainWindow::build(int flag)
     fname = GetFileBaseName(fname, ".mb");
 
 
-    sprintf(build_name,"%s/%s", theIBMApplication->getTmpDirectory(), fname);
+    std::string build_name = std::string(theIBMApplication->getTmpDirectory()) + '/' + fname;
 
     dirty = theMBApplication->isDirty();
-    if(!this->saveMB(build_name))
+    if(!this->saveMB(&build_name[0]))
     {
-	title[0] = '\0';
-	strcat(title, "Module Builder: ");
-	strcat(title, saved_fname ? saved_fname : "");
-	this->setWindowTitle(title);
+	const std::string title = title_prefix + (saved_fname ? saved_fname : "");
+	this->setWindowTitle(title.c_str());
 
 	this->setFilename(saved_fname);
 	if(STRLEN(saved_fname) == 0)
@@ -4033,15 +4031,12 @@ void MBMainWindow::build(int flag)
     // Since the call to saveMB(build_name) "corrupted" the filename, restore
     // it. to it's original value.
     //
-    title[0] = '\0';
-    strcat(title, "Module Builder: ");
-    strcat(title, saved_fname ? saved_fname : "");
-    this->setWindowTitle(title);
+    const std::string title = title_prefix + (saved_fname ? saved_fname : "");
+    this->setWindowTitle(title.c_str());
     this->setFilename(saved_fname);
 
     dest_file = (char *)CALLOC(STRLEN(path) + STRLEN(fname) + 10, sizeof(char));
 
-    sprintf(exists_msg, "Overwrite existing file(s)?\n");
     if(flag & DO_C)
     {
 	sprintf(dest_file,"%s/%s.c", path, fname);
@@ -4050,8 +4045,7 @@ void MBMainWindow::build(int flag)
 	if(!from->fail())
 	{
 	    c_exists = TRUE;
-	    strcat(exists_msg, (const char *)dest_file);
-	    strcat(exists_msg, (const char *)"\n");
+	    exists_msg += std::string(dest_file) + '\n';
 	}
 	from->close();
 	delete from;
@@ -4074,8 +4068,7 @@ void MBMainWindow::build(int flag)
 	if(!from->fail())
 	{
 	    mdf_exists = TRUE;
-	    strcat(exists_msg, (const char *)dest_file);
-	    strcat(exists_msg, (const char *)"\n");
+	    exists_msg += std::string(dest_file) + '\n';
 	}
 	from->close();
 	delete from;
@@ -4098,8 +4091,7 @@ void MBMainWindow::build(int flag)
 	if(!from->fail())
 	{
 	    makefile_exists = TRUE;
-	    strcat(exists_msg, (const char *)dest_file);
-	    strcat(exists_msg, (const char *)"\n");
+	    exists_msg += std::string(dest_file) + '\n';
 	}
 	from->close();
 	delete from;
@@ -4122,7 +4114,7 @@ void MBMainWindow::build(int flag)
     {
 	theQuestionDialogManager->post(
 		    this->getRootWidget(),
-		    exists_msg,
+		    &exists_msg[0],
 		    "Overwrite confirmation",
 		    this,
 		    MBMainWindow::reallyBuild,
@@ -4141,11 +4133,9 @@ void MBMainWindow::build(int flag)
 }
 void MBMainWindow::reallyBuild(void *data)
 {
-    char	  gen_msg[512];
-    char	  system_command[256];
+    std::string system_command;
     char          *fname;
     char          *path;
-    char          *command;
     int		  flags;
     MBMainWindow  *mbmw = (MBMainWindow *)data;
     const char *tmpdir = theIBMApplication->getTmpDirectory();
@@ -4166,43 +4156,32 @@ void MBMainWindow::reallyBuild(void *data)
     fname = GetFileBaseName(fname, ".mb");
 
     if(STRLEN(path) == 0) path = ".";
-    command = (char *)CALLOC(STRLEN(path) + STRLEN(fname) + 10, sizeof(char));
-    sprintf(command,"%s/%s", theIBMApplication->getTmpDirectory(), fname);
+    const std::string source = std::string(tmpdir) + '/' + fname;
+    const std::string destination = std::string(path) + '/' + fname;
 
-    if(!Generate(flags, command))
-    {
-	FREE(command);
-	return;
-    }
-    FREE(command);
+    // Generate requires a writable path argument.
+    std::string command = source;
+    if (!Generate(flags, &command[0]))
+        return;
 
-    //
-    // Now, move the generated files to the where they belong
-    //
-    gen_msg[0] = '\0';
-    strcat(gen_msg, "The following files have been generated:\n");
-    if(flags & DO_C)
-    {
-	sprintf(system_command, "mv \"%s/%s.c\" \"%s/%s.c\"", tmpdir, fname, path, fname);
-	system(system_command);
-	sprintf(&gen_msg[STRLEN(gen_msg)], " %s/%s.c\n", path, fname);
-    }
-    if(flags & DO_MDF)
-    {
-	sprintf(system_command, "mv \"%s/%s.mdf\" \"%s/%s.mdf\"", tmpdir, fname, path, fname);
-	system(system_command);
-	sprintf(&gen_msg[STRLEN(gen_msg)], " %s/%s.mdf\n", path, fname);
-    }
-    if(flags & DO_MAKE)
-    {
-	sprintf(system_command, "mv \"%s/%s.make\" \"%s/%s.make\"",tmpdir,fname,path,fname);
-	system(system_command);
-	sprintf(&gen_msg[STRLEN(gen_msg)], "%s/%s.make", path, fname);
-    }
-    InfoMessage("%s", gen_msg);
+    std::string generated = "The following files have been generated:\n";
+    const struct {
+        int flag;
+        const char *suffix;
+    } outputs[] = {{DO_C, ".c"}, {DO_MDF, ".mdf"}, {DO_MAKE, ".make"}};
 
-    sprintf(system_command, "rm \"%s/%s.mb\"", tmpdir, fname);
-    system(system_command);
+    for (const auto &output : outputs) {
+        if (flags & output.flag) {
+            system_command = "mv \"" + source + output.suffix + "\" \""
+                + destination + output.suffix + "\"";
+            system(system_command.c_str());
+            generated += ' ' + destination + output.suffix + '\n';
+        }
+    }
+    InfoMessage("%s", generated.c_str());
+
+    system_command = "rm \"" + source + ".mb\"";
+    system(system_command.c_str());
 
 
     if (flags & EXECUTABLE) 
@@ -4210,18 +4189,18 @@ void MBMainWindow::reallyBuild(void *data)
 #ifdef HAVE_SETENV
        if(!getenv("DXARCH")) setenv("DXARCH", DXD_ARCHNAME,1);
 #endif
-       sprintf(system_command,"make -f %s.make &", fname);
-       InfoMessage("executing: %s", system_command);
-       system(system_command);
+       system_command = std::string("make -f ") + fname + ".make &";
+       InfoMessage("executing: %s", system_command.c_str());
+       system(system_command.c_str());
     }
     else if (flags & RUN)
     {
 #ifdef HAVE_SETENV
        if(!getenv("DXARCH")) setenv("DXARCH", DXD_ARCHNAME,1);
 #endif
-       sprintf(system_command,"make -f %s.make run &", fname);
-       InfoMessage("executing: %s", system_command);
-       system(system_command);
+       system_command = std::string("make -f ") + fname + ".make run &";
+       InfoMessage("executing: %s", system_command.c_str());
+       system(system_command.c_str());
     }
 }
 void MBMainWindow::notifyLoadableStateChange(Boolean set)

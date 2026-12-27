@@ -86,38 +86,24 @@ _dxfHWload(tdmPortHandleP  (**initPP)(Display*, char* ), Display *dsp)
 
 
     
-    if (getenv("DXHWMOD"))
-      strcpy(HWname,getenv("DXHWMOD"));
-    else
-      strcpy(HWname,"DXhwdd.so");
-    
-
-     if (getenv("DXEXECROOT")){
-	strcpy(HWpath,getenv("DXEXECROOT"));
-	strcat(HWpath,"/bin_");
-	strcat(HWpath,DXD_ARCHNAME);
-	strcat(HWpath,"/");
-	strcat(HWpath,HWname);
-        if (!stat(HWpath,&statbuf))
-	  goto loadlib;
+    const char *module = getenv("DXHWMOD");
+    if (!module)
+        module = "DXhwdd.so";
+    if (!*module || strlen(module) >= sizeof(HWname)) {
+        DXSetError(ERROR_BAD_PARAMETER, "DXHWMOD is empty or too long");
+        goto error;
     }
+    strcpy(HWname, module);
 
-    if (getenv("DXROOT")){
-	strcpy(HWpath,getenv("DXROOT"));
-	strcat(HWpath,"/bin_");
-	strcat(HWpath,DXD_ARCHNAME);
-	strcat(HWpath,"/");
-	strcat(HWpath,HWname);
-	if (!stat(HWpath,&statbuf))
-	  goto loadlib;
+    const char *roots[] = {getenv("DXEXECROOT"), getenv("DXROOT"), "/usr/lpp/dx"};
+    for (size_t i = 0; i < sizeof(roots) / sizeof(roots[0]); ++i) {
+        if (!roots[i])
+            continue;
+        int written = snprintf(HWpath, sizeof(HWpath), "%s/bin_%s/%s",
+                               roots[i], DXD_ARCHNAME, HWname);
+        if (written >= 0 && (size_t)written < sizeof(HWpath) && !stat(HWpath, &statbuf))
+            goto loadlib;
     }
-
-    strcpy(HWpath,"/usr/lpp/dx/bin_");
-    strcat(HWpath,DXD_ARCHNAME);
-    strcat(HWpath,"/");
-    strcat(HWpath,HWname);
-    if (!stat(HWpath,&statbuf))
-      goto loadlib;
 
     DXSetError (ERROR_BAD_PARAMETER,"Hardware rendering not available: "
 		"%s not found.",HWpath);

@@ -139,11 +139,9 @@ write_rgb_or_fb(RWImageArgs *iargs)
          * Assemble size-file-name from input string filename and "size"
          * Open and read-in or default backwards.
          */
-	if (strlen(iargs->basename) > MAX_IMAGE_NAMELEN - 5)
+	int written = snprintf(sizefilename, sizeof(sizefilename), "%s.size", iargs->basename);
+	if (written < 0 || (size_t)written >= sizeof(sizefilename))
             DXErrorGoto ( ERROR_DATA_INVALID, "image file name too long" );
-		
-	strcpy(sizefilename,iargs->basename);
-	strcat(sizefilename,".size");
 
         if ( !_dxf_ReadSizeFile ( sizefilename, &filed_sizes ) )
             goto error;

@@ -5,6 +5,8 @@
 /* This code licensed under the                                        */
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
+#include <string>
+
 #include "UndoDeletion.h"
 #include "EditorWindow.h"
 #include "Node.h"
@@ -137,24 +139,20 @@ void UndoDeletion::undo(boolean first_in_list)
     //
     // Get temp file names
     //
-    char net_file_name[256];
-    char cfg_file_name[256];
-    char directory[256];
     const char *tmpdir = theDXApplication->getTmpDirectory();
-    int tmplen = STRLEN(tmpdir);
-    if (!tmplen) return ;
-    strcpy (directory, tmpdir);
-    if (directory[tmplen-1] != '/') {
-	directory[tmplen++] = '/';
-	directory[tmplen] = '\0';
-    }
-    char* tmpFile = UniqueFilename(directory);
-    tmplen = STRLEN(tmpFile);
-    sprintf(net_file_name, "%s.net", tmpFile, getpid());
-    sprintf(cfg_file_name, "%s.cfg", tmpFile, getpid());
-    delete tmpFile;
-    unlink (net_file_name);
-    unlink (cfg_file_name);
+    std::string directory(tmpdir);
+    if (directory.empty())
+        return;
+    if (directory.back() != '/')
+        directory += '/';
+
+    char *tmpfile = UniqueFilename(directory.c_str());
+    if (!tmpfile)
+        return;
+    const std::string net_path = std::string(tmpfile) + ".net";
+    const char *net_file_name = net_path.c_str();
+    unlink(tmpfile);
+    delete[] tmpfile;
 
 #ifdef DXD_WIN
     const char* mode = "a+";

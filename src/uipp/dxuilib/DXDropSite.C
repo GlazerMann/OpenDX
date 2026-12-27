@@ -95,7 +95,14 @@ Boolean		ret;
     //
     // Create the net file
     //
-    sprintf(netfilename, "%s/dx%d.net", theDXApplication->getTmpDirectory(), getpid());
+    const char *tmpdir = theDXApplication->getTmpDirectory();
+    int net_written = snprintf(netfilename, sizeof(netfilename), "%s/dx%d.net", tmpdir, getpid());
+    int cfg_written = snprintf(cfgfilename, sizeof(cfgfilename), "%s/dx%d.cfg", tmpdir, getpid());
+    if (net_written < 0 || (size_t)net_written >= sizeof(netfilename) ||
+        (cfg_len > 0 && (cfg_written < 0 || (size_t)cfg_written >= sizeof(cfgfilename)))) {
+        WarningMessage("Temporary drag-and-drop filename is too long");
+        return FALSE;
+    }
     netf = DXSecureFopen(netfilename, "w");
     if (!netf) {
         WarningMessage("DXDropSite:no file write permission");
@@ -110,8 +117,12 @@ Boolean		ret;
     //
     if(cfg_len > 0)
     {
-        sprintf(cfgfilename, "%s/dx%d.cfg", theDXApplication->getTmpDirectory(), getpid());
         cfgf = DXSecureFopen(cfgfilename, "w");
+        if (!cfgf) {
+            unlink(netfilename);
+            WarningMessage("Unable to open the temporary drag-and-drop configuration file");
+            return FALSE;
+        }
         fwrite(&(buf[header_len+net_len]),
             sizeof(char), (unsigned int)cfg_len, cfgf);
         fclose(cfgf);

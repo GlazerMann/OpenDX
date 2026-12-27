@@ -96,12 +96,15 @@ int		tmpdirlen;
     tmpdir = theDXApplication->getTmpDirectory();
     tmpdirlen = STRLEN(tmpdir);
     if (!tmpdirlen) return FALSE;
-    if (tmpdir[tmpdirlen-1] == '/') {
-	sprintf(netfilename, "%sdx%d.net", tmpdir, getpid());
-	sprintf(cfgfilename, "%sdx%d.cfg", tmpdir, getpid());
-    } else {
-	sprintf(netfilename, "%s/dx%d.net", tmpdir, getpid());
-	sprintf(cfgfilename, "%s/dx%d.cfg", tmpdir, getpid());
+    const char *separator = tmpdir[tmpdirlen-1] == '/' ? "" : "/";
+    int net_written = snprintf(netfilename, sizeof(netfilename), "%s%sdx%d.net",
+                               tmpdir, separator, getpid());
+    int cfg_written = snprintf(cfgfilename, sizeof(cfgfilename), "%s%sdx%d.cfg",
+                               tmpdir, separator, getpid());
+    if (net_written < 0 || (size_t)net_written >= sizeof(netfilename) ||
+        cfg_written < 0 || (size_t)cfg_written >= sizeof(cfgfilename)) {
+        WarningMessage("Temporary drag-and-drop filename is too long");
+        return FALSE;
     }
     unlink (netfilename);
     unlink (cfgfilename);

@@ -6268,12 +6268,16 @@ char msg[128];
     const char *tmpdir = theDXApplication->getTmpDirectory();
     int tmpdirlen = STRLEN(tmpdir);
     if (!tmpdirlen) return ;
-    if (tmpdir[tmpdirlen-1] == '/') {
-	sprintf(net_file_name, "%sdx%d.net", tmpdir, getpid());
-	sprintf(cfg_file_name, "%sdx%d.cfg", tmpdir, getpid());
-    } else {
-	sprintf(net_file_name, "%s/dx%d.net", tmpdir, getpid());
-	sprintf(cfg_file_name, "%s/dx%d.cfg", tmpdir, getpid());
+    const char *separator = tmpdir[tmpdirlen-1] == '/' ? "" : "/";
+    int net_written = snprintf(net_file_name, sizeof(net_file_name), "%s%sdx%d.net",
+                               tmpdir, separator, getpid());
+    int cfg_written = snprintf(cfg_file_name, sizeof(cfg_file_name), "%s%sdx%d.cfg",
+                               tmpdir, separator, getpid());
+    if (net_written < 0 || (size_t)net_written >= sizeof(net_file_name) ||
+        cfg_written < 0 || (size_t)cfg_written >= sizeof(cfg_file_name)) {
+        XtFree((char*)value);
+        WarningMessage("Temporary paste filename is too long");
+        return;
     }
     unlink (net_file_name);
     unlink (cfg_file_name);
@@ -7178,12 +7182,17 @@ boolean EditorWindow::javifyNetwork()
     Symbol gmgr_sym = page_mgr->getManagerSymbol();
     if (this->pageSelector->findDefinition(JAVA_SEQ_PAGE) == NULL) {
 	const char* tmpdir = theIBMApplication->getTmpDirectory();
-	char uniq_file[512];
-	sprintf (uniq_file, "%s/foo.bar", tmpdir);
-	char* holder_file = UniqueFilename(uniq_file);
-	FILE* holder = DXSecureFopen(holder_file, "w");
-	sprintf (uniq_file, "%s.net", holder_file);
-	FILE* uniq_f = DXSecureFopen(uniq_file, "w");
+        const std::string temp_path = std::string(tmpdir) + "/foo.bar";
+        char *holder_file = UniqueFilename(temp_path.c_str());
+        if (!holder_file)
+            return FALSE;
+        const std::string uniq_file = std::string(holder_file) + ".net";
+        FILE *uniq_f = DXSecureFopen(uniq_file.c_str(), "w");
+        if (!uniq_f) {
+            unlink(holder_file);
+            delete[] holder_file;
+            return FALSE;
+        }
 	
 	int ll;
 	for (ll = 0; EditorWindow::SequenceNet[ll] != NULL; ll += 1)
@@ -7197,11 +7206,10 @@ boolean EditorWindow::javifyNetwork()
 	boolean non_java_net = TRUE;
 	Network* tmpnet = theDXApplication->newNetwork(non_java_net);
 	ASSERT(tmpnet);
-	boolean status = tmpnet->readNetwork(uniq_file, NULL, TRUE);
-	unlink (uniq_file);
-	fclose(holder);
-	unlink(holder_file);
-	delete holder_file;
+	boolean status = tmpnet->readNetwork(uniq_file.c_str(), NULL, TRUE);
+        unlink(uniq_file.c_str());
+        unlink(holder_file);
+        delete[] holder_file;
 	if (status == FALSE) {
 	    delete tmpnet;
 	    return FALSE;

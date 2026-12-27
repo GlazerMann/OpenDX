@@ -362,53 +362,34 @@ void _dxf_ExReadDXRCFiles ()
 
     curr.st_dev = curr.st_ino = 0;
     home.st_dev = home.st_ino = 0;
-    sys .st_dev = sys .st_ino = 0;
+    sys.st_dev = sys.st_ino = 0;
+    sys2.st_dev = sys2.st_ino = 0;
 
-    buf[0] = '\0';
-
-    if (getcwd (buf, 1022) == NULL)
-	buf[0] = '\0';
-
-    n = strlen (buf);
-    sprintf (&buf[n], "/%s", DXRC);
-    stat (buf, &curr);
-
-    one_dxrc (DXRC);					/* local dir */
+    stat(DXRC, &curr);
+    one_dxrc(DXRC);
 
 #if DXD_LACKS_UNIX_UID
-    sprintf(buf, "C:\\%s", DXRC);
-    stat(buf, &home);
-    if(DIFFERENT_FILES (curr, home))
-	one_dxrc (buf);					/* home dir */
-
+    n = snprintf(buf, sizeof(buf), "C:\\%s", DXRC);
 #else
-    if ((pass = getpwuid (geteuid ())) != NULL)
-    {
-	sprintf (buf, "%s/%s", pass->pw_dir, DXRC);
-	stat (buf, &home);
-
-	if (DIFFERENT_FILES (curr, home))
-	    one_dxrc (buf);				/* home dir */
-    }
+    pass = getpwuid(geteuid());
+    n = pass ? snprintf(buf, sizeof(buf), "%s/%s", pass->pw_dir, DXRC) : -1;
 #endif
+    if (n >= 0 && (size_t)n < sizeof(buf) && stat(buf, &home) == 0 &&
+        DIFFERENT_FILES(curr, home))
+        one_dxrc(buf);
 
-    if ((root = (char *) getenv ("DXROOT")) != NULL)
-    {
-	sprintf (buf, "%s/%s", root, DXRC);
-	stat (buf, &sys);
+    root = getenv("DXROOT");
+    if (root) {
+        n = snprintf(buf, sizeof(buf), "%s/%s", root, DXRC);
+        if (n >= 0 && (size_t)n < sizeof(buf) && stat(buf, &sys) == 0 &&
+            DIFFERENT_FILES(curr, sys) && DIFFERENT_FILES(home, sys))
+            one_dxrc(buf);
 
-	if (DIFFERENT_FILES (curr, sys) &&
-	    DIFFERENT_FILES (home, sys))
-	    one_dxrc (buf);				/* system */
-
-	sprintf (buf, "%s/lib/%s", root, SYSDXRC);
-	stat (buf, &sys2);
-        
-	if (DIFFERENT_FILES (curr, sys2) &&
-	    DIFFERENT_FILES (home, sys2) &&
-	    DIFFERENT_FILES (sys, sys2))
-	    one_dxrc (buf);				/* 2nd system */
-
+        n = snprintf(buf, sizeof(buf), "%s/lib/%s", root, SYSDXRC);
+        if (n >= 0 && (size_t)n < sizeof(buf) && stat(buf, &sys2) == 0 &&
+            DIFFERENT_FILES(curr, sys2) && DIFFERENT_FILES(home, sys2) &&
+            DIFFERENT_FILES(sys, sys2))
+            one_dxrc(buf);
     }
 }
 
@@ -474,12 +455,6 @@ _parseCleanup()
 #endif
 
 
-typedef struct
-{
-    char	*path;
-    int		len;
-} IPath;
-
 void
 _dxf_ExBeginInput()
 {
@@ -496,69 +471,38 @@ _dxf_ExEndInput()
 }
 
 
+/* Try each directory independently so a long search list still works. */
+static FILE *open_include_on_path(const char *dirs, const char *name)
+{
+    char buf[4096];
+    size_t namelen = strlen(name);
+
+    while (dirs && *dirs) {
+        size_t len = strcspn(dirs, DX_DIR_SEPARATOR_STR);
+        if (len && len < sizeof(buf) - 1 && namelen < sizeof(buf) - len - 1) {
+            memcpy(buf, dirs, len);
+#if defined(DXD_NON_UNIX_DIR_SEPARATOR)
+            buf[len] = '\\';
+#else
+            buf[len] = '/';
+#endif
+            memcpy(buf + len + 1, name, namelen + 1);
+            FILE *file = fopen(buf, "r");
+            if (file)
+                return file;
+        }
+        dirs = dirs[len] ? dirs + len + 1 : NULL;
+    }
+
+    return NULL;
+}
+
 static int
 _pushInput (char *name)
 {
-    static int		initme = TRUE;
-    static int		npaths = 0;
-    static IPath	*ipaths	= NULL;
-    int			i;
-    int			len;
-    SFILE		*sf;
-    FILE		*fptr;
-    char		buf[4096];
-
-    while (initme)
-    {
-	char		*tmp1;
-	char		*tmp2;
-	int		size;
-
-	buf[0] = 0;
-
-	initme = FALSE;
-
-	tmp1 = (char *) getenv ("DXINCLUDE");
-        tmp2 = (char *) getenv ("DXMACROS");
-	buf[0]='\0';
-	if (tmp1 == NULL && tmp2 == NULL) 
-	    break;
-
-        if(tmp1 && *tmp1 != '\000') {
-            strcpy(buf, tmp1);
-            if(tmp2 && *tmp2 != '\000')
-                strcat(buf, DX_DIR_SEPARATOR_STR);
-        }
-        if(tmp2 && *tmp2 != '\000') 
-            strcat(buf, tmp2);
-
-	tmp2 = _dxf_ExCopyStringLocal (buf);
-        if (tmp2 == NULL) {
-           DXWarning("Ignoring DXINCLUDE and DXMACROS environment variables\n");
-           break;
-        }
-	for (tmp1 = tmp2, npaths = 1; *tmp1; )
-	    if (*tmp1++ == DX_DIR_SEPARATOR)
-		npaths++;
-	size = npaths * sizeof (IPath);
-	ipaths = (IPath *) DXAllocateLocal (size);
-	if (ipaths == NULL)
-	{
-	    DXPrintError ("Can't initialize file inclusion path");
-	    break;
-	}
-	ExZero (ipaths, size);
-	for (tmp1 = tmp2, ipaths[0].path = tmp1, i = 1; i < npaths; tmp1++)
-	{
-	    if (*tmp1 == DX_DIR_SEPARATOR)
-	    {
-		*tmp1 = '\000';
-		ipaths[i++].path = tmp1 + 1;
-	    }
-	}
-	for (i = 0; i < npaths; i++)
-	    ipaths[i].len = strlen (ipaths[i].path);
-    }
+    SFILE *sf;
+    FILE *fptr;
+    char buf[4096];
 
     if (*fnum >= MAXINCLUDES - 1)
     {
@@ -566,30 +510,21 @@ _pushInput (char *name)
 	return ERROR;
     }
 
-    fptr = fopen (name, "r");
-    for (i = 0; fptr == NULL && i < npaths; i++)
-    {
-	len = ipaths[i].len;
-	if (len <= 0)
-	    continue;
-	strcpy (buf, ipaths[i].path);
-#if  defined(DXD_NON_UNIX_DIR_SEPARATOR)
-	buf[len] = '\\';
-#else
-	buf[len] = '/';
-#endif
-	strcpy (buf + len + 1, name);
-	fptr = fopen (buf, "r");
-    }
+    fptr = fopen(name, "r");
+    if (!fptr)
+        fptr = open_include_on_path(getenv("DXINCLUDE"), name);
+    if (!fptr)
+        fptr = open_include_on_path(getenv("DXMACROS"), name);
 
-    if (fptr == NULL && getenv("DXROOT"))
-    {
-#if  defined(DXD_NON_UNIX_DIR_SEPARATOR)
-	sprintf(buf, "%s\\lib\\%s", getenv("DXROOT"), name);
+    const char *root = getenv("DXROOT");
+    if (!fptr && root) {
+#if defined(DXD_NON_UNIX_DIR_SEPARATOR)
+        int n = snprintf(buf, sizeof(buf), "%s\\lib\\%s", root, name);
 #else
-	sprintf(buf, "%s/lib/%s", getenv("DXROOT"), name);
+        int n = snprintf(buf, sizeof(buf), "%s/lib/%s", root, name);
 #endif
-	fptr = fopen (buf, "r");
+        if (n >= 0 && (size_t)n < sizeof(buf))
+            fptr = fopen(buf, "r");
     }
 
     if (fptr != NULL)
