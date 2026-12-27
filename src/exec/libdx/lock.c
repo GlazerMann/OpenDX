@@ -936,7 +936,7 @@ DXunlock(lock_type *l, int who)
     if (_lock->knt == 0)
     {
         DXSetError(ERROR_INTERNAL, "Unlocking an unlocked lock?");
-	return;
+	return ERROR;
     }
 
     /*
