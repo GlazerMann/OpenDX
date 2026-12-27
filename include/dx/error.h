@@ -85,11 +85,14 @@ Error DXSetError(ErrorCode e, char *message, ...);
 #define DXASSERTGOTO     _dxdAssert
 #define DXDATAASSERTGOTO _dxdAssert
 
-#define _dxdAssert(expression)						\
-{ if (!(expression)) { 							\
-	DXMessage("Internal error detected at \"%s\":%d.\n",		\
-        __FILE__, __LINE__);						\
-        abort(); } }
+#define _dxdAssert(expression)                                          \
+    do {                                                                \
+        if (!(expression)) {                                            \
+            DXMessage("Internal error detected at \"%s\":%d.\n",        \
+                      __FILE__, __LINE__);                              \
+            abort();                                                    \
+        }                                                               \
+    } while (0)
 
 
 
@@ -105,8 +108,8 @@ Notes below.
 **/
 
 Error DXAddMessage(char *message, ...);
-#define DXMessageReturn(s) {DXAddMessage(s); return ERROR;}
-#define DXMessageGoto(s) {DXAddMessage(s); goto error;}
+#define DXMessageReturn(s) do { DXAddMessage((s)); return ERROR; } while (0)
+#define DXMessageGoto(s)   do { DXAddMessage((s)); goto error; } while (0)
 /**
 \index{DXAddMessage}\index{DXMessageReturn}\index{DXMessageGoto}
 Concatenates {\tt message} onto the error message already recorded.

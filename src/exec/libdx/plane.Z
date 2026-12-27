@@ -19,7 +19,11 @@ INCLUDE2  "render.h"
  */
 
 #undef ASSERT
-#define ASSERT(x) {if (!(x)) DXErrorReturn(ERROR_ASSERTION, "assertion failure");}
+#define ASSERT(x) \
+    do { \
+        if (!(x)) \
+            DXErrorReturn(ERROR_ASSERTION, "assertion failure"); \
+    } while (0)
 
 
 /*
