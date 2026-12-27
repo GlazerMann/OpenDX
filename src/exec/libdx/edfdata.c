@@ -769,12 +769,12 @@ _dxfLocalByteOrder(void)
  * DXSwap the half words (16 bits) within a word (32 bits) 
  * abcd -> cdab
  */
-#define SWAP_HWORDS(A) 	(((A) >> 16) & 0x0000ffff) | (((A) << 16) & 0xffff0000)
+#define SWAP_HWORDS(A) ((((A) >> 16) & 0x0000ffff) | (((A) << 16) & 0xffff0000))
 /* 
  * DXSwap the each pair of bytes (8 bits) within a word (32 bits) 
  * abcd -> badc
  */
-#define SWAP_BYTES(A) 	(((A) >>  8) & 0x00ff00ff) | (((A) <<  8) & 0xff00ff00)
+#define SWAP_BYTES(A) ((((A) >>  8) & 0x00ff00ff) | (((A) <<  8) & 0xff00ff00))
 
 /*
  * Byte swap n 64-bit quantities  according to swaps: 
