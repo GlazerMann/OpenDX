@@ -36,14 +36,14 @@ extern "C" {
     X(A,z) = X(B,z) - X(C,z))
 
 #define MulXYZ(A,B,C) (		\
-    X(A,x) = X(B,x) * C,	\
-    X(A,y) = X(B,y) * C,	\
-    X(A,z) = X(B,z) * C)
+    X(A,x) = X(B,x) * (C),	\
+    X(A,y) = X(B,y) * (C),	\
+    X(A,z) = X(B,z) * (C))
 
 #define DivXYZ(A,B,C) (		\
-    X(A,x) = X(B,x) / C,	\
-    X(A,y) = X(B,y) / C,	\
-    X(A,z) = X(B,z) / C)
+    X(A,x) = X(B,x) / (C),	\
+    X(A,y) = X(B,y) / (C),	\
+    X(A,z) = X(B,z) / (C))
 
 #define CopyXYZ(A,B)  (		\
     X(A,x) = X(B,x),		\
@@ -63,15 +63,15 @@ extern "C" {
     X(A,z) = X(B,z) - X(C,z))
 
 #define MulXZ(A,B,C) (		\
-    X(A,x) = X(B,x) * C,	\
-    X(A,z) = X(B,z) * C)
+    X(A,x) = X(B,x) * (C),	\
+    X(A,z) = X(B,z) * (C))
 
 #define DivXZ(A,B,C) (		\
-    X(A,x) = X(B,x) / C,	\
-    X(A,z) = X(B,z) / C)
+    X(A,x) = X(B,x) / (C),	\
+    X(A,z) = X(B,z) / (C))
 
 #define MulZ(A,B,C) (		\
-    X(A,z) = X(B,z) * C)
+    X(A,z) = X(B,z) * (C))
 
 /*
  * DXRGB
@@ -88,14 +88,14 @@ extern "C" {
     X(A,b) = X(B,b) - X(C,b))
 
 #define MulRGB(A,B,C) (		\
-    X(A,r) = X(B,r) * C,	\
-    X(A,g) = X(B,g) * C,	\
-    X(A,b) = X(B,b) * C)
+    X(A,r) = X(B,r) * (C),	\
+    X(A,g) = X(B,g) * (C),	\
+    X(A,b) = X(B,b) * (C))
 
 #define DivRGB(A,B,C) (		\
-    X(A,r) = X(B,r) / C,	\
-    X(A,g) = X(B,g) / C,	\
-    X(A,b) = X(B,b) / C)
+    X(A,r) = X(B,r) / (C),	\
+    X(A,g) = X(B,g) / (C),	\
+    X(A,b) = X(B,b) / (C))
 
 #define CopyRGB(A,B)  (		\
     X(A,r) = X(B,r),		\
@@ -104,8 +104,8 @@ extern "C" {
 
 #define LerpRGB(A,t,B,C) (			\
     _t  =  1 - (t),				\
-    X(A,r)  =  X(B,r)*t  +  X(C,r)*_t,		\
-    X(A,g)  =  X(B,g)*t  +  X(C,g)*_t,		\
+    X(A,r)  =  X(B,r)*(t)  +  X(C,r)*_t,		\
+    X(A,g)  =  X(B,g)*(t)  +  X(C,g)*_t,		\
     X(A,b)  =  X(B,b)*(t)  +  X(C,b)*_t)
 
 
@@ -126,16 +126,16 @@ extern "C" {
     X(A,o) = X(B,o) - X(C,o))
 
 #define MulRGBO(A,B,C) ( 	\
-    X(A,r) = X(B,r) * C,	\
-    X(A,g) = X(B,g) * C,	\
-    X(A,b) = X(B,b) * C,	\
-    X(A,o) = X(B,o) * C)
+    X(A,r) = X(B,r) * (C),	\
+    X(A,g) = X(B,g) * (C),	\
+    X(A,b) = X(B,b) * (C),	\
+    X(A,o) = X(B,o) * (C))
 
 #define DivRGBO(A,B,C) (	\
-    X(A,r) = X(B,r) / C,	\
-    X(A,g) = X(B,g) / C,	\
-    X(A,b) = X(B,b) / C,	\
-    X(A,o) = X(B,o) / C)
+    X(A,r) = X(B,r) / (C),	\
+    X(A,g) = X(B,g) / (C),	\
+    X(A,b) = X(B,b) / (C),	\
+    X(A,o) = X(B,o) / (C))
 
 #define CopyRGBO(A,B)  (	\
     X(A,r) = X(B,r),		\
