@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -47,11 +48,11 @@ boolean AccessNetworkPanelsCommand::doIt(CommandInterface *ci)
 	    break;
 	case AccessNetworkPanelsCommand::OpenPanelByInstance:
 	    if (ci)
-		network->openControlPanel((int)(long)ci->getLocalData());
+		network->openControlPanel((int)(intptr_t)ci->getLocalData());
 	    break;
 	case AccessNetworkPanelsCommand::OpenPanelGroupByIndex:
 	    if (ci)
-		network->openControlPanelGroup((int)(long)ci->getLocalData());
+		network->openControlPanelGroup((int)(intptr_t)ci->getLocalData());
 	    break;
     }
 

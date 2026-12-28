@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -46,7 +47,7 @@ void PanelAccessManager::clear()
 boolean PanelAccessManager::isAccessiblePanel(int instanceNumber)
 {
     return !this->isActivated() ||
- 	   !this->inaccessiblePanels.isMember((void*)instanceNumber);
+           !this->inaccessiblePanels.isMember((void*)(intptr_t)instanceNumber);
 }
 boolean PanelAccessManager::isActivated()
 {
@@ -89,14 +90,14 @@ ControlPanel *PanelAccessManager::getInaccessiblePanel(int index)
 
     ASSERT(index > 0); 
 
-    while (!found && (instance = (int)(long)iterator.getNext())) {
+    while (!found && (instance = (int)(intptr_t)iterator.getNext())) {
 	p = net->getPanelByInstance(instance);
 	if (!p)  {
 	    //
 	    // cp was deleted from the network behind our backs so save
 	    // it and remove it later.
 	    //
-	    obsolete.appendElement((void*)instance);
+	    obsolete.appendElement((void*)(intptr_t)instance);
 	} else if (--index == 0)
 	    found = p;	
     }
@@ -109,8 +110,8 @@ ControlPanel *PanelAccessManager::getInaccessiblePanel(int index)
     //
     if (obsolete.getSize() > 0) {
 	iterator.setList(obsolete);
-	while ( (instance = (int)(long)iterator.getNext()) ) {
-	    this->inaccessiblePanels.removeElement((void*)instance);
+	while ( (instance = (int)(intptr_t)iterator.getNext()) ) {
+	    this->inaccessiblePanels.removeElement((void*)(intptr_t)instance);
 	}
     }
 	
@@ -194,8 +195,8 @@ void        PanelAccessManager::allowAllGroupAccess()
 //
 void        PanelAccessManager::addInaccessiblePanel(int instance)
 {
-    if (!this->inaccessiblePanels.isMember((void*)instance)){
-        this->inaccessiblePanels.appendElement((void*)instance);
+    if (!this->inaccessiblePanels.isMember((void*)(intptr_t)instance)){
+        this->inaccessiblePanels.appendElement((void*)(intptr_t)instance);
     	this->network->setFileDirty();
     }
     this->activate();

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 
 
 #include <stdio.h>
@@ -327,8 +328,8 @@ DXMarkTimeLocal("D search");
     if (d->items == 0)
 	return (NULL);
 
-    h = (Pointer) _dxf_ExCRCString (EX_INITIAL_CRC, key);
-    b = (long) h & d->mask;
+    h = (Pointer)(uintptr_t) _dxf_ExCRCString (EX_INITIAL_CRC, key);
+    b = (uintptr_t) h & d->mask;
     l = d->locking;
 
     if (! d->h[b].e)				/* a quick out		*/
@@ -388,8 +389,8 @@ DXMarkTimeLocal("D insert");
 
     ExReference (obj);
 
-    h = (Pointer) _dxf_ExCRCString (EX_INITIAL_CRC, key);
-    b = (long) h & d->mask;
+    h = (Pointer)(uintptr_t) _dxf_ExCRCString (EX_INITIAL_CRC, key);
+    b = (uintptr_t) h & d->mask;
     l = d->locking;
 
     DICT_LOCK (l, d);
@@ -523,8 +524,8 @@ DXMarkTimeLocal("D delete");
     if (d->items == 0)
 	return (ERROR);
 
-    h = (Pointer) _dxf_ExCRCString (EX_INITIAL_CRC, key);
-    b = (long) h & d->mask;
+    h = (Pointer)(uintptr_t) _dxf_ExCRCString (EX_INITIAL_CRC, key);
+    b = (uintptr_t) h & d->mask;
     l = d->locking;
 
     DICT_LOCK (l, d);
@@ -588,8 +589,8 @@ DXMarkTimeLocal("D del NL");
     if (d->items == 0)
 	return (ERROR);
 
-    h = (Pointer) _dxf_ExCRCString (EX_INITIAL_CRC, key);
-    b = (long) h & d->mask;
+    h = (Pointer)(uintptr_t) _dxf_ExCRCString (EX_INITIAL_CRC, key);
+    b = (uintptr_t) h & d->mask;
 
     e = ExDictionarySearchE (d, b, key, h);
 

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -84,8 +85,8 @@ boolean     PanelGroupManager::addGroupMember(const char *name,
     l = (List*)this->panelGroups.findDefinition(name); 
     if (!l)
 	return FALSE;
-    ASSERT(!l->isMember((const void*)panelInstance));
-    result = l->appendElement((const void*)panelInstance);
+    ASSERT(!l->isMember((const void*)(intptr_t)panelInstance));
+    result = l->appendElement((const void*)(intptr_t)panelInstance);
 
     if(result)
     	this->network->setFileDirty();
@@ -108,7 +109,7 @@ boolean     PanelGroupManager::removeGroupMember(const char *name,
     if (!l)
 	return FALSE;
 
-    result = l->removeElement((const void*)panelInstance);
+    result = l->removeElement((const void*)(intptr_t)panelInstance);
     if(result)
     	this->network->setFileDirty();
 
@@ -171,10 +172,10 @@ void PanelGroupManager::buildPanelList(List *src, List *dest)
 
     ListIterator i(*src);
     int instance;
-    while ( (instance = (int)(long) i.getNext()) ) {
+    while ( (instance = (int)(intptr_t) i.getNext()) ) {
 	// Make sure the panel has not been deleted from the network.
 	if ( this->network->getPanelByInstance(instance) )
-	    dest->appendElement((const void*)instance);
+	    dest->appendElement((const void*)(intptr_t)instance);
     }
 }
 //
@@ -194,7 +195,7 @@ boolean PanelGroupManager::cfgPrintComment(FILE *f)
 
     	li.setList(plist);
 
-    	while( (inst = (int)(long)li.getNext()) )
+        while( (inst = (int)(intptr_t)li.getNext()) )
 	    if (fprintf(f, " %d", inst-1) < 0)
 		return FALSE;
 

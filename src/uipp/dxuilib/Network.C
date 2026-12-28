@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include <string>
 #include <limits.h>
 #include <errno.h>
@@ -1194,7 +1195,7 @@ void Network::openControlPanelGroup(int groupIndex)
 
     if (this->panelGroupManager->getPanelGroup(groupIndex,&plist)) {
     	ListIterator  iterator(plist);
-    	while ( (panelInstance = (int)(long)iterator.getNext()) ) 
+        while ( (panelInstance = (int)(intptr_t)iterator.getNext()) )
 	    this->openControlPanel(panelInstance);
     }
 }
@@ -5122,7 +5123,7 @@ void Network::fillPanelCascade(CascadeMenu *menu, PanelAccessManager *pam)
             ControlPanel *cp = this->getPanelByIndex(i+1);
             ASSERT(cp);
 
-            long inst = cp->getInstanceNumber();
+            int inst = cp->getInstanceNumber();
             if (pam) {
                 if (NOT pam->isAccessiblePanel(inst) OR
                         pam->getControlPanel() == cp)
@@ -5130,7 +5131,7 @@ void Network::fillPanelCascade(CascadeMenu *menu, PanelAccessManager *pam)
             }
 
 
-	    sprintf(buttonName,"panel%ld",(long)inst);
+	    sprintf(buttonName,"panel%d",inst);
             ButtonInterface *bi = new ButtonInterface(parent, buttonName,
                                         this->openPanelByInstanceCmd);
 
@@ -5138,7 +5139,7 @@ void Network::fillPanelCascade(CascadeMenu *menu, PanelAccessManager *pam)
             if(IsBlankString(name))
                 name = "Control Panel";
             bi->setLabel(name);
-            bi->setLocalData((void*)inst);
+            bi->setLocalData((void*)(intptr_t)inst);
             menu->appendComponent(bi);
             hasChildren = TRUE;
         }
@@ -5158,7 +5159,7 @@ void Network::fillPanelCascade(CascadeMenu *menu, PanelAccessManager *pam)
                                         this->openPanelGroupByIndexCmd);
 
                     bi->setLabel(name);
-                    bi->setLocalData((void*)i);
+                    bi->setLocalData((void*)(intptr_t)i);
                     menu->appendComponent(bi);
                 }
             }

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -381,7 +382,7 @@ void ControlPanelGroupDialog::makeToggles()
         cp = network->getPanelByIndex(i+1);
 	/*inst = cp->getInstanceNumber();*/
 	if(set)
-	     state = glist.isMember((void*)cp->getInstanceNumber());
+	     state = glist.isMember((void*)(intptr_t)cp->getInstanceNumber());
 	else
 	     state = FALSE;
 
@@ -471,7 +472,7 @@ void ControlPanelGroupDialog::setToggles()
         XtVaGetValues(widget, XmNuserData, &cp, NULL);
         XtVaSetValues(widget, XmNset, cp->isManaged(), NULL);
         if(set)
-            state = plist.isMember((void*)cp->getInstanceNumber());
+            state = plist.isMember((void*)(intptr_t)cp->getInstanceNumber());
         widget = (Widget)this->toggleList[0].getElement(i);
         XtVaSetValues(widget, XmNset, set AND state, NULL);
      }

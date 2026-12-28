@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 
 
 #ifndef _PostScriptImageFormat_h
@@ -51,13 +52,13 @@ class DirtyQueue {
 
 	    int size = this->data->getSize();
 	    int top = 0;
-	    if (size > 0) top = (int)(long)this->data->getElement(1);
+	    if (size > 0) top = (int)(intptr_t)this->data->getElement(1);
 	    if (dirty == top) return;
 
-	    ASSERT(this->data->insertElement((void*)dirty, 1));
+	    ASSERT(this->data->insertElement((void*)(intptr_t)dirty, 1));
 	    size++;
 	    if (size > this->max_size) {
-		int bottom = (int)(long)this->data->getElement(size);
+		int bottom = (int)(intptr_t)this->data->getElement(size);
 		*all_flags&= ~bottom;
 	    }
 	}

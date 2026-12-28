@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -41,7 +42,7 @@ static void _dxl_BeginBG(DXLConnection *c, const char *msg, void *data)
 
 static void _dxl_CompleteExecute(DXLConnection *c, const char *msg, void *data)
 {
-    int packetId = (int)(long)data;
+    int packetId = (int)(intptr_t)data;
     c->isExecuting--;
     _dxl_RemoveSystemHandler(c,PACK_COMPLETE,packetId,
 			FGendMSG, _dxl_CompleteExecute);
@@ -61,7 +62,7 @@ static DXLError _dxl_ManageExecuteHandlers(DXLConnection *conn, int install,
     if (foreground) {
 	if (install) {
 	    if (!_dxl_SetSystemHandler(conn, PACK_COMPLETE,packetId, FGendMSG,
-			(DXLMessageHandler)_dxl_CompleteExecute, (void*)packetId))
+			(DXLMessageHandler)_dxl_CompleteExecute, (void*)(intptr_t)packetId))
 		return ERROR;
 	} else {
 	    /*

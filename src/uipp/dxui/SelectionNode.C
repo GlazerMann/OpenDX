@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -146,7 +147,7 @@ void SelectionNode::installNewOptions(const char *vlist, const char *slist,
 	return; 	// installNewOptions loop.
 
     if (this->deferNewOptionInstallation->isActionDeferred()) {
-        this->deferNewOptionInstallation->requestAction((void*)send);
+        this->deferNewOptionInstallation->requestAction((void*)(intptr_t)send);
 	return;
     }
 	
@@ -188,7 +189,7 @@ void SelectionNode::installNewOptions(const char *vlist, const char *slist,
 	//
 	ListIterator iter(this->selectedOptions);
 	int i, pos = 0;
-	while ( (i = (int)(long)iter.getNext()) ) {
+	while ( (i = (int)(intptr_t)iter.getNext()) ) {
 	    pos++;
 	    if (i > this->getOptionCount()) {
 		this->selectedOptions.deleteElement(pos);	
@@ -719,7 +720,7 @@ void SelectionNode::changeSelectedOptionIndex(int index, boolean set,
 
     
     ListIterator iter(this->selectedOptions);
-    for (pos=1 ; ((i = (int)(long)iter.getNext()) < index) && (i != 0); pos++)
+    for (pos=1 ; ((i = (int)(intptr_t)iter.getNext()) < index) && (i != 0); pos++)
 	;
 
     if (set) {	
@@ -729,7 +730,7 @@ void SelectionNode::changeSelectedOptionIndex(int index, boolean set,
 	return;
 
     if (set)
-	this->selectedOptions.insertElement((void*)index, pos);
+	this->selectedOptions.insertElement((void*)(intptr_t)index, pos);
     else
 	this->selectedOptions.deleteElement(pos);
 
@@ -861,7 +862,7 @@ boolean SelectionNode::isOptionSelected(int index)
 {
     ASSERT(index > 0);
     ASSERT(index <= this->getOptionCount());
-    return this->selectedOptions.isMember((void*)index); 
+    return this->selectedOptions.isMember((void*)(intptr_t)index);
 }
 void SelectionNode::clearSelections(boolean send, boolean update)
 {
