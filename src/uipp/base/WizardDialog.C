@@ -118,7 +118,7 @@ Widget WizardDialog::createDialog (Widget parent)
 #endif
 const char* WizardDialog::getText()
 {
-char pathname[512];
+char pathname[4096];
 struct STATSTRUCT statb;
 
     if (this->text) return this->text;
@@ -126,11 +126,13 @@ struct STATSTRUCT statb;
     this->file_read = TRUE;
 
     const char* uiroot = theIBMApplication->getUIRoot();
-    ASSERT(uiroot);
-    if (uiroot[strlen(uiroot)-1] == FILE_SEPARATOR)
-	sprintf (pathname, "%sui/%s", uiroot, this->parent_name);
-    else
-	sprintf (pathname, "%s/ui/%s", uiroot, this->parent_name);
+    if (!uiroot || !*uiroot)
+        return NULL;
+    const char *separator = uiroot[strlen(uiroot)-1] == FILE_SEPARATOR ? "" : "/";
+    int written = snprintf(pathname, sizeof(pathname), "%s%sui/%s",
+                           uiroot, separator, this->parent_name);
+    if (written < 0 || (size_t)written >= sizeof(pathname))
+        return NULL;
 
     if (STATFUNC(pathname, &statb) == -1) return NUL(char*);
 

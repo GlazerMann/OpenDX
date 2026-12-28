@@ -6451,7 +6451,6 @@ boolean Network::printMacroReferences(FILE *f, boolean inline_define,
 	iter.setList(refMacros);	
 	while ( (md = (MacroDefinition*)iter.getNext()) ) {
 	    boolean top;
-    	    char s[1024];
 	    md->loadNetworkBody();
 	    Network *md_net = md->getNetwork();
 	    const char *name = md->getNameString();
@@ -6472,27 +6471,20 @@ boolean Network::printMacroReferences(FILE *f, boolean inline_define,
 	    else
 		comment_type = "reference (indirect)";
 
-	    SPRINTF(s, 
-		"//\n"
-//		"// macro reference: %s first referenced (%s) by macro %s\n"
-		"// macro %s: %s %s\n", 
-//				name, ref_kind,this->getNameString(),
-				comment_type, name, path);
+            std::string comment = std::string("//\n// macro ") + comment_type + ": "
+                + name + " " + path + "\n";
+            if (!inline_define && top) {
+                char *basename = GetFileBaseName(path, NULL);
+                ASSERT(basename);
+                comment += std::string("include \"") + basename + "\"\n";
+                delete[] basename;
+            }
+            delete[] path;
 
-	    if (!inline_define && top) {
-	        char *basename = GetFileBaseName(path,NULL);
-		ASSERT(basename);
-		char s2[1024];
-		SPRINTF(s2, "include \"%s\"\n", basename);
-		strcat(s,s2);
-		delete basename;
-	    } 
-	    delete path;
-
-	    if (fputs(s, f) < 0)
+	    if (fputs(comment.c_str(), f) < 0)
 		goto error; 
 	    if (echoCallback)
-		(*echoCallback)(echoClientData, s);
+		(*echoCallback)(echoClientData, &comment[0]);
 	    
 	    //
 	    // Now print the inline definition if requested. 

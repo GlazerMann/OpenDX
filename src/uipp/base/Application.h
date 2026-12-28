@@ -288,7 +288,7 @@ class Application : public UIComponent, public Server
 
     virtual void handleEvents();
 
-    virtual boolean getApplicationDefaultsFileName(char* res_file, boolean create=FALSE);
+    virtual boolean getApplicationDefaultsFileName(char* res_file, size_t capacity, boolean create=FALSE);
 
     //
     // Returns a pointer to the class name.

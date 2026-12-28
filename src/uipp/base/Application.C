@@ -243,7 +243,7 @@ void Application::parseCommand(int* argcp, char** argv,
     //
     // if the file exists, use it, but don't create an empty file.
     //
-    if (this->getApplicationDefaultsFileName(res_file, FALSE)) 
+    if (this->getApplicationDefaultsFileName(res_file, sizeof(res_file), FALSE))
 	resourceDatabase = XrmGetFileDatabase(res_file);
 
     //
@@ -569,20 +569,20 @@ void Application::abortApplication()
 // this is normally something like $HOME/DX.  There is a virtual version
 // of this method in IBMApplication that uses UIRoot on the pc.
 //
-boolean Application::getApplicationDefaultsFileName(char* res_file, boolean create)
+boolean Application::getApplicationDefaultsFileName(char* res_file, size_t capacity, boolean create)
 {
-    const char* class_name = this->getApplicationClass();
-    char* home = (char*)getenv("HOME");
-    int len = strlen(home);
-    strcpy (res_file, home);
-    res_file[len++] = '/';
-    res_file[len++] = '.';
-    char* cp = (char*)class_name;
-    while (*cp) {
-	res_file[len++] = tolower(*cp);
-	cp++;
-    }
-    strcpy (&res_file[len], "-ad");
+    const char *home = getenv("HOME");
+    const char *class_name = this->getApplicationClass();
+    if (!home || !*home)
+        return FALSE;
+
+    int written = snprintf(res_file, capacity, "%s/.%s-ad", home, class_name);
+    if (written < 0 || (size_t)written >= capacity)
+        return FALSE;
+
+    char *name = res_file + strlen(home) + 2;
+    for (; *name; ++name)
+        *name = tolower((unsigned char)*name);
     return this->isUsableDefaultsFile(res_file, create);
 }
 

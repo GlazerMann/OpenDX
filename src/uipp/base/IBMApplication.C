@@ -33,6 +33,8 @@
 #include "ListIterator.h"
 #include "StartWebBrowser.h"
 
+#include <string>
+
 #if defined (HAVE_XPM_H)
 #include <xpm.h>
 #endif
@@ -521,25 +523,25 @@ GC		gc;
 unsigned char	*logo_data;
 FILE	*fp;
 size_t  size;
-char	s[256];
+std::string resourcePath;
 
 #if defined(HAVE_LIBXPM)
     Widget w;
     int err;
     w = theIBMApplication->getRootWidget();
 
-    sprintf(s, "%s/ui/logo.xpm", theIBMApplication->getUIRoot());
+    resourcePath = std::string(this->getUIRoot()) + "/ui/logo.xpm";
     err = XpmReadFileToPixmap(XtDisplay(w),  
         RootWindowOfScreen(XtScreen(w)),
-	s, &this->logo_pmap, NULL, NULL);
+	resourcePath.c_str(), &this->logo_pmap, NULL, NULL);
     if (err != XpmSuccess) {
 
 #endif
     size = LOGO_WIDTH*LOGO_HEIGHT;
     logo_data = (unsigned char *)XtMalloc(size);
-    sprintf(s,"%s/ui/logo.dat", this->getUIRoot());
+    resourcePath = std::string(this->getUIRoot()) + "/ui/logo.dat";
 
-    if((fp = fopen(s, "r")) == NULL)
+    if((fp = fopen(resourcePath.c_str(), "r")) == NULL)
     {
 	WarningMessage("Unable to open logo data");
 	XtFree((char *)logo_data);
@@ -676,25 +678,25 @@ FILE		*fp;
 size_t 		size;
 int		k;
 int		x,y;
-char		s[256];
+std::string resourcePath;
 
 #if defined(HAVE_LIBXPM)
     Widget w;
     int err;
     w = theIBMApplication->getRootWidget();
 
-    sprintf(s, "%s/ui/icon50.xpm", theIBMApplication->getUIRoot());
+    resourcePath = std::string(this->getUIRoot()) + "/ui/icon50.xpm";
     err = XpmReadFileToPixmap(XtDisplay(w),  
         RootWindowOfScreen(XtScreen(w)),
-	s, &this->icon_pmap, NULL, NULL);
+	resourcePath.c_str(), &this->icon_pmap, NULL, NULL);
     if (err != XpmSuccess) {
 
 #endif
     size = ICON_WIDTH*ICON_HEIGHT;
     icon_data = (unsigned char *)XtMalloc(size);
 
-    sprintf(s,"%s/ui/icon50.dat", theIBMApplication->getUIRoot());
-    if((fp = fopen(s, "r")) == NULL)
+    resourcePath = std::string(this->getUIRoot()) + "/ui/icon50.dat";
+    if((fp = fopen(resourcePath.c_str(), "r")) == NULL)
     {
         WarningMessage("Unable to open icon data\n");
 	XtFree((char *)icon_data);
@@ -784,20 +786,19 @@ const char *IBMApplication::getTechSupportString()
 	    return this->techSupportString;
 	}
 
-	char supfile[1024];
-	sprintf(supfile,"%s/ui/support.txt",dxroot);
+	std::string supfile = std::string(dxroot) + "/ui/support.txt";
 	FILE *fp;
 	int helpsize;
 
 	struct STATSTRUCT buf;
        
-	if (STATFUNC(supfile, &buf) != 0) {
+	if (STATFUNC(supfile.c_str(), &buf) != 0) {
 	    this->techSupportString = DuplicateString(nosup);
 	    return this->techSupportString;
 	}
 	helpsize = buf.st_size;
 	
-	if (!(fp = fopen(supfile,"r"))) {
+	if (!(fp = fopen(supfile.c_str(),"r"))) {
 	    this->techSupportString = DuplicateString(nosup);
 	    return this->techSupportString;
 	}
@@ -845,93 +846,54 @@ const char *IBMApplication::getHTMLDirectory()
 }
 const char *IBMApplication::getTmpDirectory(boolean bList)
 {
-#ifndef MAX_DIR_PATH_LIST
-#define MAX_DIR_PATH_LIST  255
-#endif
-    static char *tmpDir = NULL, tmpDirList[MAX_DIR_PATH_LIST];
-    static int beingHere = 0;
-    char	*p;
-
 #ifdef DXD_OS_NON_UNIX
-    if(!beingHere) {
-	strcpy(tmpDirList, "./;");
-	tmpDir = "./";
-
-	p = getenv("TEMP");	//	2nd Pref
-	if(p) {
-	    tmpDir = p;
-	    strcat(tmpDirList, p);
-	    strcat(tmpDirList, ";");
-	}
-
-	p = getenv("TMP");	//	1st Pref.
-	if(p) {
-	    tmpDir = p;
-	    strcat(tmpDirList, p);
-	    strcat(tmpDirList, ";");
-	}
-	beingHere = 1;
-	DOS2UNIXPATH(tmpDir);
-	DOS2UNIXPATH(tmpDirList);
-    }
-    if (bList) {
-	return tmpDirList;
-    }
-    else {
-	return tmpDir;
-    }
+    static const char *fallback = "./";
+    const char *variables[] = {"TEMP", "TMP"};
 #else
-    if(!beingHere) {
-	strcpy(tmpDirList, "/tmp;");
-	tmpDir = "/tmp";
-
-	p = getenv("TMP");	//	2nd Pref
-	if(p) {
-	    tmpDir = p;
-	    strcat(tmpDirList, p);
-	    strcat(tmpDirList, ";");
-	}
-
-	p = getenv("TMPDIR");	//	1st Pref
-	if(p) {
-	    tmpDir = p;
-	    strcat(tmpDirList, p);
-	    strcat(tmpDirList, ";");
-	}
-	beingHere = 1;
-    }
-    if (bList)
-	return tmpDirList;
-    else
-	return tmpDir;
+    static const char *fallback = "/tmp";
+    const char *variables[] = {"TMP", "TMPDIR"};
 #endif
+    static std::string directory;
+    static std::string list;
+    if (list.empty()) {
+        directory = fallback;
+        list = directory + ';';
+        for (const char *name : variables) {
+            const char *value = getenv(name);
+            if (!value || !*value)
+                continue;
+            directory = value;
+#ifdef DXD_OS_NON_UNIX
+            DOS2UNIXPATH(&directory[0]);
+#endif
+            list += directory + ';';
+        }
+    }
+    return bList ? list.c_str() : directory.c_str();
 }
 
 //
 // Application Resources
 //
-boolean IBMApplication::getApplicationDefaultsFileName(char* res_file, boolean create)
+boolean IBMApplication::getApplicationDefaultsFileName(char* res_file, size_t capacity, boolean create)
 {
     //
     // Print the resource database to the file.
     //
 #ifdef DXD_OS_NON_UNIX
-const char* class_name = this->getApplicationClass();
-    char* home = (char*)getenv("XAPPLRESDIR");
-    if (!home || !strlen(home)) {
-	home = (char*)this->resource.UIRoot;
-	if (!home || !strlen(home)) {
-	    sprintf(res_file, "/%s-AD", class_name);
-	} else {
-	    sprintf(res_file, "%s/ui/%s-AD", home, class_name);
-	}
-    } else {
-	sprintf(res_file, "%s/ui/%s-AD", home, class_name);
-    }
+    const char *class_name = this->getApplicationClass();
+    const char *home = getenv("XAPPLRESDIR");
+    if (!home || !*home)
+        home = this->resource.UIRoot;
+    int written = home && *home
+        ? snprintf(res_file, capacity, "%s/ui/%s-AD", home, class_name)
+        : snprintf(res_file, capacity, "/%s-AD", class_name);
+    if (written < 0 || (size_t)written >= capacity)
+        return FALSE;
 
     return this->isUsableDefaultsFile(res_file, create);
 #else
-    return this->Application::getApplicationDefaultsFileName(res_file, create);
+    return this->Application::getApplicationDefaultsFileName(res_file, capacity, create);
 #endif
 }
 
@@ -951,7 +913,7 @@ const char* class_name = this->getApplicationClass();
     sprintf (resource_line, "%s*%s: %s\n", class_name, resource, value);
 
     char res_file[256];
-    if (this->getApplicationDefaultsFileName(res_file, TRUE)) {
+    if (this->getApplicationDefaultsFileName(res_file, sizeof(res_file), TRUE)) {
 	// Here, it would be nice to use a function like
 	// XrmRemoveLineResource() but I can't find any
 	// such beast.  If one were available, then when

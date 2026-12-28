@@ -110,24 +110,24 @@ _dxfHWload(tdmPortHandleP  (**initPP)(Display*, char*), Display *dsp)
     return OK;
   }
   
-  if (getenv("DXEXECROOT")){
-    
-    strcpy(HWpath,getenv("DXEXECROOT"));
-    strcat(HWpath,"/bin_ibm6000");
-    
-  } else if (getenv("DXROOT")){
-    
-    strcpy(HWpath,getenv("DXROOT"));
-    strcat(HWpath,"/bin_ibm6000");
-    
-  } else  {
-    
-    strcpy(HWpath,"/usr/lpp/dx/bin_ibm6000");
-    
+  const char *root = getenv("DXEXECROOT");
+  if (!root)
+    root = getenv("DXROOT");
+  if (!root)
+    root = "/usr/lpp/dx";
+  int written = snprintf(HWpath, sizeof(HWpath), "%s/bin_ibm6000", root);
+  if (written < 0 || (size_t)written >= sizeof(HWpath)) {
+    DXSetError(ERROR_BAD_PARAMETER, "Hardware module directory path is too long");
+    goto error;
   }
-  
-  if (getenv("DXHWMOD")) {
-    strcpy(HWname,getenv("DXHWMOD"));
+
+  const char *module = getenv("DXHWMOD");
+  if (module) {
+    if (!*module || strlen(module) >= sizeof(HWname)) {
+      DXSetError(ERROR_BAD_PARAMETER, "DXHWMOD is empty or too long");
+      goto error;
+    }
+    strcpy(HWname, module);
     if(!(*initPP =  (tdmPortHandleP  (*)(Display*, char*))
 	 _tryLoad(HWpath, HWname, &error))) {
       DXSetError(ERROR_BAD_PARAMETER, error, HWpath, HWname);

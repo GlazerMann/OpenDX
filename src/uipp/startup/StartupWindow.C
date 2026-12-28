@@ -610,6 +610,13 @@ boolean StartupWindow::startPrompter()
     this->postTimedDialog("Starting Data Explorer Prompter...", 3000);
 
 #ifndef DXD_WIN
+    char path[4096];
+    int written = snprintf(path, sizeof(path), "%s/bin_%s/prompter",
+                           theIBMApplication->getUIRoot(), DXD_ARCHNAME);
+    if (written < 0 || (size_t)written >= sizeof(path)) {
+        ErrorMessage("Data Explorer Prompter path is too long.");
+        return FALSE;
+    }
     int fds[2];
     if (pipe(fds) < 0) {
 	ErrorMessage ("pipe error");
@@ -617,8 +624,6 @@ boolean StartupWindow::startPrompter()
     }
     int child = fork();
     if (child == 0) {
-	char path[512];
-	sprintf(path, "%s/bin_%s/prompter", theIBMApplication->getUIRoot(), DXD_ARCHNAME);
 	close (fds[1]);
 	dup2 (fds[0], 0);
 #if !defined(DXD_OS_NON_UNIX) && defined(DXD_LICENSED_VERSION)

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -120,13 +121,13 @@ boolean FileContents::initialize ()
     // duplicate it onto the end of our tmp directory name.
     //
     int name_len = strlen(this->in_file_name);
+    if (name_len < 4)
+        return FALSE;
     char* ext = &this->in_file_name[name_len-4];
     if (this->sans_extension == NUL(char*)) {
 	const char* tmpdir = theIBMApplication->getTmpDirectory();
-	char junk_file[512];
-	sprintf (junk_file, "%s/foo.bar", tmpdir);
-	char* base_name = GetFileBaseName (this->in_file_name, ext);
-	this->sans_extension = UniqueFilename(junk_file);
+        const std::string junk_file = std::string(tmpdir) + "/foo.bar";
+        this->sans_extension = UniqueFilename(junk_file.c_str());
 	if (!this->sans_extension) return FALSE;
 	this->out_file_name = new char[strlen(this->sans_extension) + 32];
 	sprintf (this->out_file_name, "%s%s", this->sans_extension,ext);

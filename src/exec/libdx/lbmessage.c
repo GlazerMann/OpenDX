@@ -55,7 +55,8 @@ static struct state {		/* message system state */
 Error
 _dxf_initmessages(void)
 {
-    char *file, *s, name[100];
+    const char *file;
+    char *s, name[4096];
     int fd, mno, size;
 
     if (state)
@@ -80,17 +81,21 @@ _dxf_initmessages(void)
 
     /* read and parse message file */
     file = getenv("DXMESSAGES");
-    if (file)
-	sprintf(name, "%s", file);
-    else {
-	char *root = getenv("DXEXECROOT");
+    if (!file) {
+	const char *root = getenv("DXEXECROOT");
 	if (!root) root = getenv("DXROOT");
 	if (!root) root = "/usr/local/dx";
-	sprintf(name, "%s/lib/messages", root);
+	int written = snprintf(name, sizeof(name), "%s/lib/messages", root);
+	if (written < 0 || (size_t)written >= sizeof(name)) {
+	    state->translate = 0;
+	    DXWarning("Message file path from DXEXECROOT or DXROOT is too long");
+	    return OK;
+	}
+	file = name;
     }
-    fd = open(name, O_RDONLY);
+    fd = open(file, O_RDONLY);
     if (fd<0) {
-	DXWarning("message file %s could not be opened", name);
+	DXWarning("message file %s could not be opened", file);
 	state->translate = 0;
 	return OK;
     }
@@ -100,7 +105,7 @@ _dxf_initmessages(void)
     if (!state->buf)
 	return ERROR;
     if (read(fd, state->buf, size) < size) {
-	DXWarning("message file %s could not be read", name);
+	DXWarning("message file %s could not be read", file);
 	state->translate = 0;
 	close(fd);
 	return OK;

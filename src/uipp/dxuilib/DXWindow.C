@@ -737,7 +737,7 @@ void DXWindow::createFileHistoryMenu (Widget parent)
     // store history, then don't bother offering the menu.
     //
     char fname[256];
-    if (!theIBMApplication->getApplicationDefaultsFileName(fname)) {
+    if (!theIBMApplication->getApplicationDefaultsFileName(fname, sizeof(fname))) {
 	List recent_nets;
 	theDXApplication->getRecentNets(recent_nets);
 	if (recent_nets.getSize()==0) {

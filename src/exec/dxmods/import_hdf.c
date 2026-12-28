@@ -413,7 +413,7 @@ findfile(char *filename, char *pathname)
     return ERROR;
 
   done:
-    if (strlen(foundname) > MAXLEN) {
+    if (strlen(foundname) >= MAXLEN) {
 	DXSetError(ERROR_BAD_PARAMETER, 
 	    "filename `%s' too long; HDF filename limit is %d characters", 
 		   foundname, MAXLEN);

@@ -113,7 +113,8 @@ Error DXColorNameToRGB(char *colorstr, RGBColor *colorvec)
     float r, g, b;
     char newstring[30], laststring[80];
     char compactstring[80];
-    char *rootstring, colorfile[100];
+    const char *rootstring;
+    char colorfile[4096];
     Private cachedtable;
     FILE *in;
   
@@ -147,23 +148,26 @@ Error DXColorNameToRGB(char *colorstr, RGBColor *colorvec)
 	/* first check the environment variable DXCOLORS */
 	rootstring = (char *)getenv("DXCOLORS");
 	if (rootstring) {
-	    sprintf(colorfile,"%s",rootstring);
-	    in = fopen(colorfile, "r");
+	    in = fopen(rootstring, "r");
 	    if (in) goto got_colorfile;
 	}
 	/* if we haven't succeeded yet, try DXEXECROOT */
 	rootstring = (char *)getenv("DXEXECROOT");
 	if (rootstring) {
-	    sprintf(colorfile,"%s/lib/colors.txt",rootstring);
-	    in = fopen(colorfile, "r");
-	    if (in) goto got_colorfile;
+	    int written = snprintf(colorfile, sizeof(colorfile), "%s/lib/colors.txt", rootstring);
+	    if (written >= 0 && (size_t)written < sizeof(colorfile)) {
+		in = fopen(colorfile, "r");
+		if (in) goto got_colorfile;
+	    }
 	}
 	/* if we haven't succeeded yet, try DXROOT */
 	rootstring = (char *)getenv("DXROOT");
 	if (rootstring) {
-	    sprintf(colorfile,"%s/lib/colors.txt",rootstring);
-	    in = fopen(colorfile, "r");
-	    if (in) goto got_colorfile;
+	    int written = snprintf(colorfile, sizeof(colorfile), "%s/lib/colors.txt", rootstring);
+	    if (written >= 0 && (size_t)written < sizeof(colorfile)) {
+		in = fopen(colorfile, "r");
+		if (in) goto got_colorfile;
+	    }
 	}
 	/* if we still haven't succeeded, try the system version */
 	in = fopen("/usr/local/dx/lib/colors.txt","r");

@@ -210,8 +210,14 @@ _tryLoad(char* path, char* file, char** error)
 	  if (buff[i] == '/')
 	      buff[i] = '\\';
 
-  if (stricmp(buff+(strlen(buff)-4), ".dll"))
-	  strcat(buff, ".dll");
+  size_t len = strlen(buff);
+  if (len < 4 || stricmp(buff + len - 4, ".dll")) {
+      if (sizeof(buff) - len < sizeof(".dll")) {
+          *error = "Hardware module filename is too long for the .dll extension";
+          return NULL;
+      }
+      memcpy(buff + len, ".dll", sizeof(".dll"));
+  }
 
   strcpy(buf1, buff);
  
@@ -284,28 +290,24 @@ int _dxfHWload(tdmPortHandleP (**initPP)(Display*, char*), Display *dpy)
 
   *initPP = NULL;
 
-  if(getenv("DXEXECROOT"))
-  {
-     strcpy(HWpath,getenv("DXEXECROOT"));
-     strcat(HWpath,"/bin_");
-     strcat(HWpath,DXD_ARCHNAME);
-  }
-  else
-  if(getenv("DXROOT"))
-  {
-     strcpy(HWpath,getenv("DXROOT"));
-     strcat(HWpath,"/bin_");
-     strcat(HWpath,DXD_ARCHNAME);
-  }
-  else
-  {
-     strcpy(HWpath,"/usr/lpp/dx/bin_");
-     strcat(HWpath,DXD_ARCHNAME);
+  const char *root = getenv("DXEXECROOT");
+  if (!root)
+    root = getenv("DXROOT");
+  if (!root)
+    root = "/usr/lpp/dx";
+  int written = snprintf(HWpath, sizeof(HWpath), "%s/bin_%s", root, DXD_ARCHNAME);
+  if (written < 0 || (size_t)written >= sizeof(HWpath)) {
+    DXSetError(ERROR_BAD_PARAMETER, "Hardware module directory path is too long");
+    goto error;
   }
 
-  if(getenv("DXHWMOD")) /* Force Lib */
-  {
-     strcpy(HWname,getenv("DXHWMOD"));
+  const char *module = getenv("DXHWMOD");
+  if (module) {
+     if (!*module || strlen(module) >= sizeof(HWname)) {
+        DXSetError(ERROR_BAD_PARAMETER, "DXHWMOD is empty or too long");
+        goto error;
+     }
+     strcpy(HWname, module);
 
      *initPP = _tryLoad(HWpath, HWname, &error);
 

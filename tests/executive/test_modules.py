@@ -15,6 +15,7 @@ from collection_cases import COLLECTION_CASES
 from coverage_cases import COVERAGE_CASES
 from import_path_cases import IMPORT_PATH_CASES, IMPORT_PATH_ERRORS
 from numeric_dispatch_cases import NUMERIC_DISPATCH_CASES
+from path_length_cases import PATH_LENGTH_CASES, PATH_LENGTH_ERRORS
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
 from representation_cases import REPRESENTATION_CASES, REPRESENTATION_ERRORS
 from spatial_cases import SPATIAL_CASES
@@ -188,7 +189,7 @@ ERROR_LINE = re.compile(r"^[ \t]*(?:\d+:[ \t]*)?ERROR:[ \t]*(.*)$", re.MULTILINE
 
 
 class ExecutiveCase(unittest.TestCase):
-    def __init__(self, root, name, script, expected, files=None, artifacts=None, *, error=False):
+    def __init__(self, root, name, script, expected, files=None, artifacts=None, env=None, *, error=False):
         super().__init__()
         self.root = root
         self.name = name
@@ -196,6 +197,7 @@ class ExecutiveCase(unittest.TestCase):
         self.expected = expected
         self.files = files or {}
         self.artifacts = artifacts or {}
+        self.env = env or {}
         self.error = error
 
     def __str__(self):
@@ -204,6 +206,7 @@ class ExecutiveCase(unittest.TestCase):
     def runTest(self):
         env = {key: value for key, value in os.environ.items() if not key.startswith("DX")}
         env.update(DXROOT=str(self.root), DXEXECROOT=str(self.root), LC_ALL="C")
+        env.update(self.env)
         with tempfile.TemporaryDirectory(prefix="opendx-test-") as work:
             for name, contents in self.files.items():
                 path = Path(work) / name
@@ -269,12 +272,13 @@ def main():
     successful_cases = (
         NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
         + COVERAGE_CASES + VERIFICATION_CASES + SPATIAL_CASES
-        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES + IMPORT_PATH_CASES
+        + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES
+        + IMPORT_PATH_CASES + PATH_LENGTH_CASES
     )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
     error_cases = (
         ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS
-        + VERIFICATION_ERRORS + REPRESENTATION_ERRORS + IMPORT_PATH_ERRORS
+        + VERIFICATION_ERRORS + REPRESENTATION_ERRORS + IMPORT_PATH_ERRORS + PATH_LENGTH_ERRORS
     )
     suite.addTests(ExecutiveCase(root, *case, error=True) for case in error_cases)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1

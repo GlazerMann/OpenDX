@@ -887,6 +887,8 @@ openCDF(char *filename, Infocdf *cdfp, int fill)
   datadir = (char *)getenv("DXDATA");
   outname = (char *)DXAllocateLocalZero((datadir ? strlen(datadir) : 0) +
 			strlen(filename) + XTRA);
+  if (!outname)
+    goto error;
 
   /*
     Try if you can the file in each one of those paths delimited by

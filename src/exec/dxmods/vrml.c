@@ -54,13 +54,13 @@ Error _dxfExportVRML(Object dxobject, char *filename)
    Point box[8];
    char *string;
 
-   /* open the vrml file */
-   if (((cp=strrchr(filename, '.'))!=NULL) &&
-		!strcmp(cp,".wrl") )
-     strcpy(wrlname,filename);
-   else{
-     strcpy(wrlname,filename);
-     strcat(wrlname,".wrl");
+   /* Append the extension only when it is absent. */
+   cp = strrchr(filename, '.');
+   int written = snprintf(wrlname, sizeof(wrlname), "%s%s", filename,
+                          cp && strcmp(cp, ".wrl") == 0 ? "" : ".wrl");
+   if (written < 0 || (size_t)written >= sizeof(wrlname)) {
+      DXSetError(ERROR_BAD_PARAMETER, "VRML output filename is too long");
+      return ERROR;
    }
    fp = DXSecureFopen(wrlname,"w");
 
