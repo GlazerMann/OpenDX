@@ -26,6 +26,14 @@ GRID = 'field = Construct([0 0], [1 1], [2 3], {1 2 3 4 5 6});'
 LINE = 'field = Construct([0], [1], [5], {1 2 3 4 5});'
 GROUP = 'group = CollectNamed(17, "first", 29, "second", 43, "third");'
 
+def ranked_list_fixture(rank):
+    return {"ranked.dx": f"object 1 class array type int rank {rank} shape"
+                         + " 1" * rank + " items 2 data follows\n7 11\nend\n"}
+
+
+SELECT_RANK_SOURCE = 'ranked = Import("ranked.dx", format="dx"); '
+
+
 # For numeric output, compare every value in order. Use a string expectation
 # when the result is text or when the exact array grouping matters.
 NUMERIC = [
@@ -116,6 +124,12 @@ NUMERIC = [
 ]
 
 STRUCTURE = [
+    ("select rank 16", SELECT_RANK_SOURCE +
+     'selected = Select(ranked,1); result = Inquire(selected,"rank");',
+     (16,), ranked_list_fixture(16)),
+    ("omit from rank 16", SELECT_RANK_SOURCE +
+     'selected = Select(ranked,1,1); result = Inquire(selected,"rank");',
+     (16,), ranked_list_fixture(16)),
     ("select default first item", 'result = Select({7 11 19});', (7,)),
     ("select indices in requested order", 'result = Select({10 20 30 40}, {3 1 3});', (40, 20, 40)),
     ("select except indices", 'result = Select({10 20 30 40}, {2 0}, 1);', (20, 40)),
@@ -176,6 +190,10 @@ FIELDS = [
 ]
 
 ERRORS = [
+    ("select rejects rank 17", SELECT_RANK_SOURCE + 'result = Select(ranked,1);',
+     r"Select.*list rank cannot exceed 16", ranked_list_fixture(17)),
+    ("omit rejects rank 17", SELECT_RANK_SOURCE + 'result = Select(ranked,1,1);',
+     r"Select.*list rank cannot exceed 16", ranked_list_fixture(17)),
     ("select unknown member", GROUP + ' result = Select(group, "absent");', r"Select.*absent"),
     ("select out-of-range index", 'result = Select({10 20}, 2);', r"Select.*between 0 and 1"),
     ("transpose invalid dimension", GRID + ' result = Transpose(field, {"x" "q"});',
