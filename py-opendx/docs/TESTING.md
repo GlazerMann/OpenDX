@@ -1,7 +1,7 @@
 # Test groups
 
 From the checkout root, install the wheel with pytest and pytest-cov.
-Run `python -m pytest py-opendx/tests`. The server tests can run with pytest
+Run `python3 -m pytest py-opendx/tests`. The server tests can run with pytest
 alone. Native tests use a local packet peer and the installed DXLink library.
 The package must be built against the matching version of the core.
 
