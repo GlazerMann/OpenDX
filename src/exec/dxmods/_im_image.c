@@ -314,10 +314,23 @@ static Error write_im(RWImageArgs *iargs) {
 		GammaImage(image, gam);
 	}
 	
+#if MagickLibVersion >= 0x0690
+        if (AcquireUniqueFilename(image->filename) == MagickFalse) {
+            new_frame_info->filename[0] = '\0';
+            DXSetError(ERROR_INTERNAL, "ImageMagick could not allocate a temporary filename");
+            err = 0;
+            goto append_cleanup;
+        }
+#else
         TemporaryFilename(image->filename);
+#endif
         if (!_dxf_FormatImageFileName(new_frame_info->filename, sizeof(new_frame_info->filename),
                                      image->filename, -1, NULL)) {
+#if MagickLibVersion >= 0x0690
+            RelinquishUniqueFileResource(image->filename);
+#else
             remove(image->filename);
+#endif
             new_frame_info->filename[0] = '\0';
             DXSetError(ERROR_BAD_PARAMETER, "ImageMagick temporary filename is too long");
             err = 0;
@@ -346,16 +359,7 @@ static Error write_im(RWImageArgs *iargs) {
             DXSetError(ERROR_INTERNAL, "reason = %s, description = %s",
                        image->exception.reason ? image->exception.reason : "",
                        image->exception.description ? image->exception.description : "");
-            DXFree(copycolors);
-            DestroyImage(image);
-            DestroyImageInfo(new_frame_info);
-            DestroyImageInfo(image_info);
-#if MagickLibVersion > 0x0657
-	    ConstituteComponentTerminus();
-#elif MagickLibVersion > 0x0537
-	    DestroyConstitute();
-#endif
-            return ERROR;
+            goto append_cleanup;
         }
         
 
@@ -363,16 +367,9 @@ static Error write_im(RWImageArgs *iargs) {
 
 	buf = (char*) DXAllocate(4000);
 	if (!buf) {
-            DXFree(copycolors);
-            DestroyImage(image);
-            DestroyImageInfo(new_frame_info);
-            DestroyImageInfo(image_info);
-#if MagickLibVersion > 0x0657
-	    ConstituteComponentTerminus();
-#elif MagickLibVersion > 0x0537
-            DestroyConstitute();
-#endif
-            DXErrorReturn( ERROR_INTERNAL , "out of memory allocating buffer _im_image.c");
+            DXSetError(ERROR_INTERNAL, "out of memory allocating buffer _im_image.c");
+            err = 0;
+            goto append_cleanup;
         }
 	
         existFile = fopen(image_info->filename, "ab");
@@ -403,8 +400,13 @@ append_cleanup:
             DXSetError(ERROR_INTERNAL, "error closing temporary frame");
             err = 0;
         }
-        if (new_frame_info->filename[0])
+        if (new_frame_info->filename[0]) {
+#if MagickLibVersion >= 0x0690
+            RelinquishUniqueFileResource(new_frame_info->filename);
+#else
             remove(new_frame_info->filename);
+#endif
+        }
 
         DEBUGMESSAGE("back from appending the image, what did I get?");
         
@@ -414,9 +416,10 @@ append_cleanup:
         DestroyImage(image);
         DestroyImageInfo(image_info);
         DestroyImageInfo(new_frame_info);
-#if MagickLibVersion > 0x0657
+/* ConstituteComponentTerminus is a no-op in current MagickCore. */
+#if MagickLibVersion > 0x0657 && MagickLibVersion < 0x0690
 	ConstituteComponentTerminus();
-#elif MagickLibVersion > 0x0537
+#elif MagickLibVersion > 0x0537 && MagickLibVersion <= 0x0657
         DestroyConstitute();
 #endif
         
@@ -543,9 +546,10 @@ image_cleanup:
         DXFree(copycolors);
         DestroyImage(image);
         DestroyImageInfo(image_info);
-#if MagickLibVersion > 0x0657
+/* ConstituteComponentTerminus is a no-op in current MagickCore. */
+#if MagickLibVersion > 0x0657 && MagickLibVersion < 0x0690
 	ConstituteComponentTerminus();
-#elif MagickLibVersion > 0x0537
+#elif MagickLibVersion > 0x0537 && MagickLibVersion <= 0x0657
         DestroyConstitute();
 #endif
     }
@@ -853,7 +857,11 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
             DestroyImage( image );
             image = image_tmp;
             
-#if MagickLibVersion < 0x0540
+#if MagickLibVersion >= 0x0690
+            if (ExportImagePixels(image, 0, 0, width, height, "RGB", storage_type,
+                                  pixels, &_dxd_exception_info) == MagickFalse)
+                DXErrorGoto(ERROR_INTERNAL, "ImageMagick could not export pixels");
+#elif MagickLibVersion < 0x0540
             DispatchImage( image, 0, 0, width, height, "RGB", storage_type,
                            pixels );
 #else
@@ -873,7 +881,11 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
                         !DXEndField( (Field)dx_image ) )
                     DXErrorGoto(ERROR_INTERNAL, "Failed to create opacities" );
 
-#if MagickLibVersion < 0x0540
+#if MagickLibVersion >= 0x0690
+                if (ExportImagePixels(image, 0, 0, width, height, "A", FloatPixel,
+                                      opacities, &_dxd_exception_info) == MagickFalse)
+                    DXErrorGoto(ERROR_INTERNAL, "ImageMagick could not export pixels");
+#elif MagickLibVersion < 0x0540
                 DispatchImage( image, 0, 0, width, height, "A", FloatPixel,
                                opacities );
 #else
@@ -926,7 +938,11 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
                                 "Failed to flip image" );
                 DestroyImage( image );
                 image = image_tmp;
-#if MagickLibVersion < 0x0540
+#if MagickLibVersion >= 0x0690
+                if (ExportImagePixels(image, 0, 0, width, height, "RGB", storage_type,
+                                      pixels, &_dxd_exception_info) == MagickFalse)
+                    DXErrorGoto(ERROR_INTERNAL, "ImageMagick could not export pixels");
+#elif MagickLibVersion < 0x0540
                 DispatchImage( image, 0, 0, width, height, "RGB", storage_type,
                                pixels );
 #else
@@ -946,7 +962,11 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
                             !DXEndField( (Field)dx_image ) )
                         DXErrorGoto(ERROR_INTERNAL, "Failed to create opacities" );
 
-#if MagickLibVersion < 0x0540
+#if MagickLibVersion >= 0x0690
+                    if (ExportImagePixels(image, 0, 0, width, height, "A", FloatPixel,
+                                          opacities, &_dxd_exception_info) == MagickFalse)
+                        DXErrorGoto(ERROR_INTERNAL, "ImageMagick could not export pixels");
+#elif MagickLibVersion < 0x0540
                     DispatchImage( image, 0, 0, width, height, "A", FloatPixel,
                                    opacities );
 #else
@@ -1029,8 +1049,15 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
                     if ( image->matte )
                         optr = ((ubyte *)opacities) + (height-1-y)*width;
 
+#if MagickLibVersion >= 0x0690
+                    pixies = GetAuthenticPixels(image, 0, y, width, 1, &image->exception);
+                    indexes = indexes2 = pixies ? GetAuthenticIndexQueue(image) : NULL;
+#else
                     pixies = GetImagePixels( image, 0, y, width, 1 );
                     indexes = indexes2 = GetIndexes( image );
+#endif
+                    if (!pixies || !indexes)
+                        DXErrorGoto(ERROR_INTERNAL, "ImageMagick could not read the indexed pixel row");
 
                     if ( sizeof(indexes[0]) == 1 )
                         memcpy( pptr, indexes, width );
@@ -1060,6 +1087,8 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
     return dx_image;
 
 error:
+    if ( dx_image )
+        DXDelete((Object)dx_image);
     if ( image_info )
         DestroyImageInfo( image_info );
     if ( image )
