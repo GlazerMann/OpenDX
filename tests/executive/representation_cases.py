@@ -64,6 +64,26 @@ FORMAT_CASES = [
     )
 ]
 
+FORMAT_LIMIT_TEXT = "a" * 2000
+FORMAT_CASES += [
+    ("Format accepts exactly 2000 output characters",
+     f'result = Format("%s", "{FORMAT_LIMIT_TEXT}");', FORMAT_LIMIT_TEXT),
+]
+FORMAT_ERRORS = [
+    ("Format rejects output over 2000 characters",
+     f'result = Format("%s.", "{FORMAT_LIMIT_TEXT}");',
+     r"Format.*maximum format buffer length"),
+    ("Format rejects a field width over the output limit",
+     'result = Format("%2001d", 1);',
+     r"Format.*maximum format buffer length"),
+    ("Format rejects vector output over the limit",
+     'result = Format("%1000.1f", [1.0 2.0]);',
+     r"Format.*maximum format buffer length"),
+    ("Format rejects a specifier longer than its buffer",
+     f'result = Format("%.{"0" * 255}s", "a");',
+     r"Format.*specifier is too long"),
+]
+
 # A line through the origin stays linear for every supported spline order.
 # Point-count and collinearity checks exercise distinct basis-function recursions.
 SPLINE_CASES = [
@@ -257,4 +277,4 @@ REPRESENTATION_CASES = (
     PARSE_CASES + FORMAT_CASES + SPLINE_CASES + ROTATION_CASES + GEOMETRY_CASES
     + GRID_CASES + TYPE_CASES + INQUIRY_CASES
 )
-REPRESENTATION_ERRORS = PARSE_ERRORS + GEOMETRY_ERRORS + INQUIRY_ERRORS
+REPRESENTATION_ERRORS = PARSE_ERRORS + FORMAT_ERRORS + GEOMETRY_ERRORS + INQUIRY_ERRORS

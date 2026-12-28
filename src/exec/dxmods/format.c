@@ -18,10 +18,22 @@
 
 #define MAXPARMS   22
 #define MAXP       120
-#define BUFFERSIZE  2048
 #define MAXLEN      2000
 
-#define atEnd() ((bp-buffer) > MAXLEN)
+/* Check space before writing, including the final terminator. */
+#define APPEND_CHAR(ch) do { \
+    if (bp == buffer + MAXLEN) \
+        goto too_long; \
+    *bp++ = (ch); \
+} while (0)
+
+#define APPEND_VALUE(value) do { \
+    size_t remaining = sizeof(buffer) - (bp - buffer); \
+    int written = snprintf(bp, remaining, format, (value)); \
+    if (written < 0 || (size_t)written >= remaining) \
+        goto too_long; \
+    bp += strlen(bp); \
+} while (0)
 
 static Object format_object(Object *o, char *format);
 static Object format_field(Object *o, char *format);
@@ -167,16 +179,17 @@ static String format_one(Object *in, char *cp)
     int i, num;
     float f;
     double d;
-    char buffer[BUFFERSIZE];
+    char buffer[MAXLEN + 1];
     char *bp;
     char *s;
     char format[256];
     Type type;
-    void *p;
+    void *p = NULL;
+    const char *spec;
 
     input = 0;
     bp = buffer;
-    while (*cp && !atEnd()) {
+    while (*cp) {
 	switch (*cp) {
 	  case '%':
 	    cp++;
@@ -184,24 +197,28 @@ static String format_one(Object *in, char *cp)
 	     * check for %% - formats as a single percent sign.
 	     */
 	    if (*cp == '%') {
-		*bp++ = *cp++;
+		APPEND_CHAR(*cp++);
 		break;
 	    }
 	    /*
 	     * copy format control information (eg. "%3.2f", copy "%3.2")
 	     */
-	    i = 0;
-	    format[i++] = '%';
+	    spec = cp - 1;
 	    if (*cp == '-')
-		format[i++] = *cp++;
-	    while (isdigit(*cp))
-		format[i++] = *cp++;
+		cp++;
+	    while (isdigit((unsigned char)*cp))
+		cp++;
 	    if (*cp == '.') {
-		/* meta-data stuff should go here too */
-		format[i++] = *cp++;
-		while (isdigit(*cp))
-		    format[i++] = *cp++;
+		cp++;
+		while (isdigit((unsigned char)*cp))
+		    cp++;
 	    }
+	    if ((size_t)(cp - spec) > sizeof(format) - 2) {
+		DXSetError(ERROR_BAD_PARAMETER, "format specifier is too long");
+		return NULL;
+	    }
+	    i = cp - spec;
+	    memcpy(format, spec, i);
 	    /*
 	     * process specific formatting command
 	     */
@@ -219,12 +236,9 @@ static String format_one(Object *in, char *cp)
 
 		for (i = 0; DXExtractNthString(in[input], i, &s); i++) {
 		    if (i > 0) {
-			*bp++ = ' ';
+			APPEND_CHAR(' ');
 		    }
-		    sprintf(bp, format, s);
-		    while (*bp) bp++;
-		    if (atEnd())
-			break;
+		    APPEND_VALUE(s);
 		}
 		input++;
 		cp++;
@@ -239,23 +253,17 @@ static String format_one(Object *in, char *cp)
 		if (DXExtractNthString(in[input], 0, &s)) {
 		    for (i = 0; DXExtractNthString(in[input], i, &s); i++) {
 			if (i > 0) {
-			    *bp++ = ' ';
+			    APPEND_CHAR(' ');
 			}
-			sprintf(bp, format, s[0]);
-			while (*bp) bp++;
-			if (atEnd())
-			    break;
+			APPEND_VALUE(s[0]);
 		    }
 		} else if (DXExtractInteger(in[input], &i)) {
-		    sprintf(bp, format, i);
-		    while (*bp)	bp++;
-		    if (atEnd())
-			break;
+		    APPEND_VALUE(i);
 		}
 		else if (DXQueryParameter(in[input], TYPE_INT, 1, &nitems)) {
 		    int *ip;
 		    
-		    ip = (int *)DXAllocateLocal(sizeof(int) * nitems);
+		    p = ip = (int *)DXAllocateLocal(sizeof(int) * nitems);
 		    if (ip == NULL)
 			return ERROR;
 
@@ -265,17 +273,15 @@ static String format_one(Object *in, char *cp)
 			DXErrorReturn(ERROR_INTERNAL, 
 				    "couldn't extract integer list");
 		    }
-		    *bp++ = '{';
-		    *bp++ = ' ';
+		    APPEND_CHAR('{');
+		    APPEND_CHAR(' ');
 		    for(i = 0; i < nitems * 1; i++) {
-			sprintf(bp, format, ip[i]);
-			while (*bp) bp++;
-			*bp++ = ' ';
-			if (atEnd())
-			    break;
+			APPEND_VALUE(ip[i]);
+			APPEND_CHAR(' ');
 		    }
-		    *bp++ = '}';
+		    APPEND_CHAR('}');
 		    DXFree((Pointer)ip);
+		    p = NULL;
 		}
 		else {
 		    DXSetError(ERROR_BAD_PARAMETER, "#10000", "character");
@@ -294,15 +300,12 @@ static String format_one(Object *in, char *cp)
 		format[i++] = 'd';
 		format[i] = '\0';
 		if (DXExtractInteger(in[input], &i)) {
-		    sprintf(bp, format, i);
-		    while (*bp)	bp++;
-		    if (atEnd())
-			break;
+		    APPEND_VALUE(i);
 		}
 		else if (DXQueryParameter(in[input], TYPE_INT, 1, &nitems)) {
 		    int *ip;
 		    
-		    ip = (int *)DXAllocateLocal(sizeof(int) * nitems);
+		    p = ip = (int *)DXAllocateLocal(sizeof(int) * nitems);
 		    if (ip == NULL)
 			return ERROR;
 
@@ -312,17 +315,15 @@ static String format_one(Object *in, char *cp)
 			DXErrorReturn(ERROR_INTERNAL, 
 				    "couldn't extract integer list");
 		    }
-		    *bp++ = '{';
-		    *bp++ = ' ';
+		    APPEND_CHAR('{');
+		    APPEND_CHAR(' ');
 		    for(i = 0; i < nitems * 1; i++) {
-			sprintf(bp, format, ip[i]);
-			while (*bp) bp++;
-			*bp++ = ' ';
-			if (atEnd())
-			    break;
+			APPEND_VALUE(ip[i]);
+			APPEND_CHAR(' ');
 		    }
-		    *bp++ = '}';
+		    APPEND_CHAR('}');
 		    DXFree((Pointer)ip);
+		    p = NULL;
 		}
 		else {
 		    DXSetError(ERROR_BAD_PARAMETER, "#10000", "integer");
@@ -342,16 +343,10 @@ static String format_one(Object *in, char *cp)
 		format[i++] = *cp;
 		format[i] = '\0';
 		if (DXExtractFloat(in[input], &f)) {
-		    sprintf(bp, format, f);
-		    while (*bp) bp++;
-		    if (atEnd())
-			break;
+		    APPEND_VALUE(f);
 		} 
 		else if (DXExtractParameter(in[input],TYPE_DOUBLE,0,1,&d)) {
-		    sprintf(bp,format,d);
-		    while (*bp) bp++;
-		    if (atEnd())
-			break;
+		    APPEND_VALUE(d);
 		}
 		else if (DXQueryParameter(in[input], TYPE_DOUBLE, 1, &nitems)) {
 		    if (DXQueryParameter(in[input], TYPE_FLOAT, 1, &nitems)) {
@@ -372,21 +367,19 @@ static String format_one(Object *in, char *cp)
 			DXErrorReturn(ERROR_INTERNAL, 
 				    "couldn't extract float list");
 		    }
-		    *bp++ = '{';
-		    *bp++ = ' ';
+		    APPEND_CHAR('{');
+		    APPEND_CHAR(' ');
 		    for(i=0; i<nitems*1; i++)
 			{
 			    if (type==TYPE_FLOAT)
-			        sprintf(bp, format, ((float *)p)[i]);
+			        APPEND_VALUE(((float *)p)[i]);
 			    else
-			        sprintf(bp, format, ((double *)p)[i]);
-			    while (*bp) bp++;
-			    *bp++ = ' ';
-			    if (atEnd())
-				break;
+			        APPEND_VALUE(((double *)p)[i]);
+			    APPEND_CHAR(' ');
 			}
-		    *bp++ = '}';
+		    APPEND_CHAR('}');
 		    DXFree((Pointer)p);
+		    p = NULL;
 		} 
 		else if (DXQueryParameter(in[input], TYPE_DOUBLE, 2, &nitems)) {
 		    if (DXQueryParameter(in[input], TYPE_FLOAT, 2, &nitems)) {
@@ -408,33 +401,30 @@ static String format_one(Object *in, char *cp)
 				    "couldn't extract vector list");
 		    }
 		    if (nitems > 1) {
-			*bp++ = '{';
-			*bp++ = ' ';
+			APPEND_CHAR('{');
+			APPEND_CHAR(' ');
 		    }
 		    for(i = 0; i < nitems; i++) {
-			*bp++ = '[';
+			APPEND_CHAR('[');
 		        if (type == TYPE_FLOAT)
-			    sprintf(bp, format, ((float *)p)[i*2]);
+			    APPEND_VALUE(((float *)p)[i*2]);
 			else
-			    sprintf(bp, format, ((double *)p)[i*2]);
-			while (*bp) bp++;
-			*bp++ = ',';
-			*bp++ = ' ';
+			    APPEND_VALUE(((double *)p)[i*2]);
+			APPEND_CHAR(',');
+			APPEND_CHAR(' ');
 		        if (type == TYPE_FLOAT)
-			    sprintf(bp, format, ((float *)p)[i*2 + 1]);
+			    APPEND_VALUE(((float *)p)[i*2 + 1]);
 			else
-			    sprintf(bp, format, ((double *)p)[i*2 + 1]);
-			while (*bp) bp++;
-			*bp++ = ']';
+			    APPEND_VALUE(((double *)p)[i*2 + 1]);
+			APPEND_CHAR(']');
 			if (nitems > 1)
-			    *bp++ = ' ';
-			if (atEnd())
-			    break;
+			    APPEND_CHAR(' ');
 		    }
 		    if (nitems > 1)
-			*bp++ = '}';
+			APPEND_CHAR('}');
 
 		    DXFree((Pointer)p);
+		    p = NULL;
 		} 
 		else if (DXQueryParameter(in[input], TYPE_FLOAT, 3, &nitems)) {
 		    if (DXQueryParameter(in[input], TYPE_FLOAT, 3, &nitems)) {
@@ -456,40 +446,36 @@ static String format_one(Object *in, char *cp)
 				    "couldn't extract vector list");
 		    }
 		    if (nitems > 1) {
-			*bp++ = '{';
-			*bp++ = ' ';
+			APPEND_CHAR('{');
+			APPEND_CHAR(' ');
 		    }
 		    for(i = 0; i < nitems; i++) {
-			*bp++ = '[';
+			APPEND_CHAR('[');
 		        if (type == TYPE_FLOAT)
-			    sprintf(bp, format, ((float *)p)[i*3]);
+			    APPEND_VALUE(((float *)p)[i*3]);
 			else
-			    sprintf(bp, format, ((double *)p)[i*3]);
-			while (*bp) bp++;
-			*bp++ = ',';
-			*bp++ = ' ';
+			    APPEND_VALUE(((double *)p)[i*3]);
+			APPEND_CHAR(',');
+			APPEND_CHAR(' ');
 		        if (type == TYPE_FLOAT)
-			    sprintf(bp, format, ((float *)p)[i*3 + 1]);
+			    APPEND_VALUE(((float *)p)[i*3 + 1]);
 			else
-			    sprintf(bp, format, ((double *)p)[i*3 + 1]);
-			while (*bp) bp++;
-			*bp++ = ',';
-			*bp++ = ' ';
+			    APPEND_VALUE(((double *)p)[i*3 + 1]);
+			APPEND_CHAR(',');
+			APPEND_CHAR(' ');
 		        if (type == TYPE_FLOAT)
-			    sprintf(bp, format, ((float *)p)[i*3 + 2]);
+			    APPEND_VALUE(((float *)p)[i*3 + 2]);
 			else
-			    sprintf(bp, format, ((double *)p)[i*3 + 2]);
-			while (*bp) bp++;
-			*bp++ = ']';
+			    APPEND_VALUE(((double *)p)[i*3 + 2]);
+			APPEND_CHAR(']');
 			if (nitems > 1)
-			    *bp++ = ' ';
-			if (atEnd())
-			    break;
+			    APPEND_CHAR(' ');
 		    }
 		    if (nitems > 1)
-			*bp++ = '}';
+			APPEND_CHAR('}');
 		    
 		    DXFree((Pointer)p);
+		    p = NULL;
 		}
 		else {
 		    DXSetError(ERROR_BAD_PARAMETER, "#10000", 
@@ -504,8 +490,10 @@ static String format_one(Object *in, char *cp)
 	       * any other character following a % is copied through unchanged,
 	       *  and doesn't update the arg count.
 	       */
+	      case '\0':
+		break;
 	      default:
-		*bp++ = *cp++;
+		APPEND_CHAR(*cp++);
 		break;
 	    }
             if (input >= MAXPARMS) {
@@ -521,7 +509,7 @@ static String format_one(Object *in, char *cp)
 	     * check for \\ - formats as a real backslash
 	     */
 	    if (*cp == '\\') {
-		*bp++ = *cp++;
+		APPEND_CHAR(*cp++);
 		break;
 	    }
 	    /* 
@@ -529,23 +517,23 @@ static String format_one(Object *in, char *cp)
 	     */
 	    switch (*cp) {
 	      /* the standard escapes */
-	      case 'a':  *bp++ = '\a'; 	cp++;  break;
-	      case 'b':  *bp++ = '\b'; 	cp++;  break;
-	      case 'f':  *bp++ = '\f';	cp++;  break;
-	      case 'n':  *bp++ = '\n';	cp++;  break;
-	      case 'r':  *bp++ = '\r';	cp++;  break;
-	      case 't':  *bp++ = '\t';	cp++;  break;
-	      case 'v':  *bp++ = '\v';	cp++;  break;
-	      case '\\': *bp++ = '\\';	cp++;  break;
-	      case '"':  *bp++ = '"';	cp++;  break;
-	      case '\'': *bp++ = '\'';	cp++;  break;
-	      case '?':  *bp++ = '?';	cp++;  break;
+	      case 'a':  APPEND_CHAR('\a'); 	cp++;  break;
+	      case 'b':  APPEND_CHAR('\b'); 	cp++;  break;
+	      case 'f':  APPEND_CHAR('\f');	cp++;  break;
+	      case 'n':  APPEND_CHAR('\n');	cp++;  break;
+	      case 'r':  APPEND_CHAR('\r');	cp++;  break;
+	      case 't':  APPEND_CHAR('\t');	cp++;  break;
+	      case 'v':  APPEND_CHAR('\v');	cp++;  break;
+	      case '\\': APPEND_CHAR('\\');	cp++;  break;
+	      case '"':  APPEND_CHAR('"');	cp++;  break;
+	      case '\'': APPEND_CHAR('\'');	cp++;  break;
+	      case '?':  APPEND_CHAR('?');	cp++;  break;
 
               /* hex codes - 0, 1 or 2 digits */
 	      case 'x':
 		cp++;
 		if (!isxdigit(*cp)) {
-		    *bp++ = 'x';
+		    APPEND_CHAR('x');
 		    break;
 		} 
 		num = tohex(*cp++);
@@ -553,7 +541,7 @@ static String format_one(Object *in, char *cp)
 		    num <<= 4;
 		    num += tohex(*cp++);
 		}
-		*bp++ = (char)num;
+		APPEND_CHAR((char)num);
 		break;
 
 	      /* octal codes - 1, 2 or 3 digits */
@@ -568,12 +556,12 @@ static String format_one(Object *in, char *cp)
 			num += (uint)(*cp++) - (uint)'0';
 		    }
 		}
-		*bp++ = (char)num;
+		APPEND_CHAR((char)num);
 		break;
 		
 	      /* end of file */
 	      case (char)EOF:
-		*bp++ = '\0'; 
+		APPEND_CHAR('\0');
 		break;
 
 	      /* escaped end of line */
@@ -582,8 +570,10 @@ static String format_one(Object *in, char *cp)
 		break;
 
 		/* any other char */
+	      case '\0':
+		break;
 	      default:
-		*bp++ = *cp++;  
+		APPEND_CHAR(*cp++);
 		break;
 	    }  
 	    break;
@@ -593,19 +583,20 @@ static String format_one(Object *in, char *cp)
 	     *  copied here unchanged.
 	     */
 	  default:
-	    *bp++ = *cp++;
+	    APPEND_CHAR(*cp++);
 	    break;
 	}
     }
 
-    if (atEnd()) {
-	DXSetError(ERROR_BAD_PARAMETER, 
-		   "formatted output exceeds maximum format buffer length");
-	return ERROR;
-    }
     *bp = '\0';
 
     return (String)DXNewString(buffer);
+
+too_long:
+    DXFree(p);
+    DXSetError(ERROR_BAD_PARAMETER,
+               "formatted output exceeds maximum format buffer length");
+    return NULL;
 }
 
 
