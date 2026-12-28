@@ -29,7 +29,7 @@
 
 boolean SearchDialog::ClassInitialized = FALSE;
 
-String  SearchDialog::DefaultResources[] = {
+const char *const  SearchDialog::DefaultResources[] = {
 	"*mainForm*closePB.labelString:		Close",
 	"*mainForm*nextPB.labelString:		Find Next",
 	"*mainForm*prevPB.labelString:		Find Previous",

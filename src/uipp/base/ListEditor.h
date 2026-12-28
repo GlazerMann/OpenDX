@@ -71,7 +71,7 @@ class ListEditor : virtual public Base
     Widget	addButton, deleteButton;
     int		listSelection;	// Currently selected item in option list
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
 
     //

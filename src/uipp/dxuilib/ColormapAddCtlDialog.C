@@ -37,7 +37,7 @@
 
 Boolean ColormapAddCtlDialog::ClassInitialized = FALSE;
 
-String ColormapAddCtlDialog::DefaultResources[] = {
+const char *const ColormapAddCtlDialog::DefaultResources[] = {
 	"*dialogTitle:			Add Control Points",
 	"*addButton.labelString:	Add",
 	"*closeButton.labelString:	Close",

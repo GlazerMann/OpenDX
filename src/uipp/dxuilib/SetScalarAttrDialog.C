@@ -40,7 +40,7 @@
 
 
 boolean SetScalarAttrDialog::ClassInitialized = FALSE;
-String  SetScalarAttrDialog::DefaultResources[] =
+const char *const  SetScalarAttrDialog::DefaultResources[] =
 {
     "*accelerators:		#augment\n"
 #if 1

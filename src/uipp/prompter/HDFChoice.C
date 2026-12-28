@@ -16,7 +16,7 @@
 
 
 boolean HDFChoice::ClassInitialized = FALSE;
-String HDFChoice::DefaultResources[] =
+const char *const HDFChoice::DefaultResources[] =
 {
     NUL(char*)
 };

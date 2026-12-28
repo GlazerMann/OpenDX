@@ -21,7 +21,7 @@
 
 boolean LabeledStandIn::ClassInitialized = FALSE;
 
-String LabeledStandIn::DefaultResources[]  =  {
+const char *const LabeledStandIn::DefaultResources[]  =  {
 	NULL
 };
 

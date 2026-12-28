@@ -17,7 +17,7 @@
 
 boolean CommentDialog::ClassInitialized = FALSE;
 
-String CommentDialog::DefaultResources[] =
+const char *const CommentDialog::DefaultResources[] =
 {
         "*dialogTitle:     		Header Comment...",
 	"*nameLabel.labelString:	Header Comment:",

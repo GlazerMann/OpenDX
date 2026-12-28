@@ -33,7 +33,7 @@
 
 boolean SetDecoratorTextDialog::ClassInitialized = FALSE;
 
-String SetDecoratorTextDialog::DefaultResources[] =
+const char *const SetDecoratorTextDialog::DefaultResources[] =
 {
         "*dialogTitle:     		Control Panel comment...\n",
 	"*justifyOM.labelString:	Justification:",

@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String EditorWindow::DefaultResources[] =
+const char *const EditorWindow::DefaultResources[] =
 {
     ".title:                                      Visual Program Editor",
     ".iconName:                                   VPE",
@@ -273,7 +273,7 @@ String EditorWindow::DefaultResources[] =
 
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
-String EditorWindow::DefaultResources[] =
+const char *const EditorWindow::DefaultResources[] =
 {
     ".title:                                      	Visual Program Editor",
     ".iconName:                                   	VPE",

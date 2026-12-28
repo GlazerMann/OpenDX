@@ -26,7 +26,7 @@
 
 boolean ApplyFileDialog::ClassInitialized = FALSE;
 
-String ApplyFileDialog::DefaultResources[] =
+const char *const ApplyFileDialog::DefaultResources[] =
 {
 	"*helpLabelString:	Apply",
 	"*dialogStyle:		DIALOG_MODELESS",

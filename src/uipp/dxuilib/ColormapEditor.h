@@ -61,7 +61,7 @@ class ColormapEditor : public DXWindow
     // Private class data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void ColormapEditor_ActiveCB(Widget, XtPointer, XtPointer);
     friend void ColormapEditor_EditMenuMapCB(Widget, XtPointer, XtPointer);
     void editMenuMapCallback();

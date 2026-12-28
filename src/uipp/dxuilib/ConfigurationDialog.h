@@ -99,7 +99,7 @@ class ConfigurationDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     Pixel   standardTopShadowColor;
     Pixel   standardBottomShadowColor;
     Dimension standardHighlightThickness;

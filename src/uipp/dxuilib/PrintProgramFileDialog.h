@@ -37,7 +37,7 @@ class PrintProgramDialog;
 class PrintProgramFileDialog : public FileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
 
   protected:

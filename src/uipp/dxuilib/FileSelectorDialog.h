@@ -40,7 +40,7 @@ class FileSelectorInstance;
 class FileSelectorDialog : public ApplyFileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
   protected:
 

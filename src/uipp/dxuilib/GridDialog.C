@@ -35,7 +35,7 @@
 
 boolean GridDialog::ClassInitialized = FALSE;
 
-String  GridDialog::DefaultResources[] = {
+const char *const  GridDialog::DefaultResources[] = {
 	"*cancelButton.labelString:	Cancel",
 	"*okButton.labelString:		OK",
 	"*okButton.width:		60",

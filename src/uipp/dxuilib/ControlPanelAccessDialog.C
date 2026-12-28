@@ -32,7 +32,7 @@ ControlPanelAccessDialog* theCPAccessDialog = NULL;
 
 boolean ControlPanelAccessDialog::ClassInitialized = FALSE;
 
-String  ControlPanelAccessDialog::DefaultResources[] = {
+const char *const  ControlPanelAccessDialog::DefaultResources[] = {
 	"*XmToggleButton.indicatorSize: 15",
 	".title:			Control Panel Access...", 
 	"*okButton.labelString:      	OK",

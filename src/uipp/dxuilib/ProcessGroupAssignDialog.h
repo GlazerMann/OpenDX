@@ -51,7 +51,7 @@ class ProcessGroupAssignDialog : public Dialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     boolean dirty;
     boolean i_caused_it;

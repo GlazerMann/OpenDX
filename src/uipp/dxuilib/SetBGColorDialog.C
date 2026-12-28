@@ -19,7 +19,7 @@
 #include "Application.h"
 
 boolean SetBGColorDialog::ClassInitialized = FALSE;
-String  SetBGColorDialog::DefaultResources[] =
+const char *const  SetBGColorDialog::DefaultResources[] =
 {
     "*dialogTitle:                      Change Background Color...",
     "*nameLabel.labelString:            Background Color:",

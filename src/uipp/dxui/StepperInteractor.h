@@ -71,7 +71,7 @@ class StepperInteractor : public ScalarInteractor
     // Protected member data:
     //
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     //
     //

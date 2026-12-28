@@ -41,7 +41,7 @@
 boolean PrintProgramDialog::ClassInitialized = FALSE;
 
 
-String PrintProgramDialog::DefaultResources[] =
+const char *const PrintProgramDialog::DefaultResources[] =
 {
     "*dialogTitle:     			Print Program...",
     "*fileNameLabel.labelString:	File name:",

@@ -14,7 +14,7 @@
 
 boolean ImageFormatIM::ClassInitialized = FALSE;
 
-String ImageFormatIM::DefaultResources[] = {
+const char *const ImageFormatIM::DefaultResources[] = {
     NUL(char*)
 };
 

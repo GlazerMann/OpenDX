@@ -26,7 +26,7 @@
 #include "ImageDefinition.h"
 
 boolean ImageCDB::ClassInitialized = FALSE;
-String ImageCDB::DefaultResources[] =
+const char *const ImageCDB::DefaultResources[] =
 {
 
     "*imageCacheLabel.labelString:      Internal Caching",

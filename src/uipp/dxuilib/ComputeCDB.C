@@ -28,7 +28,7 @@
 #include "ErrorDialogManager.h"
 
 boolean ComputeCDB::ClassInitialized = FALSE;
-String ComputeCDB::DefaultResources[] =
+const char *const ComputeCDB::DefaultResources[] =
 {
     "*computeInputTitle.labelString:		Inputs:",
     "*computeInputTitle.foreground:		SteelBlue",

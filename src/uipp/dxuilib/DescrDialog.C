@@ -24,7 +24,7 @@
 #include <Xm/Separator.h>
 
 boolean DescrDialog::ClassInitialized = FALSE;
-String  DescrDialog::DefaultResources[] =
+const char *const  DescrDialog::DefaultResources[] =
 {
     "*dialogTitle:                Description of %s",
     "*descrLabel.labelString:     Module Description:",

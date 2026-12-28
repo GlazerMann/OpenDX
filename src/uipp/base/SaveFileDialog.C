@@ -31,7 +31,7 @@ class confirmation_data {
     SaveFileDialog *dialog;
 }; 
 
-String SaveFileDialog::DefaultResources[] =
+const char *const SaveFileDialog::DefaultResources[] =
 {
         NULL
 };

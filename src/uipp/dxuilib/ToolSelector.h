@@ -64,7 +64,7 @@ class ToolSelector : public UIComponent
 
     static boolean ToolSelectorClassInitialized;
 
-    static String DefaultResources[]; 
+    static const char *const DefaultResources[];
 
     friend class ToolView;
 

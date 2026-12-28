@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String DXWindow::DefaultResources[] =
+const char *const DXWindow::DefaultResources[] =
 {
     "*executeMenu.labelString:                    Execute",
     "*executeMenu.mnemonic:                       x",
@@ -68,7 +68,7 @@ String DXWindow::DefaultResources[] =
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
 
-String DXWindow::DefaultResources[] =
+const char *const DXWindow::DefaultResources[] =
 {
     "*executeMenu.labelString:                    	Execute",
     "*executeMenu.mnemonic:                       	x",

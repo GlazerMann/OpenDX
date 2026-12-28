@@ -24,7 +24,7 @@ class NonimportableChoice : public TypeChoice {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 
 	virtual void	setAttachments(ButtonInterface**, int, Widget);
 

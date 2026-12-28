@@ -39,7 +39,7 @@ class OpenFileDialog : public FileDialog
     MBMainWindow *mbmw;
 
   protected:
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     virtual void okFileWork(const char *string); 
 

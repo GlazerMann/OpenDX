@@ -40,7 +40,7 @@ class SetNetworkCommentDialog : public TextEditDialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Network		*network;
     //

@@ -51,7 +51,7 @@ class SelectionAttrDialog : protected ListEditor, public SetAttrDialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     Widget	valueText, labelText;
 

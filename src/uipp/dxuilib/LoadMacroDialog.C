@@ -24,7 +24,7 @@
 
 boolean LoadMacroDialog::ClassInitialized = FALSE;
 
-String LoadMacroDialog::DefaultResources[] =
+const char *const LoadMacroDialog::DefaultResources[] =
 {
         "*dialogTitle:    			Load Macro...",
         "*loadDirectory.labelString:  		Load All Macros",

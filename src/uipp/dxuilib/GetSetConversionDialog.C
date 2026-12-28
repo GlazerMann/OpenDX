@@ -46,7 +46,7 @@ boolean GetSetConversionDialog::ClassInitialized = FALSE;
 
 Cursor GetSetConversionDialog::WatchCursor = 0;
 
-String  GetSetConversionDialog::DefaultResources[] = {
+const char *const  GetSetConversionDialog::DefaultResources[] = {
     "*dialogTitle:		  Convert Get/Set Modules",
 
     "*buttonForm.?.width:	  80",

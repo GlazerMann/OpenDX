@@ -47,7 +47,7 @@ class TickLabelList : public UIComponent
   private:
 
     static boolean ClassInitialized;
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     char *header;
 

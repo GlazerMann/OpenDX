@@ -537,7 +537,7 @@ class ImageWindow : public DXWindow
 
   protected:
 
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     //
     // Creates the editor window workarea (as required by MainWindow class).

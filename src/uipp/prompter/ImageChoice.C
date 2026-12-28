@@ -29,7 +29,7 @@
 
 boolean ImageChoice::ClassInitialized = FALSE;
 
-String ImageChoice::DefaultResources[] = {
+const char *const ImageChoice::DefaultResources[] = {
 #if defined(aviion)
     "*formats.labelString:",
 #endif

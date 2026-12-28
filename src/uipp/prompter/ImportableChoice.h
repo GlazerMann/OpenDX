@@ -26,7 +26,7 @@ class ImportableChoice : public TypeChoice {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 
 	virtual int	expandedHeight() 
 	    { return (VERTICAL_LAYOUT?80:30); }

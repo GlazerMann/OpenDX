@@ -33,7 +33,7 @@
 
 using namespace std;
 
-String GARCommand::DefaultResources[] =
+const char *const GARCommand::DefaultResources[] =
 {
         NULL
 };

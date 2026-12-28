@@ -29,7 +29,7 @@
 #include "help.h"
 #include "../widgets/MultiText.h"
 
-String TutorWindow::DefaultResources[] =
+const char *const TutorWindow::DefaultResources[] =
 {
     ".width:                                      490",
     ".height:                                     700",

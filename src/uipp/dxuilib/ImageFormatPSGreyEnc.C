@@ -14,7 +14,7 @@
 
 boolean ImageFormatPSGreyEnc::ClassInitialized = FALSE;
 
-String ImageFormatPSGreyEnc::DefaultResources[] = {
+const char *const ImageFormatPSGreyEnc::DefaultResources[] = {
     NUL(char*)
 };
 

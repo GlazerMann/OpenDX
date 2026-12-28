@@ -116,7 +116,7 @@ class MBMainWindow : public IBMMainWindow
     // Private class data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     static void reallyBuild(void *);
 

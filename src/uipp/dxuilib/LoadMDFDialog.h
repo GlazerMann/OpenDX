@@ -33,7 +33,7 @@ class DXApplication;
 class LoadMDFDialog : public FileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
   protected:
     virtual void okFileWork(const char *string);

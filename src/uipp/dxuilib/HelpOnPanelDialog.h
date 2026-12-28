@@ -40,7 +40,7 @@ class HelpOnPanelDialog : public SetPanelCommentDialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     //
     // The title to be applied the newly managed dialog.

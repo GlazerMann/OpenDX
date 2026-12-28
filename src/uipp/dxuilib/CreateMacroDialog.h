@@ -49,7 +49,7 @@ class CreateMacroDialog : public SetMacroNameDialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     
     Widget filename;
     TextFile *textFile;

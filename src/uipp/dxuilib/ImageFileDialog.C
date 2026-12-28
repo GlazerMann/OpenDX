@@ -20,7 +20,7 @@
 #include "ErrorDialogManager.h"
 #include "SaveImageDialog.h"
 
-String ImageFileDialog::DefaultResources[] = {
+const char *const ImageFileDialog::DefaultResources[] = {
     ".dialogStyle:	XmDIALOG_MODELESS",
     "*dialogTitle:	Save Image to File...",
     NUL(char*)

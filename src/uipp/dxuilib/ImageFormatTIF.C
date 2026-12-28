@@ -14,7 +14,7 @@
 
 boolean ImageFormatTIF::ClassInitialized = FALSE;
 
-String ImageFormatTIF::DefaultResources[] = {
+const char *const ImageFormatTIF::DefaultResources[] = {
     NUL(char*)
 };
 

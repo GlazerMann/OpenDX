@@ -26,7 +26,7 @@
 #include <../widgets/WorkspaceW.h>
 
 
-String WorkSpace::DefaultResources[] =
+const char *const WorkSpace::DefaultResources[] =
 {
      ".traversalOn:		True",
      ".marginWidth:		0",

@@ -60,7 +60,7 @@ class TextSelector: public UIComponent {
     XtWorkProcId	remove_hook_wpid;
     XtWorkProcId	auto_fill_wpid;
 
-    static 	String		DefaultResources[];
+    static 	const char *const		DefaultResources[];
     static	boolean		ClassInitialized;
     static	TextSelector*	GrabOwner;
 

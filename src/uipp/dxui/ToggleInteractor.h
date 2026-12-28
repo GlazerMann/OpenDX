@@ -46,7 +46,7 @@ class ToggleInteractor : public Interactor
 
     Widget      toggleButton;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     friend void ToggleInteractor_ToggleCB(Widget widget, XtPointer clientData, 
 				     XtPointer callData);

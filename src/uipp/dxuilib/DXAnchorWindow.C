@@ -31,7 +31,7 @@ boolean DXAnchorWindow::ClassInitialized = FALSE;
 
 #define MENU_BAR_HEIGHT 32
 
-String DXAnchorWindow::DefaultResources[] = {
+const char *const DXAnchorWindow::DefaultResources[] = {
 
     "*frame.shadowType:     		XmSHADOW_OUT",
     "*frame.marginHeight:   		2",

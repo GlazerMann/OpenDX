@@ -50,7 +50,7 @@ class LabelDecorator : public Decorator
   protected:
     XmString      	   labelString;
     char 		   font[20];
-    static  String 	   DefaultResources[]; 
+    static  const char *const 	   DefaultResources[];
     Dictionary*		   otherStrings;
 
     virtual void 	   completeDecorativePart();

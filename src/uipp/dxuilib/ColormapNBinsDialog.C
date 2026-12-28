@@ -36,7 +36,7 @@
 
 Boolean ColormapNBinsDialog::ClassInitialized = FALSE;
 
-String ColormapNBinsDialog::DefaultResources[] = {
+const char *const ColormapNBinsDialog::DefaultResources[] = {
 	"*dialogTitle:			Number of Histogram Bins",
 	"*okButton.labelString:		OK",
 	"*cancelButton.labelString:	Cancel",

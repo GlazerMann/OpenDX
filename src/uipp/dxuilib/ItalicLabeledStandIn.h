@@ -42,7 +42,7 @@ class ItalicLabeledStandIn : public LabeledStandIn
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     virtual const char *getButtonLabelFont();
 
     //

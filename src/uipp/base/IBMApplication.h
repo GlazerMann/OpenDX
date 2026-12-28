@@ -82,7 +82,7 @@ class IBMApplication : public Application
     //
     // Protected member data:
     //
-    static const String	DefaultResources[];
+    static const char *const	DefaultResources[];
     static XtActionsRec actions[];
 
 

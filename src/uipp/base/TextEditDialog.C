@@ -29,7 +29,7 @@
 // These resources are NOT installed for THIS class because this is an
 // abstract class.  It is up to the subclasses to install these resources.
 //
-String TextEditDialog::DefaultResources[] =
+const char *const TextEditDialog::DefaultResources[] =
 {
 	".resizePolicy:			XmRESIZE_NONE",
 	"*closeButton.labelString:	Close",

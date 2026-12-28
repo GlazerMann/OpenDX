@@ -25,7 +25,7 @@ class DXChoice : public ImportableChoice {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 
     public:
 

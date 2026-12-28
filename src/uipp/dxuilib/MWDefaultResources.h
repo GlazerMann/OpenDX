@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String  MsgWin::DefaultResources[] = {
+const char *const  MsgWin::DefaultResources[] = {
     ".title:				Message Window",
     ".iconName:				Message Window",
     "*fileMenu.labelString:		File",
@@ -63,7 +63,7 @@ String  MsgWin::DefaultResources[] = {
 
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
-String  MsgWin::DefaultResources[] = {
+const char *const  MsgWin::DefaultResources[] = {
     ".title:				Message Window",
     ".iconName:				Message Window",
     "*fileMenu.labelString:		File",

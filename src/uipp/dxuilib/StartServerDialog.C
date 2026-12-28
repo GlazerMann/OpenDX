@@ -25,7 +25,7 @@
 #include <Xm/PushB.h>
 
 Boolean StartServerDialog::ClassInitialized = FALSE;
-String StartServerDialog::DefaultResources[] = 
+const char *const StartServerDialog::DefaultResources[] =
 {
     ".dialogTitle:			Start Server...",
     "*hostLabel.labelString:		Hostname:",

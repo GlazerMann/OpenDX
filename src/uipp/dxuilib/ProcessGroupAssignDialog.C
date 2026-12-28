@@ -39,7 +39,7 @@
 
 boolean ProcessGroupAssignDialog::ClassInitialized = FALSE;
 
-String  ProcessGroupAssignDialog::DefaultResources[] = {
+const char *const  ProcessGroupAssignDialog::DefaultResources[] = {
 	"*dialogTitle:			Execution Group Assignment...",
         "*text.width:                   170",
         "*scrolledWindow.height:        230",

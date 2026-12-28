@@ -24,7 +24,7 @@
 #include <Xm/Text.h>
 #include <Xm/TextF.h>
 
-String ImageFormat::DefaultResources[] = {
+const char *const ImageFormat::DefaultResources[] = {
     NUL(char*)
 };
 

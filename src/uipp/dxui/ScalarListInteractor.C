@@ -44,7 +44,7 @@
 
 boolean ScalarListInteractor::ScalarListInteractorClassInitialized = FALSE;
 
-String ScalarListInteractor::DefaultResources[] =  {
+const char *const ScalarListInteractor::DefaultResources[] =  {
     ".AllowResizing:			True",
     "*Offset:		   		5",
     "*valueList.shadowThickness:	1",

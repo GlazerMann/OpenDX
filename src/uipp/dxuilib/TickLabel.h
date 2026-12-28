@@ -41,7 +41,7 @@ class TickLabel : public UIComponent
   private:
 
     static boolean ClassInitialized;
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     Widget 	number;
     Widget 	text;

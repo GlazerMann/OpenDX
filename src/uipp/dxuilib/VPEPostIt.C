@@ -22,7 +22,7 @@
 
 boolean VPEPostIt::VPEPostItClassInitialized = FALSE;
 
-String VPEPostIt::DefaultResources[] =
+const char *const VPEPostIt::DefaultResources[] =
 {
   ".allowVerticalResizing:      False",
   ".allowHorizontalResizing:    False",

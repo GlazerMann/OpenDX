@@ -33,7 +33,7 @@ class StartupCommand : public NoUndoCommand
 {
   private:
 
-    static  String	DefaultResources[];
+    static  const char *const	DefaultResources[];
     StartupWindow* 	startup_window;
     int			option;
     StartupCommandType  commandType;

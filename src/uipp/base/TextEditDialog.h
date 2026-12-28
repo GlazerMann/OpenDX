@@ -50,7 +50,7 @@ class TextEditDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Widget editorText;
     int    dialogModality;

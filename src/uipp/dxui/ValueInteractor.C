@@ -25,7 +25,7 @@
 
 boolean ValueInteractor::ClassInitialized = FALSE;
 
-String ValueInteractor::DefaultResources[] =
+const char *const ValueInteractor::DefaultResources[] =
 {
     ".allowHorizontalResizing:          True",
     "*pinLeftRight:			True",

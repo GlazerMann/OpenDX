@@ -38,7 +38,7 @@
 #include "XmUtility.h"
 
 boolean CreateMacroDialog::ClassInitialized = FALSE;
-String CreateMacroDialog::DefaultResources[] =
+const char *const CreateMacroDialog::DefaultResources[] =
 {
 //    "*nameLabel.labelString:            Name:",
 //    "*nameLabel.foreground:             SteelBlue",

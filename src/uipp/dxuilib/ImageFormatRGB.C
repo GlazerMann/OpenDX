@@ -23,7 +23,7 @@
 
 boolean ImageFormatRGB::ClassInitialized = FALSE;
 
-String ImageFormatRGB::DefaultResources[] = {
+const char *const ImageFormatRGB::DefaultResources[] = {
     NUL(char*)
 };
 

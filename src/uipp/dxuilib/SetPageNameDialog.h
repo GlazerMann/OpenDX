@@ -66,7 +66,7 @@ class SetPageNameDialog : public Dialog
     //
     Widget pageName;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual boolean okCallback(Dialog *d);
     virtual Widget createDialog(Widget parent);

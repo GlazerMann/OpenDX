@@ -36,7 +36,7 @@ class SetInteractorNameDialog : public SetNameDialog
     // Private member data:
     //
     static Boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     ControlPanel *panel;
 

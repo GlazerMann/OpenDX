@@ -31,7 +31,7 @@ boolean VPEAnnotator::DragDictionaryInitialized = FALSE;
 Dictionary* VPEAnnotator::DragTypeDictionary = new Dictionary;
 Widget VPEAnnotator::DragIcon = 0;
 
-String VPEAnnotator::DefaultResources[] =
+const char *const VPEAnnotator::DefaultResources[] =
 {
     ".lineInvisibility:		True",
     ".decorator.alignment:      XmALIGNMENT_BEGINNING",

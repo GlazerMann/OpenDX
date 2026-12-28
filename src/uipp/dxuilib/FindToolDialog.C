@@ -37,7 +37,7 @@
 
 boolean FindToolDialog::ClassInitialized = FALSE;
 
-String  FindToolDialog::DefaultResources[] = {
+const char *const  FindToolDialog::DefaultResources[] = {
     //
     //  NOTE: minWidth/Height doesn't work with the shell created by 
     //        Dialog:CreateMainForm().

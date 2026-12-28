@@ -46,7 +46,7 @@ class MsgDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     TypeChoice *choice;
 

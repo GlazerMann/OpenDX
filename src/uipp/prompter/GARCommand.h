@@ -30,7 +30,7 @@ class GARCommand : public NoUndoCommand
 {
   private:
 
-    static  String	DefaultResources[];
+    static  const char *const	DefaultResources[];
     GARMainWindow* 	gmw;
     int			option;
 

@@ -45,7 +45,7 @@ class StartServerDialog : public Dialog
     // Private member data:
     //
     static Boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
   protected:
     //

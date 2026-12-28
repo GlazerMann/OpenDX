@@ -38,7 +38,7 @@ class GARChooserWindow: public IBMMainWindow
     friend void TypeChoice_HandleMessagesCB (XtPointer , int*, XtInputId* );
     friend Boolean GARChooserWindow_SyncWP (XtPointer );
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     static boolean ClassInitialized;
 
     char *		getFileReady();

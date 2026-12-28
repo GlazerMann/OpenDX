@@ -31,7 +31,7 @@
 #include "lex.h"
 
 Boolean ProcessGroupOptionsDialog::ClassInitialized = FALSE;
-String ProcessGroupOptionsDialog::DefaultResources[] = {
+const char *const ProcessGroupOptionsDialog::DefaultResources[] = {
     "*dialogTitle:			Options...",
     ".accelerators:			#augment\n"
 #if 1

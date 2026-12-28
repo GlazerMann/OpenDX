@@ -104,7 +104,7 @@ XtResource _IBMResourceList[] =
 
 };
 
-const String IBMApplication::DefaultResources[] =
+const char *const IBMApplication::DefaultResources[] =
 {
     "*background:              #b4b4b4b4b4b4",
     "*foreground:              black",

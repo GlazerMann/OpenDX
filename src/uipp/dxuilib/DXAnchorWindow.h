@@ -56,7 +56,7 @@ class DXAnchorWindow: public DXWindow {
   // P R O T E C T E D    P R O T E C T E D    P R O T E C T E D    
   protected:
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual Widget createWorkArea    (Widget parent);
     virtual void   createMenus       (Widget parent);

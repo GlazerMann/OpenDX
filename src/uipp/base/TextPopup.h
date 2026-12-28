@@ -84,7 +84,7 @@ class TextPopup : public UIComponent
     // Protected member data:
     //
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     Widget textField;
     Widget popupButton;
     Widget popupMenu;

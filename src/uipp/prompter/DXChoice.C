@@ -17,7 +17,7 @@
 
 
 boolean DXChoice::ClassInitialized = FALSE;
-String DXChoice::DefaultResources[] =
+const char *const DXChoice::DefaultResources[] =
 {
     NUL(char*)
 };

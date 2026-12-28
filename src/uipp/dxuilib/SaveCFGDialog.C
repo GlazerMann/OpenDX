@@ -23,7 +23,7 @@
 
 boolean SaveCFGDialog::ClassInitialized = FALSE;
 
-String SaveCFGDialog::DefaultResources[] =
+const char *const SaveCFGDialog::DefaultResources[] =
 {
         "*dialogTitle:         Save Configuration...",
         "*dirMask:         *.cfg",

@@ -49,7 +49,7 @@ class ComputeCDB : public ConfigurationDialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     //
     // A special modified bit for the expression field. Normally, a cdb uses a

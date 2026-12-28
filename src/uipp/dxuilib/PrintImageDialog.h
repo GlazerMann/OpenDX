@@ -35,7 +35,7 @@ class PrintImageDialog : public ImageFormatDialog
   private:
 
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Widget		command;
     char*		command_str;

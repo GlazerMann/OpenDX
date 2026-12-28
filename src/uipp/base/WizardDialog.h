@@ -52,7 +52,7 @@ class WizardDialog : public TextEditDialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     //
     // Install the default resources for this class and then call the

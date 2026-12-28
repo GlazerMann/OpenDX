@@ -15,7 +15,7 @@
 #include "GARApplication.h"
 
 boolean CDFChoice::ClassInitialized = FALSE;
-String CDFChoice::DefaultResources[] =
+const char *const CDFChoice::DefaultResources[] =
 {
     NUL(char*)
 };

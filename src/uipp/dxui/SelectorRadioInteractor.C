@@ -30,7 +30,7 @@
 
 boolean SelectorRadioInteractor::SelectorRadioInteractorClassInitialized = FALSE;
 
-String SelectorRadioInteractor::DefaultResources[] =  {
+const char *const SelectorRadioInteractor::DefaultResources[] =  {
 	"*XmToggleButton.shadowThickness:	0",
         "*XmToggleButton.selectColor:         White",
 	"*allowHorizontalResizing:			True",

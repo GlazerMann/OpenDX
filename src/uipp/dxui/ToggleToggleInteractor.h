@@ -43,7 +43,7 @@ class ToggleToggleInteractor : public ToggleInteractor
     // Protected member data:
     //
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     //
     // Accepts value changes and reflects them into other interactors, cdbs

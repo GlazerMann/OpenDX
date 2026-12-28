@@ -46,7 +46,7 @@ class ImageFormat : public UIComponent
 
   protected:
 
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     int				width;
     double			aspect;

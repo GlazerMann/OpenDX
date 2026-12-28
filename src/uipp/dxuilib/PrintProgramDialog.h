@@ -61,7 +61,7 @@ class PrintProgramDialog : public Dialog
 				    XtPointer callData);
 
   protected:
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     EditorWindow *editor;
     Dialog	*printProgramFileDialog; 

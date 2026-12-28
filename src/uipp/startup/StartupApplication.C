@@ -55,7 +55,7 @@ XrmOptionDescRec OptionList[] = {
 };
 
 static
-const String _defaultStartupResources[] =
+const char *const _defaultStartupResources[] =
 {
     "*background:              #b4b4b4b4b4b4",
     "*foreground:              black",

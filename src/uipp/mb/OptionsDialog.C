@@ -29,7 +29,7 @@
 
 boolean OptionsDialog::ClassInitialized = FALSE;
 
-String  OptionsDialog::DefaultResources[] = {
+const char *const  OptionsDialog::DefaultResources[] = {
 	"*dialogTitle:		      	Options",
 	"*mainForm*okPB.labelString:		      OK",
 	"*mainForm*cancelPB.labelString:	      Cancel",

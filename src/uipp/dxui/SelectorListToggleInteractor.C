@@ -34,7 +34,7 @@
 
 boolean SelectorListToggleInteractor::ClassInitialized = FALSE;
 
-String SelectorListToggleInteractor::DefaultResources[] =  {
+const char *const SelectorListToggleInteractor::DefaultResources[] =  {
 	"*XmToggleButton.shadowThickness:	0",
         "*XmToggleButton.selectColor:           White",
 	"*allowHorizontalResizing:		True",

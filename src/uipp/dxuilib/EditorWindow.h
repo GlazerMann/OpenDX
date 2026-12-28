@@ -112,8 +112,8 @@ class EditorWindow : public DXWindow
     // Private class data:
     //
     static boolean ClassInitialized;
-    static String DefaultResources[];
-    static String SequenceNet[];
+    static const char *const DefaultResources[];
+    static const char *const SequenceNet[];
     friend void EditorWindow_FileMenuMapCB(Widget, XtPointer, XtPointer);
     friend void EditorWindow_OptionsMenuMapCB(Widget, XtPointer, XtPointer);
     friend void EditorWindow_WindowMenuMapCB(Widget, XtPointer, XtPointer);

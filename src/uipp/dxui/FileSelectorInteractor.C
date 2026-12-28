@@ -29,7 +29,7 @@
 
 boolean FileSelectorInteractor::ClassInitialized = FALSE;
 
-String FileSelectorInteractor::DefaultResources[] =
+const char *const FileSelectorInteractor::DefaultResources[] =
 {
     ".allowHorizontalResizing:                  True",
      "*fsdButton.labelString:			...",

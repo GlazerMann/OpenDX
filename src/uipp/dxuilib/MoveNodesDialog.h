@@ -69,7 +69,7 @@ class MoveNodesDialog : public Dialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual boolean okCallback(Dialog *d);
     virtual Widget createDialog(Widget parent);

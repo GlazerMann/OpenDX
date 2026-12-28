@@ -32,7 +32,7 @@
 #include "XmUtility.h"
 
 boolean SetMacroNameDialog::ClassInitialized = FALSE;
-String SetMacroNameDialog::DefaultResources[] =
+const char *const SetMacroNameDialog::DefaultResources[] =
 {
     "*nameLabel.labelString:            Name:",
     "*nameLabel.foreground:             SteelBlue",

@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String ImageWindow::DefaultResources[] =
+const char *const ImageWindow::DefaultResources[] =
 {
     ".title:                                       Image",
     ".iconName:                                    Image",
@@ -177,7 +177,7 @@ String ImageWindow::DefaultResources[] =
 
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
-String ImageWindow::DefaultResources[] =
+const char *const ImageWindow::DefaultResources[] =
 {
     ".title:                                       	Image",
     ".iconName:                                    	Image",

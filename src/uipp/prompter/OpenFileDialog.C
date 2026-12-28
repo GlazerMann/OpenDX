@@ -22,7 +22,7 @@
 
 boolean OpenFileDialog::ClassInitialized = FALSE;
 
-String OpenFileDialog::DefaultResources[] =
+const char *const OpenFileDialog::DefaultResources[] =
 {
         "*dirMask:	*.general",
         "*textColumns:	30",

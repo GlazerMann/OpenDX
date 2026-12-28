@@ -42,7 +42,7 @@ class SetBGColorDialog : public SetNameDialog
     // Protected member data:
     //
     ImageWindow *imageWindow;
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual boolean saveText(const char *s);
     virtual const char *getText();

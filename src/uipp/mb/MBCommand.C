@@ -22,7 +22,7 @@
 #include "OptionsDialog.h"
 
 
-String MBCommand::DefaultResources[] =
+const char *const MBCommand::DefaultResources[] =
 {
         NULL
 };

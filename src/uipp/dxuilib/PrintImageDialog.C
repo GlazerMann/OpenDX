@@ -39,7 +39,7 @@ boolean PrintImageDialog::ClassInitialized = FALSE;
 
 #define DEFAULT_COMMAND "lpr -P"
 
-String PrintImageDialog::DefaultResources[] =
+const char *const PrintImageDialog::DefaultResources[] =
 {
     "*onceButton.labelString:	     Save Current",
     "*toggleButton.labelString:	     Continuous Saving",

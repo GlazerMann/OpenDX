@@ -28,7 +28,7 @@
 
 boolean OpenNetworkDialog::ClassInitialized = FALSE;
 
-String OpenNetworkDialog::DefaultResources[] =
+const char *const OpenNetworkDialog::DefaultResources[] =
 {
         "*dialogTitle:     Open...",
         "*dirMask:         *.net",

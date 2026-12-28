@@ -57,7 +57,7 @@ class FindToolDialog : public Dialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     List   *moduleList;
     char   lastName[40];

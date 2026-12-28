@@ -23,7 +23,7 @@
 
 
 boolean TextFile::ClassInitialized = FALSE;
-String TextFile::DefaultResources[] =
+const char *const TextFile::DefaultResources[] =
 {
         ".fsdButton.labelString: ...",
         ".fsdButton.recomputeSize: True",

@@ -94,7 +94,7 @@ class WorkSpaceComponent : public UIComponent
     //
     // Protected member data:
     //
-    static String DefaultResources[]; 
+    static const char *const DefaultResources[];
     boolean developerStyle;
     boolean selected;
     WorkSpace *workSpace;

@@ -58,7 +58,7 @@ class SetNameDialog : public TextEditDialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual Widget createDialog(Widget parent);
 

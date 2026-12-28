@@ -22,7 +22,7 @@
 #include "ErrorDialogManager.h"
 
 boolean SetColormapNameDialog::ClassInitialized = FALSE;
-String SetColormapNameDialog::DefaultResources[] =
+const char *const SetColormapNameDialog::DefaultResources[] =
 {
     "*dialogTitle:               	Change Colormap Name...", 
     "*nameLabel.labelString:            Colormap Name:",

@@ -16,7 +16,7 @@
 
 boolean SetNetworkCommentDialog::ClassInitialized = FALSE;
 
-String SetNetworkCommentDialog::DefaultResources[] =
+const char *const SetNetworkCommentDialog::DefaultResources[] =
 {
         "*dialogTitle:     		Application Comment...",
 	"*nameLabel.labelString:	Application Comment:",

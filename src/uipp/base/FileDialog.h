@@ -39,7 +39,7 @@ class FileDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     boolean 	hasCommentButton;
     char	*readOnlyDirectory;
 

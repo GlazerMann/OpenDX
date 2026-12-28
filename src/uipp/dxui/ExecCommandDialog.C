@@ -21,7 +21,7 @@
 #include "lex.h"
 
 boolean ExecCommandDialog::ClassInitialized = FALSE;
-String ExecCommandDialog::DefaultResources[] =
+const char *const ExecCommandDialog::DefaultResources[] =
 {
     "*dialogTitle:               	Executive Script Command...", 
     "*nameLabel.labelString:            Script Command:", 

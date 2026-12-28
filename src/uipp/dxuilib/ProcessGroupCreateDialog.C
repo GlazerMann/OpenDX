@@ -36,7 +36,7 @@
 
 boolean ProcessGroupCreateDialog::ClassInitialized = FALSE;
 
-String  ProcessGroupCreateDialog::DefaultResources[] = {
+const char *const  ProcessGroupCreateDialog::DefaultResources[] = {
 	"*dialogTitle:				Execution Groups...",
         "*scrolledWindow.width:                 265",
         "*scrolledWindow.height:                216",

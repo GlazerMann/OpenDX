@@ -143,7 +143,7 @@ class GARMainWindow : public IBMMainWindow
     // Private class data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     FilenameSelectDialog 	*fsd;
     OpenFileDialog 		*open_fd;

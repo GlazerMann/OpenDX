@@ -41,7 +41,7 @@ class SADialog : public SaveFileDialog
     Command     *cmd;
 
   protected:
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     virtual void saveFile(const char *string); 
 

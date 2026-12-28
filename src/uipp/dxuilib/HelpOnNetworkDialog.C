@@ -15,7 +15,7 @@
 
 boolean HelpOnNetworkDialog::ClassInitialized = FALSE;
 
-String HelpOnNetworkDialog::DefaultResources[] =
+const char *const HelpOnNetworkDialog::DefaultResources[] =
 {
         "*dialogTitle:     		Application Comment...",
         NULL

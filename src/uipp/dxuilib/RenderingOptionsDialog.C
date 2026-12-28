@@ -30,7 +30,7 @@
 
 
 boolean RenderingOptionsDialog::ClassInitialized = FALSE;
-String  RenderingOptionsDialog::DefaultResources[] =
+const char *const  RenderingOptionsDialog::DefaultResources[] =
 {
     "*accelerators:		#augment\n"
 #if 1

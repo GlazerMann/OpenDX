@@ -23,7 +23,7 @@
 
 boolean ImageFormatREX::ClassInitialized = FALSE;
 
-String ImageFormatREX::DefaultResources[] = {
+const char *const ImageFormatREX::DefaultResources[] = {
     NUL(char*)
 };
 

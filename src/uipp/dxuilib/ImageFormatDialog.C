@@ -46,7 +46,7 @@ extern Dictionary* theImageFormatDictionary;
 
 Cursor ImageFormatDialog::WatchCursor = 0;
 
-String ImageFormatDialog::DefaultResources[] = {
+const char *const ImageFormatDialog::DefaultResources[] = {
     "*rerenderOption.shadowThickness:	0",
     "*rerenderOption.labelString:	Allow Rerendering",
     "*delayedOption.shadowThickness:	0",

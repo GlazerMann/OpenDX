@@ -233,7 +233,7 @@ void UIComponent::getResources(const XtPointer      resourceBase,
 
 
 void UIComponent::setDefaultResources(const Widget  widget,
-				      const String* resourceSpec)
+				      const char *const *resourceSpec)
 {
     XrmDatabase resourceDatabase;
     Display*    display;

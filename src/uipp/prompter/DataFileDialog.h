@@ -25,7 +25,7 @@ class DataFileDialog: public FileDialog
 
   protected:
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     static boolean ClassInitialized;
 
     virtual void okFileWork(const char *string);

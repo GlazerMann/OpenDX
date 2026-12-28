@@ -17,7 +17,7 @@
 
 boolean HelpOnPanelDialog::ClassInitialized = FALSE;
 
-String HelpOnPanelDialog::DefaultResources[] =
+const char *const HelpOnPanelDialog::DefaultResources[] =
 {
         "*dialogTitle:     		Help on Control Panel...",
         NULL

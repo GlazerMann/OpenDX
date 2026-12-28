@@ -31,7 +31,7 @@
 
 
 boolean ToggleAttrDialog::ClassInitialized = FALSE;
-String  ToggleAttrDialog::DefaultResources[] =
+const char *const  ToggleAttrDialog::DefaultResources[] =
 {
     "*accelerators:		#augment\n"
 	"<Key>Return:			BulletinBoardReturn()",

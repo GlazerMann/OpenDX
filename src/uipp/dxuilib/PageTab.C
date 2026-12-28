@@ -21,7 +21,7 @@
 //
 #include "EditorWorkSpace.h"
 
-String PageTab::DefaultResources[] = {
+const char *const PageTab::DefaultResources[] = {
     ".recomputeSize:	False",
     ".topOffset:	0",
     ".leftOffset:	0",

@@ -38,7 +38,7 @@ TextSelector* TextSelector::GrabOwner = NUL(TextSelector*);
 // The color #ddddddddd is chosen because it will both stand out, and go easy
 // on the colormap since it's the same as WorkSpace.selectColor
 //
-String TextSelector::DefaultResources[] = {
+const char *const TextSelector::DefaultResources[] = {
     "*popupMenu.borderWidth: 0",
     "*popupMenu.allowShellResize: True",
     "*diagButton.labelString:		...",

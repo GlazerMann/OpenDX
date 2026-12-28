@@ -46,7 +46,7 @@ class StartOptionsDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void StartOptionsDialog_ToggleCB(Widget w, XtPointer clientData, XtPointer);
     friend void StartOptionsDialog_NumberTextCB(Widget w, XtPointer clientData, XtPointer);
 

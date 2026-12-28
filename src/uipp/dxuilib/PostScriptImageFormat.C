@@ -23,7 +23,7 @@
 #include "WarningDialogManager.h"
 #include "SymbolManager.h"
 
-String PostScriptImageFormat::DefaultResources[] = {
+const char *const PostScriptImageFormat::DefaultResources[] = {
     "*pageSizeLabel.labelString:	Page Dimensions:",
     "*marginSizeLabel.labelString:	Margin Width:",
     "*sizeLabel.labelString:		Image Dimensions:",

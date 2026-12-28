@@ -152,7 +152,7 @@ class Interactor : public WorkSpaceComponent, public DXDragSource
     //
     InteractorInstance		*interactorInstance;
 
-    static String DefaultResources[]; 
+    static const char *const DefaultResources[];
 
     // 
     // To the parent's version add dnd participation.

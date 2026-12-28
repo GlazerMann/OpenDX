@@ -31,7 +31,7 @@
 #include <../widgets/Stepper.h>
 
 Boolean StartOptionsDialog::ClassInitialized = FALSE;
-String StartOptionsDialog::DefaultResources[] = {
+const char *const StartOptionsDialog::DefaultResources[] = {
     ".dialogTitle:			Options...",
     ".accelerators:			#augment\n"
 #if 1

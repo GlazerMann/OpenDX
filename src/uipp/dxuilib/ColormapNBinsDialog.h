@@ -43,7 +43,7 @@ class ColormapNBinsDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     ColormapEditor* editor;
 

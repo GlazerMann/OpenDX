@@ -57,7 +57,7 @@ Widget  Interactor::DragIcon;
 #define OFFSET 2
 static int HiLites = OFFSET + 1;
 
-String Interactor::DefaultResources[] =
+const char *const Interactor::DefaultResources[] =
 {
     "*borderWidth:			0",
     ".shadowType:			SHADOW_OUT",

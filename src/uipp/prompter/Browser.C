@@ -66,7 +66,7 @@ extern "C" int re_exec(char *);
 
 boolean Browser::ClassInitialized = FALSE;
 
-String Browser::DefaultResources[] =
+const char *const Browser::DefaultResources[] =
 {
     "*Btext.fontList:		-misc-fixed-medium-r-normal--13*",
     ".iconName:                                   Browser",

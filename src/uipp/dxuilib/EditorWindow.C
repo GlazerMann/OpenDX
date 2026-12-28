@@ -7084,7 +7084,7 @@ boolean EditorWindow::toggleHitDetection()
     return TRUE;
 }
 
-String EditorWindow::SequenceNet[] = {
+const char *const EditorWindow::SequenceNet[] = {
 #include "sequence.h"
 };
 

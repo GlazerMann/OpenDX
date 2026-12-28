@@ -31,7 +31,7 @@ boolean SetAnnotatorTextDialog::ClassInitialized = FALSE;
 #define HIDE_TEXT "Hide Text"
 #define SHOW_TEXT "Show Text"
 
-String SetAnnotatorTextDialog::DefaultResources[] =
+const char *const SetAnnotatorTextDialog::DefaultResources[] =
 {
     "*dialogTitle:              Visual program comment...\n",
     "*hideShow.width:		80",

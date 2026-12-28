@@ -34,7 +34,7 @@ class ColormapEditCommand : public NoUndoCommand
 {
   private:
 
-    static  String	DefaultResources[];
+    static  const char *const	DefaultResources[];
     ColormapEditor* 	editor;
     int     option;
 

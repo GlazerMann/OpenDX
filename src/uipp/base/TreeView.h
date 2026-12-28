@@ -81,7 +81,7 @@ class TreeView : public UIComponent
 
   protected:
 
-    static const String DefaultResources[];
+    static const char *const DefaultResources[];
     static XmFontList FontList;
 
     friend void TreeView_ExposeCB(Widget , XtPointer , XtPointer );

@@ -49,7 +49,7 @@ class ColormapAddCtlDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void ColormapAddCtlDialog_AddCB(Widget, XtPointer , XtPointer);
     friend void ColormapAddCtlDialog_ValueRangeCB(Widget, XtPointer , XtPointer);
     friend void ColormapAddCtlDialog_LevelRangeCB(Widget, XtPointer , XtPointer);

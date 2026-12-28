@@ -39,7 +39,7 @@ class Command;
 class SaveAsCCodeDialog : public SaveFileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
   protected:
     Network *network;

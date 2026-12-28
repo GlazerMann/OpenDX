@@ -51,7 +51,7 @@ class ToggleAttrDialog : public SetAttrDialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     Widget	setText, resetText;
     

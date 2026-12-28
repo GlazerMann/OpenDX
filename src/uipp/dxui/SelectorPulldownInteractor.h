@@ -41,7 +41,7 @@ class SelectorPulldownInteractor : public Interactor
     //
     static boolean ClassInitialized;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     TextSelector *text_selector;
 

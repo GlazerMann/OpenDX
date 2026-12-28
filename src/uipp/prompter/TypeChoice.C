@@ -39,7 +39,7 @@ MsgDialog *TypeChoice::Messages = NUL(MsgDialog*);
 DXLConnection* TypeChoice::ExecConnection = NUL(DXLConnection*);
 DXLConnection* TypeChoice::DxuiConnection = NUL(DXLConnection*);
 
-String TypeChoice::DefaultResources[] = 
+const char *const TypeChoice::DefaultResources[] =
 {
     ".leftOffset:			30",
     ".rightOffset:			2",

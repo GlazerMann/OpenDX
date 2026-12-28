@@ -20,7 +20,7 @@
 
 boolean OpenColormapDialog::ClassInitialized = FALSE;
 
-String OpenColormapDialog::DefaultResources[] =
+const char *const OpenColormapDialog::DefaultResources[] =
 {
         "*dialogTitle:     Open Colormap...",
         "*dirMask:         *.cm",

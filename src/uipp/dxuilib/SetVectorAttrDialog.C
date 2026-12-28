@@ -27,7 +27,7 @@
 
 boolean SetVectorAttrDialog::ClassInitialized = FALSE;
 
-String  SetVectorAttrDialog::DefaultResources[] = {
+const char *const  SetVectorAttrDialog::DefaultResources[] = {
     "*componentStepper.rightOffset:    10", 
     "*componentStepper.topOffset:      10", 
     "*componentStepper.editable:       True", 

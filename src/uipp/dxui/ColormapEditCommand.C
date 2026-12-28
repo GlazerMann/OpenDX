@@ -23,7 +23,7 @@
 
 #include "../widgets/ColorMapEditor.h"
 
-String ColormapEditCommand::DefaultResources[] =
+const char *const ColormapEditCommand::DefaultResources[] =
 {
         NULL
 };

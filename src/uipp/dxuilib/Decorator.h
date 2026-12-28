@@ -58,7 +58,7 @@ class Decorator : public WorkSpaceComponent, public DXDragSource
   // P R O T E C T E D   P R O T E C T E D   P R O T E C T E D   
   protected:
     // S H A R E W A R E
-    static  String 	   DefaultResources[]; 
+    static  const char *const 	   DefaultResources[];
     static  int		   HiLites;
 
     virtual void 	   createDecorator();

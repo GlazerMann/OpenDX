@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String  ViewControlDialog::DefaultResources[] =
+const char *const  ViewControlDialog::DefaultResources[] =
 {
     ".XmForm.accelerators:		#augment\n"
 #if 1
@@ -153,7 +153,7 @@ String  ViewControlDialog::DefaultResources[] =
 
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
-String  ViewControlDialog::DefaultResources[] =
+const char *const  ViewControlDialog::DefaultResources[] =
 {
     ".XmForm.accelerators:					#augment\n"
 #if 1

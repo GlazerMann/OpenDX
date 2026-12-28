@@ -38,7 +38,7 @@ class OpenNetCommentDialog : public TextEditDialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     char	*text; 
 
