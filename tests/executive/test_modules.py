@@ -12,19 +12,27 @@ import unittest
 from advanced_cases import ADVANCED, ADVANCED_ERRORS
 from analysis_cases import ANALYSIS, ANALYSIS_ERRORS
 from collection_cases import COLLECTION_CASES
+from control_flow_cases import CONTROL_FLOW_CASES, CONTROL_FLOW_ERRORS
 from coverage_cases import COVERAGE_CASES
 from file_format_cases import FILE_FORMAT_CASES
 from gridding_cases import GRIDDING_CASES
 from import_path_cases import IMPORT_PATH_CASES, IMPORT_PATH_ERRORS
 from interpolation_cases import INTERPOLATION_CASES
+from io_variant_cases import IO_VARIANT_CASES, IO_VARIANT_ERRORS
 from mesh_operation_cases import MESH_OPERATION_CASES
 from numeric_dispatch_cases import NUMERIC_DISPATCH_CASES
+from numerical_operation_cases import NUMERICAL_OPERATION_CASES, NUMERICAL_OPERATION_ERRORS
+from object_operation_cases import OBJECT_CASES, OBJECT_ERRORS
 from path_length_cases import PATH_LENGTH_CASES, PATH_LENGTH_ERRORS
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
 from rendering_cases import RENDERING_CASES
 from representation_cases import REPRESENTATION_CASES, REPRESENTATION_ERRORS
+from sequence_text_cases import SEQUENCE_TEXT_CASES, SEQUENCE_TEXT_ERRORS
 from spatial_cases import SPATIAL_CASES
+from table_palette_cases import TABLE_PALETTE_CASES, TABLE_PALETTE_ERRORS
+from topology_variant_cases import TOPOLOGY_VARIANT_CASES, TOPOLOGY_VARIANT_ERRORS
 from verification_cases import VERIFICATION_CASES, VERIFICATION_ERRORS
+from visual_control_cases import VISUAL_CONTROL_CASES, VISUAL_CONTROL_ERRORS
 
 
 GRID = 'field = Construct([0 0], [1 1], [2 3], {1 2 3 4 5 6});'
@@ -298,11 +306,17 @@ def main():
         + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES
         + IMPORT_PATH_CASES + PATH_LENGTH_CASES + INTERPOLATION_CASES
         + MESH_OPERATION_CASES + FILE_FORMAT_CASES + GRIDDING_CASES + RENDERING_CASES
+        + CONTROL_FLOW_CASES + IO_VARIANT_CASES + NUMERICAL_OPERATION_CASES
+        + OBJECT_CASES + VISUAL_CONTROL_CASES
+        + SEQUENCE_TEXT_CASES + TABLE_PALETTE_CASES + TOPOLOGY_VARIANT_CASES
     )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
     error_cases = (
         ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS
         + VERIFICATION_ERRORS + REPRESENTATION_ERRORS + IMPORT_PATH_ERRORS + PATH_LENGTH_ERRORS
+        + CONTROL_FLOW_ERRORS + IO_VARIANT_ERRORS + NUMERICAL_OPERATION_ERRORS
+        + OBJECT_ERRORS + VISUAL_CONTROL_ERRORS
+        + SEQUENCE_TEXT_ERRORS + TABLE_PALETTE_ERRORS + TOPOLOGY_VARIANT_ERRORS
     )
     suite.addTests(ExecutiveCase(root, *case, error=True) for case in error_cases)
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1

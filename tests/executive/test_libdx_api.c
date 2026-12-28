@@ -996,6 +996,98 @@ static void surface_components(void)
     CHECK(DXDelete((Object)volume));
 }
 
+static void reserve_overwrite_append_and_trim(void)
+{
+    static const int capacities[] = {1, 16, 512};
+    for (size_t i = 0; i < sizeof(capacities) / sizeof(capacities[0]); ++i) {
+        Array array = DXNewArray(TYPE_INT, CATEGORY_REAL, 1, 2);
+        int values[][2] = {{1, 3}, {5, 7}, {9, 11}};
+        int replacement[] = {13, 17};
+        int extra[] = {19, 23};
+        int expected[][2] = {{1, 3}, {13, 17}, {9, 11}, {19, 23}};
+        int count;
+
+        CHECK(array && DXAllocateArray(array, capacities[i]));
+        CHECK(DXGetArrayInfo(array, &count, NULL, NULL, NULL, NULL) && count == 0);
+        CHECK(DXAddArrayData(array, 0, 3, values));
+        CHECK(DXAddArrayData(array, 1, 1, replacement));
+        CHECK(DXGetArrayInfo(array, &count, NULL, NULL, NULL, NULL) && count == 3);
+        CHECK(DXAddArrayData(array, 3, 1, extra) && DXTrim(array));
+        CHECK(DXGetArrayInfo(array, &count, NULL, NULL, NULL, NULL) && count == 4);
+        CHECK(DXGetItemSize(array) == 2 * sizeof(int));
+
+        Pointer local = DXGetArrayDataLocal(array);
+        CHECK(local && memcmp(local, expected, sizeof(expected)) == 0);
+        CHECK(DXFreeArrayDataLocal(array, local) && DXDelete((Object)array));
+    }
+}
+
+static void projection_queries_and_copy(void)
+{
+    Camera original = DXNewCamera();
+    CHECK(original && DXSetView(original, DXPt(0, 0, 10), DXPt(0, 0, 0), DXVec(0, 1, 0)));
+    CHECK(DXSetResolution(original, 96, 1));
+    CHECK(DXSetOrthographic(original, 12, 0.5));
+    Camera copy = (Camera)DXCopy((Object)original, COPY_STRUCTURE);
+    CHECK(copy && copy != original && DXSetPerspective(copy, 0.75, 0.25));
+
+    int width, height;
+    float view_width, aspect;
+    CHECK(DXGetCameraResolution(original, &width, &height) && width == 96 && height == 48);
+    CHECK(DXGetCameraResolution(copy, &width, &height) && width == 96 && height == 24);
+    CHECK(DXGetOrthographic(original, &view_width, NULL) && view_width == 12);
+    CHECK(DXGetPerspective(copy, NULL, &aspect) && aspect == 0.25);
+    CHECK(!DXGetPerspective(original, NULL, NULL) && DXGetError() == ERROR_NONE);
+    CHECK(!DXGetOrthographic(copy, NULL, NULL) && DXGetError() == ERROR_NONE);
+
+    check_point(DXApply(DXPt(1, 2, 3), DXGetCameraRotation(original)), DXPt(1, 2, -7));
+    Matrix matrix = DXGetCameraMatrix(original);
+    Matrix no_fuzz = DXGetCameraMatrixWithFuzz(original, 0.0);
+    Point p = DXPt(1, 2, 3);
+    check_point(DXApply(p, matrix), DXApply(p, no_fuzz));
+    CHECK(DXDelete((Object)copy) && DXDelete((Object)original));
+}
+
+static void light_subclass_queries(void)
+{
+    typedef Light (*LightQuery)(Light, Vector *, RGBColor *);
+    Vector direction = DXVec(0, 3, 4);
+    RGBColor expected = DXRGB(0.125, 0.375, 0.625);
+    Light lights[] = {
+        DXNewDistantLight(direction, expected),
+        DXNewCameraDistantLight(direction, expected),
+    };
+    LightQuery queries[] = { DXQueryDistantLight, DXQueryCameraDistantLight };
+
+    for (int i = 0; i < 2; ++i) {
+        Vector actual_direction;
+        RGBColor actual_color;
+        CHECK(lights[i] && queries[i](lights[i], &actual_direction, NULL) == lights[i]);
+        check_point(actual_direction, DXVec(0, 0.6, 0.8));
+        CHECK(queries[i](lights[i], NULL, &actual_color) == lights[i]);
+        CHECK(actual_color.r == expected.r && actual_color.g == expected.g && actual_color.b == expected.b);
+        CHECK(!queries[1 - i](lights[i], NULL, NULL) && !DXQueryAmbientLight(lights[i], NULL));
+        CHECK(DXGetError() == ERROR_NONE);
+        CHECK(DXDelete((Object)lights[i]));
+    }
+}
+
+static void typed_attribute_replacement(void)
+{
+    Object object = (Object)DXNewField();
+    int integer;
+    float fractional;
+    char *string;
+    CHECK(object && DXSetIntegerAttribute(object, "units", 13));
+    CHECK(DXGetIntegerAttribute(object, "units", &integer) && integer == 13);
+    CHECK(DXSetFloatAttribute(object, "units", 0.375));
+    CHECK(DXGetFloatAttribute(object, "units", &fractional) && fractional == 0.375);
+    CHECK(DXSetStringAttribute(object, "units", "kPa"));
+    CHECK(DXGetStringAttribute(object, "units", &string) && strcmp(string, "kPa") == 0);
+    CHECK(DXDeleteAttribute(object, "units") && !DXGetAttribute(object, "units"));
+    CHECK(DXDelete(object));
+}
+
 int main(void)
 {
     static const struct {
@@ -1027,6 +1119,10 @@ int main(void)
         { "product and mesh layouts", product_and_mesh_layouts },
         { "nested part processing", nested_part_processing },
         { "string lists and attributes", string_lists_and_attributes },
+        { "reserve, overwrite, append and trim", reserve_overwrite_append_and_trim },
+        { "projection queries and copy", projection_queries_and_copy },
+        { "light subclass queries", light_subclass_queries },
+        { "typed attribute replacement", typed_attribute_replacement },
     };
 
     DXInitModules();
