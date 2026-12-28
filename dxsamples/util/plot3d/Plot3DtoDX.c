@@ -22,16 +22,63 @@
  * OR PERFORMANCE OF THIS SOFTWARE.
  */
 
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
  
+static int read_grid_value(FILE *file)
+{
+    int value;
+    if (fread(&value, sizeof(value), 1, file) != 1) {
+        fprintf(stderr, "Incomplete Plot3D grid header\n");
+        exit(EXIT_FAILURE);
+    }
+    return value;
+}
+
+/* The loops and DX item counts below use int indices. */
+static int grid_product(int count, int size)
+{
+    if (count <= 0 || size <= 0 || count > INT_MAX / size) {
+        fprintf(stderr, "Invalid Plot3D grid dimensions\n");
+        exit(EXIT_FAILURE);
+    }
+    return count * size;
+}
+
+static void *grid_array(int count, size_t element_size)
+{
+    if ((size_t)count > SIZE_MAX / element_size) {
+        fprintf(stderr, "Plot3D grid allocation is too large\n");
+        exit(EXIT_FAILURE);
+    }
+    void *array = malloc((size_t)count * element_size);
+    if (!array) {
+        fprintf(stderr, "Cannot allocate Plot3D grid data\n");
+        exit(EXIT_FAILURE);
+    }
+    return array;
+}
+
+static void check_grid_dimensions(FILE *file, const int *dimensions, int rank)
+{
+    for (int axis = 0; axis < rank; ++axis) {
+        if (read_grid_value(file) != dimensions[axis]) {
+            fprintf(stderr, "Plot3D grid dimensions do not match the XYZ file\n");
+            exit(EXIT_FAILURE);
+        }
+    }
+}
+
 int main(int argc, char *argv[])
 {
     char *xyzfile = NULL, *qfile = NULL, *ffile;
     char  text[500];
     int	  ni, nj, nk, ndim, ngrid, ngridvars, nf;
     int	  composite, extraneous;
+    int   point_count, vector_count;
     int	  field, index, invaliddata, i, j, k, xyz, uvw, grid;
     int   *gbuffer, *ibuffer;
     int   mgrid, iblank, ascii, lt;
@@ -157,24 +204,22 @@ int main(int argc, char *argv[])
     if(mgrid==1){
 	/* remove leading byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,xyzinput);
-	fread(&ngrid,4,1,xyzinput);
+	ngrid = read_grid_value(xyzinput);
 	/* remove trailing byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,xyzinput);
     }
     else 
 	ngrid=1;
-    gbuffer=(int*)malloc(ngrid*ngridvars*sizeof(int));
+    gbuffer = grid_array(grid_product(ngrid, ngridvars), sizeof(*gbuffer));
 
 /* for each grid, find number of i, j and k (if any) indicies */
     /* remove leading byte count indicator  */
     if(lt==1) fread(&extraneous,4,1,xyzinput);
     for (grid=0; grid<ngrid; grid++){
-	fread(&gbuffer[grid*ngridvars+0],4,1,xyzinput);
-	fread(&gbuffer[grid*ngridvars+1],4,1,xyzinput);
-	if(ndim ==3){
-	    fread(&gbuffer[grid*ngridvars+2],4,1,xyzinput);
-	}
-	else gbuffer[grid*ngridvars+2] = 1;
+        int *dimensions = &gbuffer[grid * ngridvars];
+        dimensions[0] = read_grid_value(xyzinput);
+        dimensions[1] = read_grid_value(xyzinput);
+        dimensions[2] = ndim == 3 ? read_grid_value(xyzinput) : 1;
     }
     /* remove trailing byte count indicator  */
     if(lt==1) fread(&extraneous,4,1,xyzinput);
@@ -184,10 +229,9 @@ int main(int argc, char *argv[])
 	if(lt==1) fread(&extraneous,4,1,xyzinput);
 	ni=gbuffer[grid*ngridvars+0];
 	nj=gbuffer[grid*ngridvars+1];
-	if (ndim == 3)
-	   nk=gbuffer[grid*ngridvars+2];
-	else
-	   nk = 1;
+	nk=gbuffer[grid*ngridvars+2];
+        point_count = grid_product(grid_product(ni, nj), nk);
+        vector_count = grid_product(point_count, ndim);
 
 	if(ndim==3){
 	    printf("object \"connectionsarray%d\" class gridconnections" 
@@ -201,7 +245,7 @@ int main(int argc, char *argv[])
 	}
 	printf("attribute \"ref\" string \"positions\"\n");
  
-	vbuffer=(float*)malloc(ni*nj*nk*ndim*sizeof(float));
+	vbuffer = grid_array(vector_count, sizeof(*vbuffer));
 	for (xyz=0; xyz<ndim; xyz++){
 	    for (k=0; k<nk; k++){
 		for (j=0; j<nj; j++){
@@ -217,7 +261,7 @@ int main(int argc, char *argv[])
 
 	if(ndim==3){
 	    printf("object \"positionsarray%d\" class array type float rank 1 " 
-	    "shape %d items %d %s data follows\n", grid, ndim, ni*nj*nk,
+	    "shape %d items %d %s data follows\n", grid, ndim, point_count,
 	    ascii ? "ascii":"binary msb");
 	}
 	else{
@@ -239,16 +283,16 @@ int main(int argc, char *argv[])
 	    }
 	}
 	else{
-	    fwrite(vbuffer,sizeof(float), ndim*ni*nj*nk, stdout);
+	    fwrite(vbuffer,sizeof(float), vector_count, stdout);
 	    printf("\n"); 
 	}
 	/* now read iblank data, if any */
 	if(iblank==1){
-	    ibuffer=(int*)calloc(ni*nj*nk, sizeof(int));
+	    ibuffer = grid_array(point_count, sizeof(*ibuffer));
 	    for (k=0; k<nk; k++){
 		for (j=0; j<nj; j++){
 		    for (i=0; i<ni; i++){
-			fread(&invaliddata,4,1,xyzinput);
+			invaliddata = read_grid_value(xyzinput);
 			index=(i*(nj*nk)+j*nk+k);
 			ibuffer[index]=invaliddata;
 		    }
@@ -257,7 +301,7 @@ int main(int argc, char *argv[])
 	    /* remove trailing byte count indicator  */
 	    if(ndim==3){
 		printf("object \"invalidarray%d\" class array type int" 
-		" items %d %s data follows\n", grid, ni*nj*nk,
+		" items %d %s data follows\n", grid, point_count,
 		ascii ? "ascii":"binary msb");
 	    }
 	    else{
@@ -281,7 +325,7 @@ int main(int argc, char *argv[])
 		}
 	    }
 	    else{
-		fwrite(ibuffer,sizeof(int),ni*nj*nk,stdout);
+		fwrite(ibuffer,sizeof(int),point_count,stdout);
 		printf("\n"); 
 	    }
 	    printf("attribute \"dep\" string \"positions\"\n");
@@ -298,24 +342,20 @@ int main(int argc, char *argv[])
     if(mgrid==1){
 	/* remove leading byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,qinput);
-	fread(&ngrid,4,1,qinput);
+	if (read_grid_value(qinput) != ngrid) {
+            fprintf(stderr, "Plot3D solution grid count does not match the XYZ file\n");
+            return EXIT_FAILURE;
+        }
 	/* remove trailing byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,qinput);
     }
-    else ngrid=1;
 
 /* for each grid, find number of i, j and k (if any) indicies */
 /* note: this better agree with xyz file or else ... */
     /* remove leading byte count indicator  */
     if(lt==1) fread(&extraneous,4,1,qinput);
-    for (grid=0; grid<ngrid; grid++){
-	    fread(&gbuffer[grid*ngridvars+0],4,1,qinput);
-	    fread(&gbuffer[grid*ngridvars+1],4,1,qinput);
-	    if(ndim ==3){
-		fread(&gbuffer[grid*ngridvars+2],4,1,qinput);
-	    }
-	else gbuffer[grid*ngridvars+2] = 1;
-    }
+    for (grid=0; grid<ngrid; grid++)
+        check_grid_dimensions(qinput, &gbuffer[grid * ngridvars], ndim);
     /* remove trailing byte count indicator  */
     if(lt==1) fread(&extraneous,4,1,qinput);
  
@@ -335,8 +375,10 @@ int main(int argc, char *argv[])
 	ni=gbuffer[grid*ngridvars+0];
 	nj=gbuffer[grid*ngridvars+1];
 	nk=gbuffer[grid*ngridvars+2];
-	sbuffer=(float*)malloc(ni*nj*nk*sizeof(float));
-	vbuffer=(float*)malloc(ni*nj*nk*ndim*sizeof(float));
+        point_count = grid_product(grid_product(ni, nj), nk);
+        vector_count = grid_product(point_count, ndim);
+        sbuffer = grid_array(point_count, sizeof(*sbuffer));
+	vbuffer = grid_array(vector_count, sizeof(*vbuffer));
  
 	/* remove leading byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,qinput);
@@ -352,7 +394,7 @@ int main(int argc, char *argv[])
 	}
 	if(ndim==3){
 	    printf("object \"densityarray%d\" class array type float rank 0" 
-	    " items %d %s data follows\n", grid, ni*nj*nk,
+	    " items %d %s data follows\n", grid, point_count,
 	    ascii ? "ascii":"binary msb");
 	}
 	else{
@@ -372,7 +414,7 @@ int main(int argc, char *argv[])
 	    }
 	}
 	else{
-	    fwrite(sbuffer,sizeof(float),ni*nj*nk,stdout);
+	    fwrite(sbuffer,sizeof(float),point_count,stdout);
 	    printf("\n"); 
 	}
 	printf("object \"densityfield%d\" class field\n", grid);
@@ -397,7 +439,7 @@ int main(int argc, char *argv[])
 	}
 	if(ndim==3){
 	    printf("object \"momentumarray%d\" class array type float rank 1 " 
-	    "shape %d items %d %s data follows\n", grid, ndim, ni*nj*nk,
+	    "shape %d items %d %s data follows\n", grid, ndim, point_count,
 	    ascii ? "ascii":"binary msb");
 	}
 	else{
@@ -419,7 +461,7 @@ int main(int argc, char *argv[])
 	    }
 	}
 	else{
-	    fwrite(vbuffer,ndim*sizeof(float),ni*nj*nk,stdout);
+	    fwrite(vbuffer,ndim*sizeof(float),point_count,stdout);
 	    printf("\n"); 
 	}
 	printf("object \"momentumfield%d\" class field\n", grid);
@@ -442,7 +484,7 @@ int main(int argc, char *argv[])
 	}
 	if(ndim==3){
 	    printf("object \"stagnationarray%d\" class array type float rank 0" 
-	    " items %d %s data follows\n", grid, ni*nj*nk,
+	    " items %d %s data follows\n", grid, point_count,
 	    ascii ? "ascii":"binary msb");
 	}
 	else{
@@ -462,7 +504,7 @@ int main(int argc, char *argv[])
 	    }
 	}
 	else{
-	    fwrite(sbuffer,sizeof(float),ni*nj*nk,stdout);
+	    fwrite(sbuffer,sizeof(float),point_count,stdout);
 	    printf("\n"); 
 	}
 	printf("object \"stagnationfield%d\" class field\n", grid);
@@ -485,25 +527,27 @@ int main(int argc, char *argv[])
 	if(mgrid==1){
 	    /* remove leading byte count indicator  */
 	    if(lt==1) fread(&extraneous,4,1,finput);
-	    fread(&ngrid,4,1,finput);
+	    if (read_grid_value(finput) != ngrid) {
+                fprintf(stderr, "Plot3D function grid count does not match the XYZ file\n");
+                return EXIT_FAILURE;
+            }
 	    /* remove trailing byte count indicator  */
 	    if(lt==1) fread(&extraneous,4,1,finput);
 	}
-	else ngrid=1;
 
     /* for each grid, find number of i, j and k (if any) indicies */
     /* note: this better agree with xyz file or else ... */
 	/* remove leading byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,finput);
 	for (grid=0; grid<ngrid; grid++){
-	    fread(&gbuffer[grid*ngridvars+0],4,1,finput);
-	    fread(&gbuffer[grid*ngridvars+1],4,1,finput);
-	    if(ndim ==3){
-		fread(&gbuffer[grid*ngridvars+2],4,1,finput);
-	    }
-	    else gbuffer[grid*ngridvars+2] = 1;
-	    fread(&gbuffer[grid*ngridvars+3],4,1,finput);
-	}
+            int *dimensions = &gbuffer[grid * ngridvars];
+            check_grid_dimensions(finput, dimensions, ndim);
+            dimensions[3] = read_grid_value(finput);
+            if (dimensions[3] < 0) {
+                fprintf(stderr, "Invalid Plot3D function count\n");
+                return EXIT_FAILURE;
+            }
+        }
 	/* remove trailing byte count indicator  */
 	if(lt==1) fread(&extraneous,4,1,finput);
      
@@ -513,8 +557,8 @@ int main(int argc, char *argv[])
 	    nj=gbuffer[grid*ngridvars+1];
 	    nk=gbuffer[grid*ngridvars+2];
 	    nf=gbuffer[grid*ngridvars+3];
-	    sbuffer=(float*)malloc(ni*nj*nk*sizeof(float));
-	    vbuffer=(float*)malloc(ni*nj*nk*ndim*sizeof(float));
+            point_count = grid_product(grid_product(ni, nj), nk);
+            sbuffer = grid_array(point_count, sizeof(*sbuffer));
      
 	    /* remove leading byte count indicator  */
 	    if(lt==1) fread(&extraneous,4,1,finput);
@@ -530,7 +574,7 @@ int main(int argc, char *argv[])
 		}
 		if(ndim==3){
 		    printf("object \"f%darray%d\"class array type float rank 0"
-		    " items %d %s data follows\n", field+1, grid, ni*nj*nk,
+		    " items %d %s data follows\n", field+1, grid, point_count,
 		    ascii ? "ascii":"binary msb");
 		}
 		else{
@@ -550,7 +594,7 @@ int main(int argc, char *argv[])
 		    }
 		}
 		else{
-		    fwrite(sbuffer,sizeof(float),ni*nj*nk,stdout);
+		    fwrite(sbuffer,sizeof(float),point_count,stdout);
 		    printf("\n"); 
 		}
 		printf("object \"f%dfield%d\" class field\n", field+1, grid);
@@ -561,6 +605,7 @@ int main(int argc, char *argv[])
 		printf("  component \"connections\" \"connectionsarray%d\"\n", grid);
 		printf("  component \"data\" \"f%darray%d\"\n", field+1, grid);
 	    }
+            free(sbuffer);
 	    /* remove trailing byte count indicator  */
 	    if(lt==1) fread(&extraneous,4,1,finput);
 	}
@@ -607,7 +652,8 @@ int main(int argc, char *argv[])
 	}
     }
  skip:
- 
+
+    free(gbuffer);
     fclose(xyzinput);
     fclose(qinput);
     if(strcmp("none",ffile)){
