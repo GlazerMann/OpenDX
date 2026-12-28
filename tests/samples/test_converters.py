@@ -38,6 +38,21 @@ class ConverterTest(unittest.TestCase):
         self.assertIn('member "velocity" value "velocityfield"', out)
         self.assertNotEqual(subprocess.run([str(exe)], capture_output=True).returncode, 0)
 
+    def test_fluent_three_component_velocity(self):
+        exe = self.build("fluent/Fluent2DX.c")
+        src = self.root / "velocity.unv"
+        src.write_text(
+            "GRID SIZE\n3 3 3 0\n"
+            "U-VELOCITY\n1 1 1 1 1 1 1 1\n"
+            "V-VELOCITY\n2 2 2 2 2 2 2 2\n"
+            "W-VELOCITY\n3 3 3 3 3 3 3 3\n"
+        )
+        out = subprocess.check_output([str(exe), str(src)], text=True, timeout=10)
+        values = out.split(
+            'velocityarray" class array type float rank 1 shape 3 items 8 data follows\n'
+        )[1].split("Object")[0]
+        self.assertEqual([float(value) for value in values.split()], [1, 2, 3] * 8)
+
     def test_native_plot3d_ascii_conversion(self):
         exe = self.build("plot3d/Plot3DtoDX.c")
         xyz, q = self.root / "tiny.xyz", self.root / "tiny.q"

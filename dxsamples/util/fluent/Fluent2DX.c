@@ -23,6 +23,10 @@
  */
 
 
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,6 +41,45 @@ int isfound(int *buffer, int *indices, int nindices, int *values, int nvalues)
 	}
     }
     return 0;
+}
+
+static int read_grid_size(const char *text, int dimensions[3])
+{
+    for (int axis = 0; axis < 3; ++axis) {
+        char *end;
+        errno = 0;
+        long value = strtol(text, &end, 10);
+        if (errno == ERANGE || end == text || value < 1 || value > INT_MAX ||
+            (*end && !isspace((unsigned char)*end)))
+            return 0;
+        dimensions[axis] = (int)value;
+        text = end;
+    }
+    return 1;
+}
+
+/* The loops and DX item counts below use int indices. */
+static int grid_count(int x, int y, int z)
+{
+    if (x <= 0 || y <= 0 || z <= 0 || x > INT_MAX / y || x * y > INT_MAX / z) {
+        fprintf(stderr, "Invalid Fluent grid dimensions\n");
+        exit(EXIT_FAILURE);
+    }
+    return x * y * z;
+}
+
+static void *grid_array(int count, size_t element_size)
+{
+    if ((size_t)count > SIZE_MAX / element_size) {
+        fprintf(stderr, "Fluent grid allocation is too large\n");
+        exit(EXIT_FAILURE);
+    }
+    void *array = malloc((size_t)count * element_size);
+    if (!array) {
+        fprintf(stderr, "Cannot allocate Fluent grid data\n");
+        exit(EXIT_FAILURE);
+    }
+    return array;
 }
 
 int main(int argc, char *argv[])
@@ -58,7 +101,9 @@ int main(int argc, char *argv[])
     int   eflag=0, tflag=0, pflag=0, sflag=0, evflag=0, vflag=0, dflag=0;
     int  tcflag=0, shflag=0, tkflag=0, teflag=0;
     float datavalue;
-    float *positionbuffer;
+    float *positionbuffer, *velocitybuffer = NULL;
+    int cell_items = 0, grid_items = 0, grid_values = 0;
+    int velocity_components = 0;
     int   *cellbuffer;
     int    invalids[1];
     int    ninvalids = 0;
@@ -87,22 +132,28 @@ int main(int argc, char *argv[])
     while (fgets(text, 500, input) != NULL){
 	found = strstr(text, "GRID SIZE");
 	if (found){
-		if (!fgets(text, 500, input) ||
-		    sscanf(text, "%d %d %d", &celli, &cellj, &cellk) != 3) {
+                int dimensions[3];
+		if (!fgets(text, 500, input) || !read_grid_size(text, dimensions) ||
+		    dimensions[0] < 2 || dimensions[1] < 2 || velocitybuffer) {
 		    fprintf(stderr, "Invalid GRID SIZE in %s\n", unvfile);
 		    exit(1);
 		}
+		celli = dimensions[0];
+		cellj = dimensions[1];
+		cellk = dimensions[2];
 		numi = celli - 1;
 		numj = cellj - 1;
 		if(cellk==1) numk=1; else numk = cellk-1;
+		cell_items = grid_count(celli, cellj, cellk);
+		grid_items = grid_count(numi, numj, numk);
+		numdim = numk > 1 ? 3 : 2;
+		grid_values = grid_count(grid_items, numdim, 1);
 		if(numk>1){ 
-		    numdim=3; 
 		    printf("Object \"connectionsarray\" class gridconnections" 
 			" counts %d %d %d\n", numi, numj, numk);
 		    printf("attribute \"element type\" string \"cubes\"\n");
 		}
 		else{ 
-		    numdim=2;
 		    printf("Object \"connectionsarray\" class gridconnections"
 			" counts %d %d \n", numi, numj);
 		    printf("attribute \"element type\" string \"quads\"\n");
@@ -130,11 +181,14 @@ int main(int argc, char *argv[])
 		}
 	    }
 	}
+	if (!numdim)
+	    continue;
+
 	found = strstr(text, "CURVILINEAR");
 	if (found){
 	    printf("Object \"positionsarray\" class array type float rank 1" 
-		" shape %d items %d data follows\n", numdim, numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*numdim*sizeof(float));
+		" shape %d items %d data follows\n", numdim, grid_items);
+	    positionbuffer=grid_array(grid_values, sizeof(float));
 	    for (xyz=0; xyz<numdim; xyz++){
 		for (k=0; k<numk; k++){
 		    for (j=0; j<numj; j++){
@@ -157,10 +211,11 @@ int main(int argc, char *argv[])
 		    }
 		}
 	    }
-	}  
+	    free(positionbuffer);
+	}
 	found = strstr(text, "CELL TYPES");
 	if (found){
-	    cellbuffer=(int*)malloc(celli*cellj*cellk*sizeof(int));
+	    cellbuffer=grid_array(cell_items, sizeof(int));
 	    for (k=0; k<cellk; k++){
 		for (j=0; j<cellj; j++){
 		    for (i=0; i<celli; i++){
@@ -170,7 +225,7 @@ int main(int argc, char *argv[])
 		    }
 		}
 	    }
-	    printf("Object \"invalidpositionsarray\" class array type byte rank 0 items %d data follows\n", numi*numj*numk);
+	    printf("Object \"invalidpositionsarray\" class array type byte rank 0 items %d data follows\n", grid_items);
 	    if (numdim==3){
 		for (i=0; i<numi; i++){
 		    for (j=0; j<numj; j++){
@@ -210,7 +265,7 @@ int main(int argc, char *argv[])
 		}
 	    }
 	    printf("attribute \"dep\" string \"positions\"\n");
-	    printf("Object \"inletsarray\" class array type byte rank 0 items %d data follows\n", numi*numj*numk);
+	    printf("Object \"inletsarray\" class array type byte rank 0 items %d data follows\n", grid_items);
 	    if (numdim==3){
 		for (i=0; i<numi; i++){
 		    for (j=0; j<numj; j++){
@@ -264,8 +319,8 @@ int main(int argc, char *argv[])
 	found = strstr(text, "STATIC PRESSURE");
 	if (found){
 	    pflag=1;
-	    printf("Object \"pressurearray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"pressurearray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -293,36 +348,48 @@ int main(int argc, char *argv[])
 	}
 	found = strstr(text, "U-VELOCITY");
 	if (found){
-	    positionbuffer=(float*)malloc(numi*numj*numk*numdim*sizeof(float));
+	    if (velocity_components != 0) {
+		fprintf(stderr, "Unexpected Fluent U-velocity section\n");
+		free(velocitybuffer);
+		return EXIT_FAILURE;
+	    }
+	    velocitybuffer = grid_array(grid_values, sizeof(float));
+	    velocity_components = 1;
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
 			fscanf(input, "%f", &datavalue);
 			index=(k*(numj*numi)+j*numi+i)*numdim+0;
-			positionbuffer[index]=datavalue;
+			velocitybuffer[index]=datavalue;
 		    }
 		}
 	    }
 	}
 	found = strstr(text, "V-VELOCITY");
 	if (found){
+	    if (velocity_components != 1) {
+		fprintf(stderr, "Unexpected Fluent V-velocity section\n");
+		free(velocitybuffer);
+		return EXIT_FAILURE;
+	    }
+	    velocity_components = 2;
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
 			fscanf(input, "%f", &datavalue);
 			index=(k*(numj*numi)+j*numi+i)*numdim+1;
-			positionbuffer[index]=datavalue;
+			velocitybuffer[index]=datavalue;
 		    }
 		}
 	    }
 	    if(numdim==2){
-		printf("Object \"velocityarray\" class array type float rank 1 shape %d items %d data follows\n", numdim, numi*numj*numk);
+		printf("Object \"velocityarray\" class array type float rank 1 shape %d items %d data follows\n", numdim, grid_items);
 		for (i=0; i<numi; i++){
 		    for (j=0; j<numj; j++){
 			for (k=0; k<numk; k++){
 			    for (xyz=0; xyz<numdim; xyz++){
 				index=(k*(numj*numi)+j*numi+i)*numdim+xyz;
-				printf("%f ",positionbuffer[index]);
+				printf("%f ",velocitybuffer[index]);
 			    }
 			    printf("\n");
 			}
@@ -333,28 +400,35 @@ int main(int argc, char *argv[])
 		printf("  component \"positions\" \"positionsarray\"\n");
 		printf("  component \"data\" \"velocityarray\"\n");
 		printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
+		free(velocitybuffer);
+		velocitybuffer = NULL;
+		velocity_components = 0;
 	    }
-	    free(positionbuffer);
 	}
 	found = strstr(text, "W-VELOCITY");
 	if (found){
+	    if (numdim != 3 || velocity_components != 2) {
+		fprintf(stderr, "Unexpected Fluent W-velocity section\n");
+		free(velocitybuffer);
+		return EXIT_FAILURE;
+	    }
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
 			fscanf(input, "%f", &datavalue);
 			index=(k*(numj*numi)+j*numi+i)*numdim+2;
-			positionbuffer[index]=datavalue;
+			velocitybuffer[index]=datavalue;
 		    }
 		}
 	    }
 	    if(numdim==3){
-		printf("Object \"velocityarray\" class array type float rank 1 shape %d items %d data follows\n", numdim, numi*numj*numk);
+		printf("Object \"velocityarray\" class array type float rank 1 shape %d items %d data follows\n", numdim, grid_items);
 		for (i=0; i<numi; i++){
 		    for (j=0; j<numj; j++){
 			for (k=0; k<numk; k++){
 			    for (xyz=0; xyz<numdim; xyz++){
 				index=(k*(numj*numi)+j*numi+i)*numdim+xyz;
-				printf("%f ",positionbuffer[index]);
+				printf("%f ",velocitybuffer[index]);
 			    }
 			    printf("\n");
 			}
@@ -366,13 +440,15 @@ int main(int argc, char *argv[])
 		printf("  component \"data\" \"velocityarray\"\n");
 		printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
 	    }
-	    free(positionbuffer);
+	    free(velocitybuffer);
+	    velocitybuffer = NULL;
+	    velocity_components = 0;
 	}
 	found = strstr(text, "ENTHALPY AND TEMPERATURE");
 	if (found){
 	    eflag=1;
-	    printf("Object \"enthalpyarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"enthalpyarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -396,9 +472,10 @@ int main(int argc, char *argv[])
 	    printf("  component \"positions\" \"positionsarray\"\n");
 	    printf("  component \"data\" \"enthalpyarray\"\n");
 	    printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
+	    free(positionbuffer);
 	    tflag=1;
-	    printf("Object \"temperaturearray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"temperaturearray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -427,8 +504,8 @@ int main(int argc, char *argv[])
 	found = strstr(text, "271 PROPERTIES: DEN, EFF VIS, VIS, THERM COND, SPEC HEAT");
 	if (found){
 	    dflag=1;
-	    printf("Object \"densityarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"densityarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -453,8 +530,8 @@ int main(int argc, char *argv[])
 	    printf("  component \"data\" \"densityarray\"\n");
 	    printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
 	    evflag=1;
-	    printf("Object \"eviscosityarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"eviscosityarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -480,8 +557,8 @@ int main(int argc, char *argv[])
 	    printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
 	    free(positionbuffer);
 	    vflag=1;
-	    printf("Object \"viscosityarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"viscosityarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -507,8 +584,8 @@ int main(int argc, char *argv[])
 	    printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
 	    free(positionbuffer);
 	    tcflag=1;
-	    printf("Object \"conductivityarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"conductivityarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -534,8 +611,8 @@ int main(int argc, char *argv[])
 	    printf("  component \"invalid positions\" \"invalidpositionsarray\"\n");
 	    free(positionbuffer);
 	    shflag=1;
-	    printf("Object \"specheatarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"specheatarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -575,8 +652,8 @@ int main(int argc, char *argv[])
 		speciesnames[speciescount] = strdup(speciesname);
 		printf("Object \"%sarray\" class array type float rank 0 "
 			"items %d data follows\n",
-			speciesname, numi*numj*numk);
-		positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+			speciesname, grid_items);
+		positionbuffer=grid_array(grid_items, sizeof(float));
 		for (k=0; k<numk; k++){
 		    for (j=0; j<numj; j++){
 			for (i=0; i<numi; i++){
@@ -610,8 +687,8 @@ int main(int argc, char *argv[])
 	found = strstr(text, "TURB. KINETIC ENERGY");
 	if (found){
 	    tkflag=1;
-	    printf("Object \"turbkinarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"turbkinarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -640,8 +717,8 @@ int main(int argc, char *argv[])
 	found = strstr(text, "TURB. ENERGY DISSIPATION");
 	if (found){
 	    teflag=1;
-	    printf("Object \"turbenergyarray\" class array type float rank 0 items %d data follows\n", numi*numj*numk);
-	    positionbuffer=(float*)malloc(numi*numj*numk*sizeof(float));
+	    printf("Object \"turbenergyarray\" class array type float rank 0 items %d data follows\n", grid_items);
+	    positionbuffer=grid_array(grid_items, sizeof(float));
 	    for (k=0; k<numk; k++){
 		for (j=0; j<numj; j++){
 		    for (i=0; i<numi; i++){
@@ -670,6 +747,12 @@ int main(int argc, char *argv[])
     } 
 
 
+    if (!numdim || velocity_components != 0) {
+        fprintf(stderr, "Missing Fluent grid size or incomplete velocity data\n");
+        free(velocitybuffer);
+        fclose(input);
+        return EXIT_FAILURE;
+    }
     printf("Object \"fluentdata\" class group\n");
     printf("  member \"inlets\" value \"inletsfield\"\n");
     printf("  member \"pressure\" value \"pressurefield\"\n");
