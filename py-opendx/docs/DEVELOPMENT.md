@@ -1,7 +1,7 @@
 # Building the bindings
 
 Follow INSTALL and activate the virtual environment. Run
-`python -m pip install build` and `python -m build py-opendx` from the repository
+`python3 -m pip install build` and `python3 -m build py-opendx` from the repository
 root. This builds a source archive and a wheel from that archive. Test the wheel
 from outside the source directory in a fresh environment.
 

@@ -1,38 +1,114 @@
 Python 3 installation on Linux
 ==============================
 
-py-opendx 1.12.0 requires shared OpenDX 4.7.0, including its DXLink
-headers and libraries. Install both from the same release. Start with
-the core prerequisites in the OpenDX INSTALL guide.
+py-opendx 1.12.0 provides the DXLink bindings for shared OpenDX 4.7.0.
+Install the matching OpenDX core first. The Python distribution is named
+py-opendx and the import package is named DX.
 
-From the Git checkout root, use a fresh build directory and a writable
-prefix. If building the core from dx-4.7.0.tar.gz, start in the extracted
-core source directory and skip autoreconf -fi. The archive includes configure.
+Requirements
+------------
+
+Use CPython 3.11 or newer, matching Python development headers, a C
+compiler and pip. On Debian and Ubuntu, the system Python typically uses
+the python3-dev and python3-venv packages. If you select a different
+Python, use that interpreter and its matching headers throughout.
+
+The OpenDX installation must contain the dx launcher, the DXLink header
+include/dxl.h and a shared libDXL.so. If these are already installed,
+skip to "Select the OpenDX installation".
+
+Build and install the OpenDX core
+--------------------------------
+
+See the top-level OpenDX INSTALL for the core build prerequisites. Install
+the X11, Motif and OpenGL development dependencies and configure with
+--with-x so the build includes DXLink. The --without-x configuration
+skips libDXL. The executive smoke test below can run without an X display.
+
+Run the following commands from the root of the OpenDX Git checkout.
 
     export PREFIX="$HOME/opt/opendx"
     autoreconf -fi
     mkdir build-shared
-    (cd build-shared && ../configure --prefix="$PREFIX" --without-javadx \
-        --enable-shared --disable-static && make -j2 && make install)
+    (
+        cd build-shared &&
+        ../configure --prefix="$PREFIX" --with-x --without-javadx \
+            --enable-shared --disable-static &&
+        make -j2 &&
+        make install
+    )
+
+If using the attached dx-4.7.0.tar.gz release asset, start in the extracted
+core source directory and skip autoreconf -fi. That archive includes
+configure. Use a fresh build directory and a writable installation prefix.
+
+Select the OpenDX installation
+------------------------------
+
+Set PREFIX to the parent of the installed dx directory. On an HPC system,
+load your site's OpenDX module first and use its installation prefix.
+
+    export PREFIX="$HOME/opt/opendx"  # Change to your installation prefix.
     export DXROOT="$PREFIX/dx"
     export PATH="$PREFIX/bin:$PATH"
     export DXLIBDIR="$DXROOT/lib_$(dx -whicharch)"
     export LD_LIBRARY_PATH="$DXLIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+DXROOT must point to the installed dx directory. The Python build checks
+for the DXLink header, the dx launcher and the X11 dxui executable in
+that installation. If the shared library is installed elsewhere, set
+DXLIBDIR to its directory. The build can infer DXLIBDIR when exactly one
+lib_* directory under DXROOT contains a shared DXLink library. Restore
+the launcher and library environment in new shells.
+The Python package reads DXEXEC at import time if you need to specify a
+different dx launcher.
+
+Install the Python bindings
+---------------------------
+
+Create a virtual environment and install from the Git checkout root.
+
     python3 -m venv .venv
     . .venv/bin/activate
-    python -m pip install ./py-opendx
-    python -c 'from DX import DXL; from DX.DXServer import DXServer'
+    python3 -m pip install ./py-opendx
 
-If using the separate Python release archive, replace the pip install line
-with python -m pip install /path/to/py_opendx-1.12.0.tar.gz.
+If using the attached Python release asset, create and activate the virtual
+environment where you want it, then install the downloaded source archive.
 
-Use CPython 3.11 or later with matching development headers and a C compiler.
-The isolated build obtains SWIG and setuptools. If exactly one lib_* directory
-contains a shared DXLink library, DXLIBDIR can be omitted. Check dx -whicharch
-and the installed library directory when using environment modules. Restore
-PATH, DXROOT and the library path in new shells. DXEXEC overrides the dx command.
+    python3 -m pip install /path/to/py_opendx-1.12.0.tar.gz
 
-Build wheels locally for the target prefix and Python ABI. They reference the
-external shared library directory. Rebuild after relocating or changing OpenDX.
-Use ldd on DX/_native*.so to diagnose a missing Linux dependency. Tk examples
-also require Tk, an X display and, for some examples, TIFF or accelerated GL.
+Pip installs setuptools and SWIG into an isolated build environment and
+uses the OpenDX headers and shared library selected above. If the compiler
+configured for your Python is unavailable, set CC to an installed compiler
+when running pip, for example CC=gcc. If your site
+supplies SWIG through a module or a system package and you manage build
+dependencies yourself, ensure that setuptools >= 77 is installed in the
+virtual environment and SWIG >= 4.1 is on PATH, then add
+--no-build-isolation to the pip install command.
+
+Verify the installation
+-----------------------
+
+Run these commands with the virtual environment active, from outside the
+py-opendx source directory. The first checks the installed native extension.
+The second starts and synchronizes with an OpenDX executive and requires
+permission to create local Unix sockets.
+
+    python3 -I -c 'from DX import DXL, _native; print(_native.__file__)'
+    DXLINK_TIMEOUT=15 python3 -I - <<'PY'
+    from DX.DXServer import DXServer
+
+    with DXServer() as dx:
+        dx.Sync()
+    print("OpenDX executive connected")
+    PY
+
+If import fails with a missing shared library, run ldd on the installed
+DX/_native*.so and check LD_LIBRARY_PATH. If the import succeeds but the
+executive fails to start, check that dx -whicharch runs and that PATH and
+DXROOT refer to the same installation. Tk embedding examples also require
+Tk and a running X display.
+
+Wheels built this way depend on the external OpenDX installation and record
+its library directory. Build them for the target Python ABI and prefix.
+Rebuild the bindings after moving or changing the OpenDX installation.
