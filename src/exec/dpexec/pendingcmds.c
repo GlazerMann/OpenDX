@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -88,8 +89,6 @@ _dxf_newPendingCmdList()
     if (! DXSetCacheEntry((Object)p, CACHE_PERMANENT, PJL_KEY, 0, 0))
     {
 	DXDelete((Object)p);
-	DXFree(pjl->pendingCmdList);
-	DXFree(pjl);
 	return NULL;
     }
 
@@ -101,16 +100,25 @@ _dxf_newPendingCmdList()
 static Error
 _dxf_growPendingCmdList(PendingCmdList *pjl)
 {
-    int n = pjl->pendingCmdListMax * 2;
+    int n;
+    PendingCmd *grown;
 
-    pjl->pendingCmdList = DXReAllocate((Pointer)(pjl->pendingCmdList),
-				    n*sizeof(PendingCmd));
+    if (pjl->pendingCmdListMax > INT_MAX / 2) {
+        DXSetError(ERROR_NO_MEMORY, "Pending command list is too large");
+        return ERROR;
+    }
+    n = pjl->pendingCmdListMax * 2;
+    if ((unsigned int)n > UINT_MAX / sizeof(*grown)) {
+        DXSetError(ERROR_NO_MEMORY, "Pending command list is too large");
+        return ERROR;
+    }
+    grown = DXReAllocate((Pointer)pjl->pendingCmdList, (size_t)n * sizeof(*grown));
+    if (!grown)
+        return ERROR;
 
-    if (! pjl->pendingCmdList)
-	return ERROR;
+    pjl->pendingCmdList = grown;
+    pjl->pendingCmdListMax = n;
 
-    pjl->pendingCmdListMax  = n;
-    
     return OK;
 }
 
@@ -119,6 +127,8 @@ DXSetPendingCmd(char *major, char *minor, int (*job)(Private), Private data)
 {
     int i;
     PendingCmd *p;
+    PendingCmd entry = {0};
+    size_t length;
     PendingCmdList *pjl = _dxf_getPendingCmdList();
 
     if (!pjl){
@@ -139,7 +149,7 @@ DXSetPendingCmd(char *major, char *minor, int (*job)(Private), Private data)
 	{
 	    if (!strcmp(p->major, major) &&
 		   ((minor == NULL && p->minor == NULL) ||
-		   !strcmp(p->minor, minor)))
+		   (minor && p->minor && !strcmp(p->minor, minor))))
 	    {
 		if (job)
 		{
@@ -152,47 +162,53 @@ DXSetPendingCmd(char *major, char *minor, int (*job)(Private), Private data)
 		    DXFree(p->major);
 		    DXFree(p->minor);
 		    DXDelete((Object)p->data);
-		    p->job = NULL;
+		    *p = (PendingCmd){0};
 		    goto done;
 		}
 	    }
 	}
     }
 
-    if (pjl->pendingCmdListSize == pjl->pendingCmdListMax)
-	if (! _dxf_growPendingCmdList(pjl))
-	    goto error;
+    if (!job)
+        goto done;
 
-    p = pjl->pendingCmdList + pjl->pendingCmdListSize++;
+    length = strlen(major) + 1;
+    if (length > UINT_MAX) {
+        DXSetError(ERROR_NO_MEMORY, "Pending command name is too long");
+        goto error;
+    }
+    entry.major = DXAllocate(length);
+    if (!entry.major)
+        goto error;
+    memcpy(entry.major, major, length);
 
-    p->major = DXAllocate(strlen(major) + 1);
-    if (! p->major)
-    {
-	p->minor = NULL;
-	goto error;
+    if (minor) {
+        length = strlen(minor) + 1;
+        if (length > UINT_MAX) {
+            DXSetError(ERROR_NO_MEMORY, "Pending command name is too long");
+            goto error;
+        }
+        entry.minor = DXAllocate(length);
+        if (!entry.minor)
+            goto error;
+        memcpy(entry.minor, minor, length);
     }
 
-    strncpy(p->major, major, strlen(major) + 1);
+    if (pjl->pendingCmdListSize == pjl->pendingCmdListMax &&
+        !_dxf_growPendingCmdList(pjl))
+        goto error;
 
-    if (minor)
-    {
-	p->minor = DXAllocate(strlen(minor) + 1);
-	if (! p->minor)
-	    goto error;
-
-	strncpy(p->minor, minor, strlen(minor) + 1);
-    }
-    else
-	p->minor = NULL;
-
-    p->job  = job;
-    p->data = data;
+    entry.job = job;
+    entry.data = data;
+    pjl->pendingCmdList[pjl->pendingCmdListSize++] = entry;
 
 done:
     _dxf_release_PendingCmdList(pjl);
     return OK;
 
 error:
+    DXFree(entry.major);
+    DXFree(entry.minor);
     _dxf_release_PendingCmdList(pjl);
     return ERROR;
 }
@@ -207,7 +223,8 @@ _dxf_RunPendingCmds()
 	goto done;
 
     for (i = 0; i < pjl->pendingCmdListSize; i++)
-	if (! (pjl->pendingCmdList[i].job)(pjl->pendingCmdList[i].data))
+	if (pjl->pendingCmdList[i].job &&
+            !(pjl->pendingCmdList[i].job)(pjl->pendingCmdList[i].data))
 	    goto error;
     
     /*
