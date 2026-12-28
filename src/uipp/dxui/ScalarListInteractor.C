@@ -244,7 +244,7 @@ void ScalarListInteractor::updateDisplayedInteractorValue()
 
 	// Next vector
 	count++;
-	FREE(s);
+	delete[] s;
     }
 
     int *decimal_places = new int[n_tuples];
