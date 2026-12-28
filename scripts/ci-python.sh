@@ -12,10 +12,10 @@ test -x "$RUNNER_TEMP/odx/bin/dx"
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 python3 -m venv "$temp/build"
-"$temp/build/bin/python" -m pip install build
-"$temp/build/bin/python" -m build --outdir "$temp/dist" py-opendx
+"$temp/build/bin/python3" -m pip install build
+"$temp/build/bin/python3" -m build --outdir "$temp/dist" py-opendx
 python3 -m venv "$temp/check"
-python="$temp/check/bin/python"
+python="$temp/check/bin/python3"
 cd "$temp"
 "$python" -m pip install dist/*.whl pytest pytest-cov
 "$python" -m pip check
