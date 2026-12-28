@@ -60,26 +60,26 @@ int yylex(void);
  * Other Symbols:
  */
 %token  T_BAR           /*      |       */
-%token  T_LPAR          /*      (       */
-%token  T_RPAR          /*      )       */
-%token  T_LBRA          /*      {       */
-%token  T_RBRA          /*      }       */
-%token  T_LSQB          /*      [       */
-%token  T_RSQB          /*      ]       */
+%token <ast>  T_LPAR          /*      (       */
+%token <ast>  T_RPAR          /*      )       */
+%token <ast>  T_LBRA          /*      {       */
+%token <ast>  T_RBRA          /*      }       */
+%token <ast>  T_LSQB          /*      [       */
+%token <ast>  T_RSQB          /*      ]       */
 %token  T_ASSIGN        /*      =       */
 %token  T_COMMA         /*      ,       */
 %token  T_COLON         /*      :       */
-%token  T_SEMI          /*      ;       */
+%token <ast>  T_SEMI          /*      ;       */
 %token  T_PP            /*      ++      */
 %token  T_MM            /*      --      */
 %token  T_RA            /*      ->      */
 %token  T_DOTDOT	/*      ..	*/
-%token  T_COMMENT
-%token  T_ID
+%token <ast>  T_COMMENT
+%token <ast>  T_ID
 %token  T_EXID
-%token  T_INT
-%token  T_STRING
-%token  T_FLOAT
+%token <ast>  T_INT
+%token <ast>  T_STRING
+%token <ast>  T_FLOAT
 
 /*
  * Reserved Keywords:
@@ -90,11 +90,11 @@ int yylex(void);
 %token  K_FOR
 %token  K_FORWARD
 %token  K_IF
-%token  K_INCLUDE
+%token <ast>  K_INCLUDE
 %token  K_LOOP
 %token  K_MACRO
 %token  K_MODULE
-%token  K_NULL
+%token <ast>  K_NULL
 %token  K_OFF
 %token  K_ON
 %token  K_PALINDROME
@@ -133,7 +133,6 @@ int yylex(void);
 %token P_VRESP
 %token P_DATA
 
-%type <ast> T_ID
 %type <ast> argument 
 %type <ast> argument_s 
 %type <ast> argument_s0 
@@ -179,20 +178,6 @@ int yylex(void);
 %type <ast> tensor_s 
 %type <ast> top 
 %type <ast> value 
-
-%type <ast> T_LPAR
-%type <ast> T_RPAR
-%type <ast> T_LBRA
-%type <ast> T_RBRA
-%type <ast> T_SEMI
-%type <ast> T_RSQB
-%type <ast> T_LSQB
-%type <ast> T_COMMENT
-%type <ast> T_INT
-%type <ast> T_FLOAT
-%type <ast> T_STRING
-%type <ast> K_NULL
-%type <ast> K_INCLUDE
 
 %%
 
