@@ -18,6 +18,9 @@
 #include "ListIterator.h"
 #include "QueuedPackets.h"
 
+#include <climits>
+#include <memory>
+
 
 #include "DXApplication.h" // for getPacketIF()
 #include "Application.h"
@@ -893,24 +896,19 @@ void PacketIF::handleStreamError(int errnum, const char *msg)
 void
 PacketIF::parsePacket()
 {
-	int               id;
-	int               type;
-	int               data_length;
-	int               i=0;
-	int               j;
-	int               k;
-	char              *token;
+	int type;
+	size_t i = 0, j;
+	const size_t lineLength = strlen(this->line);
+	std::unique_ptr<char[]> tokenStorage(new char[lineLength + 1]);
+	char *token = tokenStorage.get();
+	char *end;
 
-	// Guarantee token always long enough.
-	token = new char[strlen(this->line)+1];
-	
 	/*
 	* Skip past the first vertical bar.
 	*/
 	if (this->line[i++] != '|')
 	{
 		ErrorMessage("Format error (1) encountered in packet.");
-		delete token;
 		return;
 	}
 
@@ -924,7 +922,15 @@ PacketIF::parsePacket()
 	}
 	token[j] = NUL(char);
 
-	id = atoi(token);
+	errno = 0;
+	long parsedId = strtol(token, &end, 10);
+	if (errno == ERANGE || end == token || *end ||
+	    parsedId < INT_MIN || parsedId > INT_MAX)
+	{
+		ErrorMessage("Format error (2) encountered in packet.");
+		return;
+	}
+	const int id = static_cast<int>(parsedId);
 
 	/*
 	* Skip past the second vertical bar.
@@ -932,7 +938,6 @@ PacketIF::parsePacket()
 	if (this->line[i++] != '|')
 	{
 		ErrorMessage("Format error (2) encountered in packet.");
-		delete token;
 		return;
 	}
 
@@ -954,7 +959,6 @@ PacketIF::parsePacket()
 	if (type >= _packet_type_count - 1)
 	{
 		ErrorMessage("Unknown packet type \"%s\" encountered.", token);
-		delete token;
 		return;
 	}
 
@@ -964,7 +968,6 @@ PacketIF::parsePacket()
 	if (this->line[i++] != '|')
 	{
 		ErrorMessage("Format error (3) encountered in packet.");
-		delete token;
 		return;
 	}
 
@@ -978,7 +981,13 @@ PacketIF::parsePacket()
 	}
 	token[j] = NUL(char);
 
-	data_length = atoi(token);
+	errno = 0;
+	long length = strtol(token, &end, 10);
+	if (errno == ERANGE || end == token || *end || length < 0)
+	{
+		ErrorMessage("Format error (4) encountered in packet.");
+		return;
+	}
 
 	/*
 	* Skip past the fourth vertical bar and extract the data.
@@ -986,36 +995,28 @@ PacketIF::parsePacket()
 	if (this->line[i++] != '|')
 	{
 		ErrorMessage("Format error (4) encountered in packet.");
-		delete token;
 		return;
 	}
 
-	k = i + data_length;
-
-	/*
-	* Extract the data.
-	*/
-	j = 0;
-	while (this->line[i] != NUL(char) && i < k)
-	{
-		token[j++] = this->line[i++];
-	}
-	token[j] = NUL(char);
-
-	if (this->line[i] != '|')
+	/* The payload must fit before the final delimiter. */
+	if (static_cast<unsigned long>(length) >= lineLength - i ||
+	    this->line[i + static_cast<size_t>(length)] != '|')
 	{
 		ErrorMessage("Format error (5) encountered in packet.");
-		delete token;
 		return;
 	}
+	const size_t payloadLength = static_cast<size_t>(length);
+	memcpy(token, this->line + i, payloadLength);
+	token[payloadLength] = NUL(char);
 
 	if (this->echoCallback)
 	{
-		char *s = new char[STRLEN(token) + STRLEN(PacketIF::PacketTypes[type]) + 50];
+		std::unique_ptr<char[]> echo(
+		    new char[payloadLength + STRLEN(PacketIF::PacketTypes[type]) + 50]);
+		char *s = echo.get();
 		sprintf(s, "Received %s:%d: %s\n",
 			PacketIF::PacketTypes[type], id, token);
 		(*this->echoCallback)(this->echoClientData, s);
-		delete s;
 	}
 
 	/*
@@ -1028,7 +1029,7 @@ PacketIF::parsePacket()
 	const char *matchString = token;
 	while(*matchString == ' ')
 		++matchString;
-	while(isdigit(*matchString))
+	while(isdigit(static_cast<unsigned char>(*matchString)))
 		++matchString;
 	if (*matchString == ':')
 		++matchString;
@@ -1123,7 +1124,6 @@ PacketIF::parsePacket()
 			delete h;
 		}
 	}
-	delete token;
 }
 
 
