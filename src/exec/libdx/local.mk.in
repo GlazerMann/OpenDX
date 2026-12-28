@@ -1,10 +1,10 @@
-.X.h: ${srcdir}/class.awk
+%.h: ${srcdir}/%.X ${srcdir}/class.awk ${srcdir}/class
 	rm -f $*.h
-	class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -h ${srcdir}/$*.X >$*.h
+	class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -h $< >$*.h
 
-.X.c: ${srcdir}/class.awk
+%.c: ${srcdir}/%.X ${srcdir}/class.awk ${srcdir}/class
 	rm -f $*.c
-	class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -c ${srcdir}/$*.X > $*.c
+	class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -c $< > $*.c
 
 buffer.c: ${srcdir}/buffer.Z
 	sed -e 's/[ 	][ 	]*\$$/ $$/' ${srcdir}/buffer.Z > __buffer.c
