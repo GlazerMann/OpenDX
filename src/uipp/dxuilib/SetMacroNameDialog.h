@@ -54,7 +54,7 @@ class SetMacroNameDialog : public Dialog
     //
     static char *GetTextWidgetToken(Widget textWidget);
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual boolean okCallback(Dialog *d);
     virtual Widget createDialog(Widget parent);

@@ -170,7 +170,7 @@ class StandIn : public UIComponent, public DXDragSource
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Node* node;
     virtual void  initialize();

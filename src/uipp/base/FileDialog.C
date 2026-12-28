@@ -56,7 +56,7 @@ const char *GetNullStr(XmString str);
 // as this is an abstract class.  The subclasses are responsible for
 // installing these resources, using setDefaultResources().
 //
-String FileDialog::DefaultResources[] =
+const char *const FileDialog::DefaultResources[] =
 {
         ".dialogStyle:     XmDIALOG_FULL_APPLICATION_MODAL",
 	"*pathMode:	   XmPATH_MODE_FULL",

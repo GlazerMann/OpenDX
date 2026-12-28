@@ -42,7 +42,7 @@
 
 boolean GridChoice::ClassInitialized = FALSE;
 
-String GridChoice::DefaultResources[] = {
+const char *const GridChoice::DefaultResources[] = {
     "*smdForm*Offset:				10",
     "*smdForm*XmToggleButton.shadowThickness: 	0",
     "*smdForm*XmRowColumn.orientation:		XmHORIZONTAL",

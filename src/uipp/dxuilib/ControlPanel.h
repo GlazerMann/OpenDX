@@ -87,7 +87,7 @@ class ControlPanel : public DXWindow
     // Private class data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void ControlPanel_EditMenuMapCB(Widget, XtPointer, XtPointer);
     friend void ControlPanel_SetStyleCB(Widget, XtPointer, XtPointer);
     friend void ControlPanel_SetDimensionsCB(Widget, XtPointer, XtPointer);

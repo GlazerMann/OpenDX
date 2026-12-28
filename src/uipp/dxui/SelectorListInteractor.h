@@ -58,7 +58,7 @@ class SelectorListInteractor : public Interactor
 
     static boolean ClassInitialized;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     friend void SelectorListInteractor_SelectCB(Widget , XtPointer , XtPointer );
 

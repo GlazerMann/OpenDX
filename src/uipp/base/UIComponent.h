@@ -114,7 +114,7 @@ class UIComponent : virtual public Base
     // apply to the component's root widget.
     //
     void setDefaultResources(const Widget  widget,
-			     const String* resourceSpec);
+			     const char *const *resourceSpec);
 
     //
     // This routine by default installs a standard help callback, and is

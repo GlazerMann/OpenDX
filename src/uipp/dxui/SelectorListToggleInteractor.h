@@ -58,7 +58,7 @@ class SelectorListToggleInteractor : public Interactor
 
     static boolean ClassInitialized;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     friend void SelectorListToggleInteractor_ToggleCB(
 		Widget widget, XtPointer clientData, XtPointer callData);

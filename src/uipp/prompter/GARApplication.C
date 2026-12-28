@@ -118,7 +118,7 @@ XtResource _GARResourceList[] =
 };
 
 static
-const String _defaultGARResources[] =
+const char *const _defaultGARResources[] =
 {
     "*background:              #b4b4b4b4b4b4",
     "*XmText.background:       #a2a2a2",

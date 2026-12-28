@@ -40,7 +40,7 @@ class ExecCommandDialog : public SetNameDialog
     //
     char * lastCommand;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     void saveLastCommand(const char*);
     virtual const char *getText();

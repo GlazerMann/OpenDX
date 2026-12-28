@@ -21,7 +21,7 @@
 #include <Xm/List.h>
 
 
-String NonimportableChoice::DefaultResources[] = 
+const char *const NonimportableChoice::DefaultResources[] =
 {
     NUL(char*)
 };

@@ -39,7 +39,7 @@ static Widget CreateStepperComponent(Widget  parent,
 				     
 boolean StepperInteractor::StepperInteractorClassInitialized = FALSE;
 
-String StepperInteractor::DefaultResources[] =  {
+const char *const StepperInteractor::DefaultResources[] =  {
    "*Offset:				0",
    "*allowHorizontalResizing:		True",
    "*recomputeSize: 			True",

@@ -30,7 +30,7 @@ class SaveFileDialog : public FileDialog
     char *forced_extension;
 
   protected:
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     static  void ConfirmationOk(void *data);
     static  void ConfirmationCancel(void *data);
 

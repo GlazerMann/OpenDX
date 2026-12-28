@@ -33,7 +33,7 @@ class ImageChoice : public NonimportableChoice {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 	static String   FormatNames[];
 	static String   FormatTypes[];
 	static String   FormatExt[];

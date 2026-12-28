@@ -91,7 +91,7 @@ class SetScalarAttrDialog : public SetAttrDialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     struct _ScalarAttr *attributes; 
  

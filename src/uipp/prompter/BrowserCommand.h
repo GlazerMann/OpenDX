@@ -30,7 +30,7 @@ class BrowserCommand : public NoUndoCommand
 {
   private:
 
-    static  String	DefaultResources[];
+    static  const char *const	DefaultResources[];
     Browser* 		browser;
     int			option;
 

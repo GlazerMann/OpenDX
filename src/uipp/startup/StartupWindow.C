@@ -101,7 +101,7 @@ char* StartupWindow::PendingNetFile = NUL(char*);
 
 DXLConnection* StartupWindow::Connection     = NULL;
 
-String  StartupWindow::DefaultResources[] = {
+const char *const  StartupWindow::DefaultResources[] = {
     ".iconName:                         DX",
     ".title:				Data Explorer",
     ".minWidth:				220",

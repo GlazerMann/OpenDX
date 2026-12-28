@@ -38,7 +38,7 @@
 
 boolean HelpWin::ClassInitialized = FALSE;
 boolean HelpWin::UseWebBrowser = FALSE;
-String  HelpWin::DefaultResources[] = {
+const char *const  HelpWin::DefaultResources[] = {
     ".title:				Help",
     ".iconName:				Help",
     ".width:				750",

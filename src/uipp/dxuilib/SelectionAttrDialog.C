@@ -39,7 +39,7 @@
 
 
 boolean SelectionAttrDialog::ClassInitialized = FALSE;
-String  SelectionAttrDialog::DefaultResources[] =
+const char *const  SelectionAttrDialog::DefaultResources[] =
 {
 
     "*accelerators:		#augment\n"

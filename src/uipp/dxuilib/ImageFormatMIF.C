@@ -14,7 +14,7 @@
 
 boolean ImageFormatMIF::ClassInitialized = FALSE;
 
-String ImageFormatMIF::DefaultResources[] = {
+const char *const ImageFormatMIF::DefaultResources[] = {
     NUL(char*)
 };
 

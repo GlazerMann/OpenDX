@@ -84,7 +84,7 @@
 
 char* ConfigurationDialog::HelpText = 0;
 boolean ConfigurationDialog::ClassInitialized = FALSE;
-String ConfigurationDialog::DefaultResources[] =
+const char *const ConfigurationDialog::DefaultResources[] =
 {
     "*configNotationLabel.labelString:		Notation:",
     "*configNotationLabel.foreground:		SteelBlue",

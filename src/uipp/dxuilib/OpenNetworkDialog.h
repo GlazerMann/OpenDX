@@ -38,7 +38,7 @@ class OpenNetworkDialog : public FileDialog
 
   protected:
 
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     TextEditDialog   *netCommentDialog;
 	

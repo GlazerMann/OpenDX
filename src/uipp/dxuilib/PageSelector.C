@@ -81,7 +81,7 @@ Cursor PageSelector::GrabCursor = 0;
 // The color #ddddddddd is chosen because it will both stand out, and go easy
 // on the colormap since it's the same as WorkSpace.selectColor
 //
-String PageSelector::DefaultResources[] = {
+const char *const PageSelector::DefaultResources[] = {
     "*popupMenu.borderWidth: 0",
     "*popupMenu.allowShellResize: True",
     "*pagePrompt.fontList: -adobe-helvetica-bold-r-normal--12-*iso8859-1",

@@ -31,7 +31,7 @@ class GridChoice : public NonimportableChoice {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 
 	virtual Widget  createBody (Widget parent, Widget top);
 

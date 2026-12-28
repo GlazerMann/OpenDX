@@ -48,7 +48,7 @@ class VPEAnnotator : public LabelDecorator
   // P R O T E C T E D   P R O T E C T E D   P R O T E C T E D   
   // P R O T E C T E D   P R O T E C T E D   P R O T E C T E D   
   protected:
-    static String 	   DefaultResources[]; 
+    static const char *const 	   DefaultResources[];
     static Widget          DragIcon;
     static boolean         DragDictionaryInitialized;
     static  void           PixelToRGB(Widget, Pixel, float *, float *, float *);

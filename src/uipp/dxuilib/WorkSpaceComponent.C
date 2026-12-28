@@ -54,7 +54,7 @@ static String wwTable = "\
 
 long WorkSpaceComponent::NextInstanceNumber = 1;
 
-String WorkSpaceComponent::DefaultResources[] =
+const char *const WorkSpaceComponent::DefaultResources[] =
 {
   NUL(char*)
 };

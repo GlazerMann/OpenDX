@@ -52,7 +52,7 @@ class StartupWindow : public IBMMainWindow
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
 #if !defined(DXD_OS_NON_UNIX)
     //

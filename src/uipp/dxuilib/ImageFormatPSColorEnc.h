@@ -27,7 +27,7 @@ class ImageFormatPSColorEnc : public PostScriptImageFormat
 {
   private:
 
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     static boolean ClassInitialized;
 
   protected:

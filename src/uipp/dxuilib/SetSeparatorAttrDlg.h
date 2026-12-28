@@ -41,7 +41,7 @@ class SetSeparatorAttrDlg : public Dialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     //
     // used as a bit field to show which attrs have been changed since

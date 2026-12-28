@@ -28,7 +28,7 @@
 
 boolean SliderInteractor::SliderInteractorClassInitialized = FALSE;
 
-String SliderInteractor::DefaultResources[] =  {
+const char *const SliderInteractor::DefaultResources[] =  {
     ".allowHorizontalResizing:	True",
     "*form*horizontalSpacing:	5",
     "*form*verticalSpacing:	5",

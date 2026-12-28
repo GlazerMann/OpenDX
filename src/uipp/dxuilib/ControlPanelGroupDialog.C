@@ -36,7 +36,7 @@ ControlPanelGroupDialog* theCPGroupDialog = NULL;
 
 boolean ControlPanelGroupDialog::ClassInitialized = FALSE;
 
-String  ControlPanelGroupDialog::DefaultResources[] = {
+const char *const  ControlPanelGroupDialog::DefaultResources[] = {
     "*XmToggleButton.indicatorSize:     15",
     "*dialogTitle:			Control Panel Group...", 
     "*text.width:                       280",

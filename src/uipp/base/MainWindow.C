@@ -37,7 +37,7 @@ boolean MainWindow::IsMwmRunning = FALSE;
 int MainWindow::WmOffsetX = 0;
 int MainWindow::WmOffsetY = 0;
 
-String MainWindow::DefaultResources[] =
+const char *const MainWindow::DefaultResources[] =
 {
     NULL
 };

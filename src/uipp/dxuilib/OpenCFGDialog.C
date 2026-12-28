@@ -22,7 +22,7 @@
 
 boolean OpenCFGDialog::ClassInitialized = FALSE;
 
-String OpenCFGDialog::DefaultResources[] =
+const char *const OpenCFGDialog::DefaultResources[] =
 {
         "*dialogTitle:         Open Configuration...",
         "*dirMask:         *.cfg",

@@ -99,7 +99,7 @@ XtResource _TutorResourceList[] =
 };
 
 static
-const String _defaultTutorResources[] =
+const char *const _defaultTutorResources[] =
 {
     "*background:              #b4b4b4b4b4b4",
     "*foreground:              black",

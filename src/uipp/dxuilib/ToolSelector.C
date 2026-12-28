@@ -37,7 +37,7 @@
 boolean ToolSelector::ToolSelectorClassInitialized = FALSE;
 List ToolSelector::AllToolSelectors;
 
-String ToolSelector::DefaultResources[] =
+const char *const ToolSelector::DefaultResources[] =
 {
     ".width:    180",
     "*traversalOn: False",

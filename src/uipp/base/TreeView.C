@@ -82,7 +82,7 @@ XmFontList TreeView::FontList=0;
 #define LEFT_MARGIN 3
 #define TOP_MARGIN 3
 
-const String TreeView::DefaultResources[] =
+const char *const TreeView::DefaultResources[] =
 {
     "*shadowThickness: 0",
     NULL

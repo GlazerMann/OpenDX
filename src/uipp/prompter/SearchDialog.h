@@ -46,7 +46,7 @@ class SearchDialog : public Dialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Widget 	mainform;
     Widget	close_pb;

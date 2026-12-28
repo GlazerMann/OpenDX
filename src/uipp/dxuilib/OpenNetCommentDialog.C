@@ -18,7 +18,7 @@
 
 boolean OpenNetCommentDialog::ClassInitialized = FALSE;
 
-String OpenNetCommentDialog::DefaultResources[] =
+const char *const OpenNetCommentDialog::DefaultResources[] =
 {
        "*dialogTitle:		Application Comment..." ,
        "*nameLabel.labelString:	Application Comment:" ,

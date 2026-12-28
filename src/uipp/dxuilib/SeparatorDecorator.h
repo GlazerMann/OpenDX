@@ -43,7 +43,7 @@ class SeparatorDecorator : public Decorator
   // P R O T E C T E D   P R O T E C T E D   P R O T E C T E D   
   // P R O T E C T E D   P R O T E C T E D   P R O T E C T E D   
   protected:
-    static  String 	   DefaultResources[]; 
+    static  const char *const 	   DefaultResources[];
 
     virtual void 	   completeDecorativePart();
 

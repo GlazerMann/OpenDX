@@ -30,7 +30,7 @@ class MBCommand : public NoUndoCommand
 {
   private:
 
-    static  String	DefaultResources[];
+    static  const char *const	DefaultResources[];
     MBMainWindow* 	mdmw;
     int			option;
 

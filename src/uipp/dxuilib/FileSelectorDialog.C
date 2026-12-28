@@ -23,7 +23,7 @@
 
 boolean FileSelectorDialog::ClassInitialized = FALSE;
 
-String FileSelectorDialog::DefaultResources[] =
+const char *const FileSelectorDialog::DefaultResources[] =
 {
         "*dialogTitle:     	File Selector...",
         "*dirMask:         	*.dx",

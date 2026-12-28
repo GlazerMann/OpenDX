@@ -54,7 +54,7 @@ extern "C" int gethostname(char *address, int address_len);
 boolean ControlPanelWorkSpace::ControlPanelWorkSpaceClassInitialized = FALSE;
 Dictionary* ControlPanelWorkSpace::DropTypeDictionary = new Dictionary;
 
-String ControlPanelWorkSpace::DefaultResources[] =
+const char *const ControlPanelWorkSpace::DefaultResources[] =
 {
      ".width:       		500",
      ".height:      		500",

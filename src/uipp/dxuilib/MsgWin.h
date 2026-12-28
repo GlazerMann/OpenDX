@@ -128,7 +128,7 @@ class MsgWin : public DXWindow
     Command *traceCmd;
     Command *memoryCmd;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     //
     // functions to set up menus and the window itself.

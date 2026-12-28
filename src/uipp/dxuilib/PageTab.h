@@ -40,7 +40,7 @@ class PageTab: public NotebookTab, public DXDropSite, public DragSource {
     PageSelector*	selector;
     Pixel		pending_fg;
 
-    static String	DefaultResources[];
+    static const char *const	DefaultResources[];
     static boolean	ClassInitialized;
     static Pixmap	TopShadowPixmap;
     static Pixmap	BottomShadowPixmap;

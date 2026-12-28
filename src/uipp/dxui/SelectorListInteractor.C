@@ -29,7 +29,7 @@
 
 boolean SelectorListInteractor::ClassInitialized = FALSE;
 
-String SelectorListInteractor::DefaultResources[] =  {
+const char *const SelectorListInteractor::DefaultResources[] =  {
     "*allowHorizontalResizing:		True",
     "*pinLeftRight:                     True",
     "*pinTopBottom:                     True",

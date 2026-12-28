@@ -19,7 +19,7 @@
 #include "SymbolManager.h"
 #include "../widgets/Number.h"
 
-String PixelImageFormat::DefaultResources[] = {
+const char *const PixelImageFormat::DefaultResources[] = {
     "*sizeLabel.labelString:		Image Size:",
     NUL(char*)
 };

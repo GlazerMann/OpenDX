@@ -24,7 +24,7 @@
 
 
 boolean ListEditor::ClassInitialized = FALSE;
-String  ListEditor::DefaultResources[] =
+const char *const  ListEditor::DefaultResources[] =
 {
     "*accelerators:		#augment\n"
 #if 1

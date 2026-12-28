@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String ControlPanel::DefaultResources[] =
+const char *const ControlPanel::DefaultResources[] =
 {
     ".width:                                      375",
     ".height:                                     450",
@@ -119,7 +119,7 @@ String ControlPanel::DefaultResources[] =
 
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
-String ControlPanel::DefaultResources[] =
+const char *const ControlPanel::DefaultResources[] =
 {
     ".width:                                      	375",
     ".height:                                     	450",

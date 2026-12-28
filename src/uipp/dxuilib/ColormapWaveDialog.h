@@ -70,7 +70,7 @@ class ColormapWaveDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
 
     friend void ColormapWaveDialog_RangeCB(Widget, XtPointer, XtPointer);

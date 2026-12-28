@@ -65,7 +65,7 @@ Dictionary* LabelDecorator::CommentStyleDictionary = NUL(Dictionary*);
 Dictionary* LabelDecorator::DragTypeDictionary = new Dictionary;
 Widget LabelDecorator::DragIcon;
 
-String LabelDecorator::DefaultResources[] =
+const char *const LabelDecorator::DefaultResources[] =
 {
   ".decorator.alignment:      XmALIGNMENT_CENTER",
   ".decorator.topOffset:      2",

@@ -24,7 +24,7 @@ static const char GenExtension[] = ".general";
 
 boolean SADialog::ClassInitialized = FALSE;
 
-String SADialog::DefaultResources[] =
+const char *const SADialog::DefaultResources[] =
 {
         "*dirMask:	*.general",
         "*textColumns:	30",

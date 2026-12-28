@@ -60,7 +60,7 @@ extern void BuildTheTypeChoiceDictionary();
 
 boolean GARChooserWindow::ClassInitialized = FALSE;
 
-String GARChooserWindow::DefaultResources[] = 
+const char *const GARChooserWindow::DefaultResources[] =
 {
     ".title:				Data Prompter",
     ".iconName:				DX",

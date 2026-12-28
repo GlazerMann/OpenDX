@@ -24,7 +24,7 @@
 #include "StartupCommand.h"
 #include "StartupWindow.h"
 
-String StartupCommand::DefaultResources[] =
+const char *const StartupCommand::DefaultResources[] =
 {
         NULL
 };

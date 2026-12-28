@@ -62,7 +62,7 @@ XtResource _MBResourceList[] =
 };
 
 static
-const String _defaultMBResources[] =
+const char *const _defaultMBResources[] =
 {
     "*XmScrollBar.initialDelay:    2000",
     "*XmScrollBar.repeatDelay:     2000",

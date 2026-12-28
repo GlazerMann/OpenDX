@@ -20,7 +20,7 @@
 
 Boolean SequencerWindow::ClassInitialized = FALSE;
 
-String SequencerWindow::DefaultResources[] = {
+const char *const SequencerWindow::DefaultResources[] = {
 	".title:			      Sequence Control",
         ".iconName:                           Sequencer",
 	"*XmVCRControl.currentColor:          #7e7ec9c90000",

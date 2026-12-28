@@ -23,7 +23,7 @@
 
 boolean SADialog::ClassInitialized = FALSE;
 
-String SADialog::DefaultResources[] =
+const char *const SADialog::DefaultResources[] =
 {
         "*dirMask:      *.mb",
         "*textColumns:  30",

@@ -20,7 +20,7 @@
 
 boolean MWFileDialog::ClassInitialized = FALSE;
 
-String MWFileDialog::DefaultResources[] =
+const char *const MWFileDialog::DefaultResources[] =
 {
     "*dirMask:         *.log",
     NULL

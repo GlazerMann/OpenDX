@@ -27,7 +27,7 @@
 
 boolean CommandTextPopup::ClassInitialized = FALSE;
 
-String CommandTextPopup::DefaultResources[] = {
+const char *const CommandTextPopup::DefaultResources[] = {
     NUL(char*)
 };
 

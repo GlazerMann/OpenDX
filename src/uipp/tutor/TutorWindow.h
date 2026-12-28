@@ -40,7 +40,7 @@ class TutorWindow : public HelpWin
  
   protected:
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     //
     // Menus & pulldowns:
     //

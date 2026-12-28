@@ -58,7 +58,7 @@ class SelectorRadioInteractor : public Interactor
 
     static boolean SelectorRadioInteractorClassInitialized;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     friend void SelectorRadioInteractor_SelectorToggleCB(Widget widget, XtPointer clientData, 
 				     XtPointer callData);

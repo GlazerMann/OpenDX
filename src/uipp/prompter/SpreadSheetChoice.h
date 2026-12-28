@@ -45,7 +45,7 @@ class SpreadSheetChoice : public NonimportableChoice {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 
 	ToggleButtonInterface*	tableOption;
 	ToggleButtonInterface*	matrixOption;

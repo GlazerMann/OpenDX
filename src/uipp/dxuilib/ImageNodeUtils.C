@@ -56,20 +56,21 @@
 # define abs __Dont_define_abs
 #endif
 #include <math.h>
+#include <vector>
 #ifdef ABS_IN_MATH_H
 # undef abs
 #endif
 
-String ImageNode::ImageMacroTxt[] = {
+const char *const ImageNode::ImageMacroTxt[] = {
 #   include "imagemac.h"
 };
-String ImageNode::DXMacroTxt[] = {
+const char *const ImageNode::DXMacroTxt[] = {
 #   include "dxmac.h"
 };
-String ImageNode::VrmlMacroTxt[] = {
+const char *const ImageNode::VrmlMacroTxt[] = {
 #   include "vrmlmac.h"
 };
-String ImageNode::GifMacroTxt[] = {
+const char *const ImageNode::GifMacroTxt[] = {
 #   include "gifmac.h"
 };
 
@@ -1251,22 +1252,24 @@ boolean ImageNode::isRecFileInputSet()
 
 
 
-boolean ImageNode::SendString(void* callbackData, PacketIFCallback cb, FILE* f, char* s, boolean viasocket) 
-{ 
-    char *_s = s;
+boolean ImageNode::SendString(void* callbackData, PacketIFCallback cb, FILE* f, const char* s, boolean viasocket)
+{
     if (!viasocket) {
-	if (fputs(_s, f) < 0)
+	if (fputs(s, f) < 0)
 	    return FALSE;
-	if (cb)
-	    (*cb)(callbackData, _s);
+	if (cb) {
+	    // The legacy callback accepts a writable buffer.
+	    std::vector<char> text(s, s + strlen(s) + 1);
+	    (*cb)(callbackData, text.data());
+	}
     } else {
 	DXPacketIF* pif = theDXApplication->getPacketIF();
-	pif->sendBytes(_s);
+	pif->sendBytes(s);
     }
     return TRUE;
 }
 
-void ImageNode::FormatMacro (FILE* f, PacketIFCallback cb, void* cbd, String mac[], boolean viasocket)
+void ImageNode::FormatMacro (FILE* f, PacketIFCallback cb, void* cbd, const char *const mac[], boolean viasocket)
 {
 	int i = 0;
 #   define FMBUFSIZE 90

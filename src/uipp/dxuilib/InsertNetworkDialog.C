@@ -33,7 +33,7 @@
 
 boolean InsertNetworkDialog::ClassInitialized = FALSE;
 
-String InsertNetworkDialog::DefaultResources[] =
+const char *const InsertNetworkDialog::DefaultResources[] =
 {
         ".dialogTitle:     Insert...",
         "*dirMask:         *.net",

@@ -40,7 +40,7 @@ class ImageCDB : public ConfigurationDialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     friend void ImageCDB_ActivateOutputCacheCB(Widget , XtPointer , XtPointer);
 

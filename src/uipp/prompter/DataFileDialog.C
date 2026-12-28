@@ -16,7 +16,7 @@
 
 boolean DataFileDialog::ClassInitialized = FALSE;
 
-String DataFileDialog::DefaultResources[] = {
+const char *const DataFileDialog::DefaultResources[] = {
     ".dialogTitle:		Data File Selection",
     "*dialogStyle:		XmDIALOG_MODELESS",
     ".dialogStyle:		XmDIALOG_MODELESS",

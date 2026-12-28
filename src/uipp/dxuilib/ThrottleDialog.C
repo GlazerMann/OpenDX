@@ -26,7 +26,7 @@
 
 boolean ThrottleDialog::ClassInitialized = FALSE;
 
-String  ThrottleDialog::DefaultResources[] = {
+const char *const  ThrottleDialog::DefaultResources[] = {
 	"*dialogTitle:			Throttle...",
         "*accelerators:              	#augment\n"
           "<Key>Return:                 BulletinBoardReturn()",

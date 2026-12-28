@@ -34,7 +34,7 @@ boolean ValueListInteractor::ClassInitialized = FALSE;
 #define EMPTY_LIST_DISPLAY  "NULL" // Displayed in interactor as empty list
 #define EMPTY_LIST_VALUE    "NULL" // Value set in parameter as empty list
 
-String ValueListInteractor::DefaultResources[] =
+const char *const ValueListInteractor::DefaultResources[] =
 {
      ".AllowResizing:           True",
      "*Offset:		        5",

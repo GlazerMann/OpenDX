@@ -127,7 +127,7 @@ extern int Generate(int, char *);
 
 static const char MBExtension[] = ".mb";
 
-String MBMainWindow::DefaultResources[] =
+const char *const MBMainWindow::DefaultResources[] =
 {
     ".width:                                      1030",
     ".height:                                     760",

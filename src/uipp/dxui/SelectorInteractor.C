@@ -33,7 +33,7 @@
 
 boolean SelectorInteractor::SelectorInteractorClassInitialized = FALSE;
 
-String SelectorInteractor::DefaultResources[] =  {
+const char *const SelectorInteractor::DefaultResources[] =  {
     "*allowHorizontalResizing:		True",
     "*optionMenu.spacing:		0",
     "*optionMenu.topOffset:		4",

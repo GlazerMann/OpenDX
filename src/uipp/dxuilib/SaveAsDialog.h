@@ -37,7 +37,7 @@ class Command;
 class SaveAsDialog : public SaveFileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Command *postCmd;
 

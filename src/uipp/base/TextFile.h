@@ -52,7 +52,7 @@ class TextFile : public UIComponent
     //
     // Private member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
     static boolean ClassInitialized;
 
     friend void TextFile_ActivateTextCB(Widget widget,

@@ -19,7 +19,7 @@
 
 
 boolean ItalicLabeledStandIn::ClassInitialized = FALSE;
-String ItalicLabeledStandIn::DefaultResources[] = {
+const char *const ItalicLabeledStandIn::DefaultResources[] = {
  	NULL
 };
 

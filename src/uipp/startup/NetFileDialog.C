@@ -17,7 +17,7 @@
 
 boolean NetFileDialog::ClassInitialized = FALSE;
 
-String NetFileDialog::DefaultResources[] = {
+const char *const NetFileDialog::DefaultResources[] = {
     ".dialogTitle:		Net File Selection",
     ".dirMask:			*.net",
     "*helpLabelString:		New",

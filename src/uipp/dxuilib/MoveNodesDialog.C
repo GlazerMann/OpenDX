@@ -34,7 +34,7 @@
 #include "XmUtility.h"
 
 boolean MoveNodesDialog::ClassInitialized = FALSE;
-String MoveNodesDialog::DefaultResources[] =
+const char *const MoveNodesDialog::DefaultResources[] =
 {
     "*nameLabel.labelString:            Page Name:",
     "*nameLabel.foreground:             SteelBlue",

@@ -61,7 +61,7 @@ class DXWindow : public IBMMainWindow
     //
     // These resources are expected to be loaded by the derived classes.
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     Widget  anchorButton;	// optional first menu item
 

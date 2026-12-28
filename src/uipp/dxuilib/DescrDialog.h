@@ -43,7 +43,7 @@ class DescrDialog : public Dialog
     Node *node;
 
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Widget createDialog(Widget parent);
 

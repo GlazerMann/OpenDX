@@ -36,7 +36,7 @@
 #include "XmUtility.h"
 
 boolean SetPageNameDialog::ClassInitialized = FALSE;
-String SetPageNameDialog::DefaultResources[] =
+const char *const SetPageNameDialog::DefaultResources[] =
 {
     "*nameLabel.labelString:            Page Name:",
     "*nameLabel.foreground:             SteelBlue",

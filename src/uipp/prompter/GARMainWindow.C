@@ -186,7 +186,7 @@
 static XtTranslations translations = NULL;
 static XtTranslations tb_translations = NULL;
 
-String GARMainWindow::DefaultResources[] =
+const char *const GARMainWindow::DefaultResources[] =
 {
     //".width:                                      1060",
     //".height:					  830",

@@ -41,7 +41,7 @@ class ControlPanelWorkSpace : public WorkSpace, public DXDropSite
 
     static boolean ControlPanelWorkSpaceClassInitialized;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     //
     // if set to false, then reject all drops -- for user mode control panels

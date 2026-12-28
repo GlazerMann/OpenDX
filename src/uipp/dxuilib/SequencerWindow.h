@@ -45,7 +45,7 @@ class SequencerWindow : public DXWindow
     // Private member data:
     //
     static Boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Widget vcr;
     SequencerNode* node;

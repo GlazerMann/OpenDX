@@ -26,7 +26,7 @@
 #endif
 
 
-String ToggleInteractor::DefaultResources[] =  {
+const char *const ToggleInteractor::DefaultResources[] =  {
     "*recomputeSize: 			True",
     "*toggleButton.shadowThickness: 	0",
     "*toggleButton.selectColor: 	White",

@@ -42,7 +42,7 @@ class PixelImageFormat : public ImageFormat
 
   protected:
 
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     void			parseImageSize(const char*);
 

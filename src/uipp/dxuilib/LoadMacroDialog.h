@@ -50,7 +50,7 @@ class LoadMacroDialog : public OpenNetworkDialog
 
   protected:
 
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     virtual boolean okCallback(Dialog *d);
     virtual void okFileWork(const char *string);
     virtual Widget createDialog(Widget p);

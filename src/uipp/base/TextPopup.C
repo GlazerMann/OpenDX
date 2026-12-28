@@ -20,7 +20,7 @@
 #include "TextPopup.h"
 
 boolean TextPopup::ClassInitialized = FALSE;
-String TextPopup::DefaultResources[] =
+const char *const TextPopup::DefaultResources[] =
 {
         ".popupButton.labelString: ...",
         ".popupButton.recomputeSize: True",

@@ -70,18 +70,18 @@ class ImageNode : public DisplayNode
 
     Node* getWebOptionsNode();
 
-    static boolean SendString(void* , PacketIFCallback , FILE* , char* , boolean);
-    static void FormatMacro (FILE* , PacketIFCallback , void* , String [], boolean);
+    static boolean SendString(void* , PacketIFCallback , FILE* , const char* , boolean);
+    static void FormatMacro (FILE* , PacketIFCallback , void* , const char *const [], boolean);
 
 
   protected:
     //
     // Protected member data:
     //
-    static String  GifMacroTxt[];
-    static String  VrmlMacroTxt[];
-    static String  ImageMacroTxt[];
-    static String  DXMacroTxt[];
+    static const char *const GifMacroTxt[];
+    static const char *const VrmlMacroTxt[];
+    static const char *const ImageMacroTxt[];
+    static const char *const DXMacroTxt[];
 
     // The height which isn't stored in the parameter list.
     int height;

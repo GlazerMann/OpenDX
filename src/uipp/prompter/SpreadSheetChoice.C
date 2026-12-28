@@ -34,7 +34,7 @@
 
 boolean SpreadSheetChoice::ClassInitialized = FALSE;
 
-String SpreadSheetChoice::DefaultResources[] = {
+const char *const SpreadSheetChoice::DefaultResources[] = {
     "*conform*XmToggleButton.shadowThickness:	0",
     "*conform*tableOption.labelString:		Table",
     "*conform*matrixOption.labelString:		Matrix",

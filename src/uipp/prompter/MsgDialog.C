@@ -23,7 +23,7 @@
 
 boolean MsgDialog::ClassInitialized = FALSE;
 
-String MsgDialog::DefaultResources[] =
+const char *const MsgDialog::DefaultResources[] =
 {
     "*dialogTitle:     		Messages...",
     "*nameLabel.labelString:	Header Msg:",

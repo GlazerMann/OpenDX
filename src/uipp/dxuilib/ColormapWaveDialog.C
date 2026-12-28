@@ -43,7 +43,7 @@
 
 
 boolean ColormapWaveDialog::ClassInitialized = FALSE;
-String ColormapWaveDialog::DefaultResources[] = {
+const char *const ColormapWaveDialog::DefaultResources[] = {
 	"*dialogTitle:			Generate Wave Forms",
 	"*XmPushButton.height:		30",
 	"*closebtn.labelString:		Close",

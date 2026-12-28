@@ -59,7 +59,7 @@ class RenderingOptionsDialog : public Dialog
     // Protected member data:
     //
     ImageWindow *imageWindow;
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     ToggleButtonInterface	*hardwareButton;
     ToggleButtonInterface	*softwareButton;

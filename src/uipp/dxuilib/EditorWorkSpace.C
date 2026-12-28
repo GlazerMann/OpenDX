@@ -53,7 +53,7 @@ static String pageTable = "\
   <Btn1Up>:      release_w()\n\
 ";
 
-String EditorWorkSpace::DefaultResources[] =
+const char *const EditorWorkSpace::DefaultResources[] =
 {
     "*manhattanRoute:          True",
     "*lineThickness:       	1",

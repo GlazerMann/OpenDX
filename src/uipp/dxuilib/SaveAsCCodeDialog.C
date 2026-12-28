@@ -22,7 +22,7 @@
 
 boolean SaveAsCCodeDialog::ClassInitialized = FALSE;
 
-String SaveAsCCodeDialog::DefaultResources[] =
+const char *const SaveAsCCodeDialog::DefaultResources[] =
 {
         "*dialogTitle:     Save As C Code...",
         "*dirMask:         *.c",

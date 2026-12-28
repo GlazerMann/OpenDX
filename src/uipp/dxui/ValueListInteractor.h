@@ -49,7 +49,7 @@ class ValueListInteractor : public ValueInteractor, public ListEditor
     // Protected member data:
     //
 
-    static String DefaultResources[]; 
+    static const char *const DefaultResources[];
 
     Widget 	listForm;
 

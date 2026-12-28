@@ -22,7 +22,7 @@
 #include "ErrorDialogManager.h"
 
 boolean SetImageNameDialog::ClassInitialized = FALSE;
-String SetImageNameDialog::DefaultResources[] =
+const char *const SetImageNameDialog::DefaultResources[] =
 {
     "*dialogTitle:               	Change Image Name...", 
     "*nameLabel.labelString:            Image Name:", 

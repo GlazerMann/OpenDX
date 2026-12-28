@@ -57,7 +57,7 @@ class CommandTextPopup : public TextPopup
     // Protected member data:
     //
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     //
     // One time class initializations.

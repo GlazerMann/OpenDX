@@ -27,7 +27,7 @@
 #include "ErrorDialogManager.h"
 
 boolean SetPanelNameDialog::ClassInitialized = FALSE;
-String SetPanelNameDialog::DefaultResources[] =
+const char *const SetPanelNameDialog::DefaultResources[] =
 {
     "*dialogTitle:               	Change Control Panel Name...", 
     "*nameLabel.labelString:            Control Panel Name:",

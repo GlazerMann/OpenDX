@@ -32,7 +32,7 @@
 
 boolean Decorator::DecoratorClassInitialized = FALSE;
 
-String Decorator::DefaultResources[] =
+const char *const Decorator::DefaultResources[] =
 {
   ".allowVerticalResizing:	False",
   ".allowHorizontalResizing:	True",

@@ -33,7 +33,7 @@ class Network;
 class OpenCFGDialog : public FileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Network 	*network;
 

@@ -43,7 +43,7 @@
 
 boolean SaveImageDialog::ClassInitialized = FALSE;
 
-String SaveImageDialog::DefaultResources[] =
+const char *const SaveImageDialog::DefaultResources[] =
 {
     ".dialogTitle:				Save Image",
     "*saveCurrentOption.shadowThickness:     	0",

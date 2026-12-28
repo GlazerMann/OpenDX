@@ -42,7 +42,7 @@ class LabeledStandIn : public StandIn
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     virtual const char *getButtonLabel();
 
     //

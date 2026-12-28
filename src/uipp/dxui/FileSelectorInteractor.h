@@ -59,7 +59,7 @@ class FileSelectorInteractor : public ValueInteractor
     // Protected member data:
     //
 
-    static String DefaultResources[]; 
+    static const char *const DefaultResources[];
 
     FileSelectorDialog *fileSelectorDialog;
     Widget 	fsdButton;

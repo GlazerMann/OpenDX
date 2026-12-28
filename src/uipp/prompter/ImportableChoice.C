@@ -31,7 +31,7 @@
 //
 
 boolean ImportableChoice::ClassInitialized = FALSE;
-String ImportableChoice::DefaultResources[] =
+const char *const ImportableChoice::DefaultResources[] =
 {
     NUL(char*)
 };

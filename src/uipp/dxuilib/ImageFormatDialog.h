@@ -43,7 +43,7 @@ class ImageFormatDialog : public Dialog, public NoOpCommand
   private:
 
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     static Cursor  WatchCursor;
 
     static void ImageOutputCompletePH (void* , int, void* );

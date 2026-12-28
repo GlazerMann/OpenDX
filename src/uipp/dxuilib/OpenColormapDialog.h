@@ -37,7 +37,7 @@ class OpenColormapDialog : public FileDialog
   private:
 
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     ColormapEditor *editor;
     boolean	   opening;
 

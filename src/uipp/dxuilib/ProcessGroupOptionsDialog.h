@@ -50,7 +50,7 @@ class ProcessGroupOptionsDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void ProcessGroupOptionsDialog_ToggleCB(Widget w, XtPointer clientData, XtPointer);
     friend void ProcessGroupOptionsDialog_NumberTextCB(Widget w, XtPointer clientData, XtPointer);
 

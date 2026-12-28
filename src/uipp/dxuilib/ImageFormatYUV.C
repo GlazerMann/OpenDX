@@ -23,7 +23,7 @@
 
 boolean ImageFormatYUV::ClassInitialized = FALSE;
 
-String ImageFormatYUV::DefaultResources[] = {
+const char *const ImageFormatYUV::DefaultResources[] = {
     NUL(char*)
 };
 

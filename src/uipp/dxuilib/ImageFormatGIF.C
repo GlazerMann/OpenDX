@@ -14,7 +14,7 @@
 
 boolean ImageFormatGIF::ClassInitialized = FALSE;
 
-String ImageFormatGIF::DefaultResources[] = {
+const char *const ImageFormatGIF::DefaultResources[] = {
     NUL(char*)
 };
 

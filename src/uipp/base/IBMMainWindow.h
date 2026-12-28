@@ -75,7 +75,7 @@ class IBMMainWindow : public MainWindow
     //
     // These resources are expected to be loaded by the derived classes.
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     //
     // Protected member data:

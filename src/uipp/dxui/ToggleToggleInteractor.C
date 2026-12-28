@@ -31,7 +31,7 @@ boolean
 #define OPTION_TO_SETTING(opt) 	   ( (opt) == 1 ? True : False)
 #define SETTING_TO_OPTION(setting) ( (setting) == True ? 1 : 2 )
 
-String ToggleToggleInteractor::DefaultResources[] =  {
+const char *const ToggleToggleInteractor::DefaultResources[] =  {
 	NUL(char*) 
 };
 

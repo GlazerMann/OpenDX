@@ -32,7 +32,7 @@ boolean SeparatorDecorator::SeparatorDecoratorClassInitialized = FALSE;
 Dictionary* SeparatorDecorator::DragTypeDictionary = new Dictionary;
 Widget SeparatorDecorator::DragIcon;
 
-String SeparatorDecorator::DefaultResources[] =
+const char *const SeparatorDecorator::DefaultResources[] =
 {
   ".decorator.topOffset:      2",
   ".decorator.bottomOffset:   2",

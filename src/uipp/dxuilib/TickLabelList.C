@@ -42,7 +42,7 @@
 
 //
 //
-String TickLabelList::DefaultResources[] = {
+const char *const TickLabelList::DefaultResources[] = {
     "*tllMenuB.width:			20",
     "*tllMenuB.labelString:		...",
     "*tllMenuB.recomputeSize:		False",

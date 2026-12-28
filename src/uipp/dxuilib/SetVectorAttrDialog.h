@@ -57,7 +57,7 @@ class SetVectorAttrDialog : public SetScalarAttrDialog
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     Widget	allComponents;
     Widget	selectedComponent;

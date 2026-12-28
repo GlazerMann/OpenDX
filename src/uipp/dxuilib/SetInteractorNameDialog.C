@@ -18,7 +18,7 @@
 
 
 Boolean SetInteractorNameDialog::ClassInitialized = FALSE;
-String SetInteractorNameDialog::DefaultResources[] = {
+const char *const SetInteractorNameDialog::DefaultResources[] = {
     "*dialogTitle: 			Set Interactor label...",
     "*nameLabel.labelString:		Interactor Label:",
     NULL

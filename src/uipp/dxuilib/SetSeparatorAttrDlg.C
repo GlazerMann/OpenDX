@@ -23,7 +23,7 @@
 
 boolean SetSeparatorAttrDlg::ClassInitialized = FALSE;
 
-String SetSeparatorAttrDlg::DefaultResources[] =
+const char *const SetSeparatorAttrDlg::DefaultResources[] =
 {
         "*dialogTitle:     		Separator Attributes...\n",
 	"*colorOM.labelString:		Separator Color:",

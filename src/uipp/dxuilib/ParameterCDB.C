@@ -34,7 +34,7 @@
 #include "ParseMDF.h"
 
 boolean ParameterCDB::ClassInitialized = FALSE;
-String ParameterCDB::DefaultResources[] =
+const char *const ParameterCDB::DefaultResources[] =
 {
 
     "*positionLabel.labelString:      Position:",

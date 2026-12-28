@@ -29,7 +29,7 @@
 // Since this is an abstract class, THIS class never installs these
 // resources.  It is up to the derived classes to install them.
 //
-String SetNameDialog::DefaultResources[] =
+const char *const SetNameDialog::DefaultResources[] =
 {
     "*nameLabel.labelString:            Name:",
     "*nameLabel.foreground:             SteelBlue",

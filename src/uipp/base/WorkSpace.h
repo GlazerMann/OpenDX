@@ -90,7 +90,7 @@ class WorkSpace : public UIComponent
     // Default resources are made available to the derived classes so
     // that they can install them.  They are not installed by this class.
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Display*        	display;        /* workspace display            */
     WorkSpaceInfo	*info;

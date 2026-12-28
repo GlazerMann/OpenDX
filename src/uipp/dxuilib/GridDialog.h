@@ -74,7 +74,7 @@ class GridDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void GridDialog_AlignmentCB(Widget, XtPointer , XtPointer);
     friend void GridDialog_DimensionCB(Widget, XtPointer , XtPointer);
 

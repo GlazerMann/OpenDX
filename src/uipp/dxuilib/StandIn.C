@@ -83,7 +83,7 @@ extern "C" int gethostname(char *address, int address_len);
 #define DXYOFFSET "DX_YOFFSET"
 
 
-String StandIn::DefaultResources[] =
+const char *const StandIn::DefaultResources[] =
 {
         ".marginWidth:     1",
         NULL

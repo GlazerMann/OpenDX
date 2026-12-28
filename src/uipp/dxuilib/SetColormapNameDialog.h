@@ -44,7 +44,7 @@ class SetColormapNameDialog : public SetNameDialog
     // Protected member data:
     //
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     virtual const char *getText();
     virtual boolean saveText(const char *s);

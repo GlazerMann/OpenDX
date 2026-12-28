@@ -53,7 +53,7 @@ class ThrottleDialog : public Dialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
     friend void ThrottleDialog_DoAllCB(Widget, XtPointer , XtPointer);
 
     virtual Widget createDialog(Widget);

@@ -40,7 +40,7 @@ class SetPanelCommentDialog : public TextEditDialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     ControlPanel 	*controlPanel;
     //

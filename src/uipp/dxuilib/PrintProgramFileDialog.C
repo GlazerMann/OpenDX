@@ -24,7 +24,7 @@
 
 boolean PrintProgramFileDialog::ClassInitialized = FALSE;
 
-String PrintProgramFileDialog::DefaultResources[] =
+const char *const PrintProgramFileDialog::DefaultResources[] =
 {
         "*dialogTitle:     Save Program As PostScript...",
         "*dirMask:         *.ps",

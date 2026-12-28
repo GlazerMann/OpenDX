@@ -20,7 +20,7 @@
 
 boolean LoadMDFDialog::ClassInitialized = FALSE;
 
-String LoadMDFDialog::DefaultResources[] =
+const char *const LoadMDFDialog::DefaultResources[] =
 {
         "*dialogTitle:     Load Module Description...",
         "*.dirMask:         *.mdf",

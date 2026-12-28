@@ -29,7 +29,7 @@
 
 boolean DialInteractor::DialInteractorClassInitialized = FALSE;
 
-String DialInteractor::DefaultResources[] =  {
+const char *const DialInteractor::DefaultResources[] =  {
     ".AllowResizing:            True",
     "*form*horizontalSpacing:	5",
     "*pinTopBottom:		True",

@@ -20,7 +20,7 @@
 #include "DXStrings.h"
 #include "DXApplication.h"
 
-String TickLabel::DefaultResources[] = {
+const char *const TickLabel::DefaultResources[] = {
     "*tlNumber.topOffset:		6",
     "*tlNumber.bottomOffset:		5",
     "*tlNumber.leftOffset:		6",

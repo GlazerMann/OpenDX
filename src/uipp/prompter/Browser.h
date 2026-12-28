@@ -46,7 +46,7 @@ class Browser : public IBMMainWindow
     // Private class data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     //
     // Source file stream

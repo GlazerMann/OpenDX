@@ -39,7 +39,7 @@ class SetAnnotatorTextDialog : public SetDecoratorTextDialog
     // Private member data:
     //
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     DecoratorStyle* hide_style;
     DecoratorStyle* show_style;

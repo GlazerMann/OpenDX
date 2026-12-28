@@ -35,7 +35,7 @@ class Network;
 class SaveCFGDialog : public SaveFileDialog
 {
     static boolean ClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     Network	*network;
 

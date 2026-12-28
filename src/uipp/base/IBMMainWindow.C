@@ -32,7 +32,7 @@
 
 boolean IBMMainWindow::ClassInitialized = FALSE;
 
-String IBMMainWindow::DefaultResources[] =
+const char *const IBMMainWindow::DefaultResources[] =
 {
     "*helpMenu.labelString:                       Help",
     "*helpMenu.mnemonic:                          H",

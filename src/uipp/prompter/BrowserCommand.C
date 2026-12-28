@@ -19,7 +19,7 @@
 #include "GARApplication.h"
 #include "../base/ButtonInterface.h"
 
-String BrowserCommand::DefaultResources[] =
+const char *const BrowserCommand::DefaultResources[] =
 {
         NULL
 };

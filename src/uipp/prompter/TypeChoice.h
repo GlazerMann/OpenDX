@@ -61,7 +61,7 @@ class TypeChoice : public UIComponent {
 
     protected:
 
-	static String	DefaultResources[];
+	static const char *const	DefaultResources[];
 
 	char*		previous_data_file;
 

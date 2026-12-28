@@ -60,7 +60,7 @@ class HelpWin : public MainWindow
     //
     // Protected member data:
     //
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     Command *closeCmd;
     CommandInterface *closeOption;

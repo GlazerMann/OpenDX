@@ -41,7 +41,7 @@ class ImageFileDialog : public FileDialog
     //
     // Protected member data:
     //
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     virtual void okFileWork(const char *string);
     virtual void cancelCallback(Dialog* );

@@ -1650,7 +1650,7 @@ XtResource _DXResourceList[] =
 
 
 static
-const String _defaultDXResources[] =
+const char *const _defaultDXResources[] =
 {
     "*quitOption.labelString:                Quit",
     "*quitOption.mnemonic:                   Q",

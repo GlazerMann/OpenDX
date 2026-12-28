@@ -22,7 +22,7 @@
 
 boolean TextFileFileDialog::ClassInitialized = FALSE;
 
-String TextFileFileDialog::DefaultResources[] =
+const char *const TextFileFileDialog::DefaultResources[] =
 {
         "*dialogTitle:     Save Macro As File...",
         "*dirMask:         *.net",

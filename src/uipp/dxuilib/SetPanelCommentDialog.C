@@ -17,7 +17,7 @@
 
 boolean SetPanelCommentDialog::ClassInitialized = FALSE;
 
-String SetPanelCommentDialog::DefaultResources[] =
+const char *const SetPanelCommentDialog::DefaultResources[] =
 {
         "*dialogTitle:     		Control Panel Comment...",
 	"*nameLabel.labelString:	Panel Comment:",

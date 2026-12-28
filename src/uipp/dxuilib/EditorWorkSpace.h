@@ -52,7 +52,7 @@ class EditorWorkSpace : public WorkSpace, public DXDropSite
     // Private member data:
     //
     static Boolean EditorWorkSpaceClassInitialized;
-    static String  DefaultResources[];
+    static const char *const  DefaultResources[];
 
     // 1 per class... Holds the data types thid drop site can swallow.
     static Dictionary *DropTypeDictionary;

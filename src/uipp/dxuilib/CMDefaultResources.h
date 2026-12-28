@@ -11,7 +11,7 @@
 
 #if !defined(DX_NEW_KEYLAYOUT)
 
-String ColormapEditor::DefaultResources[] =
+const char *const ColormapEditor::DefaultResources[] =
 {
     "*editor.accelerators:			#augment\n"
     "<Key>Return:				BulletinBoardReturn()",
@@ -125,7 +125,7 @@ String ColormapEditor::DefaultResources[] =
 #else /* defined(DX_NEW_KEYLAYOUT) */
 
 
-String ColormapEditor::DefaultResources[] =
+const char *const ColormapEditor::DefaultResources[] =
 {
     "*editor.accelerators:			#augment\n"
     "<Key>Return:				BulletinBoardReturn()",

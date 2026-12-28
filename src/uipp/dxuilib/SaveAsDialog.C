@@ -25,7 +25,7 @@
 
 boolean SaveAsDialog::ClassInitialized = FALSE;
 
-String SaveAsDialog::DefaultResources[] =
+const char *const SaveAsDialog::DefaultResources[] =
 {
         "*dialogTitle:     Save As...",
         "*dirMask:         *.net",

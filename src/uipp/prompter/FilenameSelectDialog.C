@@ -21,7 +21,7 @@
 
 boolean FilenameSelectDialog::ClassInitialized = FALSE;
 
-String FilenameSelectDialog::DefaultResources[] =
+const char *const FilenameSelectDialog::DefaultResources[] =
 {
         "*dirMask:		*",
         "*textColumns:		30",

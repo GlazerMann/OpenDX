@@ -28,7 +28,7 @@ boolean WizardDialog::ClassInitialized = FALSE;
 
 List* WizardDialog::AlreadyWizzered = NUL(List*);
 
-String WizardDialog::DefaultResources[] =
+const char *const WizardDialog::DefaultResources[] =
 {
    "*dialogTitle:			Window Comment..." ,
    "*nameLabel.labelString:		Window Comment:" ,

@@ -68,7 +68,7 @@ class SelectorInteractor : public Interactor
 
     static boolean SelectorInteractorClassInitialized;
 
-    static String DefaultResources[];
+    static const char *const DefaultResources[];
 
     friend void SelectorInteractor_OptionMenuCB(Widget widget, XtPointer clientData, 
 				     XtPointer callData);

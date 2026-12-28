@@ -82,7 +82,7 @@ class PageSelector: public UIComponent, public Dictionary {
     MoveNodesDialog*    move_dialog;
     XtWorkProcId	remove_hook_wpid;
 
-    static 	String		DefaultResources[];
+    static 	const char *const		DefaultResources[];
     static	boolean		ClassInitialized;
     static	String		PnpTranslationText;
     static	XtTranslations	PnpTranslations;
