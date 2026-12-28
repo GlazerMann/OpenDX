@@ -29,6 +29,8 @@ jobs:
     with:
       category: "/language:c-cpp/query-set:command-line-injection"
       query_id: 'cpp/command-line-injection'
+      # TODO: Re-enable the GUI when query evaluation fits in the available Java heap.
+      headless: true
       debug: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}
       # Set the repository variable to a dedicated high-memory Linux x64 runner label.
       runner: ${{ vars.CODEQL_COMMAND_INJECTION_RUNNER || 'ubuntu-24.04' }}

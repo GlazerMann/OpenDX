@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+name: CodeQL C/C++ - HDF5 extension
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 2 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Install OpenDX before tracing so this database covers the HDF5 extension.
+      - name: Install OpenDX and HDF5 build dependencies
+        shell: bash
+        env:
+          DX_DEFER_SMOKE: "1"
+          DX_HEADLESS: "1"
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh
+          sudo apt-get install -y --no-install-recommends libhdf5-dev
+
+      - name: Configure dxhdf5
+        working-directory: dxhdf5
+        shell: bash
+        env:
+          CFLAGS: -fPIC -fcommon -std=gnu11
+          CXXFLAGS: -fPIC -std=gnu++14
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/odx"
+          autoreconf -fi
+          ./configure --prefix="$prefix" --with-dxroot="$prefix/dx"
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: +security-extended
+
+      - name: Build dxhdf5 for CodeQL
+        working-directory: dxhdf5
+        run: make -j2
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:c-cpp/query-set:hdf5"
+          threads: 1
