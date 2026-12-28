@@ -69,7 +69,7 @@ void process_header_section(FILE *fpin)
       snag_func = get_variable_snag_func(type);
       if (snag_func) {
 	/* The snag_func will alter 'value' so save it for later use */
-	strcpy(var_name, value);
+	snprintf(var_name, sizeof(var_name), "%s", value);
 	data = (*snag_func)(fpin, s, value, &group, &type);
 	if (data) {
 	  add_variable_data(var_name, data);

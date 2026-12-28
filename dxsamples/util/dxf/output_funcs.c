@@ -583,7 +583,7 @@ void output_polyline(Entity *e, Collection *c)
     printf("Poly: (%d)\tverts_follow: 0x%x flags: 0x%x\n"
 	   "\t\telev: [% 3.5f,% 3.5f,% 3.5f]\n"
 	   "\t\ts_w: %3.5f e_w: % 3.5f\n"
-	   "\t\tmesh [%dx%d] smooth_type: 0x%x  smooth [% 3.5fx%3.5f]\n",
+	   "\t\tmesh [%dx%d] smooth_type: 0x%x  smooth [%dx%d]\n",
 	   e->index,
 	   data->verts_follow,
 	   data->polyline_flags,
@@ -594,9 +594,9 @@ void output_polyline(Entity *e, Collection *c)
 	   data->end_width,
 	   data->mesh_m,
 	   data->mesh_n,
+	   data->smooth_type,
 	   data->smooth_m,
-	   data->smooth_n,
-	   data->smooth_type);
+	   data->smooth_n);
     print_block_name(e);
     print_common(e);
 
@@ -814,6 +814,7 @@ void output_vertex(Entity *e, Collection *c)
 	   data->mesh_indicies[0],
 	   data->mesh_indicies[1],
 	   data->mesh_indicies[2],
+	   data->mesh_indicies[3],
 	   data->start_width,
 	   data->end_width,
 	   data->bulge,
@@ -966,7 +967,7 @@ void output_block(Entity *e, Collection *c)
   Block *data = (Block *)e->data;
   
   if (debug) {
-    printf("Block: (0x%x)name: %s\n"
+    printf("Block: (%p)name: %s\n"
 	   "\t\tother text: %s\n"
 	   "\t\tflags: 0x%x  loc: [% 3.5f,% 3.5f,% 3.5f]\n",
 	   e->data,
