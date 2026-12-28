@@ -163,24 +163,21 @@ void HelpWin::installDefaultResources(Widget baseWidget)
 
 void HelpWin::initialize()
 {
-    FILE *helpDir;
-    
-    if(UseWebBrowser) {
-	char helpDirFileName[512];
-	strcpy(helpDirFileName, GetHTMLDirectory());
-	strcat(helpDirFileName, "/");
-	strcat(helpDirFileName, GetHTMLDirFileName());
-	helpDir = fopen(helpDirFileName, "r");
-     } else { /* !UseWebBrowser */
+    char helpDirFileName[512];
+
+    if (!UseWebBrowser)
 	this->MainWindow::initialize();
 
-	char helpDirFileName[512];
-	strcpy(helpDirFileName, GetHelpDirectory());
-	strcat(helpDirFileName, "/");
-	strcat(helpDirFileName, GetHelpDirFileName());
-	helpDir = fopen(helpDirFileName, "r");
+    const int written = snprintf(helpDirFileName, sizeof(helpDirFileName),
+				 "%s/%s",
+				 UseWebBrowser ? GetHTMLDirectory() : GetHelpDirectory(),
+				 UseWebBrowser ? GetHTMLDirFileName() : GetHelpDirFileName());
+    if (written < 0 || (size_t)written >= sizeof(helpDirFileName)) {
+	fprintf(stderr, "Error: help index path is too long\n");
+	return;
     }
 
+    FILE *helpDir = fopen(helpDirFileName, "r");
     if (!helpDir)
 	return;
     char line[1000];
@@ -412,13 +409,13 @@ void HelpWin::loadTopicFile(const char *topic, const char *file)
     if(UseWebBrowser) {
     	//Start web browser with file
     	char url[520];
-    	strcpy(url, "file://");
-    	strcat(url, GetHTMLDirectory());
-    	strcat(url, "/");
-	if(strcmp(topic, file) == 0)
-	    strcat(url, "notfound.htm");
-	else
-    	    strcat(url, file);
+	const int written = snprintf(url, sizeof(url), "file://%s/%s",
+				     GetHTMLDirectory(),
+				     strcmp(topic, file) == 0 ? "notfound.htm" : file);
+	if (written < 0 || (size_t)written >= sizeof(url)) {
+	    fprintf(stderr, "Error: help URL is too long\n");
+	    return;
+	}
     	if(!_dxf_StartWebBrowserWithURL(url)) {
 		// Couldn't start browser
 	    // Can't run standard help without initializing it as so. 

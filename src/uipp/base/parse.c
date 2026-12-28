@@ -127,7 +127,6 @@ int SendWidgetText (Widget w, FILE *infile, Bool ManPage,char *ref)
   FILE             *ascfile;
   char             ascname[15];
   char             fascname[127];
-  const char       *envptr;
   int              psBpos;
 
   strcpy(font, DEFAULT_FONT);
@@ -229,9 +228,13 @@ int SendWidgetText (Widget w, FILE *infile, Bool ManPage,char *ref)
                   break;
                 }
                case 'P':
-                psfile[strlen(buffer) - TAGLEN] = '\0';
-                strncpy(psfile,buffer+TAGLEN,strlen(buffer) - TAGLEN);
- 
+                len = strlen(buffer);
+                if (len < TAGLEN || (size_t)(len - TAGLEN) >= sizeof(psfile)) {
+                  fprintf(stderr, "Error: help image name is too long\n");
+                  break;
+                }
+                memcpy(psfile, buffer + TAGLEN, len - TAGLEN + 1);
+
 		XtVaGetValues(w,
 			      XmNdpsCapable, &dpsCapable,
 			      NULL); 
@@ -252,15 +255,20 @@ int SendWidgetText (Widget w, FILE *infile, Bool ManPage,char *ref)
                  /* get ascii version of postscript files */
                    psBtmp  = strstr(psfile, ".ps.B");
                    if (psBtmp != NULL) {
-                     psBpos = (abs(psBtmp - psfile));
-		     /*
-                     envptr = getenv("TEXTDIR");
-		     */
-		     envptr = GetHelpDirectory();;
-                     ascname[0] = '\0';
-                     strncat(ascname,psfile,psBpos);
-                     fascname[0] = '\0';
-                     sprintf(fascname,"%s%s%s%s",envptr,"/",ascname,".asc");
+                     int written;
+                     psBpos = psBtmp - psfile;
+                     if ((size_t)psBpos >= sizeof(ascname)) {
+                        fprintf(stderr, "Error: help image name is too long\n");
+                        continue;
+                     }
+                     memcpy(ascname, psfile, psBpos);
+                     ascname[psBpos] = '\0';
+                     written = snprintf(fascname, sizeof(fascname), "%s/%s.asc",
+                                        GetHelpDirectory(), ascname);
+                     if (written < 0 || (size_t)written >= sizeof(fascname)) {
+                        fprintf(stderr, "Error: help image path is too long\n");
+                        continue;
+                     }
                      ascfile = fopen(fascname,"r");
                      if (ascfile == NULL)
                        printf("Error opening ascii version of DPS file %s \n",fascname);
