@@ -67,10 +67,7 @@ static Error join_image_path(char *path, size_t size, const char *dir, const cha
 
 static Error append_image_frame(char *name, size_t capacity, int frame, const char *ext)
 {
-    size_t len = strlen(name);
-    int written = snprintf(name + len, capacity - len, ".%d%s%s",
-                           frame, *ext ? "." : "", ext);
-    if (written < 0 || (size_t)written >= capacity - len) {
+    if (!_dxf_FormatImageFileName(name, capacity, name, frame, ext)) {
         DXSetError(ERROR_BAD_PARAMETER, "Image frame filename is too long");
         return ERROR;
     }
@@ -121,7 +118,10 @@ m_ReadImage ( Object *in, Object *out )
     char      *colortype;
 
     SizeData  param_sizes;
-    SizeData  filed_sizes;
+    SizeData  filed_sizes = {
+        .width = VALUE_UNSPECIFIED, .height = VALUE_UNSPECIFIED,
+        .startframe = VALUE_UNSPECIFIED, .endframe = VALUE_UNSPECIFIED
+    };
     SizeData  image_sizes;
 
     Field      image  = NULL;
@@ -140,7 +140,7 @@ m_ReadImage ( Object *in, Object *out )
     const char *envstr_DXDATA, *next_dir;
     int       got_file;
     int       found_subpath=0;
-    char      user_path[MAX_IMAGE_PATHLEN];
+    char      user_path[MAX_IMAGE_NAMELEN];
     char      user_basename[MAX_IMAGE_NAMELEN];
     char      extension[40];
     int       fd=0;
@@ -277,8 +277,10 @@ m_ReadImage ( Object *in, Object *out )
 	}
         strcpy(originalname,filename);
     }
-    else
+    else {
         strcpy(originalname,"image");
+        filename = originalname;
+    }
 
     strcpy(basename,originalname);
 
@@ -353,7 +355,8 @@ m_ReadImage ( Object *in, Object *out )
      * Extract the extension in basename, and remove it if it is recognized
      * and is an acceptable extension for imgtyp.
      */
-    _dxf_ExtractImageExtension(basename,imgtyp,extension,sizeof(extension));
+    if (!_dxf_ExtractImageExtension(basename, imgtyp, extension, sizeof(extension)))
+        goto error;
     _dxf_RemoveImageExtension(basename,imgtyp);
 
     if ( I_start )
@@ -422,18 +425,17 @@ m_ReadImage ( Object *in, Object *out )
 	 * thus the frame number is ignored.
    	 */
 
-	next_dir = envstr_DXDATA;
-	do {
-	    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
-	        goto error;
-	    if (!_dxf_BuildImageFileName(sizefilename, MAX_IMAGE_NAMELEN, user_basename, 
-				         imgtyp, VALUE_UNSPECIFIED,0))
-		goto error;
-	    if (!_dxf_ReadImageSizesADASD(sizefilename, &filed_sizes))
-		goto error;
-	} while ( !(got_file = (SPECIFIED(filed_sizes.width) && SPECIFIED(filed_sizes.height)))
-	  	  &&
-		  (get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename))) );
+        if (!_dxf_BuildImageFileName(user_basename, sizeof(user_basename), basename,
+                                    imgtyp, VALUE_UNSPECIFIED, 0))
+            goto error;
+        next_dir = envstr_DXDATA;
+        do {
+            if (!join_image_path(sizefilename, sizeof(sizefilename), user_path, user_basename))
+                goto error;
+            if (!_dxf_ReadImageSizesADASD(sizefilename, &filed_sizes))
+                goto error;
+        } while (!(got_file = SPECIFIED(filed_sizes.width) && SPECIFIED(filed_sizes.height)) &&
+                 get_subpath(&next_dir, user_path, sizeof(sizefilename) - strlen(user_basename)));
 	found_subpath = *user_path != '\0';
 
 	/* 
@@ -483,8 +485,12 @@ m_ReadImage ( Object *in, Object *out )
             case img_typ_fb:
             default:
 
-                if (!join_image_path(sizefilename, sizeof(sizefilename), basename, ".size"))
-                    goto error;
+                if (!_dxf_FormatImageFileName(sizefilename, sizeof(sizefilename),
+                                              basename, -1, "size")) {
+                    if (!SPECIFIED(param_sizes.width) || !SPECIFIED(param_sizes.height))
+                        DXErrorGoto(ERROR_BAD_PARAMETER, "Image size file path is too long");
+                    break;
+                }
 
 		next_dir = envstr_DXDATA;
 		do {
@@ -586,22 +592,21 @@ m_ReadImage ( Object *in, Object *out )
 
             case img_typ_miff:
 
-		next_dir = envstr_DXDATA;
-		do {
-		    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
-		        goto error;
-		    if (!_dxf_BuildImageFileName(miffopts.name, MAX_IMAGE_NAMELEN, user_basename, 
-						imgtyp, 0, 0))
-			goto error;
-		    miffopts.ext_sel = 0;
-		    got_file = ((fd = open(miffopts.name, O_RDONLY)) != -1);
-		    if (got_file)
-			close(fd);
-		} while ( !got_file
-			  &&
-			  !found_subpath
-			  &&
-			  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
+                if (!_dxf_BuildImageFileName(user_basename, sizeof(user_basename),
+                                             basename, imgtyp, 0, 0))
+                    goto error;
+                next_dir = envstr_DXDATA;
+                do {
+                    if (!join_image_path(miffopts.name, sizeof(miffopts.name),
+                                         user_path, user_basename))
+                        goto error;
+                    miffopts.ext_sel = 0;
+                    got_file = ((fd = open(miffopts.name, O_RDONLY)) != -1);
+                    if (got_file)
+                        close(fd);
+                } while (!got_file && !found_subpath &&
+                         get_subpath(&next_dir, user_path,
+                                     sizeof(miffopts.name) - strlen(user_basename)));
 		if (!got_file)
 		    DXErrorGoto2
 		      (ERROR_BAD_PARAMETER,
@@ -749,18 +754,15 @@ m_ReadImage ( Object *in, Object *out )
 
         /* XXX - tiff name considerations */
 
-	next_dir = envstr_DXDATA;
-	do {
-	    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
-	        goto error;
-	    if (!_dxf_BuildImageFileName(imagefilename, MAX_IMAGE_NAMELEN, user_basename, 
-						imgtyp, image_sizes.startframe,0))
-		return ERROR;
-	} while ( ((i = open(imagefilename, O_RDONLY)) <0)
-		  &&
-		  !found_subpath
-		  &&
-		  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
+        if (!_dxf_BuildImageFileName(user_basename, sizeof(user_basename), basename,
+                                    imgtyp, image_sizes.startframe, 0))
+            goto error;
+        next_dir = envstr_DXDATA;
+        do {
+            if (!join_image_path(imagefilename, sizeof(imagefilename), user_path, user_basename))
+                goto error;
+        } while ((i = open(imagefilename, O_RDONLY)) < 0 && !found_subpath &&
+                 get_subpath(&next_dir, user_path, sizeof(imagefilename) - strlen(user_basename)));
 	found_subpath = *user_path != '\0';
 
         if (i<0)  {
@@ -796,44 +798,27 @@ m_ReadImage ( Object *in, Object *out )
             DXErrorGoto(ERROR_DATA_INVALID, "Image frame offset is too large or invalid");
     }
 
-    for ( i=0; i<num_files; i++ )
-    {
+    /* The optional .size lookup can exhaust DXDATA before pixel lookup begins. */
+    if (!found_subpath)
+        next_dir = envstr_DXDATA;
 
-	do {
-	    if (!join_image_path(user_basename, sizeof(user_basename), user_path, basename))
-	        goto error;
-	    if ( !channels_in_one_file )
-		if ( !_dxf_BuildImageFileName(imagefilename, MAX_IMAGE_NAMELEN,
-					      user_basename, imgtyp,
-					      image_sizes.startframe, i))
-		    goto error;
+    for (i = 0; i < num_files && !channels_in_one_file; ++i) {
+        if (!_dxf_BuildImageFileName(user_basename, sizeof(user_basename), basename,
+                                    imgtyp, image_sizes.startframe, i))
+            goto error;
 
-	    if ( Input_from_ADASD )
-	    {
-		DXASSERTGOTO ( num_files == 1 );
-	    }
-	    else if ( !channels_in_one_file )
-	    {
-		fd = open(imagefilename,O_RDONLY); 
-	    }
-	} while ( !Input_from_ADASD && 
-		  !channels_in_one_file &&
-		  (fd<0) &&
-		  !found_subpath &&
-		  get_subpath(&next_dir, user_path, sizeof(user_basename) - strlen(basename)) );
+        do {
+            if (!join_image_path(imagefilename, sizeof(imagefilename), user_path, user_basename))
+                goto error;
+            if (!Input_from_ADASD)
+                fd = open(imagefilename, O_RDONLY);
+        } while (!Input_from_ADASD && fd < 0 && !found_subpath &&
+                 get_subpath(&next_dir, user_path, sizeof(imagefilename) - strlen(user_basename)));
 
-	found_subpath = *user_path != '\0';
-	if (!Input_from_ADASD && !channels_in_one_file)
-	{
-	    if (fd < 0) 
-	    {
-		if ( !_dxf_BuildImageFileName(imagefilename, MAX_IMAGE_NAMELEN,
-					      basename, imgtyp,
-					      image_sizes.startframe, i))
-		    goto error;
-		DXErrorGoto2 ( ERROR_DATA_INVALID, 
-			"#12240", imagefilename );
-	    }
+        found_subpath = *user_path != '\0';
+        if (!Input_from_ADASD) {
+            if (fd < 0)
+                DXErrorGoto2(ERROR_DATA_INVALID, "#12240", user_basename);
 	    fh[i] = fd; /* owned even if seek fails */
 	    if ( !channels_in_one_file )
 		if ( lseek ( fd, (image_sizes.startframe*frame_size_bytes), 0 )

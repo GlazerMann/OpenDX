@@ -21,8 +21,8 @@
  */
 #include <stdio.h>
 
+/* Maximum storage for a complete image pathname, including the terminator. */
 #define MAX_IMAGE_NAMELEN	512
-#define MAX_IMAGE_PATHLEN      2048        
 
 #define COLORTYPE_FLOAT     "DXFloat"
 #define COLORTYPE_BYTE      "DXByte"
@@ -205,6 +205,9 @@ char * _dxf_RemoveExtension ( char *extended );
 /*-------------------- Begin _rgb_image.c ----------------------------------*/
 
 SizeData *_dxf_ReadImageSizesADASD ( char *name, SizeData *sd );
+/* Return zero if the complete name will not fit. A negative frame omits numbering. */
+int _dxf_FormatImageFileName(char *out, size_t size, const char *base,
+                             int frame, const char *extension);
 char *_dxf_BuildImageFileName ( char *, int, char *, ImageType, int, int);
 char *_dxf_ReplaceImageFileExtension ( char*, int, char*, ImageType, char*);
 

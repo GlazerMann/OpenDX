@@ -16,6 +16,7 @@
 #endif
 
 #include <dx/dx.h>
+#include <limits.h>
 
 
 /*
@@ -1134,14 +1135,10 @@ char * _dxf_BuildTIFFReadFileName
  
         if ( ( *numeric == 1 ) && ( framenum == VALUE_UNSPECIFIED ) ) continue;
 
-        if ( !_dxf_BuildImageFileName 
-                  ( buf,
-                    bufl,
-                    basename,
-                    img_typ_tiff,
-                    (*numeric==1)? framenum : -1,
-                    *selection ) )
-            goto error;
+        if (!_dxf_FormatImageFileName(buf, bufl, basename,
+                                      *numeric ? framenum : -1,
+                                      *selection == 0 ? "tiff" : "tif"))
+            continue;
 
         if ( 0 <= ( fd = open ( buf, O_RDONLY ) ) ) 
             break;
@@ -1152,7 +1149,8 @@ char * _dxf_BuildTIFFReadFileName
         *numeric   = 0;
         *selection = 2;
 
-        strcpy ( buf, basename );
+        if (!_dxf_FormatImageFileName(buf, bufl, basename, -1, NULL))
+            DXErrorReturn(ERROR_BAD_PARAMETER, "TIFF filename is too long");
 
         fd = open ( buf, O_RDONLY ); 
     }
@@ -1448,9 +1446,9 @@ SizeData * _dxf_ReadImageSizesTIFF
 {
     TiffHeader hdr;
     uint16     tiff_entity_count;
-    char       copyname [ MAX_IMAGE_NAMELEN ];
+    char       base[MAX_IMAGE_NAMELEN], copyname[MAX_IMAGE_NAMELEN];
     SizeData   frame_data;
-    int        fh;
+    int        fh = -1;
     Error      (*rs)(int,uint16*);
     Error      (*rl)(int,uint32*);
 
@@ -1463,6 +1461,9 @@ SizeData * _dxf_ReadImageSizesTIFF
    /*
     * 
     */
+
+    if (!_dxf_FormatImageFileName(base, sizeof(base), name, -1, NULL))
+        DXErrorGoto(ERROR_BAD_PARAMETER, "TIFF filename is too long");
 
     if ( 0 > ( fh = open ( name, O_RDONLY ) ) ) 
         DXErrorGoto2
@@ -1492,6 +1493,8 @@ SizeData * _dxf_ReadImageSizesTIFF
 
     while ( hdr.ifd_offset != 0 )
     {
+        if (data->endframe == INT_MAX)
+            DXErrorGoto(ERROR_DATA_INVALID, "Too many TIFF frames");
         data->endframe++;
 
         if ( 0 > lseek ( fh, hdr.ifd_offset, 0 ) )
@@ -1517,7 +1520,8 @@ SizeData * _dxf_ReadImageSizesTIFF
             goto error;
     }
 
-    close ( fh );
+    close(fh);
+    fh = -1;
 
     if ( data->startframe != data->endframe )
     {
@@ -1537,39 +1541,20 @@ SizeData * _dxf_ReadImageSizesTIFF
         goto ok;
     }
 
-    if ( ERROR == strcpy ( copyname, name ) )
-        DXSetError
-            ( ERROR_UNEXPECTED,
-              "#11800", /* C standard library call, %s, returns error */
-              "strcpy()" );
+    if (!_dxf_RemoveExtension(base) ||
+        (ext_sel != 2 && !_dxf_RemoveExtension(base)))
+        DXErrorGoto(ERROR_DATA_INVALID, "Invalid numbered TIFF filename");
 
-    while ( 0 <= ( fh = open ( copyname, O_RDONLY ) ) )
-    {
-        close ( fh );
-
-        DXDebug ( "R", "_dxf_ReadImageSizesTIFF: opened: %s", copyname );
-
-        if ( ext_sel == 2 ) 
-        {
-            if ( !_dxf_RemoveExtension ( copyname ) )
-                goto error;
-        }
-        else
-            if ( !_dxf_RemoveExtension ( copyname ) ||
-                 !_dxf_RemoveExtension ( copyname )   )
-                goto error;
-
+    const char *extension = ext_sel == 0 ? "tiff" : ext_sel == 1 ? "tif" : NULL;
+    while (data->endframe < INT_MAX &&
+           _dxf_FormatImageFileName(copyname, sizeof(copyname), base,
+                                   data->endframe + 1, extension) &&
+           (fh = open(copyname, O_RDONLY)) >= 0) {
+        close(fh);
+        fh = -1;
         data->endframe++;
-
-        sprintf
-            ( &copyname [ strlen ( copyname ) ],
-              (ext_sel==0)? ".%d.tiff" :
-              (ext_sel==1)? ".%d.tif"  :
-                            ".%d",
-              data->endframe );
+        DXDebug("R", "_dxf_ReadImageSizesTIFF: opened: %s", copyname);
     }
-
-    data->endframe--;
 
     ok:
         DXDebug ( "R",
@@ -1585,6 +1570,8 @@ SizeData * _dxf_ReadImageSizesTIFF
         return data;
 
     error:
+        if (fh >= 0)
+            close(fh);
         return ERROR;
 }
 
