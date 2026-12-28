@@ -1532,7 +1532,8 @@ error:
 									\
 	    for (k = 0; k < nVars; k++)					\
 	    {								\
-		*outPtr = 0.0;						\
+		/* Narrow types overflow if summed as themselves. */	\
+		double sum = 0.0;					\
 		for (l = 0; l < nV; l++)				\
 		{							\
 		    type  max = *xtab[l];				\
@@ -1550,10 +1551,10 @@ error:
 			xtab[maxi] = xtab[l];				\
 			xtab[l] = t;					\
 		    }							\
-		    *outPtr += max;					\
+		    sum += max;						\
 		    xtab[l] += 1;					\
 		}							\
-		*outPtr++ *= d;						\
+		*outPtr++ = (type)(sum * d);				\
 	    }								\
 	}								\
     }									\

@@ -368,7 +368,7 @@ _dxfLinesII1DInterpolator_PrimitiveInterpolate(LinesII1DInterpolator li,
 	    int l;
 
 	    _dxfInitGetSearchGrid(li->grid, pPtr);
-	    while ((seg = _dxfGetNextSearchGrid(li->grid)) != -1 && !found)
+	    while (!found && (seg = _dxfGetNextSearchGrid(li->grid)) != -1)
 	    {
 		int *line, lbuf[2];
 
