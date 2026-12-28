@@ -287,12 +287,14 @@ NthImageExtension(char *extensions, int n, char *buf, int bufl)
 	if (*s) 	/* We found the nth extension */
 	{
 	    n = 0;
-	    while (*s && (*s != ':') && (n < bufl)  )
+	    while (*s && *s != ':' && n < bufl - 1)
 	    {
 		buf[n++] = *s;
 		s++;
 	    }
-   	    buf[n] = '\0';
+            if (*s && *s != ':')
+                return 0;
+	    buf[n] = '\0';
 	    return 1;
        } 
    }
@@ -329,12 +331,12 @@ SearchStringList(char *str, char *pattern)
 	 * larger than 31 characters.
 	 */
 	patlen = strlen(pattern);
-	if (patlen > 255 || strlen(str) > 255) 
+	if (patlen > 255 || strlen(str) > sizeof(cpy) - 2)
 	    return(0);
 
 	/* Copy the pattern into a lower case buffer */
 	for (i=0 ; i<patlen ; i++) {
-	    char b = pattern[i];
+	    unsigned char b = pattern[i];
 	    buf[i] = (isupper(b) ? tolower(b) : b);
 	}
 	buf[patlen] = '\0';
@@ -413,7 +415,7 @@ _dxf_RemoveImageExtension(char *name, ImageType type)
     /*
      * Found a possible extension; see if it's an image ext we recognize
      */
-    if ( ValidImageExtension(&name[i+1],type) )
+    if ( i >= 0 && ValidImageExtension(&name[i+1],type) )
         name[i] = '\0';
 }
 
@@ -427,6 +429,8 @@ _dxf_ExtractImageExtension ( char *name, ImageType type,
      * Find the last '.' in the file name before '/', if any.
      * Extract the extension in name if it is recognized.
      */
+    if (ext_size <= 0)
+        DXErrorReturn(ERROR_BAD_PARAMETER, "Missing image extension buffer");
     ext[0] = '\0';
 
     for ( i = strlen (name) - 1; i >= 0; i-- )
@@ -438,12 +442,44 @@ _dxf_ExtractImageExtension ( char *name, ImageType type,
     /*
      * Found a possible extension; see if it's an image ext we recognize
      */
-    if ( ValidImageExtension(&name[i+1],type) )
-        strncat( ext, &name[i+1], ext_size );
+    if (i >= 0 && ValidImageExtension(&name[i + 1], type)) {
+        size_t len = strlen(name + i + 1);
+        if (len >= (size_t)ext_size)
+            DXErrorReturn(ERROR_BAD_PARAMETER, "Image filename extension is too long");
+        memcpy(ext, name + i + 1, len + 1);
+    }
     return ext;
 }
 
 
+
+int _dxf_FormatImageFileName(char *out, size_t size, const char *base,
+                             int frame, const char *extension)
+{
+    char number[16] = "";
+    size_t length = strlen(base);
+    size_t extlen = extension ? strlen(extension) : 0;
+    int digits = frame < 0 ? 0 : snprintf(number, sizeof(number), ".%d", frame);
+
+    if (size > MAX_IMAGE_NAMELEN)
+        size = MAX_IMAGE_NAMELEN;
+    if (length >= size || digits < 0 || (size_t)digits >= sizeof(number) ||
+        (size_t)digits >= size - length)
+        return 0;
+    if (extlen && extlen >= size - length - digits - 1)
+        return 0;
+
+    memmove(out, base, length);
+    memcpy(out + length, number, digits);
+    length += digits;
+    if (extlen) {
+        out[length++] = '.';
+        memcpy(out + length, extension, extlen);
+        length += extlen;
+    }
+    out[length] = '\0';
+    return 1;
+}
 
 char * _dxf_BuildImageFileName
     ( char        *buf,
@@ -454,7 +490,7 @@ char * _dxf_BuildImageFileName
       int         selection)
 {
     int  i;
-    char extension[MAX_EXTENSION_LEN], framestr[16];
+    char extension[MAX_EXTENSION_LEN];
     int  found;
 
     /*
@@ -480,29 +516,11 @@ char * _dxf_BuildImageFileName
         return ERROR;
     }
 
-    if ((framenum >= 0) && (ImageTable[i].flags & APPENDABLE_FILES) == 0) {
-	sprintf(framestr,".%d",framenum);
-    } else {
-	framestr[0] = '\0';
-    }
+    if (ImageTable[i].flags & APPENDABLE_FILES)
+        framenum = -1;
+    if (bufl <= 0 || !_dxf_FormatImageFileName(buf, bufl, basename, framenum, extension))
+        DXErrorReturn(ERROR_BAD_PARAMETER, "Image filename is too long");
 
-    /* Make sure buffer is big enough, 2 for NULL and '.' */
-    if ((strlen(basename) + strlen(framestr) + strlen (extension) + 2) > bufl)
-        DXErrorReturn(ERROR_INTERNAL,"Insufficient storage space for filename");
-
-    /*
-     * Move the basename into the output buffer,
-     *   skipping the extension if appropriate.
-     */
-    if ( !strcpy ( buf, basename) )
-        DXErrorReturn ( ERROR_UNEXPECTED, "strncpy" );
-
-    if ( !strcat ( buf, framestr) || !strcat(buf,".") )
-        DXErrorReturn ( ERROR_UNEXPECTED, "strcat:framestr" );
-
-    if ( !strcat ( buf, extension) )
-        DXErrorReturn ( ERROR_UNEXPECTED, "strcat:extension" );
-       
     return buf;
 }
 

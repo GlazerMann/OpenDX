@@ -8,6 +8,17 @@ from pipeline_cases import COLORED
 # A valid nested filename can be longer than one path component.
 RESOURCE_PATH = "/".join(("resources-" + "a" * 60, "nested-" + "b" * 60))
 LONG_ENTRY = "unused-" + "x" * 2300
+# With the separator and "frame.size", this directory yields a 511-byte filename.
+IMAGE_DIRECTORY = "/".join(("a" * 170, "b" * 170, "c" * 158))
+SUFFIX_OVERFLOW_DIRECTORY = IMAGE_DIRECTORY + "x" * 5
+# A little-endian, uncompressed 1 x 1 RGB TIFF with pixels (13, 29, 53).
+TIFF_PIXEL = bytes.fromhex(
+    "49492a00080000000a00000104000100000001000000010104000100000001000000"
+    "020103000300000086000000030103000100000001000000060103000100000002"
+    "00000011010400010000008c000000150103000100000003000000160104000100"
+    "0000010000001701040001000000030000001c0103000100000001000000000000"
+    "000800080008000d1d35"
+)
 LONG_INCLUDE_LIST = ":".join(f"unused{i}-" + "x" * 230 for i in range(20))
 
 PATH_LENGTH_CASES = [
@@ -22,6 +33,30 @@ PATH_LENGTH_CASES = [
      (19, 83, 127),
      {"images/sample.size": "1x1\n", "images/sample.rgb": bytes((19, 83, 127))},
      {}, {"DXDATA": LONG_ENTRY + ":images"}),
+    ("ReadImage finds a 511-byte sidecar path via DXDATA",
+     ' im = ReadImage("frame","rgb",colortype="byte"); result = Extract(im,"colors");',
+     (7, 31, 127),
+     {f"{IMAGE_DIRECTORY}/frame.size": "1x1\n",
+      f"{IMAGE_DIRECTORY}/frame.rgb": bytes((7, 31, 127))},
+     {}, {"DXDATA": SUFFIX_OVERFLOW_DIRECTORY + ":" + IMAGE_DIRECTORY}),
+    ("ReadImage accounts for the RGB suffix when searching without a size file",
+     ' im = ReadImage("frame","rgb",width=1,height=1,colortype="byte");'
+     ' result = Extract(im,"colors");',
+     (23, 67, 199),
+     {"pixels/frame.rgb": bytes((23, 67, 199))}, {},
+     {"DXDATA": SUFFIX_OVERFLOW_DIRECTORY + ":pixels"}),
+    ("ReadImage accepts a 511-byte RGB filename when no size file is needed",
+     f' im = ReadImage("{IMAGE_DIRECTORY}/imagex","rgb",width=1,height=1,colortype="byte");'
+     ' result = Extract(im,"colors");',
+     (2, 93, 169), {f"{IMAGE_DIRECTORY}/imagex.rgb": bytes((2, 93, 169))}),
+    ("ReadImage stops numbered TIFF discovery at the pathname limit",
+     ' im = ReadImage("img","tiff",start=9,colortype="byte"); result = Extract(im,"colors");',
+     (13, 29, 53), {f"{IMAGE_DIRECTORY}/img.9.tiff": TIFF_PIXEL},
+     {}, {"DXDATA": IMAGE_DIRECTORY}),
+    ("ReadImage recognizes an extension only when preceded by a dot",
+     ' im = ReadImage("rgb","rgb",width=1,height=1,colortype="byte");'
+     ' result = Extract(im,"colors");',
+     (13, 29, 53), {"rgb.rgb": bytes((13, 29, 53))}),
     ("include searches the full DXINCLUDE list",
      'include "values.inc"\nresult = sample;',
      (39,),

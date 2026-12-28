@@ -112,7 +112,6 @@ _dxf_write_im(RWImageArgs *iargs) {
 
 static Error write_im(RWImageArgs *iargs) {
 #ifdef HAVE_LIBMAGICK
-    RWImageArgs tmpargs = *iargs;
     Image *image=NULL;
     Image *resize_image=NULL;
     int err = 0;
@@ -139,7 +138,7 @@ static Error write_im(RWImageArgs *iargs) {
 
 
     int miff_exists_flag = 0;
-    char* miff_filename = NULL;
+    char output_name[MAX_IMAGE_NAMELEN];
     FILE* miff_fp;
 
     DEBUGMESSAGE("requested extension is ");
@@ -192,24 +191,18 @@ static Error write_im(RWImageArgs *iargs) {
     if (!(iargs->gamma > 0.0) || !isfinite(iargs->gamma))
         DXErrorReturn(ERROR_BAD_PARAMETER, "invalid image gamma");
 
+    if (!_dxf_FormatImageFileName(output_name, sizeof(output_name), iargs->basename,
+                                 -1, iargs->extension))
+        DXErrorReturn(ERROR_BAD_PARAMETER, "ImageMagick output filename is too long");
+
     /* Only appending to miff files with extension .miff or type MIFF ignore this for others */
     
     if(strcmp(iargs->extension, "miff") == 0) {
-	tmpargs.format="miff";
-	tmpargs.imgtyp=img_typ_miff;
-
-	/* does file exist? */
-	miff_filename = (char *)DXAllocateLocal(strlen(iargs->basename)+strlen(tmpargs.format)+2);
-	strcpy(miff_filename,iargs->basename);
-	strcat(miff_filename,".");
-	strcat(miff_filename,tmpargs.format);
-	if((miff_fp=fopen(miff_filename,"r"))) {
-	    miff_exists_flag=1;
+        miff_fp = fopen(output_name, "r");
+        if (miff_fp) {
+            miff_exists_flag = 1;
             fclose(miff_fp);
-	} else {
-	    miff_exists_flag=0;
-	}
-    	if(miff_filename) DXFree((Pointer)miff_filename);	
+        }
     }
 
     
@@ -226,15 +219,17 @@ static Error write_im(RWImageArgs *iargs) {
 
         DEBUGMESSAGE("starting miff appending");
         DEBUGMESSAGE(iargs->basename);
-        /* _dxf_write_miff(&tmpargs); */
 
         /*
           Initialize the image info structure and read an image.
         */
 
-        (void) strcpy(image_info->filename,iargs->basename);
-        (void) strcat(image_info->filename,".");
-        (void) strcat(image_info->filename,tmpargs.format);
+        if (!_dxf_FormatImageFileName(image_info->filename, sizeof(image_info->filename),
+                                     output_name, -1, NULL)) {
+            DestroyImageInfo(new_frame_info);
+            DestroyImageInfo(image_info);
+            DXErrorReturn(ERROR_BAD_PARAMETER, "ImageMagick output filename is too long");
+        }
 
         DEBUGMESSAGE("reading following file");
         DEBUGMESSAGE(image_info->filename);
@@ -320,7 +315,14 @@ static Error write_im(RWImageArgs *iargs) {
 	}
 	
         TemporaryFilename(image->filename);
-	strcpy(new_frame_info->filename, image->filename);
+        if (!_dxf_FormatImageFileName(new_frame_info->filename, sizeof(new_frame_info->filename),
+                                     image->filename, -1, NULL)) {
+            remove(image->filename);
+            new_frame_info->filename[0] = '\0';
+            DXSetError(ERROR_BAD_PARAMETER, "ImageMagick temporary filename is too long");
+            err = 0;
+            goto append_cleanup;
+        }
         DEBUGMESSAGE(new_frame_info->filename);
         
 		 if(iargs->reduction > 0) {
@@ -401,7 +403,8 @@ append_cleanup:
             DXSetError(ERROR_INTERNAL, "error closing temporary frame");
             err = 0;
         }
-        remove(new_frame_info->filename);
+        if (new_frame_info->filename[0])
+            remove(new_frame_info->filename);
 
         DEBUGMESSAGE("back from appending the image, what did I get?");
         
@@ -492,10 +495,11 @@ append_cleanup:
         /*
           Write the image with ImageMagick
         */
-        strcpy(image->filename,iargs->basename);
-        if(iargs->extension) {
-            strcat(image->filename,".");
-            strcat(image->filename,iargs->extension);
+        if (!_dxf_FormatImageFileName(image->filename, sizeof(image->filename),
+                                     output_name, -1, NULL)) {
+            DXSetError(ERROR_BAD_PARAMETER, "ImageMagick output filename is too long");
+            err = 0;
+            goto image_cleanup;
         }
 
 		{
@@ -571,8 +575,6 @@ char * _dxf_BuildIMReadFileName
 {
     int  i;
     int  fd = -1;
-    int  appendable_files = 0;
-    char framestr[16];
 
     DXASSERTGOTO ( NULL != buf       );
     DXASSERTGOTO ( 0      < bufl     );
@@ -588,16 +590,9 @@ char * _dxf_BuildIMReadFileName
         if ( *numeric && ( framenum == VALUE_UNSPECIFIED ) )
             continue;
 
-        if (*numeric && !appendable_files)
-            sprintf(framestr,".%d",framenum);
-        else
-            framestr[0] = '\0';
-
-        /* Make sure buffer is big enough */
-        if ((strlen(basename) + strlen(framestr) + strlen(extension) + 2) > bufl)
-            DXErrorReturn(ERROR_INTERNAL,"Insufficient storage space for filename");
-
-        sprintf( buf, "%s%s.%s", basename, framestr, extension );
+        if (!_dxf_FormatImageFileName(buf, bufl, basename,
+                                      *numeric ? framenum : -1, extension))
+            continue;
 
         if ( 0 <= ( fd = open ( buf, O_RDONLY ) ) )
             break;
@@ -605,7 +600,8 @@ char * _dxf_BuildIMReadFileName
 
     if ( 0 > fd ) {
         *numeric   = 0;
-        strcpy ( buf, basename );
+        if (!_dxf_FormatImageFileName(buf, bufl, basename, -1, NULL))
+            DXErrorReturn(ERROR_BAD_PARAMETER, "ImageMagick filename is too long");
         fd = open ( buf, O_RDONLY );
     }
 
@@ -674,7 +670,7 @@ SizeData * _dxf_ReadImageSizesIM
     DXErrorReturn(ERROR_NOT_IMPLEMENTED,"ImageMagick 5 not included in build");
 #else
 
-    Image         *image;
+    Image         *image = NULL;
     ImageInfo     *image_info = NULL;
     ExceptionInfo  _dxd_exception_info;
     char           user_basename [ MAX_IMAGE_NAMELEN ];
@@ -692,8 +688,9 @@ SizeData * _dxf_ReadImageSizesIM
     image_info = CloneImageInfo( NULL );
 
     /*  PingImage returns info on the first image (possibly in a sequence)  */
-    image_info->filename[0] = '\0';
-    strncat( image_info->filename, name, sizeof( image_info->filename ) - 1 );
+    if (!_dxf_FormatImageFileName(image_info->filename, sizeof(image_info->filename),
+                                 name, -1, NULL))
+        DXErrorGoto(ERROR_BAD_PARAMETER, "ImageMagick input filename is too long");
 
     if ( (image = PingImage( image_info, &_dxd_exception_info )) == NULL )
         DXErrorGoto2( ERROR_BAD_PARAMETER, "#13950",
@@ -717,25 +714,21 @@ SizeData * _dxf_ReadImageSizesIM
         *multiples = 0;
     else {
         /*  Magick filenames "always" have a filetype extension  */
-        user_basename[0] = extension[0] = '\0';
-        _dxf_ExtractImageExtension(name,img_typ_im,
-                                   extension,sizeof(extension));
-        strncat( user_basename, name, sizeof(user_basename)-1 );
-        _dxf_RemoveImageExtension( user_basename, img_typ_im );
-        _dxf_RemoveExtension( user_basename );
+        if (!_dxf_ExtractImageExtension(name, img_typ_im, extension, sizeof(extension)) ||
+            !_dxf_FormatImageFileName(user_basename, sizeof(user_basename), name, -1, NULL))
+            goto error;
+        _dxf_RemoveImageExtension(user_basename, img_typ_im);
+        if (!_dxf_RemoveExtension(user_basename))
+            DXErrorGoto(ERROR_DATA_INVALID, "Invalid numbered ImageMagick filename");
 
-        do {
-            sprintf( newname, "%s.%d.%s",
-                     user_basename, data->endframe, extension );
-            if ( (fh = open ( newname, O_RDONLY )) < 0 )
-                break;
-
-            close ( fh );
+        while (data->endframe < INT_MAX &&
+               _dxf_FormatImageFileName(newname, sizeof(newname), user_basename,
+                                       data->endframe + 1, extension) &&
+               (fh = open(newname, O_RDONLY)) >= 0) {
+            close(fh);
             data->endframe++;
-            DXDebug ( "R", "_dxf_ReadImageSizesIM: opened: %s", newname );
-        } while ( 1 );
-
-        data->endframe--;
+            DXDebug("R", "_dxf_ReadImageSizesIM: opened: %s", newname);
+        }
     }
 
     DXDebug ( "R",
@@ -793,8 +786,9 @@ Field _dxf_InputIM( int width, int height, char *name, int relframe,
     GetExceptionInfo( &_dxd_exception_info );
     image_info = CloneImageInfo( NULL );
 
-    image_info->filename[0] = '\0';
-    strncat( image_info->filename, name, sizeof( image_info->filename ) - 1 );
+    if (!_dxf_FormatImageFileName(image_info->filename, sizeof(image_info->filename),
+                                 name, -1, NULL))
+        DXErrorGoto(ERROR_BAD_PARAMETER, "ImageMagick input filename is too long");
 
     image_info->subimage=relframe;
     image_info->subrange=1;
