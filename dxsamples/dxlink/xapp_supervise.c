@@ -13,8 +13,12 @@
 #include <Xm/Label.h>
 #include <Xm/PushB.h>
 #include <Xm/ToggleB.h>
+#include <Xm/RowColumn.h>
 #include <Xm/DrawingA.h>
 #include "dxl.h"
+
+#include <stdio.h>
+#include <stdlib.h>
 
 
 void radio_cloudCB(Widget, XtPointer, XtPointer);
@@ -211,8 +215,9 @@ int main(int argc, char *argv[])
    DXLSend(conn, "  defCam = AutoCamera(iso); ");
    sprintf(msg,"sz = DXLInputNamed(\"windowsize\", [400, 400]);");
    DXLSend(conn,msg); 
-   sprintf(msg,"where,size,events=SuperviseWindow(size=sz,parent=%d,sizeFlag=1);",
-           window);
+   snprintf(msg, sizeof(msg),
+            "where,size,events=SuperviseWindow(size=sz,parent=%lu,sizeFlag=1);",
+            window);
    DXLSend(conn, msg);
    DXLSend(conn, "mode = 0;");
    sprintf(msg,"object, camera, where2, events2 = SuperviseState(where, defCam, resetcamera, iso, resetobject, size, events, mode);");
