@@ -299,7 +299,7 @@ Bool HelpOn(Widget RefWidget,
     char        fname[MAXPATHLEN];
     char        tempname[MAXPATHLEN];
     Arg         args[8];
-    int         gpos,plpos;
+    int         written;
 
     if (RefWidget == NULL)
     {
@@ -311,6 +311,9 @@ Bool HelpOn(Widget RefWidget,
 	Label = "Introduction";
     }
 
+    if (!LinkData)
+	return FALSE;
+
     ref = LinkData;
 
     argcnt = 0;
@@ -319,11 +322,11 @@ Bool HelpOn(Widget RefWidget,
 
     if (linkType == SPOTREF || linkType == FOOTNOTE)
     {
-	if (strchr(ref,',') != NULL)
-	{
-	    *strchr(ref,',') = '\0';
-	}
-	LinkData = ref + strlen(ref) + 1; 
+	char *separator = strchr(ref, ',');
+	if (!separator)
+	    return FALSE;
+	*separator = '\0';
+	LinkData = separator + 1;
 
 	/* is it a spot reference into the current file ?           */
 	/* if it is we already have the y position of the reference */
@@ -340,12 +343,19 @@ Bool HelpOn(Widget RefWidget,
 	ref = NULL;
     }
 
+    if (strlen(LinkData) >= sizeof(userdata->filename) ||
+	strlen(Label) >= sizeof(userdata->label))
+	goto too_long;
+
     if (LinkData[0] != '#')
     {
 	if (*LinkData != '/')
-	    sprintf(fname,"%s/%s", GetHelpDirectory(), LinkData);
+	    written = snprintf(fname, sizeof(fname), "%s/%s",
+			       GetHelpDirectory(), LinkData);
 	else
-	    strcpy(fname, LinkData);
+	    written = snprintf(fname, sizeof(fname), "%s", LinkData);
+	if (written < 0 || (size_t)written >= sizeof(fname))
+	    goto too_long;
 
   /*-------------------------------------------------------------------*/
   /* Special case the README files. Treat like man pages and construct */
@@ -353,46 +363,46 @@ Bool HelpOn(Widget RefWidget,
   /*-------------------------------------------------------------------*/
         plptr = strstr(fname,README_PLATFORM);
         gptr  = strstr(fname,README_GENERIC);
-        if (plptr !=NULL) {
-          ManPage = TRUE;
-          plpos = (abs(plptr - fname));
-          tempname[0] = '\0';
-          strncat(tempname,fname,plpos);
-          fname[0] = '\0'; 
-          sprintf(fname,"%s%s%s%s",tempname,README_PREFIX,"_",DXD_ARCHNAME);
-       }
-       else if (gptr !=NULL) {
-          ManPage = TRUE;
-          gpos = (abs(gptr - fname));
-          tempname[0] = '\0';
-          strncat(tempname,fname,gpos);
-          fname[0] = '\0'; 
-          sprintf(fname,"%s%s",tempname,README_PREFIX);
-        }
+	if (plptr || gptr) {
+	    size_t prefix = (plptr ? plptr : gptr) - fname;
+	    ManPage = TRUE;
+	    memcpy(tempname, fname, prefix);
+	    tempname[prefix] = '\0';
+	    written = snprintf(fname, sizeof(fname), "%s%s%s%s",
+			       tempname, README_PREFIX, plptr ? "_" : "",
+			       plptr ? DXD_ARCHNAME : "");
+	    if (written < 0 || (size_t)written >= sizeof(fname))
+		goto too_long;
+	}
 	if ((infile = fopen(fname,"r")) == NULL){
            ManPage = FALSE;
 #ifdef DEBUG          
            printf("\007File %s not found\n", fname);
 #endif
-	   sprintf(fname,"%s/%s", GetHelpDirectory(), ReadmeNotAvailable);
+	   written = snprintf(fname, sizeof(fname), "%s/%s",
+			      GetHelpDirectory(), ReadmeNotAvailable);
+	   if (written < 0 || (size_t)written >= sizeof(fname))
+	       goto too_long;
            infile = fopen(fname,"r"); 
         }
     }
     else
     {
 	ManPage = TRUE;
-	sprintf(fname,"%s %s","man",LinkData + 1);
+	written = snprintf(fname, sizeof(fname), "man %s", LinkData + 1);
+	if (written < 0 || (size_t)written >= sizeof(fname))
+	    goto too_long;
 	infile = popen(fname,"r");
     }
-
-    strcpy(userdata->filename,LinkData);
-    strcpy(userdata->label,Label);
 
     if (infile == NULL)
     {
 	printf("Error: can't open %s\n\n",fname);
 	return(FALSE);
     }
+
+    strcpy(userdata->filename,LinkData);
+    strcpy(userdata->label,Label);
 
     if (XtIsRealized(userdata->toplevel) != TRUE)
     { 
@@ -445,6 +455,10 @@ Bool HelpOn(Widget RefWidget,
     }
 
     return(TRUE);
+
+too_long:
+    fprintf(stderr, "Error: help path or label is too long\n");
+    return FALSE;
 }
 
 
