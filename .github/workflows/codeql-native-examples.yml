@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: MIT
+name: CodeQL C/C++ - examples and Python extension
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 2 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      # The extension links to shared DXLink. Prepare that dependency before
+      # CodeQL starts tracing so this database contains the examples and binding.
+      - name: Prepare native build dependencies
+        shell: bash
+        env:
+          DX_DEFER_SMOKE: "1"
+        run: |
+          set -euo pipefail
+          bash scripts/ci-linux.sh --enable-shared --disable-static
+          sudo apt-get install -y --no-install-recommends libhdf4-alt-dev
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: +security-extended
+
+      - name: Compile native sample sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          sample_objects="$RUNNER_TEMP/codeql-sample-objects"
+          mapfile -d '' -t samples < <(git ls-files -z -- 'dxsamples/*.c')
+          test "${#samples[@]}" -gt 0
+          for source in "${samples[@]}"; do
+            sample_flags=()
+            case "$source" in
+              dxsamples/program_guide/simpleimport.c|dxsamples/program_guide/simpleimportfilter.c)
+                # Read HDF4's typedefs before dxconfig.h defines legacy type macros.
+                sample_flags=(-I/usr/include/hdf -include df.h)
+                ;;
+              # Legacy examples with compile errors on current Linux.
+              dxsamples/outboard/async.c|dxsamples/outboard/socket.c) continue ;;
+              dxsamples/util/dxf/dxf.c|dxsamples/util/dxf/tree.c) continue ;;
+            esac
+            object="$sample_objects/${source%.c}.o"
+            mkdir -p "$(dirname "$object")"
+            gcc -std=gnu11 -Dlinux -Wno-implicit-int \
+              -Wno-error=implicit-function-declaration -Wno-error=int-conversion \
+              -Wno-error=incompatible-pointer-types \
+              -I"$RUNNER_TEMP/odx/dx/include" -Isrc/exec/hwrender \
+              "${sample_flags[@]}" -c "$source" -o "$object"
+          done
+
+      - name: Build the native Python wheel
+        env:
+          DXROOT: ${{ runner.temp }}/odx/dx
+          DXLIBDIR: ${{ runner.temp }}/odx/dx/lib_linux
+        run: python3 -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/py-opendx-wheel" ./py-opendx
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:c-cpp/query-set:native-examples"
+          threads: 1

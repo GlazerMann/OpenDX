@@ -8,9 +8,17 @@ fi
 export CC=${CC:-gcc} CXX=${CXX:-g++}
 export CFLAGS="-O1 -g -std=gnu11 -fcommon ${CFLAGS:-}"
 export CXXFLAGS="-O1 -g -std=gnu++14 ${CXXFLAGS:-}"
+x_option=--with-x
+if [[ ${DX_HEADLESS:-0} == 1 ]]; then
+  x_option=--without-x
+fi
 autoreconf -fi
-./configure --prefix="$RUNNER_TEMP/odx" --with-x --without-javadx --without-hdf --without-cdf --without-tiff --without-netcdf --without-magick --disable-dependency-tracking "$@"
-for feature in XM GL GLU; do grep -q "^#define HAVE_LIB$feature 1" include/dxconfig.h; done
+./configure --prefix="$RUNNER_TEMP/odx" "$x_option" --without-javadx --without-hdf --without-cdf --without-tiff --without-netcdf --without-magick --disable-dependency-tracking "$@"
+if [[ ${DX_HEADLESS:-0} == 1 ]]; then
+  grep -q '^#define DX_HEADLESS 1$' include/dxconfig.h
+else
+  for feature in XM GL GLU; do grep -q "^#define HAVE_LIB$feature 1" include/dxconfig.h; done
+fi
 # Capture compiler invocations only, not configure, install, or runtime tests.
 if [[ ${DX_CAPTURE_COMPILATION:-0} == 1 ]]; then
   bear -- make -j2

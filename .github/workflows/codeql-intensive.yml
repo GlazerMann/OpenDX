@@ -29,4 +29,6 @@ jobs:
     with:
       category: "/language:c-cpp/query-set:resource-intensive"
       query_id: 'cpp/tainted-format-string'
+      # TODO: Re-enable the GUI when the query stays within CodeQL's result-set limit.
+      headless: true
       debug: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}

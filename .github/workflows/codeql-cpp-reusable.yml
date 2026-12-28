@@ -19,6 +19,10 @@ on:
         description: Linux x64 runner label for CodeQL analysis
         default: ubuntu-24.04
         type: string
+      headless:
+        description: Build without the X11 GUI and hardware renderer
+        default: false
+        type: boolean
       debug:
         description: Retain CodeQL debugging artifacts for an isolated query
         default: false
@@ -90,6 +94,7 @@ jobs:
         shell: bash
         env:
           DX_DEFER_SMOKE: "1"
+          DX_HEADLESS: ${{ inputs.headless && '1' || '0' }}
         run: |
           set -euo pipefail
           bash scripts/ci-linux.sh
