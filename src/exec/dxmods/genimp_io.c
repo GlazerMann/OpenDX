@@ -1164,6 +1164,8 @@ read_ascii(FILE *fp, Type t, void *data, int index)
     switch (t) {
     case TYPE_BYTE:
 	r = fscanf(fp,"%d",&i);
+	if (r != 1)
+	    break;
 	if (i<DXD_MIN_BYTE || i>DXD_MAX_BYTE) {
 	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"byte"); 
 	    goto error;
@@ -1172,6 +1174,8 @@ read_ascii(FILE *fp, Type t, void *data, int index)
 	break;
     case TYPE_UBYTE:
 	r = fscanf(fp,"%d",&i);
+	if (r != 1)
+	    break;
 	if (i<0 || i>DXD_MAX_UBYTE) {
 	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"ubyte"); 
 	    goto error;
@@ -1180,6 +1184,8 @@ read_ascii(FILE *fp, Type t, void *data, int index)
 	break;
     case TYPE_SHORT:
 	r = fscanf(fp,"%d",&i);
+	if (r != 1)
+	    break;
 	if (i<DXD_MIN_SHORT || i>DXD_MAX_SHORT) {
 	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"short");
 	    goto error;
@@ -1188,6 +1194,8 @@ read_ascii(FILE *fp, Type t, void *data, int index)
 	break;
     case TYPE_USHORT:
 	r = fscanf(fp,"%d",&i);
+	if (r != 1)
+	    break;
 	if (i<0 || i>DXD_MAX_USHORT) {
 	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"ushort");
 	    goto error;
@@ -1215,8 +1223,10 @@ read_ascii(FILE *fp, Type t, void *data, int index)
     }
 
     if (r == 0){
-		fscanf(fp,"%70s",string);
-		DXSetError(ERROR_DATA_INVALID, "#10906",string);
+        if (fscanf(fp,"%70s",string) == 1)
+            DXSetError(ERROR_DATA_INVALID, "#10906",string);
+        else
+            DXSetError(ERROR_DATA_INVALID, "Invalid ASCII value");
         goto error;
     }
 
