@@ -201,7 +201,7 @@ BEGIN {
     #}
 
     # attempt at straight awk replacement code
-    if (a[1] ~ /\".+\"/) {
+    if (a[1] ~ /".+"/) {
 	ns = split(a[1], b, "\"")
 	outboard_exec = b[2]
 	for (i=3; i<ns; i++)
