@@ -1445,7 +1445,7 @@ static Error AutoColorDelayedField(Pointer ptr)
       goto error;
     }
     if (surface) {
-      for(i=0; i<=numentries; i++) {
+      for(i=0; i<numentries; i++) {
 	opacityarray[i]=opacity;
       }
     }
