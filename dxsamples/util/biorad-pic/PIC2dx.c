@@ -248,15 +248,12 @@ main(int argc, char **argv)
 		{
 			seriesSet = 1;
 		}
-	else
-		break;
-
-	if ( arg < argc-1 )
-	{
-		fprintf( stderr, "Unknown option: %s\n", argv[arg] );
-		fprintf( stderr, "Usage: pic2dx -i inputfile -o outputfile -series\n" );
-		exit(1);
-	}
+		else
+		{
+			fprintf( stderr, "Unknown option or missing value: %s\n", argv[arg] );
+			fprintf( stderr, "Usage: pic2dx -i inputfile -o outputfile -series\n" );
+			exit(1);
+		}
 
 	if ( !PIC_Filename )
 	{
@@ -571,12 +568,13 @@ PIC_info *info, FILE *outfs)
 	int i = 0;
 	int noteLive = 0;
 	PIC_note note;
-#define NOTELENGTH 80
-#define MAXNOTES 30
-	char buf[NOTELENGTH+1 * MAXNOTES] = "\0";
-	int captionCount = MAXNOTES;
+	enum { MAXNOTES = 30 };
 	char varname[81];
 	char vartext[81];
+	/* Each prefix is at most 80 characters, plus ": " and a literal "\n". */
+	char caption[MAXNOTES * (sizeof(varname) - 1 + sizeof(vartext) - 1 + 4) + 1] = "";
+	size_t captionLength = 0;
+	int captionCount = MAXNOTES;
 
 	while ((PIC_read_nth_note( PICfs, header, info, i++, &note )))
 	{
@@ -634,26 +632,34 @@ PIC_info *info, FILE *outfs)
 		{
 			PIC_parse_variable_note( &note, varname, vartext);
 			if ( is_scalar_variable( varname ) )
-			{
 				fprintf(outfs, "attribute \"%s\" number %s\n", varname, vartext );
-				if (captionCount-- > 0)
-					sprintf(buf, "%s%-20s: %s\\n", buf, varname, vartext);
-			}
 			else
 				fprintf(outfs, "attribute \"%s\" string \"%s\"\n", varname, vartext );
-			if (captionCount-- > 0 )
-				sprintf(buf, "%s%-20s: %s\\n", buf, varname, vartext);
 
-
+			if (captionCount > 0)
+			{
+				size_t remaining = sizeof(caption) - captionLength;
+				int written = snprintf(caption + captionLength, remaining,
+				                       "%-20s: %s\\n", varname, vartext);
+				if (written < 0 || (size_t)written >= remaining)
+				{
+					caption[captionLength] = '\0';
+					captionCount = 0;
+				}
+				else
+				{
+					captionLength += (size_t)written;
+					captionCount--;
+				}
+			}
 		}
 
 		if(note.next == 0)
 			break;
 	}
 
-	sprintf( buf, "%s%-20s: %.3f,%.3f,%.3f", buf, "X,Y,Z spacing", 
-	info->delta[0], info->delta[1], info->delta[2] );
-	fprintf( outfs, "attribute \"Caption\" string \"%s\"\n", buf );
+	fprintf(outfs, "attribute \"Caption\" string \"%s%-20s: %.3f,%.3f,%.3f\"\n",
+	        caption, "X,Y,Z spacing", info->delta[0], info->delta[1], info->delta[2]);
 
 }
 
