@@ -1471,8 +1471,19 @@ orient_page(struct ps_spec *spec)
         spec->page_orient = mode;
 
 }
-#define SKIP_WHITE(p) while (*p && (*p == ' ' || *p == '\t')) p++
-#define FIND_EQUAL(p) while (*p && (*p != '=')) p++
+/* Parse the value immediately following an option name and its equals sign. */
+static char *
+postscript_option_value(char *p)
+{
+    while (*p == ' ' || *p == '\t')
+        ++p;
+    if (*p != '=')
+        return NULL;
+    ++p;
+    while (*p == ' ' || *p == '\t')
+        ++p;
+    return *p ? p : NULL;
+}
 
 static Error
 parse_format(char *fmt, struct ps_spec *spec)
@@ -1491,8 +1502,8 @@ parse_format(char *fmt, struct ps_spec *spec)
     } else {
         /* Copy the pattern into a lower case buffer */
         for (i=0 ; i<len ; i++) {
-            char b = fmt[i];
-            format[i] = (isupper(b) ? tolower(b) : b);
+            unsigned char b = (unsigned char)fmt[i];
+            format[i] = (char)tolower(b);
         }
         format[len] = '\0';
     }
@@ -1501,22 +1512,14 @@ parse_format(char *fmt, struct ps_spec *spec)
      */
     format_modifier = "page";
     if ((p=strstr(format," page"))) {
-        p += 5;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 5);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /*  Skip the '=' */
-            SKIP_WHITE(p);
-            if (p && (sscanf(p,"%fx%f",&width,&height) == 2))  {
-                spec->page_width = width;
-                spec->page_height = height;
-            } else if (p && (sscanf(p,"%fX%f",&width,&height) == 2))  {
-                spec->page_width = width;
-                spec->page_height = height;
-            } else  {
-                goto format_error;
-            }
+        if (sscanf(p,"%fx%f",&width,&height) == 2) {
+            spec->page_width = width;
+            spec->page_height = height;
+        } else  {
+            goto format_error;
+        }
     }
     /*
      * Parse the dots per inch.
@@ -1524,81 +1527,58 @@ parse_format(char *fmt, struct ps_spec *spec)
     format_modifier = "dpi";
     if ((p=strstr(format," dpi"))) {
         int dpi;
-        p += 4;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 4);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /* Skip the '=' */
-            SKIP_WHITE(p);
-            if (!p) goto error;
-            if (sscanf(p,"%d",&dpi) == 1)  {
-                spec->width_dpi  = dpi;
-                spec->height_dpi = dpi;
-            } else  {
-                goto format_error;
-            }
-            dpi_parsed = 1;
+        if (sscanf(p,"%d",&dpi) == 1)  {
+            spec->width_dpi  = dpi;
+            spec->height_dpi = dpi;
+        } else  {
+            goto format_error;
+        }
+        dpi_parsed = 1;
     }
     /*
      * Parse the gamma
      */
     format_modifier = "gamma";
     if ((p=strstr(format," gamma"))) {
-        p += 4;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 6);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /* Skip the '=' */
-            SKIP_WHITE(p);
-            if (!p) goto error;
-            if (sscanf(p,"%f",&g) == 1)  {
-                spec->gamma  = g;
-            } else  {
-                goto format_error;
-            }
+        if (sscanf(p,"%f",&g) == 1)  {
+            spec->gamma  = g;
+        } else  {
+            goto format_error;
+        }
     }
     /*
      * Parse the page orientation.
      */
     format_modifier = "orient";
     if ((p=strstr(format," orient"))) {
-        p += 7;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 7);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /* Skip the '=' */
-            SKIP_WHITE(p);
-            if (p && !strncmp(p,"landscape",9)) {
-                spec->page_orient = LANDSCAPE;
-            } else if (p && !strncmp(p,"portrait",8)) {
-                spec->page_orient = PORTRAIT;
-            } else if (p && !strncmp(p,"auto",4)) {
-                spec->page_orient = ORIENT_AUTO;
-            } else  {
-                goto format_error;
-            }
+        if (!strncmp(p,"landscape",9)) {
+            spec->page_orient = LANDSCAPE;
+        } else if (!strncmp(p,"portrait",8)) {
+            spec->page_orient = PORTRAIT;
+        } else if (!strncmp(p,"auto",4)) {
+            spec->page_orient = ORIENT_AUTO;
+        } else  {
+            goto format_error;
+        }
     }
     /*
      * Parse the margin.
      */
     format_modifier = "margin";
     if ((p=strstr(format," margin"))) {
-        p += 7;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 7);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /* Skip the '=' */
-            SKIP_WHITE(p);
-            if (!p) goto error;
-            if (sscanf(p,"%f",&g) == 1)  {
-                spec->page_margin  = g;
-            } else  {
-                goto format_error;
-            }
+        if (sscanf(p,"%f",&g) == 1)  {
+            spec->page_margin  = g;
+        } else  {
+            goto format_error;
+        }
     }
     /*
      * Parse the width image dimensioning spec where width is in inches
@@ -1610,24 +1590,18 @@ parse_format(char *fmt, struct ps_spec *spec)
      */
     format_modifier = "width";
     if ((p=strstr(format," width"))) {
-        p += 6;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 6);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /* Skip the '=' */
-            SKIP_WHITE(p);
-            if (!p || (sscanf(p,"%f",&width) != 1))  {
-                goto format_error;
-            } else if (width == 0) {
-                DXErrorGoto(ERROR_BAD_PARAMETER,
-                    "PostScript 'width' must be non-zero");
-            }
-            width_parsed = 1;
-            spec->height_dpi = spec->width_dpi = spec->image_width  / width;
-            if (dpi_parsed)
-                DXWarning(
-                "'width' overrides 'dpi' PostScript format modifier");
+        if (sscanf(p,"%f",&width) != 1) {
+            goto format_error;
+        } else if (width == 0) {
+            DXErrorGoto(ERROR_BAD_PARAMETER,
+                "PostScript 'width' must be non-zero");
+        }
+        width_parsed = 1;
+        spec->height_dpi = spec->width_dpi = spec->image_width / width;
+        if (dpi_parsed)
+            DXWarning("'width' overrides 'dpi' PostScript format modifier");
     }
     /*
      * Parse the height image dimensioning spec where height is in inches
@@ -1640,26 +1614,20 @@ parse_format(char *fmt, struct ps_spec *spec)
      */
     format_modifier = "height";
     if ((p=strstr(format," height"))) {
-        p += 7;
-        SKIP_WHITE(p);
+        p = postscript_option_value(p + 7);
         if (!p) goto format_error;
-        FIND_EQUAL(p);
-        if (!p) goto format_error;
-            p++;        /* Skip the '=' */
-            SKIP_WHITE(p);
-            if (!p || (sscanf(p,"%f",&height) != 1))  {
-                goto format_error;
-            } else if (height == 0) {
-                DXErrorGoto(ERROR_BAD_PARAMETER,
-                    "PostScript 'height' must be non-zero");
-            }
-            spec->height_dpi = spec->image_height / height;
-            if (!width_parsed) {
-                spec->width_dpi = spec->height_dpi;
-                if (dpi_parsed)
-                    DXWarning(
-                    "'height' overrides 'dpi' PostScript format modifier");
-            }
+        if (sscanf(p,"%f",&height) != 1) {
+            goto format_error;
+        } else if (height == 0) {
+            DXErrorGoto(ERROR_BAD_PARAMETER,
+                "PostScript 'height' must be non-zero");
+        }
+        spec->height_dpi = spec->image_height / height;
+        if (!width_parsed) {
+            spec->width_dpi = spec->height_dpi;
+            if (dpi_parsed)
+                DXWarning("'height' overrides 'dpi' PostScript format modifier");
+        }
     }
 
     return OK;
