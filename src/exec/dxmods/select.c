@@ -564,7 +564,13 @@ selectnumberedlist(Array a, Object numbers)
 
     /* get info about the old array, and make an empty new array.
      */
-    if (!DXGetArrayInfo(a, &items, &type, &cat, &rank, shape))
+    if (!DXGetArrayInfo(a, &items, &type, &cat, &rank, NULL))
+        return NULL;
+    if (rank > MAXRANK) {
+        DXSetError(ERROR_DATA_INVALID, "list rank cannot exceed %d", MAXRANK);
+        return NULL;
+    }
+    if (!DXGetArrayInfo(a, NULL, NULL, NULL, NULL, shape))
         return NULL;
     
     if (items == 0) {
@@ -1176,7 +1182,13 @@ omitnumberedlist(Array a, Object numbers)
 
     /* get info about the old array, and make an empty new array.
      */
-    if (!DXGetArrayInfo(a, &items, &type, &cat, &rank, shape))
+    if (!DXGetArrayInfo(a, &items, &type, &cat, &rank, NULL))
+        return NULL;
+    if (rank > MAXRANK) {
+        DXSetError(ERROR_DATA_INVALID, "list rank cannot exceed %d", MAXRANK);
+        return NULL;
+    }
+    if (!DXGetArrayInfo(a, NULL, NULL, NULL, NULL, shape))
         return NULL;
     
     if (items == 0) {
