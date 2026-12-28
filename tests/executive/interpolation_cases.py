@@ -19,12 +19,6 @@ MESHES = {
               [tuple(range(8))], [(1, 1, 2), (3, .5, 3)], ("volume", 32)),
 }
 
-# Cases that fail today because of an executive defect. They are not run.
-BROKEN_INTERPOLATION = {
-    # linesII1D.c overwrites the matching segment number before using it.
-    "map connection-dependent data over lines",
-}
-
 TYPES = ("signed byte", "unsigned byte", "short", "unsigned short", "int",
          "unsigned int", "float", "double")
 
@@ -102,5 +96,3 @@ for element, (positions, connections, samples, (measure, size)) in MESHES.items(
          {"lines": (2, 4), "triangles": (8, 8), "quads": (32,),
           "tetrahedra": (85.3333,), "cubes": (32,)}[element], files),
     ]
-
-INTERPOLATION_CASES = [c for c in INTERPOLATION_CASES if c[0] not in BROKEN_INTERPOLATION]

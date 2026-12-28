@@ -13,15 +13,6 @@ def largest_error(name, dimension):
             ' mean, sd, var, low, high = Statistics(error);')
 
 
-# Cases that fail today because of an executive defect. They are not run.
-# _refineirr.c sums vertex values in the data's own type, which overflows.
-BROKEN_REFINEMENT = {
-    "refine quads with signed byte data",
-    "refine tetrahedra with signed byte data",
-    "refine cubes with signed byte data",
-    "refine cubes with unsigned byte data",
-}
-
 MESH_OPERATION_CASES = []
 
 
@@ -80,5 +71,3 @@ for datatype in ("sbyte", "ubyte", "short", "ushort", "int", "uint", "float", "d
              script + f' part = Slab(field, {axis}, {index}, 0); result = Extract(part);',
              expected),
         ]
-
-MESH_OPERATION_CASES = [c for c in MESH_OPERATION_CASES if c[0] not in BROKEN_REFINEMENT]
