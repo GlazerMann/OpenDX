@@ -125,9 +125,9 @@ m_DXLMessage(Object *in, Object *out)
 	if (! p)
 	    goto error;
 	
-	strncpy(plr->message, message, strlen(message)+1);
-	strncpy(plr->messageType, messageType, strlen(messageType)+1);
-	strncpy(plr->major, major, strlen(major)+1);
+	memcpy(plr->message, message, strlen(message)+1);
+	memcpy(plr->messageType, messageType, strlen(messageType)+1);
+	memcpy(plr->major, major, strlen(major)+1);
 
 	DXFreeModuleId(major);
 	major = NULL;
