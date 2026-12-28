@@ -1353,7 +1353,7 @@ static int Pfsmgr (char *c, Object *in)
 
     for (b = buf; *b; b++)
 	if (isspace (*b))
-	    *b = (char) NULL;
+	    *b = '\0';
 
     ret = _dxf_pfsmgr (argc, argv);
 

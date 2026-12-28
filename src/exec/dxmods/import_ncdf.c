@@ -1406,9 +1406,9 @@ static void vp_print(Varinfo vp)
 	
 	vp1 = vp2;
 	vp2 = vp2->next;
-	printf("%08x: class = %d, varid = %d, name = %s\n",
-	       (unsigned int) vp1, vp1->class, vp1->varid, vp1->name);
-	printf("          next = %08x, child = %08x\n", (unsigned int) vp1->next, (unsigned int) vp1->child);
+	printf("%p: class = %d, varid = %d, name = %s\n",
+	       (void *)vp1, vp1->class, vp1->varid, vp1->name);
+	printf("          next = %p, child = %p\n", (void *)vp1->next, (void *)vp1->child);
 
     }
 }    
