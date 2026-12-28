@@ -386,8 +386,8 @@ void _dxf_ExDistMsgfd(DistMsg type, Pointer data, int tofd)
           _dxf_ExWriteTree((struct node *)data, tofd);
           break;
       case DM_EXECGRAPH: 
-      case DM_KILLEXECGRAPH: 
-          _dxf_ExWriteSock(tofd, &data, sizeof(int));
+      case DM_KILLEXECGRAPH:
+          _dxf_ExWriteSock(tofd, data, sizeof(int));
           break;
       case DM_EXIT:
           _dxf_ExWriteSock(tofd, (int *)data, sizeof(int));

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include <defines.h>
 
 
@@ -473,11 +474,11 @@ Widget		w;
 	if (resOK) {
 
 	    if (this->setting.resource_size == sizeof(unsigned char)) {
-		this->setting.default_addr = (XtPointer)*((unsigned char *)toinout.addr);
+		this->setting.default_addr = (XtPointer)(intptr_t)*((unsigned char *)toinout.addr);
 	    } else if (this->setting.resource_size == sizeof(short)) {
-		this->setting.default_addr = (XtPointer)*((short *)        toinout.addr);
+		this->setting.default_addr = (XtPointer)(intptr_t)*((short *)        toinout.addr);
 	    } else if (this->setting.resource_size == sizeof(int)) {
-		this->setting.default_addr = (XtPointer)*((int *)          toinout.addr);
+		this->setting.default_addr = (XtPointer)(intptr_t)*((int *)          toinout.addr);
 	    } else if (this->setting.resource_size == sizeof(long)) {
 		this->setting.default_addr = (XtPointer)*((long *)         toinout.addr);
 	    } 

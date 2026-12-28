@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 // putenv should come from stdlib.h
@@ -2688,7 +2689,7 @@ boolean DXApplication::initialize(int* argcp,
 			this->funcLicenseType = DeveloperLicense;
 #endif // GUILT_MESSAGE
 			this->appLicenseType = TimedLicense;
-			InstallShutdownTimer(NULL,(XtPointer)(LICENSED_MINUTES*60),NULL);
+			InstallShutdownTimer(NULL,(XtPointer)(intptr_t)(LICENSED_MINUTES*60),NULL);
 		} 
 	}
 
@@ -4621,7 +4622,7 @@ static char *format_seconds(int seconds)
 extern "C" void ShutdownTimeout(XtPointer clientData, XtIntervalId *id)
 {
     char buffer[1024];	
-    int seconds = (int)(long) clientData;
+    int seconds = (int)(intptr_t)clientData;
     boolean can_save = theDXApplication->appAllowsSavingNetFile();
 
     if (seconds > MIN_INTERVAL ) {
@@ -4638,15 +4639,15 @@ extern "C" void ShutdownTimeout(XtPointer clientData, XtIntervalId *id)
 		    theDXApplication->getAnchor()->getRootWidget(),
 		    buffer,
 		    "WARNING: User Interface License",
-		    (void*) seconds,
+		    (void*)(intptr_t)seconds,
 		    NULL,	// Ok button
 		    NULL);	// Close manager options menu
 	Widget w = XtParent(theWarningDialogManager->getRootWidget());
 	ASSERT(XtHasCallbacks(w,XmNpopdownCallback));
         XtRemoveCallback(w,XmNpopdownCallback, 
-			InstallShutdownTimer, (XtPointer)(seconds*2));
+			InstallShutdownTimer, (XtPointer)(2 * (intptr_t)seconds));
 	XtAddCallback(w,XmNpopdownCallback, 
-			InstallShutdownTimer, (XtPointer)seconds);
+			InstallShutdownTimer, (XtPointer)(intptr_t)seconds);
     } else if (can_save) {
 	ListIterator li;
 	int i;
@@ -4750,7 +4751,7 @@ extern "C" void ShutdownTimeout(XtPointer clientData, XtIntervalId *id)
 extern "C" void InstallShutdownTimer(Widget w, 
 				XtPointer clientData, XtPointer calldata)
 {
-    int seconds = (int)(long) clientData;
+    int seconds = (int)(intptr_t)clientData;
 
     ASSERT(seconds > 0);
 
@@ -4758,7 +4759,7 @@ extern "C" void InstallShutdownTimer(Widget w,
 	    theApplication->getApplicationContext(),
 	    1000*seconds,
 	    ShutdownTimeout,
-	    (XtPointer)seconds);
+	    (XtPointer)(intptr_t)seconds);
 
 }
 //
@@ -4799,7 +4800,7 @@ static void LostLicense(XtPointer clientData, int *fid, XtInputId *id)
 	Widget w = XtParent(theWarningDialogManager->getRootWidget());
 	ASSERT(XtHasCallbacks(w,XmNpopdownCallback));
 	XtAddCallback(w,XmNpopdownCallback, 
-			InstallShutdownTimer, (XtPointer)MAX_INTERVAL);
+			InstallShutdownTimer, (XtPointer)(intptr_t)MAX_INTERVAL);
 }
 #endif
 

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
 #include "../base/defines.h"
 
 
@@ -217,7 +218,7 @@ static Widget CreateStepperComponent(Widget  parent,
 	DoubleSetArg(wargs[n], XmNdValue,        value);        n++;
 	DoubleSetArg(wargs[n], XmNdValueStep,    delta);        n++;
     }
-    XtSetArg(wargs[n], XmNuserData,      (XtPointer)comp_index);      n++;
+    XtSetArg(wargs[n], XmNuserData,      (XtPointer)(intptr_t)comp_index);      n++;
     XtSetArg(wargs[n], XmNfixedNotation, False);         n++;
     XtSetArg(wargs[n], XmNcharPlaces, 8);         n++;
     XtSetArg(wargs[n], XmNleftAttachment, XmATTACH_FORM);         n++;
@@ -256,7 +257,7 @@ extern "C" void StepperInteractor_StepperCB(Widget                  widget,
 
     ASSERT(widget);
 
-    component = (int)(long)GetUserData(widget);
+    component = (int)(intptr_t)GetUserData(widget);
     ASSERT(component > 0);
     si->stepperCallback(widget, component, callData);
 }
