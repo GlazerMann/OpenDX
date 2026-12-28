@@ -3009,14 +3009,12 @@ static int NextTab (XmMultiTextWidget w, int *tabWidth, int indent)
   else
     {
       /* must hunt for the correct tab... */
-      for (i=0; ((currentPos > w->multiText.tabs[i]) && (i < w->multiText.tabCount)); i++);
+      for (i = 0; i < w->multiText.tabCount && currentPos > w->multiText.tabs[i]; ++i)
+        continue;
 
-      /* if there was no tab after the current posn, ignore the tab. */
-      if ((i == w->multiText.tabCount) && (currentPos > w->multiText.tabs[i]))
-	nextTabPos = currentPos;
-      else
-	nextTabPos = w->multiText.tabs[i];
-      *tabWidth  = w->multiText.tabs[i] - currentPos;
+      /* If there is no tab ahead, leave the current position unchanged. */
+      nextTabPos = i == w->multiText.tabCount ? currentPos : w->multiText.tabs[i];
+      *tabWidth = nextTabPos - currentPos;
     }
 
   return (nextTabPos);
