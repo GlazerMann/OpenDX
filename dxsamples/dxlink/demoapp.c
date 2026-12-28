@@ -14,6 +14,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 
 static String DefaultResources[] =
@@ -209,7 +210,7 @@ int main(int argc, char *argv[])
 				XmNheight, QUITSIZE,
 				XmNlabelString, xms,
 				XmNtopAttachment, XmATTACH_WIDGET,
-				XmNtopWidget, button[NUMHIGH-1],
+				XmNtopWidget, button[(numbuttons < NUMHIGH ? numbuttons : NUMHIGH) - 1],
 				XmNleftAttachment, XmATTACH_FORM,
 				XmNrightAttachment, XmATTACH_FORM,
 				NULL);
@@ -231,7 +232,7 @@ int main(int argc, char *argv[])
     
     exDXLLoadScript(bconn, "LoadImage.net");
     for (i=0; i<numbuttons; i++) {
-	sprintf(buf, "X8,:0.0,#X%d", XtWindow(picture[i]));
+	snprintf(buf, sizeof(buf), "X8,:0.0,#X%lu", XtWindow(picture[i]));
 	DXLSetString(bconn, "where", buf);
 	DXLSetString(bconn, "img", images[i]);
 	DXLExecuteOnce(bconn);
@@ -253,39 +254,54 @@ int main(int argc, char *argv[])
  */
 static int init_data(char *filename, int *numbuttons, char **programs, char **images)
 {
-    FILE *fp;
-    int i, len;
-    char temp_prog[MAXLEN], temp_imag[MAXLEN];
-    
-    if ((fp = fopen(filename, "r")) == NULL) {
-	fprintf(stderr, "cannot open '%s' for reading\n", filename);
-	return -1;
-    }
+    char row[2 * MAXLEN + 2];
+    const char *whitespace = " \t\r\n\v\f";
+    int count = 0;
+    FILE *fp = fopen(filename, "r");
 
     *numbuttons = 0;
-    i = 0;
-    while (1) {
-	if (fscanf(fp, "%s %s", temp_prog, temp_imag) != 2)
-	    break;
-
-	len = strlen(temp_prog);
-	programs[i] = malloc(len + 1);
-	if (!programs[i])
-	    return -1;
-	
-	strcpy(programs[i], temp_prog);
-	
-	len = strlen(temp_imag);
-	images[i] = malloc(len + 1);
-	if (!images[i])
-	    return -1;
-	
-	strcpy(images[i], temp_imag);
-	i++;
+    if (!fp) {
+        fprintf(stderr, "cannot open '%s' for reading\n", filename);
+        return -1;
     }
-    
-    *numbuttons = i;
+
+    while (fgets(row, sizeof(row), fp)) {
+        if (!strchr(row, '\n') && !feof(fp))
+            goto invalid;
+        char *program = strtok(row, whitespace);
+        if (!program)
+            continue;
+        char *image = strtok(NULL, whitespace);
+        if (!image || strtok(NULL, whitespace) || strlen(program) >= MAXLEN ||
+            strlen(image) >= MAXLEN || count == MAXBUTTONS)
+            goto invalid;
+
+        programs[count] = strdup(program);
+        images[count] = strdup(image);
+        ++count;
+        if (!programs[count - 1] || !images[count - 1]) {
+            fprintf(stderr, "cannot allocate demo entries\n");
+            goto cleanup;
+        }
+    }
+    if (ferror(fp) || count == 0)
+        goto invalid;
+
+    fclose(fp);
+    *numbuttons = count;
     return 0;
+
+invalid:
+    fprintf(stderr, "invalid demo list '%s' (expected 1 to %d pairs of filenames)\n",
+            filename, MAXBUTTONS);
+cleanup:
+    while (count > 0) {
+        --count;
+        free(programs[count]);
+        free(images[count]);
+    }
+    fclose(fp);
+    return -1;
 }
 
 
