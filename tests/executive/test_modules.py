@@ -13,10 +13,15 @@ from advanced_cases import ADVANCED, ADVANCED_ERRORS
 from analysis_cases import ANALYSIS, ANALYSIS_ERRORS
 from collection_cases import COLLECTION_CASES
 from coverage_cases import COVERAGE_CASES
+from file_format_cases import FILE_FORMAT_CASES
+from gridding_cases import GRIDDING_CASES
 from import_path_cases import IMPORT_PATH_CASES, IMPORT_PATH_ERRORS
+from interpolation_cases import INTERPOLATION_CASES
+from mesh_operation_cases import MESH_OPERATION_CASES
 from numeric_dispatch_cases import NUMERIC_DISPATCH_CASES
 from path_length_cases import PATH_LENGTH_CASES, PATH_LENGTH_ERRORS
 from pipeline_cases import PIPELINE, PIPELINE_ERRORS
+from rendering_cases import RENDERING_CASES
 from representation_cases import REPRESENTATION_CASES, REPRESENTATION_ERRORS
 from spatial_cases import SPATIAL_CASES
 from verification_cases import VERIFICATION_CASES, VERIFICATION_ERRORS
@@ -291,7 +296,8 @@ def main():
         NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
         + COVERAGE_CASES + VERIFICATION_CASES + SPATIAL_CASES
         + NUMERIC_DISPATCH_CASES + COLLECTION_CASES + REPRESENTATION_CASES
-        + IMPORT_PATH_CASES + PATH_LENGTH_CASES
+        + IMPORT_PATH_CASES + PATH_LENGTH_CASES + INTERPOLATION_CASES
+        + MESH_OPERATION_CASES + FILE_FORMAT_CASES + GRIDDING_CASES + RENDERING_CASES
     )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
     error_cases = (
