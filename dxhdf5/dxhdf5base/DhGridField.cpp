@@ -11,6 +11,7 @@
 //------------------------------------------------------------------
 
 #include "DhGridField.h"
+#include <cstddef>
 #include <limits>
 #include <memory>
 #include <type_traits>
@@ -143,9 +144,12 @@ void DhGridField::compute() {
   openDXOrigin = origin;
 
   // getting the delta to be passed to OpenDX
-  openDXDelta = std::vector<float>(rank * rank, 0);
-  for(unsigned int i = rank; i--;)
-    openDXDelta[i * rank + i] = delta[i];
+  const std::size_t deltaRank = dims.size();
+  if (deltaRank > openDXDelta.max_size() / deltaRank)
+    throw DhDXException(ERROR_DATA_INVALID, "Grid delta matrix exceeds the OpenDX limit.");
+  openDXDelta.assign(deltaRank * deltaRank, 0.0f);
+  for(std::size_t i = 0; i < deltaRank; ++i)
+    openDXDelta[i * deltaRank + i] = delta[i];
 
   // figure out the number of positions of the grid
   npoints = 1;
