@@ -15,7 +15,19 @@ RAW_VALUES = "7 11 19\n"
 GENERAL_VALUES = "1 2 3\n4 5 6\n"
 
 
+def mesh_fixture(terms):
+    return (
+        "object 1 class array type int rank 1 shape 1 items 1 data follows\n0\n"
+        "object 2 class mesharray\n"
+        + "term 1\n" * terms
+        + "meshoffsets" + " 0" * terms + "\nend\n"
+    )
+
+
 IMPORT_PATH_CASES = [
+    ("native mesh import accepts 50 terms and offsets",
+     'mesh = Import("mesh.dx", format="dx"); result = Inquire(mesh,"items");',
+     (1,), {"mesh.dx": mesh_fixture(50)}),
     ("native data references use a literal basename",
      'result = Import("dataset/values.dx", format="dx");',
      (7, 11, 19),
@@ -67,6 +79,9 @@ IMPORT_PATH_CASES = [
 ]
 
 IMPORT_PATH_ERRORS = [
+    ("native mesh import rejects more than 50 terms",
+     'result = Import("mesh.dx", format="dx");',
+     r"Import.*mesh array cannot have more than 50 terms", {"mesh.dx": mesh_fixture(51)}),
     ("missing native data reference reports its filename",
      'result = Import("values.dx", format="dx");',
      r"Import.*!missing-values\.dat",

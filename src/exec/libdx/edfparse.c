@@ -1965,7 +1965,9 @@ static Error parse_sarray(struct finfo *f, int kind)
       case KW_MESHARRAY:
 	/* initialize these */
 	offsets = (int *)DXAllocateLocalZero(sizeof(int) * MAXRANK);
-	terms = (Array *)DXAllocateLocalZero(sizeof(Array) * MAXTERMS);
+	terms = (Array *)DXAllocateLocalZero(sizeof(Array) * MAXRANK);
+	if (!offsets || !terms)
+	    goto error;
 	items = 0;
  
 	done = 0;
@@ -1997,7 +1999,13 @@ static Error parse_sarray(struct finfo *f, int kind)
 	      case KW_TERM:
 		skipkeyword(f);
  
-		/* arrays */
+		/* Both arrays have one entry per term. */
+		if (items >= MAXRANK) {
+		    DXSetError(ERROR_DATA_INVALID,
+			       "mesh array cannot have more than %d terms", MAXRANK);
+		    goto error;
+		}
+
 		rc = object_or_id(f, (Object *)&terms[items], "mesh term",
 				  &which);
 		if (!rc)
