@@ -23,6 +23,9 @@
  */
 
 
+#include <errno.h>
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -73,12 +76,10 @@ int which_table_type(char *value)
 
 DXFTable *get_table(FILE *fpin, char *s, char *value, int *group, int *type)
 {
-  LayerRecord *layers;
   DXFTable *table;
-  char name[25];
+  char name[sizeof(table->name)];
   int table_type;
-  int size;
-  int done = 0;
+  long size = -1;
 
   /* This better be a table name */
   get_next_group(fpin, REQUIRED, s, value, group, type);
@@ -87,105 +88,119 @@ DXFTable *get_table(FILE *fpin, char *s, char *value, int *group, int *type)
     rewind_file();
     return NULL;
   }
-  strncpy(name, value, 25);
-  
-  /* Look for the G_INT1 group.  If we do not find it before the next
-     G_FILE_SEP then return error */
-  *group = 1;
-  while (*group != G_FILE_SEP) {
-    get_next_group(fpin, REQUIRED, s, value, group, type);
-    if (*group == G_INT1) {
-      size = strtoul(value, NULL, 0);
-      /* if size == 0 get the ENDTAB group and return */
-      if (size == 0) {
-	get_next_group(fpin, REQUIRED, s, value, group, type);
-	return NULL;
-      }
-    }
-  }
-
-  if (table_type == T_LAYER) {
-    /*
-     * Since we are only interested in the layer table we will
-     * malloc here, if we were interested in all tables we
-     * would malloc above and use a switch statement.
-     */
-    table = (DXFTable *)malloc(sizeof(DXFTable));
-    if (!table) {
-      printf("malloc failed\n");
-      return NULL;
-    }
-    strcpy(table->name, name);
-    table->type = table_type;
-    table->maxRecords = size;
-    table->nRecords = 0;
-    return get_layer_table(fpin, table);
-  } else {
+  if (table_type != T_LAYER) {
     ignore_table(fpin, s, value, group, type);
     return NULL;
   }
+  if (strlen(value) >= sizeof(name)) {
+    fprintf(stderr, "DXF layer table name is too long\n");
+    ignore_table(fpin, s, value, group, type);
+    return NULL;
+  }
+  memcpy(name, value, strlen(value) + 1);
+
+  /* Read the capacity before the first layer record or ENDTAB. */
+  do {
+    get_next_group(fpin, REQUIRED, s, value, group, type);
+    if (*group == G_INT1) {
+      char *end;
+      errno = 0;
+      size = strtol(value, &end, 10);
+      if (errno || end == value || strspn(end, " \t") != strlen(end) ||
+          size < 0 || size > INT_MAX) {
+        fprintf(stderr, "Invalid DXF layer table record count\n");
+        ignore_table(fpin, s, value, group, type);
+        return NULL;
+      }
+    }
+  } while (*group != G_FILE_SEP);
+
+  if (strstr(value, "ENDTAB"))
+    return NULL;
+  if (size < 1 || !strstr(value, "LAYER")) {
+    fprintf(stderr, "Invalid DXF layer table header\n");
+    ignore_table(fpin, s, value, group, type);
+    return NULL;
+  }
+
+  table = malloc(sizeof(*table));
+  if (!table) {
+    fprintf(stderr, "Cannot allocate DXF layer table\n");
+    return NULL;
+  }
+  memcpy(table->name, name, strlen(name) + 1);
+  table->type = table_type;
+  table->maxRecords = (int)size;
+  table->nRecords = 0;
+  return get_layer_table(fpin, table);
 }
 
 DXFTable *get_layer_table(FILE *fpin, DXFTable *table)
 {
-  LayerRecord *layers;
-  char name[25];
+  LayerRecord *layers = NULL;
+  LayerRecord layer = {0};
+  int capacity = 0;
   char s[256], value[256];
   int group, type;
 
-  layers = (LayerRecord *)
-    malloc(sizeof(LayerRecord)*table->maxRecords);
-
-  if (!layers) {
-    printf("malloc failed\n");
-    free(table);
-    return NULL;
-  }
-
-  /* Tabels are: 0 group with table name (for verification), 2 group
-     with record name (in this case layer name) and then record
-     specific data, so look for verification group, assign name and
-     then read data -- this is simillar to a snag_func but there
-     are possibly multiple records */
+  /* Allocate storage as records arrive. The declared count is an upper bound. */
   while (TRUE) {
-    /*
-     * Assume that we can read to the next entity group
-     */
     get_next_group(fpin, REQUIRED, s, value, &group, &type);
     switch (group) {
-      /* verification group (ie. begin record marker) or table end */
-    case G_FILE_SEP:
-      table->nRecords++;
-      if (strstr(value, "ENDTAB")) {
-	table->data = (void *)layers;
-	return table;
-      } else {
-	if (!strstr(value, "LAYER")) {
-	  printf("invalid record");
-	  free (table);
-	  return NULL;
-	}
+    case G_FILE_SEP: {
+      int end_table = strstr(value, "ENDTAB") != NULL;
+      if (table->nRecords == table->maxRecords ||
+          (!end_table && !strstr(value, "LAYER")))
+        goto invalid;
+      if (table->nRecords == capacity) {
+        int next = capacity >= table->maxRecords - capacity
+                     ? table->maxRecords : capacity * 2;
+        if (!next)
+          next = 1;
+        if ((size_t)next > SIZE_MAX / sizeof(*layers))
+          goto invalid;
+        LayerRecord *grown = realloc(layers, (size_t)next * sizeof(*layers));
+        if (!grown)
+          goto invalid;
+        layers = grown;
+        capacity = next;
       }
+      layers[table->nRecords++] = layer;
+      if (end_table) {
+        table->data = layers;
+        return table;
+      }
+      layer = (LayerRecord){0};
       break;
-      /* name */
+    }
     case G_NAME:
-      strncpy(layers[table->nRecords].layer_name,value,25);
+      if (strlen(value) >= sizeof(layer.layer_name))
+        goto invalid;
+      memcpy(layer.layer_name, value, strlen(value) + 1);
       break;
-      /* flags */
     case G_INT1:
-      layers[table->nRecords].flags = strtol(value, NULL, 0);
+      layer.flags = strtol(value, NULL, 0);
       break;
-      /* color */
     case G_COLOR:
-      layers[table->nRecords].color = strtol(value, NULL, 0);
+      layer.color = strtol(value, NULL, 0);
       break;
     case G_LINE_TYPE:
-      strncpy(layers[table->nRecords].line_type,value,25);
+      if (strlen(value) >= sizeof(layer.line_type))
+        goto invalid;
+      memcpy(layer.line_type, value, strlen(value) + 1);
       break;
     default:
       print_group("Layer table:       ", group, value, IGNORE);
     }
   }
+
+invalid:
+  fprintf(stderr, "Cannot read DXF layer table\n");
+  free(layers);
+  free(table);
+  if (group != G_FILE_SEP || !strstr(value, "ENDTAB"))
+    ignore_table(fpin, s, value, &group, &type);
+  return NULL;
 }
 
 void ignore_table(FILE *fpin, char *s, char *value, int *group, int *type)
@@ -248,7 +263,7 @@ print_tables(void)
       printf("\ttype: %d\n", table_list[i]->type);
       printf("\tnRecords: %d\n", table_list[i]->nRecords);
       printf("\tmaxRecords: %d\n", table_list[i]->maxRecords);
-      printf("\tdata: 0x%x\n", table_list[i]->data);
+      printf("\tdata: %p\n", table_list[i]->data);
       for (j=0;j<table_list[i]->nRecords;j++) {
 	printf("\t\tname: %s color %d\n",
 	       ((LayerRecord *)table_list[i]->data)[j].layer_name,
