@@ -241,6 +241,12 @@ static Error parseit(char *inputstring, char *control, Object *out)
 	if (skipflag)
 	    continue;
 
+	if (nmatched >= MAXOUT) {
+	    DXSetError(ERROR_BAD_PARAMETER, "format produces more than %d outputs",
+		       MAXOUT);
+	    goto error;
+	}
+
 
 	/* make an array */
 	if (type != TYPE_STRING) {

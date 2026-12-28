@@ -4,6 +4,9 @@
 from advanced_cases import RECTANGLE, VOLUME
 
 
+PARSE_FIELDS = tuple(str(i) for i in range(1, 23))
+PARSE_OUTPUTS = ",".join(f"out{i}" for i in range(1, 22))
+
 PARSE_CASES = [
     (f"Parse {name}", f'result = Parse("{text}", "{fmt}");', expected)
     for name, text, fmt, expected in (
@@ -25,6 +28,9 @@ PARSE_CASES = [
         ("scanset with leading bracket", "]abc42", "%[]a-z]", "]abc"),
     )
 ] + [
+    ("Parse fills all 21 output slots",
+     f'{PARSE_OUTPUTS} = Parse("{" ".join(PARSE_FIELDS[:21])}", "{" ".join(["%d"] * 21)}");'
+     ' result = List(out1,out21);', (1, 21)),
     ("Parse uses its default format", 'result = Parse("word 18");', "word"),
     ("Parse returns both sides of a literal percent",
      ' left,right = Parse("8%16", "%d%%%d"); result = List(left,right);', (8, 16)),
@@ -49,6 +55,9 @@ PARSE_ERRORS = [
         ("a dangling percent", "12", "%d%", r"Parse.*missing format character"),
     )
 ] + [
+    ("Parse rejects a format with more than 21 outputs",
+     f'result = Parse("{" ".join(PARSE_FIELDS)}", "{" ".join(["%d"] * 22)}");',
+     r"Parse.*more than 21 outputs"),
     ("Parse rejects a nonstring input", 'result = Parse(12);', r"Parse.*string"),
     ("Parse rejects a nonstring format", 'result = Parse("12", 7);', r"Parse.*string"),
 ]
