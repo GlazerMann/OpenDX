@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -55,94 +56,65 @@ Widget
 CommandTextPopup::createTextPopup(Widget parent, const char **items, int nitems,
 	SetTextCallback stc, ChangeTextCallback ctc, void *callData)
 {
-char help_msg[128];
-int i, len;
-#define LENLIM 30
-#define MAXITEMS 20
-char *more_items[MAXITEMS];
-
-    const char *dxd = (char *)getenv("DXDATA");
-    if ((dxd) && (dxd[0])) {
-	len = strlen(dxd);
-	if (len > LENLIM) {
-	    char *tmpstr = DuplicateString (dxd);
-	    tmpstr[LENLIM] = '\0';
-	    sprintf (help_msg, "The raw data file. (DXDATA in use: %s...)", 
-		tmpstr);
-	    delete tmpstr;
-	} else
-	    sprintf (help_msg, "The raw data file. (DXDATA in use: %s)", dxd);
-    } else {
-	sprintf (help_msg, "The raw data file.");
-	len = 0;
-    }
-#undef LENLIM
-
-    //
-    // We'll always add uiroot/samples/data
-    //
+    char help_msg[128];
+    const int maxItems = 20;
+    char *more_items[maxItems];
     int next = 0;
-    if (len) {
-    	char *head = NUL(char*);
-    	char *top_head = NUL(char*);
-	char *cp = top_head = DuplicateString(dxd);
+    int i;
+    const char *dxd = getenv("DXDATA");
+    if (dxd && *dxd) {
+        snprintf(help_msg, sizeof(help_msg), "The raw data file. (DXDATA in use: %.30s%s)",
+                 dxd, strlen(dxd) > 30 ? "..." : "");
+        std::string paths(dxd);
 #if defined(intelnt)
-/* Convert to Unix if DOS */
-	for(i=0; i<len; i++)
-	    if(cp[i] == '\\') cp[i] = '/';
+        for (char &ch : paths)
+            if (ch == '\\') ch = '/';
 #endif
-	for (i=0; i<len; i++) {
-	    if (!head) head = &cp[i];
-	    if (cp[i]==SEP_CHAR) {
-		cp[i] = '\0';
-		more_items[next++] = DuplicateString(head);
-		head = NUL(char*);
-		if (next == (MAXITEMS-3)) break;
-	    }
-	}
-	more_items[next++] = DuplicateString(head);
-	delete top_head;
-    } 
+        size_t start = 0;
+        while (start < paths.size() && next < maxItems - 3) {
+            size_t end = paths.find(SEP_CHAR, start);
+            if (end != start)
+                more_items[next++] = DuplicateString(paths.substr(start, end - start).c_str());
+            if (end == std::string::npos)
+                break;
+            start = end + 1;
+        }
+    } else {
+        snprintf(help_msg, sizeof(help_msg), "The raw data file.");
+    }
+
     const char *uiroot = theGARApplication->getUIRoot();
     if ((!uiroot) || (!uiroot[0]))
 	uiroot = (char *)getenv("DXROOT");
     if ((!uiroot) || (!uiroot[0]))
 	uiroot = "/usr/local/dx";
 
-    char *sampDat = new char[strlen(uiroot) + strlen("samples/data") + 16];
-    strcpy(sampDat, uiroot);
+    std::string sampleDir(uiroot);
 #if defined(intelnt)
-/* Convert to Unix if DOS */
-	for(i=0; i<strlen(sampDat); i++)
-	    if(sampDat[i] == '\\') sampDat[i] = '/';
+    for (char &ch : sampleDir)
+        if (ch == '\\') ch = '/';
 #endif
-    if (sampDat[strlen(uiroot)-1] == '/') {
-	strcat(sampDat, "samples/data");
-    } else {
-	strcat(sampDat, "/samples/data");
-    }
+    if (sampleDir.back() != '/')
+        sampleDir += '/';
+    sampleDir += "samples/data";
 
     //
     // if DXROOT/samples/data isn't already in DXDATA, then we'll add it, too.
     //
     boolean duplicated = FALSE;
     for (i=0; i<next; i++) {
-	if (EqualString(sampDat, more_items[i])) {
+	if (sampleDir == more_items[i]) {
 	    duplicated = TRUE;
 	    break;
 	}
     }
 
 
-    if (duplicated == FALSE) {
-	more_items[next++] = sampDat;
-	sampDat = NUL(char*);
-    } else {
-	delete sampDat;
-    }
+    if (!duplicated)
+        more_items[next++] = DuplicateString(sampleDir.c_str());
 
     for (i=0; i<nitems; i++) {
-	if (next == MAXITEMS) break;
+	if (next == maxItems) break;
 	more_items[next++] = DuplicateString(items[i]);
     }
     this->lru_index = next;
