@@ -429,7 +429,6 @@ static Error
 MakeupDefault(char *name,int linenum)  
 {
   int i,j, n=0;
-  char s[10];
   int dim;
 
   /* check required parameters */
@@ -458,8 +457,8 @@ MakeupDefault(char *name,int linenum)
     {
       for(i = 0; i < _dxd_gi_numflds; i++)
 	{
-	  sprintf(s, "field%d", i);
-	  strcpy(_dxd_gi_var[i]->name, s);
+          snprintf(_dxd_gi_var[i]->name, sizeof(_dxd_gi_var[i]->name),
+                   "field%d", i);
 	}
     }
 
