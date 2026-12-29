@@ -9,6 +9,7 @@
 #include <dxconfig.h>
 
 
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -102,14 +103,15 @@ static  struct colortable ct[] = {
 extern Error DXColorNameToRGB(char *, RGBColor *);
 
 static Error FreeColorTable(Pointer);
-static int   GetNextStringRedGreenBlue(FILE *, char *, 
+static int   GetNextStringRedGreenBlue(FILE *, char *, size_t,
 				       float *, float *, float *);
 
 
 Error DXColorNameToRGB(char *colorstr, RGBColor *colorvec)
 {
     struct colortable *ctread=NULL, *cp;
-    int count, i, numread, matchedcolor;
+    int count, i, matchedcolor;
+    size_t numread;
     float r, g, b;
     char newstring[30], laststring[80];
     char compactstring[80];
@@ -178,39 +180,47 @@ Error DXColorNameToRGB(char *colorstr, RGBColor *colorvec)
 	
       got_colorfile:
 	if (in) {
-	    /* read the system table */
+	    int status;
 	    numread = 0;
-	    strcpy(laststring,"");
-	    while (GetNextStringRedGreenBlue(in, compactstring, &r, &g, &b)) {
-		if (strcmp(compactstring,laststring)) {
+	    laststring[0] = '\0';
+	    while ((status = GetNextStringRedGreenBlue(
+	                in, compactstring, sizeof(compactstring), &r, &g, &b)) > 0) {
+		if (strcmp(compactstring, laststring)) {
+		    if (numread == UINT_MAX / sizeof(struct colortable) - 1) {
+			DXSetError(ERROR_DATA_INVALID, "Color table is too large");
+			goto colorfile_error;
+		    }
 		    numread++;
-		    strcpy(laststring, compactstring);
+		    memcpy(laststring, compactstring, strlen(compactstring) + 1);
 		}
 	    }
-	    /* the table MUST BE IN GLOBAL MEMORY FOR THE CACHE TO WORK */
-	    ctread = (struct colortable *)DXAllocate
-		((numread+1) * sizeof(struct colortable));
-	    if (!ctread) 
-		goto error;
-	    
+	    if (status < 0 || fseek(in, 0, SEEK_SET) != 0)
+		goto invalid_colorfile;
+
+	    /* The table must be in global memory for the cache. */
+	    ctread = DXAllocate((numread + 1) * sizeof(struct colortable));
+	    if (!ctread)
+		goto colorfile_error;
+
 	    cp = ctread;
-	    
-	    /* rewind the file */
-	    fseek(in,0,0);
-	    
-	    strcpy(laststring,"");
-	    while (GetNextStringRedGreenBlue(in, compactstring, &r, &g, &b)) {
-		if (strcmp(compactstring,laststring)) {
-		    strcpy(cp->colorname, compactstring);
+	    laststring[0] = '\0';
+	    while ((status = GetNextStringRedGreenBlue(
+	                in, compactstring, sizeof(compactstring), &r, &g, &b)) > 0) {
+		if (strcmp(compactstring, laststring)) {
+		    if (numread == 0)
+			goto invalid_colorfile;
+		    numread--;
+		    memcpy(cp->colorname, compactstring, strlen(compactstring) + 1);
 		    cp->colorvalue = DXRGB(r,g,b);
-		    strcpy(laststring, compactstring);
+		    memcpy(laststring, compactstring, strlen(compactstring) + 1);
 		    cp++;
 		}
 	    }
-            /* need to set the last "colorname" to a null string */
-            strcpy(cp->colorname,"");
-            cp->colorvalue = DXRGB(0.0, 0.0, 0.0);
+	    if (status < 0)
+		goto invalid_colorfile;
 
+	    cp->colorname[0] = '\0';
+	    cp->colorvalue = DXRGB(0.0, 0.0, 0.0);
 	    fclose(in);
 	}
     }
@@ -252,12 +262,15 @@ Error DXColorNameToRGB(char *colorstr, RGBColor *colorvec)
     
     return OK;
 
-  error: 
-    
-    /* delete the table since it has an extra reference count XXX */
-    DXDelete((Object)cachedtable); 
+  invalid_colorfile:
+    DXSetError(ERROR_DATA_INVALID, "Invalid color table entry");
+  colorfile_error:
+    fclose(in);
+    DXFree(ctread);
+  error:
+    DXDelete((Object)cachedtable);
     return ERROR;
-} 
+}
 
 
 
@@ -273,43 +286,33 @@ static Error FreeColorTable(Pointer ptr)
 }
 
 
-static int GetNextStringRedGreenBlue(FILE *in, char *compactstring, float *r,
-				     float *g, float *b)
+/* Return 1 for an entry, 0 for end of file, and -1 for invalid input. */
+static int GetNextStringRedGreenBlue(FILE *in, char *name, size_t capacity,
+                                    float *r, float *g, float *b)
 {
-    char string[80];
-    int i, j;
-    
-    /* read the colorname (at least the first word of it) */
-    if (fscanf(in,"%s", string) != EOF) {
-        j=0;
- more_string:
-	i=0;
-	while (i < 80 && string[i] != '\0') {
-	   if (string[i] != ' ') {
-	       compactstring[j] = tolower(string[i]);
-	       j++;
-	   }
-	   i++;
-	}
-	/* now read the next token. Might be more color name, or 
-	   might be red color */
-	if(fscanf(in,"%s", string) != EOF) {
-	    if ((isdigit(string[0]))||(string[0] == '.')) {
-	        /* it's red */
-	        *r = atof(string);
-	        if(fscanf(in,"%f %f \n", g, b) != 2) {
-                    return 0;
-                }
-	    }
-	    else {
-	       /* it's more color name */
-	       goto more_string;
-	    }
-        } 
-	/* null terminate */
-	compactstring[j] = '\0';
-	return 1;
+    char word[80];
+    size_t length = 0;
+
+    while (fscanf(in, "%79s", word) == 1) {
+        int next = fgetc(in);
+        if (next != EOF && !isspace(next))
+            return -1;
+
+        if (length && (isdigit((unsigned char)word[0]) || word[0] == '.')) {
+            char *end;
+            *r = strtof(word, &end);
+            if (end == word || *end || fscanf(in, "%f %f", g, b) != 2)
+                return -1;
+            name[length] = '\0';
+            return 1;
+        }
+
+        size_t wordLength = strlen(word);
+        if (wordLength >= capacity - length)
+            return -1;
+        for (size_t i = 0; i < wordLength; i++)
+            name[length++] = tolower((unsigned char)word[i]);
     }
-    /* EOF */
-    return 0;
+
+    return (length || ferror(in)) ? -1 : 0;
 }
