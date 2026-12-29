@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdio.h>
+#include <limits.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -479,12 +481,20 @@ static Error saymembers(Group g)
 }
 
 
-static void pinfo(int isitems, int items, int vitems, 
+#define MAXRANK 100
+
+static void pinfo(int isitems, int items, int vitems,
 		  Type type, Category category, int rank, int *shape)
 {
     int i;
-    char tbuf[32];  /* temp buf */
-    char mbuf[256]; /* message buf */
+    /* Reserve one signed integer plus "by " per dimension. */
+    char tbuf[2 * sizeof(int) * CHAR_BIT + 32];
+    char mbuf[256 + MAXRANK * (sizeof(int) * CHAR_BIT + 5)];
+
+    if (rank < 0 || rank > MAXRANK) {
+        DescribeMsg("Invalid array rank %d", rank);
+        return;
+    }
 
     mbuf[0] = '\0';
 
@@ -504,18 +514,18 @@ static void pinfo(int isitems, int items, int vitems,
 	/* strcat(mbuf,  "scalar, "); */
 	break;
       case 1:
-	sprintf(tbuf, "%d-vector, ", shape[0]);
+	snprintf(tbuf, sizeof(tbuf), "%d-vector, ", shape[0]);
 	strcat(mbuf, tbuf);
 	break;
       case 2:
-	sprintf(tbuf,  "%d by %d matrix, ", shape[0], shape[1]);
+	snprintf(tbuf, sizeof(tbuf), "%d by %d matrix, ", shape[0], shape[1]);
 	strcat(mbuf, tbuf);
 	break;
       default:
-	sprintf(tbuf,  "%d ", shape[0]);
+	snprintf(tbuf, sizeof(tbuf), "%d ", shape[0]);
 	strcat(mbuf, tbuf);
 	for(i=1; i < rank; i++) {
-	    sprintf(tbuf,  "by %d ", shape[i]);
+	    snprintf(tbuf, sizeof(tbuf), "by %d ", shape[i]);
 	    strcat(mbuf, tbuf);
 	}
 	strcat(mbuf,  "tensor, ");
@@ -558,12 +568,10 @@ static void pinfo(int isitems, int items, int vitems,
 	strcat(mbuf,  "unrecognized.\n"); break;
     }
 
-    DescribeMsg(mbuf);
+    DescribeMsg("%s", mbuf);
     return;
 }
 
-
-#define MAXRANK 100
 
 static Error saydata(Object o, char *opt)
 {
