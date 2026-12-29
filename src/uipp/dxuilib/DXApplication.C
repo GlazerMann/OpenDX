@@ -8,6 +8,7 @@
 
 #include <dxconfig.h>
 #include <stdint.h>
+#include <string>
 #include "../base/defines.h"
 
 // putenv should come from stdlib.h
@@ -2063,6 +2064,14 @@ DXApplication::~DXApplication()
 }
 
 
+static std::string SystemModulePath(const char *root, const char *module)
+{
+    if (module[0] == '/' || module[0] == '.')
+        return module;
+
+    return std::string(root) + "/" + module;
+}
+
 //
 // Read the file that describes modules.
 // This is done once at start up and so we load theNodeDefinitionDictionary
@@ -2073,18 +2082,9 @@ void DXApplication::loadMDF()
     //
     // Read the MDF file.
     //
-    char s[1000];
-    if (*this->resource.executiveModule == '/' || 
-	*this->resource.executiveModule == '.')
-	strcpy(s, this->resource.executiveModule);
-    else
-    {
-	strcpy(s, this->getUIRoot());
-	strcat(s, "/");
-	strcat(s, this->resource.executiveModule);
-    }
+    const std::string path = SystemModulePath(this->getUIRoot(), this->resource.executiveModule);
     Dictionary newdefs;
-    if (!LoadMDFFile(s,"executive",&newdefs, FALSE)) 
+    if (!LoadMDFFile(path.c_str(),"executive",&newdefs, FALSE))
         return;
 
     //
@@ -2113,19 +2113,9 @@ void DXApplication::loadIDF()
     //
     BuildtheInteractorStyleDictionary();
 
-    char s[1000];
-    if (*this->resource.uiModule == '/' ||
-	*this->resource.uiModule == '.')
-	strcpy(s, this->resource.uiModule);
-    else
-    {
-	strcpy(s, this->getUIRoot());
-	strcat(s, "/");
-	strcat(s, this->resource.uiModule);
-    }
-
+    const std::string path = SystemModulePath(this->getUIRoot(), this->resource.uiModule);
     Dictionary newdefs;
-    if (!LoadMDFFile(s,"user interface",&newdefs, FALSE)) 
+    if (!LoadMDFFile(path.c_str(),"user interface",&newdefs, FALSE))
         return;
 
     //

@@ -8,6 +8,7 @@
 
 #include <dxconfig.h>
 #include <stdint.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -215,43 +216,35 @@ boolean PanelGroupManager::cfgParseComment(const char *comment,
                                 const char *filename, int lineno)
 
 {
-    char *p, *c, name[128];
-    int  inst;
-
     if (strncmp(comment," panel group",12))
         return FALSE;
 
-    p = (char *) strchr(comment,'"');
-    if (!p) {
-	ErrorMessage("Bad panel group name (%s, line %d)",filename,lineno); 
-	return FALSE;
+    const char *firstQuote = strchr(comment, '"');
+    const char *lastQuote = firstQuote ? strchr(firstQuote + 1, '"') : NULL;
+    if (!lastQuote) {
+        ErrorMessage("Bad panel group name (%s, line %d)",filename,lineno);
+        return FALSE;
     }
 
-    c = p + 1;
-    p = strchr(c,'"'); 
-    if (!p) {
-	ErrorMessage("Bad panel group name (%s, line %d)",filename,lineno); 
-	return FALSE;
-    }
-    *p = '\0';
-    strcpy(name,c);
-    if (!this->createPanelGroup(name)) {
-	ErrorMessage("Can't create panel group named '%s'",name);
-	return FALSE;
+    const std::string name(firstQuote + 1, lastQuote);
+    if (!this->createPanelGroup(name.c_str())) {
+        ErrorMessage("Can't create panel group named '%s'",name.c_str());
+        return FALSE;
     }
 
-    *p = '"';	// Put back the "
-    p++;
-    SkipWhiteSpace(p);
-    while(*p) 
-    {
-	inst = atoi(p) + 1;
-	if (!this->addGroupMember(name, inst)) {
-	    ErrorMessage("Can't add panel instance %d to group '%s'",inst,name);
-	    return FALSE;
-	}
-	FindWhiteSpace(p);	// Skip over the number or to end-of-string
-	SkipWhiteSpace(p);	// Skip to the next number or end-of-string 
+    const char *p = lastQuote + 1;
+    while (IsWhiteSpace(p))
+        ++p;
+    while (*p) {
+        int inst = atoi(p) + 1;
+        if (!this->addGroupMember(name.c_str(), inst)) {
+            ErrorMessage("Can't add panel instance %d to group '%s'",inst,name.c_str());
+            return FALSE;
+        }
+        while (*p && !IsWhiteSpace(p))
+            ++p;
+        while (IsWhiteSpace(p))
+            ++p;
     }
 
     return TRUE;

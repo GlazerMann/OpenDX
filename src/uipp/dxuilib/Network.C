@@ -6601,46 +6601,37 @@ void Network::renameTransmitters()
     //
     // Form a reasonable warning message.
     //
-    char* msg = new char[(size+1)*256];
-    char tbuf[128];
-    int offs = 0;
+    std::string msg;
     if (size > 1) {
-	if (this->isMacro())
-	    sprintf (msg, 
-		"The following Transmitters in macro %s\n"
-		"were renamed due to name conflicts:", this->getNameString());
-	else
-	    strcpy(msg, "The following Transmitters were renamed due to name conflicts:");
-	offs = strlen(msg);
+        if (this->isMacro())
+            msg = std::string("The following Transmitters in macro ") + this->getNameString()
+                + "\nwere renamed due to name conflicts:";
+        else
+            msg = "The following Transmitters were renamed due to name conflicts:";
     }
 
     ListIterator it(*Network::RenameTransmitterList);
     TransmitterNode* tn;
     while ( (tn = (TransmitterNode*)it.getNext()) ) {
-	char new_name[128];
-	sprintf (new_name, "%s_xcvr", tn->getLabelString());
-	if (size == 1) {
-	    if (this->isMacro())
-		sprintf (msg, "Transmitter \"%s\" in macro %s was\n"
-			      "renamed \"%s\" due to a name conflict.",
-		    tn->getLabelString(), this->getNameString(), new_name);
-	    else 
-		sprintf(msg, 
-		    "Transmitter \"%s\" was renamed \"%s\"\ndue to a name conflict.",
-		    tn->getLabelString(), new_name);
-	} else {
-	    sprintf (tbuf, "\n   \"%s\" is now \"%s\"", tn->getLabelString(), new_name);
-	    strcpy (&msg[offs], tbuf);
-	    offs+= strlen(tbuf);
-	}
+        const std::string oldName = tn->getLabelString();
+        const std::string newName = oldName + "_xcvr";
+        if (size == 1) {
+            if (this->isMacro())
+                msg = "Transmitter \"" + oldName + "\" in macro " + this->getNameString()
+                    + " was\nrenamed \"" + newName + "\" due to a name conflict.";
+            else
+                msg = "Transmitter \"" + oldName + "\" was renamed \"" + newName
+                    + "\"\ndue to a name conflict.";
+        } else {
+            msg += "\n   \"" + oldName + "\" is now \"" + newName + "\"";
+        }
 
-	tn->setLabelString(new_name);
+        tn->setLabelString(newName.c_str());
     }
 
     this->setDirty();
 
-    this->addEditorMessage(msg);
-    delete msg;
+    this->addEditorMessage(msg.c_str());
     Network::RenameTransmitterList->clear();
 }
 
