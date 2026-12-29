@@ -23,6 +23,9 @@
 #include "help.h"
 
 #include <stdio.h>
+#include <fstream>
+#include <sstream>
+#include <string>
 
 #include <Xm/PushB.h>
 #include <Xm/CascadeB.h>
@@ -141,7 +144,7 @@ HelpWin::~HelpWin()
     DictionaryIterator di(this->topicToFileMap);
     char *file;
     while((file=(char*)di.getNextDefinition()))
-	delete file;
+	delete[] file;
     this->topicToFileMap.clear();
 
     delete this->closeOption;
@@ -177,23 +180,23 @@ void HelpWin::initialize()
 	return;
     }
 
-    FILE *helpDir = fopen(helpDirFileName, "r");
-    if (!helpDir)
-	return;
-    char line[1000];
-    while(fgets(line, 1000, helpDir))
+    std::ifstream helpDir(helpDirFileName);
+    std::string line;
+    while (std::getline(helpDir, line))
     {
-	if (strchr(line, '!'))
-	    *strchr(line, '!') = '\0';
-	char topic[250];
-	char file[250];
-	if (sscanf(line, "%s %s", topic, file) == 2)
+	const std::string::size_type comment = line.find('!');
+	if (comment != std::string::npos)
+	    line.erase(comment);
+
+	std::istringstream entry(line);
+	std::string topic, file;
+	if (entry >> topic >> file)
 	{
-	    char *fileCopy = DuplicateString(file);
-	    this->topicToFileMap.addDefinition(topic, fileCopy);
+	    char *fileCopy = DuplicateString(file.c_str());
+	    if (!this->topicToFileMap.addDefinition(topic.c_str(), fileCopy))
+		delete[] fileCopy;
 	}
     }
-    fclose(helpDir);
 }
 
 extern "C"  void LinkCB(Widget, XtPointer, XtPointer);
