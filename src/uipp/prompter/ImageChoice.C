@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -168,9 +169,8 @@ boolean ImageChoice::visualize()
     if (!this->connect(TypeChoice::ImageMode/*ExecMode*/)) return FALSE;
     DXLConnection* conn = this->gcw->getConnection();
 
-    char net_file[512];
-    const char *net_dir = theGARApplication->getResourcesNetDir();
-    sprintf (net_file, "%s/ui/ReadImage.net", net_dir);
+    const std::string net_dir = theGARApplication->getResourcesNetDir();
+    const std::string net_file = net_dir + "/ui/ReadImage.net";
 
     Widget wid;
     XtVaGetValues (this->format_om, XmNmenuHistory, &wid, NULL);
@@ -181,7 +181,7 @@ boolean ImageChoice::visualize()
     args[1] = DuplicateString (this->gcw->getDataFilename());
     args[2] = "_image_format_";
     args[3] = XtName(wid);
-    this->gcw->loadAndSet (conn, net_file, args, 4);
+    this->gcw->loadAndSet (conn, net_file.c_str(), args, 4);
     delete args[1];
 
     this->hideList();
