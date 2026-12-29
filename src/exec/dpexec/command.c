@@ -34,6 +34,7 @@
 
 #include "config.h"
 #include "command.h"
+#include "utils.h"
 #include "function.h"
 #include "remote.h"
 #include "compile.h"
@@ -327,9 +328,10 @@ _dxf_ExDeleteHost(char *host, int err, int closepeer)
     dpgraphstat *index, *hostentry;
     PGassign *pgindex;
     int i, j, limit, limit2;
-    char savehost[MAXHOSTNAMELEN];
-
-    strcpy(savehost, host);
+    /* Removing the peer may free the caller's host string. */
+    char *savehost = _dxf_ExStrSave(host);
+    if (!savehost)
+        return;
     _dxf_ExDeletePeerByName(savehost, closepeer);
 
     /* entry 0 is a dummy for the master so skip it */
@@ -378,6 +380,7 @@ _dxf_ExDeleteHost(char *host, int err, int closepeer)
             break;
         }    
     }
+    DXFree(savehost);
 }
 
 /* 
