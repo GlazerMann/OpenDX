@@ -23,6 +23,25 @@ static void check_point(Point actual, Point expected)
     CHECK(fabs(actual.z - expected.z) < 1e-5);
 }
 
+static void connectivity_and_cofactors(void)
+{
+    for (int i = 0; i < 8; ++i) {
+        Quadrilateral q = DXQuad(i, i + 2, i + 1, i + 3);
+        Tetrahedron t = DXTetra(i + 3, i, i + 2, i + 1);
+        CHECK(q.p == i && q.q == i + 2 && q.r == i + 1 && q.s == i + 3);
+        CHECK(t.p == i + 3 && t.q == i && t.r == i + 2 && t.s == i + 1);
+    }
+
+    /* The cofactor matrix also exists for singular transforms. */
+    for (int z = -2; z <= 2; ++z) {
+        Matrix m = DXScale(2, 3, z);
+        m.b[0] = 7;
+        Matrix normal = DXAdjointTranspose(m);
+        check_point(DXApply(DXPt(0, 0, 0), normal), DXPt(0, 0, 0));
+        check_point(DXApply(DXPt(1, 2, 3), normal), DXPt(3 * z, 4 * z, 18));
+    }
+}
+
 static void vectors_and_matrices(void)
 {
     Vector v = DXVec(3, 4, 0);
@@ -1094,6 +1113,7 @@ int main(void)
         const char *name;
         void (*run)(void);
     } tests[] = {
+        { "connectivity and cofactors", connectivity_and_cofactors },
         { "vectors and matrices", vectors_and_matrices },
         { "explicit array", explicit_array },
         { "compact array handles", compact_array_handles },
