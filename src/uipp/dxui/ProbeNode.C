@@ -83,8 +83,12 @@ void ProbeNode::setCursorValue(int cursor, double x, double y, double z)
     //
     if(EqualString(this->getNameString(),"Probe"))
     {
-	char  string[40];
-	sprintf(string,"[%g,%g,%g]",x,y,z);
+	char string[64];
+	int written = snprintf(string, sizeof(string), "[%g,%g,%g]", x, y, z);
+	if (written < 0 || (size_t)written >= sizeof(string)) {
+	    ErrorMessage("Unable to format probe coordinates.");
+	    return;
+	}
 	// Since each cursor creation callback is followed by a MOVE
 	// callback, don't send value on creation.
 	this->setOutputValue(1,string, DXType::VectorType,
@@ -124,7 +128,11 @@ void ProbeNode::resetValueList(int cursor, boolean toDelete,
 				DXType::VectorListType, cursor+1);
  	} else {
 	    char value[64];
-	    sprintf(value,"[%g %g %g]",x,y,z);
+	    int written = snprintf(value, sizeof(value), "[%g %g %g]", x, y, z);
+	    if (written < 0 || (size_t)written >= sizeof(value)) {
+	        ErrorMessage("Unable to format probe coordinates.");
+	        return;
+	    }
 	    if (cursor == -1) {
 		newList = DXValue::AppendListItem(p, value);
 	    } else {
