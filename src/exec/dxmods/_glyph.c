@@ -130,7 +130,7 @@ Error _dxfTextField(Pointer p)
    Vector v={0,0,0};
    unsigned char *colors_byte_ptr=NULL;
    RGBColor color = {0,0,0}, colororigin, *colors_ptr=NULL;
-   char string[100], *string1, *attr, *font;
+   char string[160], *string1, *attr, *font;
    Matrix translation; 
    float *data_ptr_f=NULL;
    ubyte *data_ptr_ub=NULL;
@@ -782,10 +782,12 @@ Error _dxfTextField(Pointer p)
 	 default:
 	   break;
 	 }
-	 sprintf(string, "[%g %g %g][%g %g %g][%g %g %g]", 
+	 int written = snprintf(string, sizeof(string), "[%g %g %g][%g %g %g][%g %g %g]",
 		 t.tau[0][0], t.tau[0][1], t.tau[0][2],
 		 t.tau[1][0], t.tau[1][1], t.tau[1][2],
 		 t.tau[2][0], t.tau[2][1], t.tau[2][2]);
+         if (written < 0 || (size_t)written >= sizeof(string))
+             DXErrorGoto(ERROR_INTERNAL, "Unable to format tensor glyph");
          position = DXGetArrayEntry(handle,i,scratch);
 	 if (posshape[0] == 1) {
 	   translation = DXTranslate(DXVec(position[0], 0.0, 0.0));
