@@ -213,7 +213,7 @@ void  ProcessGroupManager::assignArgument(const char *host,const char *args)
     if (record)
     {
 	if(record->args)
-		delete record->args;
+		delete[] record->args;
 	if(args)
 	    record->args = DuplicateString(args);
 	else

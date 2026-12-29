@@ -80,7 +80,7 @@ class ProcessHostRecord
 
     ~ProcessHostRecord()
     {
-        if (this->args) delete this->args;
+        if (this->args) delete[] this->args;
     }
 };
 
