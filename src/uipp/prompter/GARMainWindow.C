@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 
 #include <defines.h>
 
@@ -6109,18 +6110,14 @@ void GARMainWindow::saveGAR(std::ostream *to)
     Widget w;
     Field *field;
     char *str;
-    char title[256];
     char *file = this->getFilename();
 
     if(XmToggleButtonGetState(this->modify_tb))
       WarningMessage("Modifications have been made to field parameters without \"applying\" the change");
 
 
-    title[0] = '\0';
-    strcat(title, "Data Prompter: ");
-    if (file)
-      strcat(title, file);
-    this->setWindowTitle(title);
+    const std::string title = std::string("Data Prompter: ") + (file ? file : "");
+    this->setWindowTitle(title.c_str());
     
     i = 0;
     if(STRLEN(this->comment_text) > 0)
@@ -6848,7 +6845,6 @@ boolean GARMainWindow::openGAR(std::istream *from)
     char line[4096];
     int lineno = 0;
     Field *field;
-    char title[256];
     int num_error = 0;
     char *filenm = this->getFilename();
 
@@ -6857,11 +6853,8 @@ boolean GARMainWindow::openGAR(std::istream *from)
     //
     this->newGAR();
 
-    title[0] = '\0';
-    strcat(title, "Data Prompter: ");
-    if (filenm)
-	strcat(title, filenm);
-    this->setWindowTitle(title);
+    const std::string title = std::string("Data Prompter: ") + (filenm ? filenm : "");
+    this->setWindowTitle(title.c_str());
 
     while(from->getline(line, 4096))
     {
