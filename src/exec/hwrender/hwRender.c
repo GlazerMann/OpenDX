@@ -12,6 +12,7 @@
 #define tdmRender_c
 
 
+#include <limits.h>
 #include <stdio.h>
 
 #if defined(HAVE_SIGNAL_H)
@@ -70,6 +71,53 @@ int TryDGL(char *, int);
 
 #define	CACHEPREFIX 	"tdmRender/"
 #define CACHEKEY         0x1234ABCD
+
+static char *CopyDisplayText(const char *text)
+{
+    size_t length = strlen(text);
+    if (length >= UINT_MAX) {
+        DXSetError(ERROR_BAD_PARAMETER, "Display string is too long");
+        return NULL;
+    }
+    char *copy = tdmAllocate(length + 1);
+    if (copy)
+        memcpy(copy, text, length + 1);
+    return copy;
+}
+
+static char *BuildDisplayCacheId(const tdmParsedFormatT *format)
+{
+    const char *parts[] = {
+        CACHEPREFIX, format->type,
+#if !defined(DX_NATIVE_WINDOWS)
+        format->fullHost, format->Xserver,
+#endif
+        format->name
+    };
+    size_t lengths[sizeof(parts) / sizeof(parts[0])];
+    size_t capacity = 1;
+    size_t i;
+    for (i = 0; i < sizeof(parts) / sizeof(parts[0]); i++) {
+        lengths[i] = strlen(parts[i]);
+        if (lengths[i] > UINT_MAX - capacity) {
+            DXSetError(ERROR_BAD_PARAMETER, "Display cache key is too long");
+            return NULL;
+        }
+        capacity += lengths[i];
+    }
+
+    char *key = tdmAllocate(capacity);
+    if (!key)
+        return NULL;
+
+    char *end = key;
+    for (i = 0; i < sizeof(parts) / sizeof(parts[0]); i++) {
+        memcpy(end, parts[i], lengths[i]);
+        end += lengths[i];
+    }
+    *end = '\0';
+    return key;
+}
 
 typedef Error (*Handler)(int, Pointer) ;
 static char* _getFullHostName(char* givenName);
@@ -218,12 +266,8 @@ _dxfRedrawInActiveContext (dxObject r, Camera c, char *displayString)
         }
 
         /* save the cacheId to allow cache deletion upon DestroyNotify event */
-        if(! (globals->cacheId = tdmAllocate(strlen(cacheId)+1))) {
-            DXErrorGoto (ERROR_NO_MEMORY, "") ;
-        }
-
-        /* save cacheId */
-        strcpy(globals->cacheId,cacheId) ;
+        if (!(globals->cacheId = CopyDisplayText(cacheId)))
+            goto error;
     } else {
     	DXErrorGoto(ERROR_INTERNAL, "object must be previously rendered");
     }
@@ -379,12 +423,8 @@ _dxfAsyncRender (dxObject r, Camera c, char *obsolete, char *displayString)
         }
 
         /* save the cacheId to allow cache deletion upon DestroyNotify event */
-        if(! (globals->cacheId = tdmAllocate(strlen(cacheId)+1))) {
-            DXErrorGoto (ERROR_NO_MEMORY, "") ;
-        }
-
-        /* save cacheId */
-        strcpy(globals->cacheId,cacheId) ;
+        if (!(globals->cacheId = CopyDisplayText(cacheId)))
+            goto error;
     }
 
     /* Now that we have a global store, use it */
@@ -558,6 +598,7 @@ _dxfDestroyRenderModule(tdmChildGlobalP globals)
         _dxfExitStereoSystemMode(globals);
     DXDelete(OBJECT);
     tdmFree(WHERE);
+    tdmFree(ORIGINALWHERE);
     _dxf_deleteSortList(SORTLIST);
     tdmFree(globals);
 }
@@ -656,17 +697,11 @@ tdmChildGlobalP _dxfCreateRenderModule(tdmParsedFormatT *format)
         if (! _dxf_INIT_RENDER_MODULE (globals))
             goto error ;
 
-        if (format->where) {
-            WHERE = (char *)DXAllocate(strlen(format->where) + 1);
-            strcpy(WHERE, format->where);
-        } else
-            WHERE = NULL;
-
-        if (format->originalWhere) {
-            ORIGINALWHERE = (char *)DXAllocate(strlen(format->originalWhere) + 1);
-            strcpy(ORIGINALWHERE, format->originalWhere);
-        } else
-            ORIGINALWHERE = NULL;
+        if (format->where && !(WHERE = CopyDisplayText(format->where)))
+            goto error;
+        if (format->originalWhere &&
+            !(ORIGINALWHERE = CopyDisplayText(format->originalWhere)))
+            goto error;
 
         LINK = format->link;
 
@@ -823,12 +858,10 @@ _dxfCopyParsedDisplayString(tdmParsedFormatT *pFormat)
         goto error;
 
 #define DO_COPY(thing) \
-    if (pFormat->thing) { \
-	newcopy->thing = tdmAllocate(strlen(pFormat->thing) + 1); \
-	if (!newcopy->thing) \
-	    goto error; \
-	strcpy(newcopy->thing, pFormat->thing); \
-    }
+    do { \
+        if (pFormat->thing && !(newcopy->thing = CopyDisplayText(pFormat->thing))) \
+            goto error; \
+    } while (0)
 
     DO_COPY(type);
     DO_COPY(where);
@@ -838,13 +871,14 @@ _dxfCopyParsedDisplayString(tdmParsedFormatT *pFormat)
     DO_COPY(name);
     newcopy->link = pFormat->link;
     DO_COPY(originalWhere);
-    /* DO_COPY(cacheId);  -- this seems never to be used nor initialized */
+#undef DO_COPY
 
     EXIT(("OK"));
     return newcopy;
 
 error:
-    /* should clean up partially allocated structs here */
+    if (newcopy)
+        _dxfDeleteParsedDisplayString(newcopy);
     EXIT(("ERROR"));
     return NULL;
 }
@@ -862,45 +896,45 @@ error:
 tdmParsedFormatT*
 _tdmParseDisplayString (char *displayString, char** cacheIdP)
 {
+#if !defined(DX_NATIVE_WINDOWS)
     char *whereHostP = NULL, *XserverP = NULL;
-    tdmParsedFormatT	*pFormat;
+#endif
+    tdmParsedFormatT *pFormat = NULL;
     dxObject id;
-    ubyte **priv;
+    ubyte **priv = NULL;
+
+    if (!cacheIdP)
+        return NULL;
+    *cacheIdP = NULL;
+    if (!displayString) {
+        DXSetError(ERROR_BAD_PARAMETER, "Missing display string");
+        return NULL;
+    }
 
     ENTRY(("_tdmParseDisplayString (\"%s\", 0x%x)",displayString, cacheIdP));
 
-    /* if we've been here before with this display string, get it from cache.
-     */
-    if ((id = DXGetCacheEntry(displayString, CACHEKEY, 0)) != NULL) {
-
-        priv = (ubyte **)DXGetPrivateData((Private)id);
-        if (!priv)
-            goto reparse;
-
-        *cacheIdP = tdmAllocate(strlen((char *)(priv[0])) + 1);
-        if (!(*cacheIdP))
-            goto error;
-
-        strcpy(*cacheIdP, (char *)(priv[0]));
-        pFormat = _dxfCopyParsedDisplayString((tdmParsedFormatT*)(priv[1]));
-
-        /* GetCacheEntry adds a reference.  we have a copy now so the extra
-         * reference to the cached copy can be deleted.
-         */
+    /* The cache owns its strings. Give the caller a separate copy. */
+    id = DXGetCacheEntry(displayString, CACHEKEY, 0);
+    if (id) {
+        ubyte **cached = DXGetPrivateData((Private)id);
+        if (cached) {
+            *cacheIdP = CopyDisplayText((char *)cached[0]);
+            if (*cacheIdP)
+                pFormat = _dxfCopyParsedDisplayString((tdmParsedFormatT *)cached[1]);
+            DXDelete(id);
+            if (!pFormat)
+                goto error;
+            return pFormat;
+        }
         DXDelete(id);
-
-        EXIT(("pFormat (found in cache) = 0x%x",pFormat));
-        return pFormat;
     }
 
-reparse:
-    /* if new string, or if the old cache info has been flushed, do it again
-     */
-    if(!(pFormat = tdmAllocate(sizeof(tdmParsedFormatT))))
+    pFormat = tdmAllocateZero(sizeof(*pFormat));
+    if (!pFormat)
         goto error;
-
-    pFormat->originalWhere = tdmAllocate(strlen(displayString)+1);
-    strcpy(pFormat->originalWhere, displayString);
+    pFormat->originalWhere = CopyDisplayText(displayString);
+    if (!pFormat->originalWhere)
+        goto error;
 
     pFormat->type = _token(displayString,","," \t",0);
     pFormat->where = _token(NULL,","," \t",0);
@@ -954,65 +988,38 @@ reparse:
      * designator (ex. :0.0)
      */
 
-    whereHostP = _token(pFormat->where,":"," \t",0);
-    XserverP = _token(NULL,""," \t",0);
+    if (!pFormat->where) {
+        DXSetError(ERROR_BAD_PARAMETER, "Unable to determine display location");
+        goto error;
+    }
+
+    whereHostP = _token(pFormat->where, ":", " \t", 0);
+    XserverP = _token(NULL, "", " \t", 0);
+    if (!whereHostP || !XserverP)
+        goto error;
+
     pFormat->Xserver = _getFullXserver(XserverP);
     pFormat->fullHost = _getFullHostName(whereHostP);
     pFormat->localHost = _getFullHostName("localhost");
-
-    if(! pFormat->Xserver || !whereHostP || !XserverP)
+    if (!pFormat->Xserver || !pFormat->fullHost || !pFormat->localHost)
         goto error;
-
-    if(!pFormat->fullHost || !pFormat->localHost) {
-        /* gethostname failed */
-        DXSetError (ERROR_INTERNAL,"#13690");
-        goto error;
-    }
-
-    if( cacheIdP &&
-            (*cacheIdP = tdmAllocate(strlen(CACHEPREFIX)+
-                                     strlen(pFormat->type)+
-                                     strlen(pFormat->fullHost)+
-                                     strlen(pFormat->Xserver)+
-                                     strlen(pFormat->name)+
-                                     1))) {
-        strcpy(*cacheIdP,CACHEPREFIX);
-        strcat(*cacheIdP,pFormat->type);
-        strcat(*cacheIdP,pFormat->fullHost);
-        strcat(*cacheIdP,pFormat->Xserver);
-        strcat(*cacheIdP,pFormat->name);
-    }
 
     tdmFree(whereHostP);
+    whereHostP = NULL;
     tdmFree(XserverP);
-#else
-
-    if( cacheIdP &&
-            (*cacheIdP = tdmAllocate(strlen(CACHEPREFIX)+
-                                     strlen(pFormat->type)+
-                                     strlen(pFormat->name)+
-                                     1))) {
-        strcpy(*cacheIdP,CACHEPREFIX);
-        strcat(*cacheIdP,pFormat->type);
-        strcat(*cacheIdP,pFormat->name);
-    }
-
-
-    pFormat->Xserver = NULL;
-    pFormat->fullHost = NULL;
-    pFormat->localHost = NULL;
-
+    XserverP = NULL;
 #endif
-    /* cache this info for next time */
-    priv = (ubyte **)tdmAllocate(sizeof(ubyte *) * 2);
+    *cacheIdP = BuildDisplayCacheId(pFormat);
+    if (!*cacheIdP)
+        goto error;
+
+    priv = tdmAllocateZero(sizeof(*priv) * 2);
     if (!priv)
         goto error;
 
-    priv[0] = (ubyte *)tdmAllocate(strlen(*cacheIdP) + 1);
+    priv[0] = (ubyte *)CopyDisplayText(*cacheIdP);
     if (!priv[0])
         goto error;
-
-    strcpy((void *)(priv[0]), (void *)*cacheIdP);
     priv[1] = (ubyte *)_dxfCopyParsedDisplayString(pFormat);
     if (!priv[1])
         goto error;
@@ -1021,8 +1028,12 @@ reparse:
     if (!id)
         goto error;
 
-    /* put it in the cache using the original display string as the key. */
-    if (!DXSetCacheEntry(id, 0.0, displayString, CACHEKEY, 0))
+    /* Transfer the allocated data to the private object. */
+    priv = NULL;
+    DXReference(id);
+    Error stored = DXSetCacheEntry(id, 0.0, displayString, CACHEKEY, 0);
+    DXDelete(id);
+    if (!stored)
         goto error;
 
     EXIT(("pFormat = 0x%x",pFormat));
@@ -1030,24 +1041,35 @@ reparse:
 
 error:
 #if !defined(DX_NATIVE_WINDOWS)
-
-    if(whereHostP)
+    if (whereHostP)
         tdmFree(whereHostP);
-    if(XserverP)
+    if (XserverP)
         tdmFree(XserverP);
 #endif
-
-    _dxfDeleteParsedDisplayString(pFormat);
+    if (priv) {
+        if (priv[0])
+            tdmFree(priv[0]);
+        if (priv[1])
+            _dxfDeleteParsedDisplayString((tdmParsedFormatT *)priv[1]);
+        tdmFree(priv);
+    }
+    if (*cacheIdP) {
+        tdmFree(*cacheIdP);
+        *cacheIdP = NULL;
+    }
+    if (pFormat)
+        _dxfDeleteParsedDisplayString(pFormat);
 
     EXIT(("ERROR: pFormat = NULL"));
-    return NULL ;
+    return NULL;
 }
 
 static Error
 _validateDisplayString(tdmParsedFormatT *pFormat, int Pass)
 {
+#if !defined(DX_NATIVE_WINDOWS)
     static char newDisplay[MAXHOSTNAMELEN + 31];
-    /* DISPLAY=<hostname>:<10d>.<10d>\n */
+#endif
 
     ENTRY(("_validateDisplayString(0x%x)", pFormat));
 
@@ -1105,8 +1127,15 @@ _validateDisplayString(tdmParsedFormatT *pFormat, int Pass)
         if(env_dis && !EQLSTR(env_dis,pFormat->where))
         {
             /* reset the defaults DISPLAY */
-            sprintf(newDisplay,"DISPLAY=%s",pFormat->where);
-            putenv(newDisplay);
+            if (strlen(pFormat->where) > sizeof(newDisplay) - sizeof("DISPLAY=")) {
+                DXSetError(ERROR_BAD_PARAMETER, "Display location is too long");
+                goto error;
+            }
+            snprintf(newDisplay, sizeof(newDisplay), "DISPLAY=%s", pFormat->where);
+            if (putenv(newDisplay) != 0) {
+                DXSetError(ERROR_INTERNAL, "Unable to set DISPLAY");
+                goto error;
+            }
         }
     }
 
@@ -1201,10 +1230,10 @@ static char*
 _token(char* str, char* delimit, char* chaff, int inPlace)
 {
     /* Find the end of the first token */
-    int		offset;
+    size_t	offset;
     static char	*savedStr;
     char		*ret;
-    int		tmp;
+    size_t	tmp;
 
     /*
      * This gets called a lot so don't trace it... 
@@ -1231,15 +1260,19 @@ _token(char* str, char* delimit, char* chaff, int inPlace)
         ret += tmp;
         ret[strcspn(ret,chaff)] = '\0' ;
     } else {
+        if (offset >= UINT_MAX) {
+            DXSetError(ERROR_BAD_PARAMETER, "Display token is too long");
+            return NULL;
+        }
         if(!(ret = tdmAllocate(offset+1))) {
             /* EXIT(("tdmAllocate failed")); */
             return NULL;
         }
-        strncpy(ret,str,offset);
+        memcpy(ret, str, offset);
         ret[offset] = '\0';
         tmp = strspn(ret,chaff);
         if(tmp)
-            strcpy(ret,ret+tmp);	/* Move the text to the front of ret */
+            memmove(ret, ret + tmp, offset - tmp + 1);
         ret[strcspn(ret,chaff)] = '\0' ;
     }
 
@@ -1264,14 +1297,17 @@ _getFullHostName(char* givenName)
     /*
      * Get the short version of the host name
      */
-    if(EQLSTR(givenName,"") ||
-            EQLSTR(givenName,"unix") ||
-            EQLSTR(givenName,"localhost")) {
-        if(gethostname(shortName,MAXHOSTNAMELEN)) {
-            strcpy(shortName,givenName);
+    if (EQLSTR(givenName, "") || EQLSTR(givenName, "unix") ||
+        EQLSTR(givenName, "localhost")) {
+        if (gethostname(shortName, sizeof(shortName) - 1) == 0) {
+            shortName[sizeof(shortName) - 1] = '\0';
+            givenName = shortName;
         }
-    } else {
-        strcpy(shortName,givenName);
+    }
+
+    if (strlen(givenName) >= sizeof(shortName)) {
+        DXSetError(ERROR_BAD_PARAMETER, "Display host name is too long");
+        return NULL;
     }
 
     /*
@@ -1281,30 +1317,18 @@ _getFullHostName(char* givenName)
     /*
      * Get the full name 
      */
-    h_ent = gethostbyname(shortName);
+    h_ent = gethostbyname(givenName);
     if (! h_ent) {
-        h_ent = gethostbyname(shortName);
+        h_ent = gethostbyname(givenName);
         if (! h_ent) {
             unsigned long inaddr;
-            inaddr = inet_addr(shortName);
+            inaddr = inet_addr(givenName);
             if (inaddr != -1)
                 h_ent = gethostbyaddr((char *)&inaddr, sizeof(unsigned long), AF_INET);
         }
     }
 
-    if (h_ent) {
-        ret = tdmAllocate(strlen(h_ent->h_name)+1);
-        if (! ret)
-            return NULL;
-
-        strcpy(ret,h_ent->h_name);
-    } else {
-        ret = tdmAllocate(strlen(shortName) + 1);
-        if (! ret)
-            return NULL;
-
-        strcpy(ret,shortName);
-    }
+    ret = CopyDisplayText(h_ent ? h_ent->h_name : givenName);
 
     EXIT(("ret = \"%s\"",ret));
     return ret;
@@ -1313,46 +1337,29 @@ _getFullHostName(char* givenName)
 static char*
 _getFullXserver(char* givenXserver)
 {
-    char*	ret;
+    const int addColon = strchr(givenXserver, ':') == NULL;
+    const int addScreen = strchr(givenXserver, '.') == NULL;
+    const size_t length = strlen(givenXserver);
+    const size_t extra = addColon + (addScreen ? 2 : 0) + 1;
 
-    ENTRY(("_getFullXserver(\"%s\")",givenXserver));
-
-    if(!strchr(givenXserver,':')) {
-        if(!strchr(givenXserver,'.')) {
-            ret = tdmAllocate(strlen(givenXserver)+4);
-            if (!ret)
-                goto error;
-            strcpy(ret,":");
-            strcat(ret,givenXserver);
-            strcat(ret,".0");
-        } else {
-            ret = tdmAllocate(strlen(givenXserver)+2);
-            if (!ret)
-                goto error;
-            strcpy(ret,":");
-            strcat(ret,givenXserver);
-        }
-    } else {
-        if(!strchr(givenXserver,'.')) {
-            ret = tdmAllocate(strlen(givenXserver)+3);
-            if (!ret)
-                goto error;
-            strcpy(ret,givenXserver);
-            strcat(ret,".0");
-        } else {
-            ret = tdmAllocate(strlen(givenXserver)+1);
-            if (!ret)
-                goto error;
-            strcpy(ret,givenXserver);
-        }
+    if (length > UINT_MAX - extra) {
+        DXSetError(ERROR_BAD_PARAMETER, "Display server name is too long");
+        return NULL;
     }
 
-    EXIT(("ret = \"%s\"",ret));
-    return ret;
+    char *server = tdmAllocate(length + extra);
+    if (!server)
+        return NULL;
 
-error:
-    EXIT(("ERROR"));
-    return NULL;
+    if (addColon)
+        server[0] = ':';
+    memcpy(server + addColon, givenXserver, length);
+    if (addScreen)
+        memcpy(server + addColon + length, ".0", sizeof(".0"));
+    else
+        server[addColon + length] = '\0';
+
+    return server;
 }
 
 static hwFlagsT servicesFlags = 0;
