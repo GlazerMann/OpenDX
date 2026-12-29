@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -566,20 +567,18 @@ void GARApplication::destroyDumpedObjects()
 
 char *GARApplication::FileFound (const char *fname, const char *ext)
 {
-struct STATSTRUCT statb;
-char tmpstr[256];
+    struct STATSTRUCT statb;
 
     if ((STATFUNC(fname, &statb) != -1) && (ISGOOD(statb.st_mode)))
 	return DuplicateString(fname);
 
     if ((ext) && (ext[0])) {
-	if (ext[0] == '.')
-	    sprintf (tmpstr, "%s%s", fname, ext);
-	else
-	    sprintf (tmpstr, "%s.%s", fname, ext);
-
-	if ((STATFUNC(tmpstr, &statb) != -1) && (ISGOOD(statb.st_mode)))
-	    return DuplicateString(tmpstr);
+        std::string candidate(fname);
+        if (ext[0] != '.')
+            candidate += '.';
+        candidate += ext;
+        if (STATFUNC(candidate.c_str(), &statb) != -1 && ISGOOD(statb.st_mode))
+            return DuplicateString(candidate.c_str());
     }
     return NUL(char *);
 }
@@ -607,12 +606,9 @@ char *GARApplication::resolvePathName(const char *str, const char *ext)
     if (this->mainWindow) {
 	char *dirname = GetDirname(this->mainWindow->getFilename());
 	if(dirname) {
-	    char *newstr = new char[STRLEN(str) + STRLEN(dirname) + 3];
-	    strcpy(newstr, dirname);
-	    strcat(newstr, "/"); 
-	    strcat(newstr, str); 
-	    char *cp = GARApplication::FileFound (newstr, ext);
-	    delete newstr;
+            const std::string candidate = std::string(dirname) + "/" + str;
+            delete[] dirname;
+            cp = GARApplication::FileFound(candidate.c_str(), ext);
 	    if (cp) return cp;
 	}
     }
@@ -620,31 +616,17 @@ char *GARApplication::resolvePathName(const char *str, const char *ext)
     //
     // Try looking in DXDATA
     //
-    char *datadir = (char *)getenv("DXDATA");
-    if (!datadir) return NUL(char*);
-
-    char *newstr = new char[STRLEN(str) + STRLEN(datadir) + 2];
-    char *newstrHead = newstr;
+    const char *datadir = getenv("DXDATA");
     while (datadir) {
-
-	strcpy(newstr, datadir);
-	char *cp;
-	if ((cp = strchr(newstr, SEP_CHAR)) != NULL)
-	    *cp = '\0';
-	strcat(newstr, "/");
-	strcat(newstr, str);
-
-	cp = GARApplication::FileFound (newstr, ext);
-	if (cp) {
-	    delete newstrHead;
-	    return cp;
-	}
-
-	datadir = strchr(datadir, SEP_CHAR);
-	if (datadir)
-	    datadir++;
+        const char *separator = strchr(datadir, SEP_CHAR);
+        std::string candidate(datadir, separator ? separator - datadir : strlen(datadir));
+        candidate += '/';
+        candidate += str;
+        cp = GARApplication::FileFound(candidate.c_str(), ext);
+        if (cp)
+            return cp;
+        datadir = separator ? separator + 1 : NULL;
     }
-    delete newstrHead;
     return NUL(char*);
 }
 
