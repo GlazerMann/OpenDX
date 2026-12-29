@@ -2604,23 +2604,21 @@ boolean DXApplication::initialize(int* argcp,
 		DXApplication::resource.port == 0? 1900: DXApplication::resource.port;
 	this->serverInfo.memorySize       = DXApplication::resource.memorySize;
 	this->serverInfo.executiveFlags = NULL;
-	int length = 0;
-	int i;
-	for (i = 1; i < *argcp; ++i)
+	if (*argcp > 1)
 	{
-		length += STRLEN(argv[i]) + 1;
-		if (this->serverInfo.executiveFlags == NULL)
+		std::string flags(argv[1]);
+		for (int i = 2; i < *argcp; ++i)
 		{
-			this->serverInfo.executiveFlags = (char *)MALLOC (length);
-			this->serverInfo.executiveFlags[0] = '\0';
+			flags += ' ';
+			flags += argv[i];
 		}
-		else
+		this->serverInfo.executiveFlags = (char *)MALLOC(flags.size() + 1);
+		if (!this->serverInfo.executiveFlags)
 		{
-			this->serverInfo.executiveFlags = 
-				(char *)REALLOC(this->serverInfo.executiveFlags, length);
-			strcat(this->serverInfo.executiveFlags, " ");
+			fprintf(stderr, "Unable to allocate executive flags\n");
+			return FALSE;
 		}
-		strcat(this->serverInfo.executiveFlags, argv[i]);
+		memcpy(this->serverInfo.executiveFlags, flags.c_str(), flags.size() + 1);
 	}
 
 
@@ -2684,7 +2682,7 @@ boolean DXApplication::initialize(int* argcp,
 	}
 
 
-	i=0;
+	int i = 0;
 	ResourceManager::BuildTheResourceManager();
 	while (DXApplication::ListValuedSettings[i]) {
 		theResourceManager->registerMultiValued(DXApplication::ListValuedSettings[i]);
@@ -3086,32 +3084,31 @@ DXChild *DXApplication::startServer()
  
     if (this->serverInfo.autoStart)
     {
-	char cmd[2048], args[2048];
+	char cmd[2048];
+	std::string args("-exonly");
 	if (this->serverInfo.memorySize > 0)
-	    sprintf(args, "-exonly -memory %d -local", 
-				this->serverInfo.memorySize);
-	else
-	    strcpy(args, "-exonly -local");
+	    args += " -memory " + std::to_string(this->serverInfo.memorySize);
+	args += " -local";
 
 	if (testString(this->serverInfo.executive))
 	{
-	    strcat(args, " -exec ");
-	    strcat(args, this->serverInfo.executive);
+	    args += " -exec ";
+	    args += this->serverInfo.executive;
 	}
 	if (testString(this->serverInfo.workingDirectory))
 	{
-	    strcat(args, " -directory ");
+	    args += " -directory ";
 	    if(strchr(this->serverInfo.workingDirectory, ' ') != NULL) {
-	    	strcat(args, "\"");
-	    	strcat(args, this->serverInfo.workingDirectory);
-	    	strcat(args, "\"");
+		args += '"';
+		args += this->serverInfo.workingDirectory;
+		args += '"';
 	    } else 
-	        strcat(args, this->serverInfo.workingDirectory);
+	        args += this->serverInfo.workingDirectory;
 	}
 	if (testString(this->serverInfo.userModules))
 	{
-	    strcat(args, " -mdf ");
-	    strcat(args, this->serverInfo.userModules);
+	    args += " -mdf ";
+	    args += this->serverInfo.userModules;
 	}
 #if defined(DXD_LICENSED_VERSION)
 	const char *l = NULL;
@@ -3128,25 +3125,34 @@ DXChild *DXApplication::startServer()
 	}
 	if (l) 
  	{
-	    strcat(args, " -license ");
-	    strcat(args, l);
+	    args += " -license ";
+	    args += l;
 	}
 #endif
 	if (testString(this->serverInfo.executiveFlags))
 	{
-	    strcat(args, " ");
-	    strcat(args, this->serverInfo.executiveFlags);
+	    args += " ";
+	    args += this->serverInfo.executiveFlags;
 	}
 
-    sprintf(cmd, "dx %s", args);
+	int written = snprintf(cmd, sizeof(cmd), "dx %s", args.c_str());
+	if (written < 0 || (size_t)written >= sizeof(cmd)) {
+	    ErrorMessage("Executive command is too long.");
+	    return NULL;
+	}
 	DXChild *c = new DXChild(this->serverInfo.server, cmd, FALSE);
 	if (c->failed()) {
+	    written = snprintf(cmd, sizeof(cmd), "%s/bin/dx %s",
+			       this->getUIRoot(), args.c_str());
+	    if (written < 0 || (size_t)written >= sizeof(cmd)) {
+		delete c;
+		ErrorMessage("Executive command is too long.");
+		return NULL;
+	    }
 	    delete c;
-	    sprintf(cmd,"%s/bin/dx %s",this->getUIRoot(),args);
 	    c = new DXChild(this->serverInfo.server, cmd, FALSE);
-	    // If it still fails, let the connectToServer()  catch it. 
- 	}
-	
+	}
+
 	this->serverInfo.children.insertElement((const void*)c, 1);
 
 	return c;
