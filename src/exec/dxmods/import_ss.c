@@ -594,7 +594,7 @@ Error load_first(struct column_info **src, struct column_info **labelsrc,
 {
   int i,iprev;
   char **lp;
-  char name[10];
+  char name[MAX_STRING];
 
   if (varlist != NULL && varlist[0] != NULL) {	  /* user specified list */
     for (i=0; i<fs->ncolumns; i++) 
@@ -605,7 +605,7 @@ Error load_first(struct column_info **src, struct column_info **labelsrc,
 	  if (!strcmp(labelsrc[i]->name,*lp))
 	    break;
 	}
-	  sprintf(name,"column%d",i);
+	  snprintf(name, sizeof(name), "column%d", i);
 	  if (!strcmp(name,*lp))
 	    break;
       }
@@ -637,7 +637,7 @@ Error load_first(struct column_info **src, struct column_info **labelsrc,
         strcpy(ds[i]->name,labelsrc[i]->name);
       }
       else
-        sprintf(ds[i]->name,"column%d",i);
+        snprintf(ds[i]->name, sizeof(ds[i]->name), "column%d", i);
       if (!create_array(ds[i]))
 	goto error;
   }
