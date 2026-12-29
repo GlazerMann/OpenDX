@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -647,11 +648,10 @@ boolean GridChoice::verify(const char *seek)
     }
 
     if (!this->connect(TypeChoice::ImageMode)) return FALSE;
-    const char *net_dir = theGARApplication->getResourcesNetDir();
-    char net_file[512];
-    sprintf (net_file, "%s/ui/decision.net", net_dir);
+    const std::string net_dir = theGARApplication->getResourcesNetDir();
+    const std::string net_file = net_dir + "/ui/decision.net";
     DXLConnection* conn = this->gcw->getConnection();
-    DXLLoadVisualProgram (conn, net_file);
+    DXLLoadVisualProgram (conn, net_file.c_str());
 
     DXLSetString (conn, "test_file", cp);
     DXLSetString (conn, "test_format", this->getImportType());
@@ -676,8 +676,7 @@ boolean GridChoice::verify(const char *seek)
 //
 boolean GridChoice::visualize()
 {
-    char net_file[512];
-    const char *net_dir = theGARApplication->getResourcesNetDir();
+    const std::string net_dir = theGARApplication->getResourcesNetDir();
     if (!this->net_to_run) {
         return this->verify("1");
     }
@@ -688,15 +687,15 @@ boolean GridChoice::visualize()
     GARMainWindow *gmw = theGARApplication->getMainWindow();
     ASSERT(gmw);
 
-    sprintf (net_file, "%s/ui/%s", net_dir, this->net_to_run);
-    char *cp = GARApplication::FileFound(net_file, NUL(char*));
+    const std::string net_file = net_dir + "/ui/" + this->net_to_run;
+    char *cp = GARApplication::FileFound(net_file.c_str(), NUL(char*));
     if ((cp) && (cp[0])) {
         char* args[4];
         args[0] = "_filename_";
         args[1] = DuplicateString(gmw->getFilename());
         args[2] = "_filetype_";
         args[3] = DuplicateString(this->getImportType());
-        this->gcw->loadAndSet (conn, net_file, args, 4);
+        this->gcw->loadAndSet (conn, net_file.c_str(), args, 4);
         delete args[1];
         delete args[3];
         uiDXLOpenAllImages (conn);
@@ -706,7 +705,7 @@ boolean GridChoice::visualize()
         delete cp;
         return TRUE;
     } else {
-	WarningMessage ("Could not find %s", net_file);
+	WarningMessage ("Could not find %s", net_file.c_str());
 	return FALSE;
     }
 }

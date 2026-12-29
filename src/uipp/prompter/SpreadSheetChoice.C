@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -389,10 +390,9 @@ boolean SpreadSheetChoice::verify(const char *)
     if (!this->connect(TypeChoice::ImageMode)) return FALSE;
     DXLConnection* conn = this->gcw->getConnection();
 
-    char net_file[512];
-    const char *net_dir = theGARApplication->getResourcesNetDir();
-    sprintf (net_file, "%s/ui/testssheet.net", net_dir);
-    DXLLoadVisualProgram (conn, net_file);
+    const std::string net_dir = theGARApplication->getResourcesNetDir();
+    const std::string net_file = net_dir + "/ui/testssheet.net";
+    DXLLoadVisualProgram (conn, net_file.c_str());
 
     if (this->tableOption->getState()) {
 	DXLSetValue (conn, "format", "1-d");
@@ -517,13 +517,9 @@ boolean SpreadSheetChoice::visualize()
     if (!this->connect(TypeChoice::ImageMode)) return FALSE;
     DXLConnection* conn = this->gcw->getConnection();
 
-    char net_file[512];
-    const char *net_dir = theGARApplication->getResourcesNetDir();
-    if (this->tableOption->getState()) {
-	sprintf (net_file, "%s/ui/ImportSpreadsheetTable.net", net_dir);
-    } else {
-	sprintf (net_file, "%s/ui/ImportSpreadsheetMatrix.net", net_dir);
-    }
+    const std::string net_dir = theGARApplication->getResourcesNetDir();
+    const std::string net_file = net_dir + (this->tableOption->getState()
+        ? "/ui/ImportSpreadsheetTable.net" : "/ui/ImportSpreadsheetMatrix.net");
     char* args[20];
     int n = 0;
 
@@ -584,7 +580,7 @@ boolean SpreadSheetChoice::visualize()
 	args[n] = DuplicateString(tbuf); n++;
     }
 #endif
-    this->gcw->loadAndSet (conn, net_file, args, n);
+    this->gcw->loadAndSet (conn, net_file.c_str(), args, n);
     uiDXLOpenAllImages(conn);
 
     this->hideList();
