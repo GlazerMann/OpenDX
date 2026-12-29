@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <string.h>
 
 
 #include <dx/dx.h>
@@ -44,17 +46,18 @@ char *lstrsaven (char *old, int n)
 
 char *_dxf_ExStrSave (char *old)
 {
-    char	*new;
-    int		n;
+    if (!old)
+        return NULL;
 
-    n   = strlen (old);
-    new = DXAllocate (n + 1);
-    if (new)
-    {
-	memcpy (new, old, n);
-	new[n] = '\0';
+    size_t length = strlen(old);
+    if (length >= UINT_MAX) {
+        DXSetError(ERROR_BAD_PARAMETER, "Executive string is too long");
+        return NULL;
     }
-    return (new);
+    char *copy = DXAllocate(length + 1);
+    if (copy)
+        memcpy(copy, old, length + 1);
+    return copy;
 }
 
 #if 0
@@ -99,10 +102,10 @@ char *_dxf_ExCopyStringN (char *old, int len)
 {
     char        *new;
 
-    if (old == NULL)
-	return (NULL);
+    if (!old || len < 0)
+        return NULL;
 
-    new = (char *) DXAllocate (len + 1);
+    new = DXAllocate((unsigned int)len + 1);
 
     if (! new)
     {
@@ -120,43 +123,29 @@ char *_dxf_ExCopyStringN (char *old, int len)
 
 char *_dxf_ExCopyString (char *old)
 {
-    char	*new;
-
-    if (old == NULL)
-	return (NULL);
-
-    new = (char *) DXAllocate (strlen (old) + 1);
-
-    if (! new)
-    {
-	DXResetError ();
-	return (NULL);
-    }
-    
-    strcpy (new, old);
-
-    return (new);
+    if (!old)
+        return NULL;
+    char *copy = _dxf_ExStrSave(old);
+    if (!copy)
+        DXResetError();
+    return copy;
 }
-
 
 char *_dxf_ExCopyStringLocal (char *old)
 {
-    char		*new;
-    int			size;
+    if (!old)
+        return NULL;
+    size_t length = strlen(old);
+    if (length >= UINT_MAX)
+        return NULL;
 
-    size = strlen (old) + 1;
-
-    new = (char *) DXAllocateLocal (size);
-    
-    if (! new)
-    {
-	DXResetError ();
-	return (NULL);
+    char *copy = DXAllocateLocal(length + 1);
+    if (!copy) {
+        DXResetError();
+        return NULL;
     }
-
-    strcpy (new, old);
-
-    return (new);
+    memcpy(copy, old, length + 1);
+    return copy;
 }
 
 int _dxf_ExNextPowerOf2 (int n)
