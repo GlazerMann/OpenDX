@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -168,9 +169,7 @@ void ImageNode::setRecordResolution(int x, boolean send)
 
 void ImageNode::setRecordAspect(double aspect, boolean send)
 {
-    char s[100];
-    sprintf(s, "%f", aspect);
-    this->setInputValue(RECASPECT, s, DXType::ScalarType, send);
+    this->setInputValue(RECASPECT, std::to_string(aspect).c_str(), DXType::ScalarType, send);
 }
 
 void ImageNode::getRecordEnable(int &x)
@@ -406,9 +405,9 @@ void ImageNode::unsetAutoAxesAdjust(boolean send)
 
 void ImageNode::setAutoAxesCursor (double x, double y, double z, boolean send)
 {
-    char buf[512];
-    sprintf (buf, "[ %f %f %f ]", x,y,z);
-    this->setInputValue (AACURSOR, buf, DXType::VectorType, send);
+    const std::string cursor = "[ " + std::to_string(x) + " " +
+        std::to_string(y) + " " + std::to_string(z) + " ]";
+    this->setInputValue(AACURSOR, cursor.c_str(), DXType::VectorType, send);
 }
 
 void ImageNode::getAutoAxesCursor (double *x, double *y, double *z)
@@ -460,10 +459,14 @@ void ImageNode::unsetAutoAxesCorners(boolean send)
 
 void ImageNode::setAutoAxesCorners(double dval[], boolean send)
 {
-    char buf[1024];   
-    sprintf (buf, "{[ %f %f %f ] [ %f %f %f ]}", 
-	dval[0], dval[1], dval[2], dval[3], dval[4], dval[5]);
-    this->setInputValue(AACORNERS,buf, DXType::VectorListType, send);
+    std::string corners = "{[ ";
+    for (int i = 0; i < 6; ++i) {
+        if (i)
+            corners += i == 3 ? " ] [ " : " ";
+        corners += std::to_string(dval[i]);
+    }
+    corners += " ]}";
+    this->setInputValue(AACORNERS, corners.c_str(), DXType::VectorListType, send);
 }
 
 void ImageNode::getAutoAxesCorners(double dval[])
@@ -860,29 +863,19 @@ void ImageNode::setAutoAxesXTickLocs (double *t, int size, boolean send)
 }
 void ImageNode::setAutoAxesTickLocs (int param, double *t, int size, boolean send)
 {
-    if (!size)
-	this->setInputValue(param, "NULL", DXType::ScalarListType, send);
-    else {
-	int i, len, buflen = 0;
-	char *buffer = new char[16*size];
-	char tmpbuf[16];
-
-	for (i=0; i<size; i++) {
-	    if (i == 0) {
-		strcpy (buffer, "{ ");
-		buflen = strlen(buffer);
-	    } else {
-		strcpy (&buffer[buflen], ", "); buflen+= 2;
-	    }
-
-	    sprintf (tmpbuf, "%f", t[i]);
-	    len = strlen(tmpbuf);
-	    strcpy (&buffer[buflen], tmpbuf); buflen+= len;
-	}
-	strcpy (&buffer[buflen], " }"); buflen+= 2;
-	this->setInputValue(param, buffer, DXType::ScalarListType, send);
-	delete buffer;
+    if (size <= 0) {
+        this->setInputValue(param, "NULL", DXType::ScalarListType, send);
+        return;
     }
+
+    std::string ticks = "{ ";
+    for (int i = 0; i < size; ++i) {
+        if (i)
+            ticks += ", ";
+        ticks += std::to_string(t[i]);
+    }
+    ticks += " }";
+    this->setInputValue(param, ticks.c_str(), DXType::ScalarListType, send);
 }
 
 void ImageNode::setAutoAxesYTickLocs (double *t, int size, boolean send)
@@ -1064,9 +1057,7 @@ double ImageNode::getAutoAxesDouble(int index)
 
 void ImageNode::setAutoAxesDouble (int index, double d, boolean send)
 {
-char buf[64];
-    sprintf (buf, "%f", d);
-    this->setInputValue(index, buf, DXType::ScalarType, send);
+    this->setInputValue(index, std::to_string(d).c_str(), DXType::ScalarType, send);
 }
 
 
