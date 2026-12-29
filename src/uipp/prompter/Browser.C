@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -1326,7 +1327,6 @@ void Browser::integerMVCB(Widget , XtPointer clientData, XtPointer call)
 boolean Browser::openFile(char *filenm)
 {
     struct STATSTRUCT statb;
-    char title[512];
 
     this->from = new std::ifstream(filenm);
     if(!this->from)
@@ -1352,10 +1352,8 @@ boolean Browser::openFile(char *filenm)
     this->page_start_line_no = 0;
 
     this->loadBuffer(0);
-    title[0] = '\0';
-    strcat(title, "File Browser: ");
-    strcat(title, filenm);
-    this->setWindowTitle(title);
+    const std::string title = std::string("File Browser: ") + filenm;
+    this->setWindowTitle(title.c_str());
     return TRUE;
 }
 void Browser::loadBuffer(unsigned long file_offset)
