@@ -12,6 +12,7 @@
 
 
 #include <stdio.h>
+#include <limits.h>
 #include <stdlib.h>
 #if defined (HAVE_CTYPE_H)
 #include <ctype.h>
@@ -1613,10 +1614,10 @@ static void OpenLineTop (Widget w, XEvent* event, String* params, Cardinal* numP
  *----------------------------------------------------------------------*/
 static void AddWordTop (Widget w, XEvent* event, String* params, Cardinal* numParams)
 {
-  static int i=1;
-  char *str="testing    ";
+  static unsigned int i = 1;
+  char str[sizeof("testing") + sizeof(i) * CHAR_BIT];
 
-  sprintf(str, "testing%d", i++);
+  snprintf(str, sizeof(str), "testing%u", i++);
   XmMultiTextAppendWordTop (w, str, "hodges-24", "red", 0, NULL);
 }
 
