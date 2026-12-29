@@ -1072,6 +1072,24 @@ static void light_subclass_queries(void)
     }
 }
 
+static void memory_arena_queries(void)
+{
+    ulong small, large, local;
+    Pointer small_base, large_base, local_base;
+    CHECK(DXGetMemorySize(&small, &large, &local));
+    CHECK(DXGetMemoryBase(&small_base, &large_base, &local_base));
+    CHECK(!small || small_base);
+    CHECK(!large || large_base);
+    CHECK(!local || local_base);
+
+    ulong size;
+    Pointer base;
+    CHECK(DXGetMemorySize(NULL, &size, NULL) && size == large);
+    CHECK(DXGetMemoryBase(NULL, &base, NULL) && base == large_base);
+    CHECK(DXGetMemorySize(NULL, NULL, &size) && size == local);
+    CHECK(DXGetMemoryBase(NULL, NULL, &base) && base == local_base);
+}
+
 static void typed_attribute_replacement(void)
 {
     Object object = (Object)DXNewField();
@@ -1122,6 +1140,7 @@ int main(void)
         { "reserve, overwrite, append and trim", reserve_overwrite_append_and_trim },
         { "projection queries and copy", projection_queries_and_copy },
         { "light subclass queries", light_subclass_queries },
+        { "memory arena queries", memory_arena_queries },
         { "typed attribute replacement", typed_attribute_replacement },
     };
 
