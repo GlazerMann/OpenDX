@@ -20,6 +20,8 @@
 #include <types.h>
 #endif
 #include <stdio.h>
+#include <limits.h>
+#include <string.h>
 #include <Xm/Xm.h>
 #include "help.h"
 
@@ -58,25 +60,17 @@ char *Top(Stack *stack)
 
 void Pop(Stack *stack)
 {
-  if (stack == NULL)
-    printf("Error in history list\n");
-  if (stack->length == 1)
-     return;  /* dont let the stack empty */
-  if (stack->top == stack->bottom) {   /* last element on stack */
-    XtFree(stack->top->value);
-    XtFree((char*)stack->top);
-    stack->top = NULL;
-    stack->bottom = NULL;
-    stack->length = 0;
-  } 
-  else {
-    if (stack->top->value != NULL)
-       XtFree(stack->top->value);
-    stack->current = stack->top;
-    stack->top = stack->top->prev;
-    XtFree((char*)stack->current);
-  }
- stack->length--;
+  /* Retain the default entry. */
+  if (!stack || stack->length <= 1)
+    return;
+
+  EntryType *entry = stack->top;
+  stack->top = entry->prev;
+  stack->top->next = NULL;
+  stack->current = stack->top;
+  stack->length--;
+  XtFree(entry->value);
+  XtFree((char *)entry);
 }
 
 /*--------------------------------------------------------------------------*
@@ -87,15 +81,17 @@ void Pop(Stack *stack)
 void Push(Stack *stack, char *value)
 {
   EntryType *NewEntry;
-  char *val;
+  if (!stack || !value)
+    return;
 
-  val = (char *) XtMalloc(strlen(value) + 1);
-  strcpy(val,value);
-  NewEntry = (EntryType *) XtMalloc(sizeof(EntryType));
-  NewEntry->value = val;
-
-  if (stack == NULL || NewEntry == NULL)
-    printf("Error in history list\n");
+  size_t length = strlen(value);
+  if (length >= UINT_MAX) {
+    XtWarning("Help stack value is too long");
+    return;
+  }
+  NewEntry = (EntryType *)XtMalloc(sizeof(EntryType));
+  NewEntry->value = XtMalloc(length + 1);
+  memcpy(NewEntry->value, value, length + 1);
 
   if (stack->top == NULL) {
       NewEntry->next = NULL;
@@ -114,14 +110,15 @@ void Push(Stack *stack, char *value)
 
 void FreeStack(Stack *stack)
 {
-int i;
+  if (!stack)
+    return;
 
-if (stack == NULL)
-  return;
-
-  for (i = 0; i < stack->length; i++)
-    Pop(stack);
-  XtFree((char*)stack->top);    /* pop won't let the stack go empty */
-  XtFree((char*)stack);
+  while (stack->top) {
+    EntryType *entry = stack->top;
+    stack->top = entry->prev;
+    XtFree(entry->value);
+    XtFree((char *)entry);
+  }
+  XtFree((char *)stack);
 }
 
