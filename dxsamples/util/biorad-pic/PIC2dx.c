@@ -44,6 +44,8 @@
 #include <fcntl.h>
 #ifdef _WIN32
 #  include <io.h>       /*  _setmode()  */
+#else
+#  include <unistd.h>
 #endif
 #include <assert.h>
 
@@ -209,6 +211,28 @@ void PIC_addImageNotes( FILE *PICfs,
 const PIC_header *header, const int picNum,
 PIC_info *info, FILE *outfs);
 
+static FILE *open_output(const char *path)
+{
+	FILE *stream;
+#ifdef _WIN32
+	int fd = _open(path, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY,
+	               _S_IREAD | _S_IWRITE);
+	if (fd < 0)
+		return NULL;
+	stream = _fdopen(fd, "wb");
+	if (!stream)
+		_close(fd);
+#else
+	int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
+	if (fd < 0)
+		return NULL;
+	stream = fdopen(fd, "wb");
+	if (!stream)
+		close(fd);
+#endif
+	return stream;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -234,12 +258,12 @@ main(int argc, char **argv)
 
 	/*  PARSE ARGUMENTS  */
 	for ( arg = 1; arg < argc; arg++ )
-		if ( strcmp( argv[arg], "-i" ) == 0 && arg < argc-1 )
+		if ( arg < argc-1 && strcmp( argv[arg], "-i" ) == 0 )
 		{
 			PIC_Filename = argv[arg+1];
 			arg++;
 		}
-		else if ( strcmp( argv[arg], "-o" ) == 0 && arg < argc-1 )
+		else if ( arg < argc-1 && strcmp( argv[arg], "-o" ) == 0 )
 		{
 			outputFileName = argv[arg+1];
 			arg++;
@@ -270,7 +294,7 @@ main(int argc, char **argv)
 	}
 
 	if(outputFileName)
-		outfs = fopen(outputFileName, "wb");
+		outfs = open_output(outputFileName);
 	else
 		{
 #ifdef _WIN32
