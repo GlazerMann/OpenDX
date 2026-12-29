@@ -150,11 +150,8 @@ const char *PanelAccessManager::getInaccessibleGroup(int index)
     //
     if (obsolete.getSize() > 0) {
         ListIterator iterator(obsolete);
-        while ( (name = (char*)iterator.getNext()) ) {
-	    char gname[64];
-	    strcpy(gname,name);
+        while ( (name = (char*)iterator.getNext()) )
             this->inaccessibleGroups.removeElement(name);
-        }
     }
        
     return found;
