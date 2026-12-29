@@ -13,6 +13,7 @@
 #include "defines.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 #if defined(HAVE_UNISTD_H)
 #include <unistd.h>
 #endif
@@ -139,11 +140,26 @@ cleanup(Module *m, Parameter **in, Parameter **out)
     return 1;
 }
 
+static char *module_filename(const char *basename, const char *suffix)
+{
+    const size_t length = strlen(basename);
+    const size_t extra = strlen(suffix) + 1;
+    if (length > SIZE_MAX - extra)
+        return NULL;
+
+    char *path = (char *)malloc(length + extra);
+    if (path) {
+        memcpy(path, basename, length);
+        memcpy(path + length, suffix, extra);
+    }
+    return path;
+}
+
 static int
 do_makefile(char *basename, Module *mod)
 {
     FILE      *fd = NULL;
-    char      *buf = (char *)malloc(strlen(basename) + 7);
+    char      *buf = module_filename(basename, ".make");
     char      *makefilename;
     char      *c;
     const char *uiroot = NULL;
@@ -154,8 +170,6 @@ do_makefile(char *basename, Module *mod)
 	WarningMessage("allocation error");
 	goto error;
     }
-
-    sprintf(buf, "%s.make", basename);
 
     fd = DXSecureFopen(buf, "w");
     if (! fd)
@@ -349,15 +363,13 @@ static int
 do_mdf(char *basename, Module *mod, Parameter **in, Parameter **out)
 {
     FILE      *fd = NULL;
-    char      *buf = (char *)malloc(strlen(basename) + 5);
+    char      *buf = module_filename(basename, ".mdf");
 
     if (! buf)
     {
 	ErrorMessage("allocation error");
 	goto error;
     }
-
-    sprintf(buf, "%s.mdf", basename);
 
     fd = DXSecureFopen(buf, "w");
     if (! fd)
@@ -526,15 +538,13 @@ do_builder(char *basename, Module *mod, Parameter **in, Parameter **out)
 {
     FILE       *fd = NULL;
     int        i, nin, nout, n_GF_in, n_GF_out, open;
-    char       *buf = (char *)malloc(strlen(basename) + 4);
+    char       *buf = module_filename(basename, ".c");
 
     if (! buf)
     {
 	ErrorMessage("allocation error");
 	goto error;
     }
-
-    sprintf(buf, "%s.c", basename);
 
     fd = DXSecureFopen(buf, "w");
     if (! fd)
@@ -1905,15 +1915,13 @@ copy_comments(char *basename, FILE *out, char *hdr, char *ldr, char *trlr)
     int  first_comment = 1, comment_found = 0;
     int  first_char = 1, is_comment;
     int  i, c;
-    char *buf = (char *)malloc(strlen(basename) + 4);
+    char *buf = module_filename(basename, ".mb");
 
     if (! buf)
     {
 	ErrorMessage("allocation error");
 	goto error;
     }
-
-    sprintf(buf, "%s.mb", basename);
 
     in = fopen(buf, "r");
     free(buf);
@@ -2051,15 +2059,13 @@ process_input(char *basename, Module *mod, Parameter **in, Parameter **out)
     int       linenum;
     char      *line, *name, *value;
     Parameter *parameter = NULL;
-    char      *buf = (char *)malloc(strlen(basename) + 4);
+    char      *buf = module_filename(basename, ".mb");
 
     if (! buf)
     {
 	ErrorMessage("allocation error");
 	goto error;
     }
-
-    sprintf(buf, "%s.mb", basename);
 
     mod->name                = NULL;
     mod->category            = NULL;
