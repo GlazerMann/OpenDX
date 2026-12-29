@@ -935,6 +935,28 @@ static void interpolation_on_irregular_lines(void)
     }
 }
 
+static void field_insert_and_swap(void)
+{
+    Field field = DXNewField();
+    int values[] = {11, 22};
+    Array a = DXNewArray(TYPE_INT, CATEGORY_REAL, 0);
+    Array b = DXNewArray(TYPE_INT, CATEGORY_REAL, 0);
+    CHECK(field && a && b);
+    CHECK(DXAddArrayData(a, 0, 1, values));
+    CHECK(DXAddArrayData(b, 0, 1, values + 1));
+    CHECK(DXInsert((Object)field, (Object)a, "first"));
+    CHECK(DXInsert((Object)field, (Object)b, "second"));
+    CHECK(DXGetComponentValue(field, "first") == (Object)a);
+    CHECK(DXSwap((Object)field, "first", "second"));
+    CHECK(DXGetComponentValue(field, "first") == (Object)b);
+    CHECK(DXGetComponentValue(field, "second") == (Object)a);
+    CHECK(!DXSwap((Object)field, "first", "absent"));
+    CHECK(DXGetError() == ERROR_MISSING_DATA);
+    DXResetError();
+    CHECK(DXGetComponentValue(field, "first") == (Object)b);
+    CHECK(DXDelete((Object)field));
+}
+
 static void surface_components(void)
 {
     Field surface = DXNewField();
@@ -1115,6 +1137,7 @@ int main(void)
         { "call module", call_module },
         { "interpolation on regular grids", interpolation_on_regular_grids },
         { "interpolation on irregular lines", interpolation_on_irregular_lines },
+        { "field insert and swap", field_insert_and_swap },
         { "surface components", surface_components },
         { "product and mesh layouts", product_and_mesh_layouts },
         { "nested part processing", nested_part_processing },
