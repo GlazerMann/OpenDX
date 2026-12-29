@@ -334,12 +334,13 @@ DXRender(Object o, Camera camera, char *format)
 	/* XXX - extract host name */
 	if (format[0]=='X') {
 	    char depth_str[201];
-	    char *s;
-
-	    strcpy(depth_str, format);
-
-	    for (s = depth_str, i = 0; *s && *s != ','; s++) continue;
-	    if (*s == ',') *s++ = '\0';
+	    size_t length = strcspn(format, ",");
+	    if (length >= sizeof(depth_str)) {
+		DXSetError(ERROR_BAD_PARAMETER, "X display depth field is too long");
+		goto error;
+	    }
+	    memcpy(depth_str, format, length);
+	    depth_str[length] = '\0';
 
 	    if((depth = _dxf_getXDepth(depth_str)) < 0) return NULL;
 
