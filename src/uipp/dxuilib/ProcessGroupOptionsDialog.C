@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
+#include <vector>
 #include "../base/defines.h"
 
 
@@ -79,22 +81,25 @@ extern "C" void ProcessGroupOptionsDialog_NumberTextCB(Widget w,
 
     char *s = XmTextGetString(w);
 
-    char newS[1000];
-    strncpy(newS, s, cs->startPos);
-    newS[cs->startPos] = '\0';
-    if (cs->text->length != 0)
-	strncat(newS, cs->text->ptr, cs->text->length);
-    newS[cs->startPos + cs->text->length] = '\0';
-    strcat(newS, s+cs->endPos);
+    if (!s || cs->startPos < 0 || cs->endPos < cs->startPos ||
+        (size_t)cs->endPos > strlen(s)) {
+        cs->doit = False;
+        XtFree(s);
+        return;
+    }
+    std::string newS(s, cs->startPos);
+    if (cs->text && cs->text->length > 0)
+        newS.append(cs->text->ptr, cs->text->length);
+    newS += s + cs->endPos;
 
     // Ensure that the string an integer, possibly surrounded by white spaces.
     // Any (and all) of the fields may be empty.
-    char *p = newS;
-    while (isspace(*p))
+    const char *p = newS.c_str();
+    while (isspace((unsigned char)*p))
 	++p;
-    while (isdigit(*p))
+    while (isdigit((unsigned char)*p))
 	++p;
-    while (isspace(*p))
+    while (isspace((unsigned char)*p))
 	++p;
     cs->doit = *p == '\0'? True: False;
 
@@ -114,45 +119,31 @@ boolean ProcessGroupOptionsDialog::okCallback(Dialog *clientData)  // AJ
     char *cwd =     XmTextGetString(d->cwdText);
     char *options = XmTextGetString(d->optionsText);
     char *sMem =    XmTextGetString(d->memText);
-    int  mem = 0;
-
-    if(sMem)
-	sscanf(sMem, "%d", &mem);
-
     char *name = XmTextGetString(d->pgad->hosttext);
     if(name)
     {
-	char args[1024];
-	args[0] = '\0';
-	if(exec && !IsBlankString(exec))
-	{
-	    strcat(args, "-exec ");
-	    strcat(args, exec);
-	    strcat(args, " ");
-	}
-	if(cwd && !IsBlankString(cwd))
-	{
-	    strcat(args, "-directory ");
-	    if(strchr(cwd, ' ') != NULL) {
-	    	strcat(args, "\"");
-	    	strcat(args, cwd);
-	    	strcat(args, "\"");
-	    } else 
-	        strcat(args, cwd);
-
-	    strcat(args, " ");
-	}
-	if(sMem && !IsBlankString(sMem))
-	{
-	    strcat(args, " -memory ");
-	    strcat(args, sMem);
-	    strcat(args, " ");
-	}
-	if(options && !IsBlankString(options))
-	{
-	    strcat(args, options);
-	}
-	pgm->assignArgument(name, args);
+        std::string args;
+        if (exec && !IsBlankString(exec)) {
+            args += "-exec ";
+            args += exec;
+            args += ' ';
+        }
+        if (cwd && !IsBlankString(cwd)) {
+            args += "-directory ";
+            const bool quote = strchr(cwd, ' ') != NULL;
+            if (quote) args += '"';
+            args += cwd;
+            if (quote) args += '"';
+            args += ' ';
+        }
+        if (sMem && !IsBlankString(sMem)) {
+            args += " -memory ";
+            args += sMem;
+            args += ' ';
+        }
+        if (options && !IsBlankString(options))
+            args += options;
+        pgm->assignArgument(name, args.c_str());
 	d->pgad->dirty = TRUE;
     }
     if(exec) XtFree(exec);
@@ -335,14 +326,9 @@ void ProcessGroupOptionsDialog::manage()
 
 void ProcessGroupOptionsDialog::setArgs(const char *args)
 {
-    int         i;
-    int         j;
-    int         argc;
-    XrmDatabase	db;
-    XrmValue    value;
-    char        *str_type[20];
-    char	*argv[100];
-    char	*other = new char[512];
+    XrmDatabase db = NULL;
+    XrmValue value;
+    char *str_type;
 
     XmTextSetString(this->execText, "");
     XmTextSetString(this->cwdText, "");
@@ -351,48 +337,47 @@ void ProcessGroupOptionsDialog::setArgs(const char *args)
 
     if(args == NULL) return;
 
-    //
-    // Otherwise, parse the string
-    //
-    argc = 0;
-    int ndx = 0;
-    argv[0] = "PGOD";
-    
-    i = 1;
-    while(args[ndx])
-    {
-	argv[i] = (char *)CALLOC(STRLEN(&args[ndx]), sizeof(char));
-	SkipWhiteSpace(args, ndx);
-	j = 0;
-	while(!IsWhiteSpace(args, ndx) && args[ndx])
-	    argv[i][j++] = args[ndx++];
-	i++;
+    // XrmParseCommand rearranges argv. Keep the text in separate storage.
+    std::vector<char> text(args, args + strlen(args) + 1);
+    char program[] = "PGOD";
+    std::vector<char *> argv(1, program);
+    char *word = text.data();
+    while (*word) {
+        word += strspn(word, " \t\r\n");
+        if (!*word)
+            break;
+        if (*word == '"' && !strcmp(argv.back(), "-directory") &&
+            strchr(word + 1, '"')) {
+            argv.push_back(++word);
+            word = strchr(word, '"');
+        } else {
+            argv.push_back(word);
+            word += strcspn(word, " \t\r\n");
+        }
+        if (*word)
+            *word++ = '\0';
     }
-    argv[i] = NULL;
-    argc = i;
+    int argc = argv.size();
+    argv.push_back(NULL);
+    XrmParseCommand(&db, opTable, XtNumber(opTable), "PGOD", &argc, argv.data());
 
-    db = NULL;
-    XrmParseCommand(&db, opTable, XtNumber(opTable), "PGOD", &argc, argv);
-
-    if(XrmGetResource(db, "PGOD.exec", "*Exec", str_type, &value))
-	XmTextSetString(this->execText, value.addr);
-    if(XrmGetResource(db, "PGOD.directory", "*Directory", str_type, &value))
-	XmTextSetString(this->cwdText, value.addr);
-    if(XrmGetResource(db, "PGOD.memory", "*Number", str_type, &value))
-	XmTextSetString(this->memText, value.addr);
-
-    i = 1;
-    other[0] = '\0';
-    while(argv[i])
-    {
-	strcat(other, argv[i]);
-	strcat(other, " ");
-	delete(argv[i++]);
+    if (db) {
+        if (XrmGetResource(db, "PGOD.exec", "*Exec", &str_type, &value))
+            XmTextSetString(this->execText, value.addr);
+        if (XrmGetResource(db, "PGOD.directory", "*Directory", &str_type, &value))
+            XmTextSetString(this->cwdText, value.addr);
+        if (XrmGetResource(db, "PGOD.memory", "*Number", &str_type, &value))
+            XmTextSetString(this->memText, value.addr);
+        XrmDestroyDatabase(db);
     }
-    if(STRLEN(other) > 0)
-	XmTextSetString(this->optionsText, other);
 
-    delete other;
+    std::string other;
+    for (int i = 1; i < argc; ++i) {
+        other += argv[i];
+        other += ' ';
+    }
+    if (!other.empty())
+        XmTextSetString(this->optionsText, &other[0]);
 }
 //
 // Install the default resources for this class.
