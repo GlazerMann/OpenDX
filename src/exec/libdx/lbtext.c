@@ -9,6 +9,7 @@
 #include <dxconfig.h>
 
 #include <stdio.h>
+#include <limits.h>
 #include <dx/dx.h>
 #include <string.h>
 #include <fcntl.h>
@@ -73,9 +74,14 @@ DXGetFont( char *name, float *ascent, float *descent )
     if ( !dir )
         dir = "/usr/local/dx";
 
-#define XTRA 32  /* enough extra room for "../fonts/.. .dx" */
-
-    tbuf = ( char * ) DXAllocateLocalZero( strlen( dir ) + strlen( name ) + XTRA );
+    size_t dirs = strlen(dir);
+    size_t length = strlen(name);
+    size_t extra = sizeof("/fonts/.dx");
+    if (dirs > UINT_MAX - extra || length > UINT_MAX - extra - dirs) {
+        DXSetError(ERROR_BAD_PARAMETER, "Font path is too long");
+        goto error;
+    }
+    tbuf = DXAllocateLocal(dirs + length + extra);
 
     if ( !tbuf )
         goto error;
@@ -140,100 +146,42 @@ error:
 static Error
 getname( char *dirlist, char *file, char *result )
 {
-    int fd = -1;
-    char *dirbuf = NULL;
-    char *dp, *cp;
-
-    /* if absolute pathname, don't fool with directories.
-     */
-#if !defined(DXD_NON_UNIX_DIR_SEPARATOR)
-
-    if ( file[ 0 ] == '/' ) {
-#else
-
-    if ( file[ 0 ] == '/' || file[ 0 ] == '\\' || file[ 1 ] == ':' ) {
+    /* The caller reserves space for the longest candidate and its NUL. */
+    if (file[0] == '/'
+#if defined(DXD_NON_UNIX_DIR_SEPARATOR)
+        || file[0] == '\\' || (file[0] && file[1] == ':')
 #endif
-        strcpy( result, file );
+    ) {
+        memcpy(result, file, strlen(file) + 1);
         return OK;
     }
 
-    /* allocate space to construct variations of the given filename.
-     *  get enough space the first time so we can construct any variation
-     *  without having to reallocate (xtra defined up above).
-     */
-    dirbuf = ( char * ) DXAllocateLocalZero( strlen( dirlist ) + strlen( file ) + XTRA );
-
-    if ( !dirbuf )
-        return ERROR;
-
-
-    /* allow dirlist to be a colon separated list of directory names.
-     *  try dir/name, dir/name.dx, dir/fonts/name, dir/fonts/name.dx
-     */
-    dp = dirlist;
-
-    while ( dp ) {
-
-        strcpy( dirbuf, dp );
-
-        if ( ( cp = strchr( dirbuf, DX_DIR_SEPARATOR ) ) != NULL )
-            * cp = '\0';
-
-        strcat( dirbuf, "/" );
-
-        strcat( dirbuf, file );
-
-        if ( ( fd = open( dirbuf, O_RDONLY ) ) >= 0 )
-            goto done;
-
-        strcat( dirbuf, ".dx" );
-
-        if ( ( fd = open( dirbuf, O_RDONLY ) ) >= 0 )
-            goto done;
-
-        strcpy( dirbuf, dp );
-
-        if ( ( cp = strchr( dirbuf, DX_DIR_SEPARATOR ) ) != NULL )
-            * cp = '\0';
-
-        strcat( dirbuf, "/fonts/" );
-
-        strcat( dirbuf, file );
-
-        if ( ( fd = open( dirbuf, O_RDONLY ) ) >= 0 )
-            goto done;
-
-        strcat( dirbuf, ".dx" );
-
-        if ( ( fd = open( dirbuf, O_RDONLY ) ) >= 0 )
-            goto done;
-
-        dp = strchr( dp, DX_DIR_SEPARATOR );
-
-        if ( dp )
-            dp++;
+    const char *prefixes[] = {"/", "/fonts/"};
+    const size_t length = strlen(file);
+    const char *dir = dirlist;
+    while (dir) {
+        const char *end = strchr(dir, DX_DIR_SEPARATOR);
+        size_t count = end ? (size_t)(end - dir) : strlen(dir);
+        memcpy(result, dir, count);
+        for (size_t i = 0; i < sizeof(prefixes) / sizeof(prefixes[0]); ++i) {
+            size_t prefix = strlen(prefixes[i]);
+            memcpy(result + count, prefixes[i], prefix);
+            char *name = result + count + prefix;
+            memcpy(name, file, length + 1);
+            int fd = open(result, O_RDONLY);
+            if (fd < 0) {
+                memcpy(name + length, ".dx", sizeof(".dx"));
+                fd = open(result, O_RDONLY);
+            }
+            if (fd >= 0) {
+                close(fd);
+                return OK;
+            }
+        }
+        dir = end ? end + 1 : NULL;
     }
-
-    /*  error: */
-    /* only gets here on error */
-    DXSetError( ERROR_DATA_INVALID, "#10800", file );
-
-    result[ 0 ] = '\0';
-
-    DXFree( ( Pointer ) dirbuf );
-
+    DXSetError(ERROR_DATA_INVALID, "#10800", file);
     return ERROR;
-
-
-done:
-    if ( fd >= 0 )
-        close( fd );
-
-    strcpy( result, dirbuf );
-
-    DXFree( ( Pointer ) dirbuf );
-
-    return OK;
 }
 
 static Error
