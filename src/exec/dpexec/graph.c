@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <stdio.h>
 
 
 /*
@@ -2705,39 +2707,9 @@ static uint32 _dxf_ExGraphInsertAndLookupName( Program *p, char name[] )
 
 static char *_dxf_BuildInstanceNumString(int instance)
 {
-    static char localstr[10];
-    char *tail = localstr;
-    int np;
-
-    if (instance < 0 || instance > 999)
-    {
-    	/* sprintf automatically puts a \0 at the end of a string
-    	   so why print a second one? */
-        /* sprintf(tail, "%d\0", instance); */
-        sprintf(tail, "%d", instance);
-        tail += strlen(tail);
-    }
-    else if (instance > 99)
-    {
-       np = instance / 100;
-       *(tail++) = np + '0';
-       instance -= np * 100;
-       np = instance / 10;
-       *(tail++) = np + '0';
-       instance -= np * 10;
-       *(tail++) = instance + '0';
-    }
-    else if (instance > 9)
-    {
-       np = instance / 10;
-       *(tail++) = np + '0';
-       instance -= np * 10;
-       *(tail++) = instance + '0';
-    }
-    else
-       *(tail++) = instance + '0';
-    *(tail) = '\0';
-
+    /* One decimal digit per bit is a conservative bound, plus sign and NUL. */
+    static char localstr[sizeof(int) * CHAR_BIT + 2];
+    snprintf(localstr, sizeof(localstr), "%d", instance);
     return localstr;
 }
 
