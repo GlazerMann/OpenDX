@@ -574,6 +574,22 @@ static void widening_conversions(void)
     }
 }
 
+static void runtime_interfaces(void)
+{
+    int version = -1;
+    char *label = "";
+    CHECK(DXVersionString(&label) && label && *label);
+    CHECK(DXSymbolInterface(&version) && version == DXD_SYMBOL_INTERFACE_VERSION);
+    version = -1;
+    CHECK(DXOutboardInterface(&version) && version == DXD_OUTBOARD_INTERFACE_VERSION);
+    version = -1;
+    CHECK(DXHwddInterface(&version) && version == DXD_HWDD_INTERFACE_VERSION);
+
+    double start = DXGetTime();
+    DXWaitTime(0.001);
+    CHECK(isfinite(start) && DXGetTime() >= start);
+}
+
 static void cache_lifecycle(void)
 {
     char key[] = "libdx-api-cache-test";
@@ -1155,6 +1171,7 @@ int main(void)
         { "wrappers", wrappers },
         { "statistics by type and shape", statistics_by_type_and_shape },
         { "widening conversions", widening_conversions },
+        { "runtime interfaces", runtime_interfaces },
         { "cache lifecycle", cache_lifecycle },
         { "task arguments and abort", task_arguments_and_abort },
         { "field geometry and mutation", field_geometry_and_mutation },
