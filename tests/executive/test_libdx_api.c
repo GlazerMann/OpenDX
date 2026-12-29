@@ -230,6 +230,33 @@ static void array_conversion(void)
     CHECK(DXDelete((Object)strings) && DXDelete((Object)a) && DXDelete((Object)converted));
 }
 
+static void conditional_cull(void)
+{
+    Field field = DXNewField();
+    Point points[] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    Array positions = DXNewArray(TYPE_FLOAT, CATEGORY_REAL, 1, 3);
+    CHECK(field && positions && DXAddArrayData(positions, 0, 3, points));
+    CHECK(DXSetComponentValue(field, "positions", (Object)positions));
+    CHECK(DXEndField(field));
+    InvalidComponentHandle handle =
+        DXCreateInvalidComponentHandle((Object)field, NULL, "positions");
+    CHECK(handle && DXSetElementInvalid(handle, 1));
+    CHECK(DXSaveInvalidComponent(field, handle));
+    DXFreeInvalidComponentHandle(handle);
+
+    Object result = DXCullConditional((Object)field);
+    CHECK(result && DXGetObjectClass(result) == CLASS_FIELD);
+    Array kept = (Array)DXGetComponentValue((Field)result, "positions");
+    int count;
+    CHECK(kept && DXGetArrayInfo(kept, &count, NULL, NULL, NULL, NULL));
+    CHECK(count == 2);
+    Point *data = DXGetArrayData(kept);
+    CHECK(data);
+    check_point(data[0], points[0]);
+    check_point(data[1], points[2]);
+    CHECK(DXDelete(result));
+}
+
 static void invalid_elements(void)
 {
     Array a = DXNewArray(TYPE_INT, CATEGORY_REAL, 0);
@@ -1101,6 +1128,7 @@ int main(void)
         { "attributes and copies", attributes_and_copies },
         { "group and series", group_and_series },
         { "array conversion", array_conversion },
+        { "conditional cull", conditional_cull },
         { "invalid elements", invalid_elements },
         { "hash table updates", hash_table_updates },
         { "segmented list", segmented_list },
