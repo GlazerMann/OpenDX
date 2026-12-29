@@ -199,6 +199,32 @@ static void attributes_and_copies(void)
     CHECK(DXDelete(copy) && DXDelete(value));
 }
 
+static void component_storage_contracts(void)
+{
+    for (int dim = 1; dim <= 4; ++dim) {
+        float values[] = {1, 2, 3, 4, 5, 6, 7, 8};
+        Array a = DXNewArray(TYPE_FLOAT, CATEGORY_REAL, 1, dim);
+        CHECK(a && DXAddArrayData(a, 0, 2, values));
+        Pointer data = NULL;
+        int count = 0;
+        CHECK(DXComponentReq(a, &data, &count, 0, TYPE_FLOAT, dim));
+        CHECK(count == 2 && data == DXGetArrayData(a));
+        CHECK(DXComponentReqLoc(a, &data, NULL, 2, TYPE_FLOAT, dim));
+        CHECK(data && !memcmp(data, values, 2 * dim * sizeof(float)));
+        CHECK(DXFreeArrayDataLocal(a, data));
+        CHECK(DXComponentOptLoc(a, &data, &count, 0, TYPE_FLOAT, dim));
+        CHECK(count == 2 && ((float *)data)[dim] == values[dim]);
+        CHECK(DXFreeArrayDataLocal(a, data));
+        CHECK(!DXComponentReq(a, NULL, NULL, 3, TYPE_FLOAT, dim));
+        CHECK(DXGetError() != ERROR_NONE);
+        DXResetError();
+        CHECK(DXDelete((Object)a));
+    }
+    CHECK(DXComponentOptLoc(NULL, NULL, NULL, 0, TYPE_FLOAT, 3));
+    CHECK(!DXComponentReq(NULL, NULL, NULL, 0, TYPE_FLOAT, 3));
+    DXResetError();
+}
+
 static void group_and_series(void)
 {
     Group group = DXNewGroup();
@@ -1119,6 +1145,7 @@ int main(void)
         { "compact array handles", compact_array_handles },
         { "grid arrays", grid_arrays },
         { "attributes and copies", attributes_and_copies },
+        { "component storage contracts", component_storage_contracts },
         { "group and series", group_and_series },
         { "array conversion", array_conversion },
         { "invalid elements", invalid_elements },
