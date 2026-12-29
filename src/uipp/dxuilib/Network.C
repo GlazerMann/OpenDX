@@ -3063,85 +3063,41 @@ void yyerror(char* , ...)
     Network::ParseState::network->parseState.error_occurred = TRUE;
 }
 
-//
-// Static method that will...
-// Build a network (.net) filename (handling semantics of file extension) 
-// from the given name.  If the given name does not have the required 
-// extension, then add one.  
-// 
-// A newly allocated string is always returned containing the appropriate name.
-//
-char *Network::FilenameToNetname(const char *filename)
+// Return a newly allocated filename, adding the extension when needed.
+static char *FilenameWithExtension(const char *filename, const char *extension,
+                                   const char *upperExtension = NULL)
 {
-    const char *ext;
-    char *file;
-    int flen = STRLEN(filename);
-    int len = STRLEN(NetExtension);
+    std::string name(filename);
+    // Preserve the existing handling of uppercase extensions.
+    const bool hasUpperExtension =
+        upperExtension && name.find(upperExtension) != std::string::npos;
+    const size_t extensionLength = strlen(extension);
+    if (!hasUpperExtension &&
+        (name.size() < extensionLength ||
+         name.compare(name.size() - extensionLength, extensionLength, extension) != 0))
+        name += extension;
 
-    file = new char[flen + len + 1];
-    strcpy(file, filename);
-
-    // 
-    // Build/add the extension
-    // 
-#ifdef DXD_OS_NON_UNIX    //SMH cover upper case extensions
-    ext = strrstr(file, (char *)NetExtensionUpper);
-    if (ext) return file;
-#endif
-    ext = strrstr(file, (char *)NetExtension);
-    if (!ext || (STRLEN(ext) != len))
-	strcat(file,NetExtension);
-
-    ASSERT((flen + len + 1) > strlen(file));
+    char *file = new char[name.size() + 1];
+    memcpy(file, name.c_str(), name.size() + 1);
     return file;
 }
-//
-// Static method that will...
-// Build a config (.cfg) filename (handling semantics of file extension) 
-// from the given name.  If the given name does not have the required 
-// extension, then add one.  
-// 
-// A newly allocated string is always returned containing the appropriate name.
-//
+
+char *Network::FilenameToNetname(const char *filename)
+{
+#ifdef DXD_OS_NON_UNIX
+    return FilenameWithExtension(filename, NetExtension, NetExtensionUpper);
+#else
+    return FilenameWithExtension(filename, NetExtension);
+#endif
+}
+
 char *Network::FilenameToCfgname(const char *filename)
 {
-    const char *ext;
-    char *file;
-    int len = STRLEN(CfgExtension);
-
-    file = new char[STRLEN(filename) + len + 1];
-    strcpy(file, filename);
-
-    // 
-    // Build/add the extension
-    // 
-#ifdef DXD_OS_NON_UNIX    //SMH cover upper case extensions
-    ext = strrstr(file, (char *)CfgExtensionUpper);
-    if (ext) return file;
+#ifdef DXD_OS_NON_UNIX
+    return FilenameWithExtension(filename, CfgExtension, CfgExtensionUpper);
+#else
+    return FilenameWithExtension(filename, CfgExtension);
 #endif
-    
-#if 0
-    //
-    // Remove the .net extension if present
-    // FIXME
-    // This code was placed here ifdef-ed out.  We want the code in, but it's left
-    // out only because of nearness of release date.  When this chunk is enabled,
-    // go to SaveCFGDialog.C and remove what should look like a dup of this chunk.
-    //
-    const char *netext = strrstr(file, (char *)NetExtension);
-    int netExtLen = STRLEN(NetExtension);
-    if ((netext) && (STRLEN(netext) == netExtLen)) {
-	int filelen = STRLEN(file);
-	file[filelen-netExtLen] = '\0';
-    }
-#endif
-
-    ext = strrstr(file, (char *)CfgExtension);
-    if (!ext || (STRLEN(ext) != len)) {
-	strcat(file,CfgExtension);
-    }
-
-    return file;
 }
 
 //
