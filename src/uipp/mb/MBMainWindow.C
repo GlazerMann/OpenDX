@@ -2811,10 +2811,7 @@ boolean MBMainWindow::saveMB(char *filenm)
     int i;
     int j;
     char *str;
-    char title[256];
-    const char *ext;
-    char *file;
-    int len = strlen(MBExtension);
+    std::string file(filenm);
     MBParameter *param;
     unsigned long param_type;
     boolean first;
@@ -2826,30 +2823,22 @@ boolean MBMainWindow::saveMB(char *filenm)
     int	    num_inputs;
     int	    num_outputs;
 
-    file = new char[strlen(filenm) + len + 1];
-    strcpy(file, filenm);
+    const size_t len = sizeof(MBExtension) - 1;
+    if (file.size() < len || file.compare(file.size() - len, len, MBExtension) != 0)
+        file += MBExtension;
 
-    // 
-    // Build/add the extension
-    // 
-    ext = strrstr(file, (char *)MBExtension);
-    if (!ext || (strlen(ext) != len))
-	strcat(file,MBExtension);
-
-    this->setFilename(file);
+    this->setFilename(&file[0]);
     this->saveCmd->activate();
 
 
     if(!validateMB()) return FALSE;
 
-    std::ofstream to(file);
+    std::ofstream to(file.c_str());
     if(!to)
 	WarningMessage("File open failed on save");
 
-    title[0] = '\0';
-    strcat(title, "Module Builder: ");
-    strcat(title, file);
-    this->setWindowTitle(title);
+    const std::string title = std::string("Module Builder: ") + file;
+    this->setWindowTitle(title.c_str());
 
     i = 0;
     if(STRLEN(this->comment_text) > 0)
@@ -3324,7 +3313,6 @@ void MBMainWindow::openMB(char *filenm)
     int ndx;
     char line[4096];
     int lineno = 0;
-    char title[256];
     int num_error = 0;
     MBParameter *param;
     Widget w;
@@ -3332,6 +3320,8 @@ void MBMainWindow::openMB(char *filenm)
 
     param = NULL;
 
+    std::string path(filenm);
+    filenm = &path[0];
     std::ifstream from(filenm);
     if(!from)
     {
@@ -3348,10 +3338,8 @@ void MBMainWindow::openMB(char *filenm)
 
     this->saveCmd->activate();
 
-    title[0] = '\0';
-    strcat(title, "Module Builder: ");
-    strcat(title, filenm);
-    this->setWindowTitle(title);
+    const std::string title = std::string("Module Builder: ") + filenm;
+    this->setWindowTitle(title.c_str());
 
     this->inputParamList.clear();
     this->outputParamList.clear();
@@ -3549,7 +3537,7 @@ void MBMainWindow::openMB(char *filenm)
 void MBMainWindow::setFilename(char *filenm)
 {
     if(this->filename)
-	delete this->filename;
+	delete[] this->filename;
     if(filenm)
 	this->filename = DuplicateString(filenm);
     else
