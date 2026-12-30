@@ -397,6 +397,9 @@ _dxf_XColors(Field f, struct xfield *xf, enum xr required, enum xd xd)
 	    return ERROR;
 	}
 
+        if (xf->ncolors % 2 != 0)
+            DXErrorReturn(ERROR_DATA_INVALID, "both_colors must contain an even number of colors");
+
 	xf->ncolors /= 2;
 	xf->fcolors_array = xf->bcolors_array = colors_array;
 
@@ -413,7 +416,8 @@ _dxf_XColors(Field f, struct xfield *xf, enum xr required, enum xd xd)
 	      if (!xf->fcolors)
 		 return ERROR;
 	      xf->bcolors = (Pointer)
-		(((RGBColor *)(xf->fcolors)) + xf->ncolors);
+		((unsigned char *)xf->fcolors +
+                 (size_t)xf->ncolors * DXGetItemSize(colors_array));
 	      xf->fcolors_local = 1;
 	      xf->fcst = xf->bcst = 0;
 	    }
@@ -423,7 +427,8 @@ _dxf_XColors(Field f, struct xfield *xf, enum xr required, enum xd xd)
 	      if (!xf->fcolors)
 		 return ERROR;
 	      xf->bcolors = (Pointer)
-		(((RGBColor *)(xf->fcolors)) + xf->ncolors);
+		((unsigned char *)xf->fcolors +
+                 (size_t)xf->ncolors * DXGetItemSize(colors_array));
 	      xf->fcst = xf->bcst = 0;
 	    }
 	}
