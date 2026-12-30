@@ -331,13 +331,11 @@ boolean SequencerNode::parseCommonComments(const char* comment,
 	// See comment in :cfgPrint.  This is to preserve behavior of existing
 	// nets.
 	//
-	this->startup = TRUE;
-
 	if (EqualSubstring(comment," vcr[",5)) {
 	    expected_items = 10;
 	    items = sscanf(comment,
 	       " vcr[%d]: min = %d, max = %d, beg = %d, end = %d, cur = %d,"
-	       " inc = %d, loop = %[^,], step = %[^,], pal = %[^\n]",
+	       " inc = %d, loop = %63[^,], step = %63[^,], pal = %63[^\n]",
 	       &instance, // Drop this on the floor until we support >1 Sequencers
 	       &min, &max, &beg, &end, &cur, &inc,
 	       loop, step, pal);
@@ -348,12 +346,12 @@ boolean SequencerNode::parseCommonComments(const char* comment,
 	    expected_items = 9;
 	    items = sscanf(comment,
 	       " vcr: min = %d, max = %d, beg = %d, end = %d, cur = %d, inc = %d,"
-	       " loop = %[^,], step = %[^,], pal = %[^\n]",
+	       " loop = %63[^,], step = %63[^,], pal = %63[^\n]",
 	       &min, &max, &beg, &end, &cur, &inc,
 	       loop, step, pal);
 	}
 
-	if(items < expected_items)
+	if(items != expected_items)
 	{
 	    ErrorMessage("Malformed comment at line %d in file %s (ignoring)",
 					lineno, file);
@@ -364,6 +362,7 @@ boolean SequencerNode::parseCommonComments(const char* comment,
 	// This keeps updateAttributes() from sending messages until
 	// we're done.
 	//
+	this->startup = TRUE;
 	this->deferVisualNotification();
 
 	this->setMinimumValue(min);
