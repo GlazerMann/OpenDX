@@ -1263,7 +1263,8 @@ boolean Node::parseIOComment(boolean input, const char* comment,
 	int      defaulting = 0, allowed_params, items_parsed, ionum, r, type_tmp;
 	int  visible = TRUE;
 	Type     type = DXType::UndefinedType;
-	char     *value, *ioname;
+	char     *value;
+	const char *ioname;
 	boolean	parse_error = FALSE;
 
 	ASSERT(comment);
@@ -1281,9 +1282,9 @@ boolean Node::parseIOComment(boolean input, const char* comment,
 			items_parsed = sscanf(comment,
 				" input[%d]: defaulting = %d, visible = %d, type = %d", 
 				&ionum, &defaulting, &visible, &type_tmp);
-			type = (Type) type_tmp;
-
-			if (items_parsed != 4) {
+			if (items_parsed == 4) {
+				type = (Type) type_tmp;
+			} else {
 				// Invisibility added 3/30/93
 				items_parsed = sscanf(comment, " input[%d]: visible = %d", 
 					&ionum, &visible);
@@ -1291,14 +1292,15 @@ boolean Node::parseIOComment(boolean input, const char* comment,
 					// Backwards compatibility added 3/25/93
 					items_parsed = sscanf(comment, " input[%d]: type = %d", 
 						&ionum, &type_tmp);
-					type = (Type) type_tmp;
-
-					if (items_parsed != 2) {
+					if (items_parsed == 2) {
+						type = (Type) type_tmp;
+					} else {
 						items_parsed = sscanf(comment,
 							" input[%d]: defaulting = %d, type = %d", 
 							&ionum, &defaulting, &type_tmp);
-						type = (Type) type_tmp;
-						if (items_parsed != 3) 
+						if (items_parsed == 3)
+							type = (Type) type_tmp;
+						else
 							parse_error = TRUE;
 					} 
 				}
@@ -1325,15 +1327,15 @@ boolean Node::parseIOComment(boolean input, const char* comment,
 			items_parsed = sscanf(comment, 
 				" output[%d]: visible = %d, type = %d", 
 				&ionum, &visible, &type_tmp);
-			type = (Type) type_tmp;
-
-			if (items_parsed != 3) {
+			if (items_parsed == 3) {
+				type = (Type) type_tmp;
+			} else {
 
 				items_parsed = sscanf(comment, " output[%d]: type = %d", 
 					&ionum, &type_tmp);
-				type = (Type) type_tmp;
-
-				if (items_parsed != 2) {
+				if (items_parsed == 2) {
+					type = (Type) type_tmp;
+				} else {
 					items_parsed = sscanf(comment, " output[%d]: visible = %d", 
 						&ionum, &visible);
 					if (items_parsed != 2)
@@ -1354,7 +1356,7 @@ boolean Node::parseIOComment(boolean input, const char* comment,
 	/*
 	* If the input parameter is out of bounds, then something is wrong...
 	*/
-	if (ionum > allowed_params)	
+	if (ionum < 1 || ionum > allowed_params)
 	{
 		ErrorMessage ("Bad %s number (%d) file %s line %d", 
 			input? "input": "output", ionum, filename, lineno);
