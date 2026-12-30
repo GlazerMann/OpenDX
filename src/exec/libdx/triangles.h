@@ -65,7 +65,7 @@
     d1 *= Qx,  d2 *= Qx,  d3 *= Qx;					$\
 									$\
     /* colors */							$\
-    if (col) {								$\
+    if (col && !(shrgb && shademe)) {								$\
 	if (d < 0)							$\
 	    cbyte = fbyte, colors = fcolors, cstcolors = xf->fcst;	$\
 	else								$\
@@ -74,9 +74,10 @@
     }									$\
     if (shrgb) {							$\
 	if (shademe) {							$\
-	    c1 = ((RGBColor *)colors) + i1;				$\
-	    c2 = ((RGBColor *)colors) + i2;				$\
-	    c3 = ((RGBColor *)colors) + i3;				$\
+            RGBColor *lit = vcolors[d < 0 ? 0 : 1];              $\
+	    c1 = &lit[i1];				$\
+	    c2 = &lit[i2];				$\
+	    c3 = &lit[i3];				$\
 	} else {							$\
 	    if (cmap)							$\
 		c1= &MAPCOLS(v1), c2= &MAPCOLS(v2), c3= &MAPCOLS(v3);	$\
@@ -331,15 +332,17 @@
     }									$\
 }
 
-/* direct or mapped colors */
+/* Direct or mapped colors.  Constant byte colors may have been copied
+ * into an RGBColor-sized scratch buffer, so read their byte representation. */
 #define COLS(i, dst)							$\
 {									$\
     if (cbyte)								$\
     {									$\
-	RGBByteColor *ptr=((RGBByteColor *)colors)+(cstcolors ? 0 : i);	$\
-	dst.r = _dxd_ubyteToFloat[ptr->r];				$\
-	dst.g = _dxd_ubyteToFloat[ptr->g];				$\
-	dst.b = _dxd_ubyteToFloat[ptr->b];				$\
+	const unsigned char *ptr = (const unsigned char *)colors +      $\
+            (size_t)(cstcolors ? 0 : (i)) * sizeof(RGBByteColor);	$\
+	dst.r = _dxd_ubyteToFloat[ptr[0]];				$\
+	dst.g = _dxd_ubyteToFloat[ptr[1]];				$\
+	dst.b = _dxd_ubyteToFloat[ptr[2]];				$\
     } else								$\
 	dst = (((RGBColor *)colors)[cstcolors ? 0 : i]);		$\
 }
