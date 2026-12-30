@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -306,6 +308,18 @@ void ProcessGroupManager::clearAssignment()
     this->assignment = NULL;
 }
 
+static std::string AssignmentCommand(const char *func, const std::string &groups,
+                                     const char *host, const char *args, bool detach)
+{
+    std::string cmd = std::string("Executive(\"") + func + "\",{";
+    if (detach)
+        return cmd + groups + "});\n";
+    cmd += "\"" + groups + ": " + host;
+    if (args)
+        cmd += std::string(" ") + args;
+    return cmd + "\"});\n";
+}
+
 void ProcessGroupManager::sendAssignment(int function)
 {
     DXPacketIF *p = this->app->getPacketIF();
@@ -320,7 +334,7 @@ void ProcessGroupManager::sendAssignment(int function)
     ListIterator li;
     int i;
     boolean first;
-    char *func = NULL, *host, *grouplist,*group, *cmd;
+    char *func = NULL, *host, *group;
 
 	switch(function)
 	{
@@ -347,13 +361,7 @@ void ProcessGroupManager::sendAssignment(int function)
 	    const char *args = this->getArgument(host);
             list = (List*)this->assignment->getDefinition(i);
 
-	    /* figure out how much, and allocate space for all group names */
-	    int grouplistSize = 0;
-	    li.setList(*list);
-	    while( (group = (char*)li.getNext()) )
-		grouplistSize += STRLEN(group);
-	    grouplist = new char[grouplistSize + 20 * list->getSize()];
-	    grouplist[0] = '\0';
+	    std::string grouplist;
 
             first = TRUE;
             li.setList(*list);
@@ -363,40 +371,23 @@ void ProcessGroupManager::sendAssignment(int function)
 				if(first)
 					first = FALSE;
 				else
-					strcat(grouplist, ",");
+					grouplist += ",";
 
 				if(function == DETACH)
-					strcat(grouplist, "\"");	
+					grouplist += "\"";
 
-				strcat(grouplist, group);
+				grouplist += group;
 
 				if(function == DETACH)
-					strcat(grouplist, "\"");	
+					grouplist += "\"";
 			}
 
-           cmd = new char[STRLEN("exective( ), ")
-                          + STRLEN(func)
-                          + STRLEN(host)
-                          + STRLEN(args)
-                          + STRLEN(grouplist) + 20];
+           const std::string cmd = AssignmentCommand(func, grouplist, host, args, function == DETACH);
 
-	   if(function == ATTACH)
-	   {
-	   	if(args)
-                    SPRINTF(cmd, "Executive(\"%s\",{\"%s: %s %s\"});\n",
-				   	func,grouplist,host,args);
-	   	else
-                    SPRINTF(cmd, "Executive(\"%s\",{\"%s: %s\"});\n",
-				   	func,grouplist,host);
-	   }
-	   else
-		SPRINTF(cmd, "Executive(\"%s\",{%s});\n",func,grouplist);
-
-           p->send(PacketIF::FOREGROUND, cmd);
+           p->send(PacketIF::FOREGROUND, cmd.c_str());
     	   p->sendImmediate("sync");
 
-           delete grouplist;
-           delete cmd;
+
         }
 
 
@@ -424,7 +415,7 @@ void   ProcessGroupManager::updateAssignment()
     ListIterator li, oldLi;
     int i;
     boolean first, argsDirty;
-    char *host, *grouplist,*group,*oldGroup, *cmd;
+    char *host,*group,*oldGroup;
 
     //
     // Detach groups that changed their assignment.
@@ -460,13 +451,7 @@ void   ProcessGroupManager::updateAssignment()
 	argsDirty = this->getArgumentDirty(host);
         list = (List*)newAss->getDefinition(i);
 
-	/* figure out how much, and allocate space for all group names */
-	int grouplistSize = 0;
-	li.setList(*list);
-	while( (group = (char*)li.getNext()) )
-	    grouplistSize += STRLEN(group);
-	grouplist = new char[grouplistSize + 20 * list->getSize()];
-	grouplist[0] = '\0';
+	std::string grouplist;
 
 
 	this->clearArgumentDirty(host);
@@ -496,34 +481,24 @@ void   ProcessGroupManager::updateAssignment()
 
             if(first)
             {
-                 strcpy(grouplist, group);
+                 grouplist = group;
                  first = FALSE;
             }
             else
             {
-                    strcat(grouplist, ",");
-                    strcat(grouplist, group);
+                    grouplist += ",";
+                    grouplist += group;
             }
 	}
 	if(NOT first)
 	{
-            cmd = new char[STRLEN("exective( group attach ), ")
-                          + STRLEN(host)
-                          + STRLEN(args)
-                          + STRLEN(grouplist) + 20];
+            const std::string cmd = AssignmentCommand("group attach", grouplist, host, args, false);
 
-	   if(args)
-               SPRINTF(cmd, "Executive(\"group attach\",{\"%s: %s %s\"});\n",
-				   	grouplist,host,args);
-	   else
-               SPRINTF(cmd, "Executive(\"group attach\",{\"%s: %s\"});\n",
-				   	grouplist,host);
+            p->send(PacketIF::FOREGROUND, cmd.c_str());
+            p->sendImmediate("sync");
 
-            p->send(PacketIF::FOREGROUND, cmd);
-    	    p->sendImmediate("sync");
-            delete cmd;
 	}
-        delete grouplist;
+
     }
 
     this->clearAssignment();
@@ -698,7 +673,7 @@ boolean ProcessGroupManager::printAssignment(FILE *f)
     ListIterator li;
     int i;
     boolean first;
-    char *func, *host, *grouplist,*group, *cmd;
+    char *func, *host, *group;
 
 	func = "group attach";
 
@@ -711,13 +686,7 @@ boolean ProcessGroupManager::printAssignment(FILE *f)
 	    const char *args = this->getArgument(host);
             list = (List*)this->assignment->getDefinition(i);
 
-	    /* figure out how much, and allocate space for all group names */
-	    int grouplistSize = 0;
-	    li.setList(*list);
-	    while( (group = (char*)li.getNext()) )
-		grouplistSize += STRLEN(group);
-	    grouplist = new char[grouplistSize + 20 * list->getSize()];
-	    grouplist[0] = '\0';
+	    std::string grouplist;
 
 
             first = TRUE;
@@ -726,36 +695,24 @@ boolean ProcessGroupManager::printAssignment(FILE *f)
 	    {
                 if(first)
                 {
-                    strcpy(grouplist, group);
+                    grouplist = group;
                     first = FALSE;
                 }
                 else
                 {
-                    strcat(grouplist, ",");
-                    strcat(grouplist, group);
+                    grouplist += ",";
+                    grouplist += group;
                 }
 	   }
-           cmd = new char[STRLEN("exective( ), ")
-                          + STRLEN(func)
-                          + STRLEN(host)
-                          + STRLEN(args)
-                          + STRLEN(grouplist) + 20];
+           const std::string cmd = AssignmentCommand(func, grouplist, host, args, false);
 
-	   if(args)
-               SPRINTF(cmd, "Executive(\"%s\",{\"%s: %s %s\"});\n",
-				   	func,grouplist,host,args);
-	   else
-               SPRINTF(cmd, "Executive(\"%s\",{\"%s: %s\"});\n",
-				   	func,grouplist,host);
-
-	   if(fprintf(f, "%s", cmd) <= 0)
+	   if(fprintf(f, "%s", cmd.c_str()) <= 0)
 		return FALSE;
  
 	   if(fprintf(f, "$sync\n") <= 0)
 	        return FALSE;
 
-           delete grouplist;
-           delete cmd;
+
         }
 
 
