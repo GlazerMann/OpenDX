@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include "../base/UIFileText.h"
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -2174,39 +2175,18 @@ void ConfigurationDialog::installDefaultResources(Widget  baseWidget)
 }
 const char *ConfigurationDialog::getHelpSyntaxString()
 {
-    if (ConfigurationDialog::HelpText == 0) {
-	char *nosup = "No Syntax Help Available";
-	const char *dxroot = theDXApplication->getUIRoot();
-	if (!dxroot) {
-	    ConfigurationDialog::HelpText = new char[1+strlen(nosup)];
-	    strcpy (ConfigurationDialog::HelpText, nosup);
-	    return ConfigurationDialog::HelpText;
-	}
-
-	char supfile[1024];
-	sprintf(supfile,"%s/ui/syntax.txt",dxroot);
-	FILE *fp;
-	int helpsize;
-
-	struct STATSTRUCT buf;
-
-	if (STATFUNC(supfile, &buf) != 0) {
-	    ConfigurationDialog::HelpText = new char[1+strlen(nosup)];
-	    strcpy (ConfigurationDialog::HelpText, nosup);
-	    return ConfigurationDialog::HelpText;
-	}
-	helpsize = buf.st_size;
-
-	if (!(fp = fopen(supfile,"r")))
-	    return nosup;
-
-	char *helpstr = new char[helpsize + 30];
-	if (!helpstr) return nosup;
-	fread(helpstr,1,helpsize,fp);
-	fclose(fp);
-	helpstr[helpsize] = '\0'; // Null ternimate string
-	ConfigurationDialog::HelpText = helpstr;
+    if (ConfigurationDialog::HelpText)
+        return ConfigurationDialog::HelpText;
+    const char *nosup = "No Syntax Help Available";
+    const char *dxroot = theDXApplication->getUIRoot();
+    if (!dxroot)
+        return nosup;
+    try {
+        std::string path = std::string(dxroot) + "/ui/syntax.txt";
+        ConfigurationDialog::HelpText = ReadUITextFile(path.c_str());
+    } catch (const std::bad_alloc &) {
+        return nosup;
     }
-    return ConfigurationDialog::HelpText;
+    return ConfigurationDialog::HelpText ? ConfigurationDialog::HelpText : nosup;
 }
 

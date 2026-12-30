@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include "../base/UIFileText.h"
 #include <dxconfig.h>
 #include "../base/defines.h"
 #include "../base/StartWebBrowser.h"
@@ -780,47 +781,24 @@ boolean StartupWindow::quit()
 
 boolean StartupWindow::help()
 {
-    FILE *fp;
-    int helpsize;
-
     const char *dxroot = theIBMApplication->getUIRoot();
     const char *nohelp = "No Help Available";
-    
-    if (!dxroot) {
-       ErrorMessage("%s", nohelp);
-       return FALSE;
+    std::unique_ptr<char[]> helpstr;
+    try {
+        if (dxroot) {
+            std::string path = std::string(dxroot) + "/ui/help.txt";
+            helpstr.reset(ReadUITextFile(path.c_str()));
+        }
+    } catch (const std::bad_alloc &) {
+        // Report the same fallback as an unreadable file.
     }
-
-    char helpfile[1024];
-    sprintf(helpfile, "%s/ui/help.txt", dxroot);  
- 
-    if (!(fp = fopen(helpfile, "r"))) {
-       ErrorMessage("%s", nohelp);
-       return FALSE;
-    }
-
-    struct STATSTRUCT buf;
-
-    if (STATFUNC(helpfile, &buf) != 0) {
-       ErrorMessage("%s", nohelp);
-       return FALSE;
-    }
-    helpsize = buf.st_size;
-
-    char *helpstr = new char[helpsize + 1];
     if (!helpstr) {
-       ErrorMessage("%s", nohelp);
-       return FALSE;
+        ErrorMessage("%s", nohelp);
+        return FALSE;
     }
-    fread(helpstr, 1, helpsize, fp);
-    fclose(fp); 
-    helpstr[helpsize] = '\0';
-
-    InfoMessage("%s", helpstr);
-    delete(helpstr);
-    return TRUE; 
+    InfoMessage("%s", helpstr.get());
+    return TRUE;
 }
-
 
 void StartupWindow::closeWindow()
 {
