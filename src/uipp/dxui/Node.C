@@ -6,6 +6,10 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <memory>
+#include <vector>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -683,82 +687,39 @@ boolean Node::netPrintPgrpComment(FILE *f)
 */
 char *Node::netNodeString(const char *prefix)
 {
-    int buflen;
-    const char *name;
-    char *outputs, *inputs, *module, *attributes, *s;
-    
-    //
-    // Get the name of the module that is used to do the work for this node.
-    //
-    name = this->getExecModuleNameString();
+    const char *name = this->getExecModuleNameString();
     ASSERT(name);
-	
-    //
-    // Print the outputs for this node 
-    //
-    outputs = this->outputParameterNamesString(prefix);
-
-
-    //
-    // Print the Name of this node as 'Name(\n'
-    //
-    module = new char[STRLEN(__indent) + STRLEN(name) + 16];
-    sprintf(module,"%s%s(",__indent,name);			
-
-    //
-    // Print node inputs 
-    //
-    inputs = this->inputParameterNamesString(prefix,__indent);
-
+    std::unique_ptr<char[]> outputs(this->outputParameterNamesString(prefix));
+    std::string module = std::string(__indent) + name + "(";
+    std::unique_ptr<char[]> inputs(this->inputParameterNamesString(prefix, __indent));
 #if WORKSPACE_PAGES
     const char *gname = this->getGroupName(theSymbolManager->getSymbol(PROCESS_GROUP));
 #else
     const char *gname = this->getGroupName();
 #endif
-    if(NOT gname)
-    {
-    	char *fmt = "%s) [instance: %d, cache: %d];";
-    	attributes = new char[STRLEN(__indent) + STRLEN(fmt) + 32];
-    	sprintf(attributes, fmt, __indent, 
-			    this->instanceNumber,
-			    this->getNodeCacheability());
-
+    char numbers[96];
+    snprintf(numbers, sizeof(numbers), ") [instance: %d, cache: %d",
+             this->instanceNumber, this->getNodeCacheability());
+    std::string attributes = std::string(__indent) + numbers;
+    if (gname)
+        attributes += std::string(", group: \"") + gname + "\"";
+    attributes += "];";
+    std::string result;
+    if (this->getOutputCount() != 0) {
+        if (outputs)
+            result += outputs.get();
+        result += " = \n";
     }
-    else
-    {
-    	char *fmt = "%s) [instance: %d, cache: %d, group: \"%s\"];";
-    	attributes = new char[STRLEN(__indent) + STRLEN(fmt) +
-			      STRLEN(gname) + 32];
-    	sprintf(attributes, fmt, __indent, 
-			    this->instanceNumber,
-			    this->getNodeCacheability(),
-			    gname);
-    }
-
-    buflen = STRLEN(module) + STRLEN(outputs) + 
-		STRLEN(inputs) + STRLEN(attributes); 
-    s = new char[buflen+40];
-    if (this->getOutputCount() == 0)
-    {
-	sprintf(s,"%s\n%s\n%s\n",
-		    module,(inputs ? inputs : "") ,attributes); 
-    }
-    else
-    {
-	sprintf(s,"%s = \n%s\n%s\n%s\n",
-		    (outputs ? outputs : ""),
-		    module,
-		    (inputs ? inputs : ""),
-		    attributes); 
-    }
-
-    delete[] outputs;
-    delete[] module;
-    delete[] inputs;
-    delete[] attributes;
-
-    return s;
+    result += module;
+    result += '\n';
+    if (inputs)
+        result += inputs.get();
+    result += '\n';
+    result += attributes;
+    result += '\n';
+    return DuplicateString(result.c_str());
 }
+
 //
 // Do any work that must be done before sending the macro/network
 // to the server. 
@@ -984,27 +945,20 @@ char *Node::ioValueString(List *io, int index, const char *prefix)
 
     if (p->isNeededValue()) {		
 	const char *pval;
-	int pname_size;
-	char *c, pname[512];
+	std::vector<char> pname(STRLEN(prefix) + STRLEN(this->getNameString()) + 64, 0);
 
-	pname[0] = '\0';
-	pname_size = this->strcatParameterNameLvalue(pname, p, prefix, index);
-	strcat(pname, " = ");
-	pname_size += 3;
+	this->strcatParameterNameLvalue(pname.data(), p, prefix, index);
 	if (p->isInput())
 	    pval = this->getInputValueString(index);
 	else
 	    pval = this->getOutputValueString(index);
 
-	retstr = new char[pname_size + STRLEN(pval) + 2];
-
-	c = retstr;
-	strcpy(retstr,pname);
-	c += STRLEN(retstr);
-	strcat(c,pval);
-	c += STRLEN(c);
-	strcat(c,";");
-
+        std::string assignment(pname.data());
+        assignment += " = ";
+        if (pval)
+            assignment += pval;
+        assignment += ';';
+        retstr = DuplicateString(assignment.c_str());
     }
     return retstr;
 }
