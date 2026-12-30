@@ -1203,7 +1203,7 @@ boolean ScalarNode::cfgParseLocalContinuousComment(
 
     items_parsed =
 	sscanf(comment,
-	       " local continuous: value = %d, mode = %s",
+	       " local continuous: value = %d, mode = %31s",
 	       &continuous,
 	       mode);
 
@@ -1214,7 +1214,7 @@ boolean ScalarNode::cfgParseLocalContinuousComment(
     {
 	items_parsed =
 	    sscanf(comment,
-		   " local continuous[0]: value = %d, mode = %s",
+		   " local continuous[0]: value = %d, mode = %31s",
 		   &continuous,
 		   mode);
     }
