@@ -116,3 +116,46 @@ FILE_FORMAT_CASES += [
      {"in.general": general_header("int", extra='header = marker "BEGIN\\n"\n'),
       "in.dat": "title\nBEGIN\n1 2 3 4 5 6\n"}),
 ]
+
+
+# Exercise native layouts for non-scalar arrays with an independently
+# specified shape and values. Three items match the fixture's positions.
+SHAPED_ARRAYS = (
+    ("vector", 1, (2,), (1, -2, 3, -4, 5, -6)),
+    ("tensor", 2, (2, 2), (1, -2, 3, -4, 5, -6, 7, -8, 9, -10, 11, -12)),
+)
+for label, rank, shape, data in SHAPED_ARRAYS:
+    for datatype, code in (("int", "i"), ("float", "f"), ("double", "d")):
+        dims = " ".join(map(str, shape))
+        prefix = f'object "data" class array type {datatype} rank {rank} shape {dims} items 3'
+        fixture = {"in.dx": field_file(f"{prefix} data follows\n{text(data)}")}
+        FILE_FORMAT_CASES += [
+            (f"shape coverage: import text {datatype} {label} values",
+             READ, data, fixture),
+            (f"shape coverage: import text {datatype} {label} rank",
+             'field = Import("in.dx",format="dx"); a = Extract(field); result = Inquire(a,"rank");',
+             (rank,), fixture),
+            (f"shape coverage: import text {datatype} {label} shape",
+             'field = Import("in.dx",format="dx"); a = Extract(field); result = Inquire(a,"shape");',
+             shape, fixture),
+        ]
+        for order, mark in (("msb", ">"), ("lsb", "<")):
+            packed = struct.pack(f"{mark}{len(data)}{code}", *data)
+            FILE_FORMAT_CASES.append((
+                f"shape coverage: import external {order} {datatype} {label} values",
+                READ, data,
+                {"in.dx": field_file(f"{prefix} {order} binary data file in.bin,3"),
+                 "in.bin": b"DX!" + packed},
+            ))
+        for layout in ("dx text follows", "dx msb binary", "dx lsb binary follows"):
+            transfer = (
+                'field = Import("in.dx",format="dx");'
+                f' Export(field,"copy.dx","{layout}");'
+                ' copy = Import("copy.dx",format="dx"); a = Extract(copy);'
+            )
+            FILE_FORMAT_CASES += [
+                (f"shape coverage: round trip {datatype} {label} values via {layout}",
+                 transfer + " result = a;", data, fixture),
+                (f"shape coverage: round trip {datatype} {label} shape via {layout}",
+                 transfer + ' result = Inquire(a,"shape");', shape, fixture),
+            ]
