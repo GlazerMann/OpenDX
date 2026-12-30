@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Source-level checks executable without the OpenDX runtime."""
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -75,6 +76,7 @@ def main():
     run("sh", "configure", "--help", stdout=subprocess.DEVNULL)
     check_tracked_files()
     check_parallel_mdf()
+    run(sys.executable, "tests/generators/test_generation_determinism.py")
 
 
 if __name__ == "__main__":
