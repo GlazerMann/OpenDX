@@ -6,6 +6,9 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <memory>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -64,7 +67,7 @@ InteractorNode::~InteractorNode()
 	this->deleteInstance(ii);
 
     if (this->lastInteractorLabel) 
-        delete this->lastInteractorLabel;
+        delete[] this->lastInteractorLabel;
     
     if (this->java_variable)
 	delete this->java_variable;
@@ -235,7 +238,7 @@ const char *InteractorNode::getInteractorLabel()
 	//
 	char *s = (char*)this->getOutputDerivedLabel();
 	if (this->lastInteractorLabel)
-	    delete this->lastInteractorLabel;
+	    delete[] this->lastInteractorLabel;
     	this->lastInteractorLabel = s;
 	label = (const char*)s;
     }
@@ -1100,67 +1103,29 @@ void InteractorNode::setShadowingInputsDefaulting(boolean send)
             this->useDefaultInputValue(input_shadow, send);
     }
 }
-void InteractorNode::saveInteractorLabel(const char *label,
-                                        boolean strip_quotes)
+void InteractorNode::saveInteractorLabel(const char *label, boolean strip_quotes)
 {
-    if (this->lastInteractorLabel) 
-        delete this->lastInteractorLabel;
-
-    if (!label) {
- 	this->lastInteractorLabel = NULL;
-	return;
+    std::unique_ptr<char[]> replacement;
+    if (label) {
+        std::string value(label);
+        if (strip_quotes) {
+            const std::string::size_type first = value.find('"');
+            if (first != std::string::npos) {
+                value.erase(0, first + 1);
+                const std::string::size_type last = value.rfind('"');
+                if (last != std::string::npos)
+                    value.erase(last);
+            } else {
+                // Preserve the existing behavior for an unquoted label.
+                value.clear();
+            }
+        }
+        replacement.reset(DuplicateString(value.c_str()));
     }
-
-    if (strip_quotes) {
-        this->lastInteractorLabel = new char[STRLEN(label)+1];
-#if 00
-        char *p1 = (char*)label; 
-#else
-        const char *p1 = (char*)label; 
-#endif
-	boolean had_quote;
-        while (*p1 && *p1 != '"')
-                p1++;
-	if (*p1 == '"')  {
-	    p1++;				// Skip the first "
-	    had_quote = TRUE;
-	} else 
-	    had_quote = FALSE;
-#if 00
-	char *p2 = this->lastInteractorLabel;
-	boolean skipping = FALSE;
-	*p2 = '\0';
-        ASSERT(*p1);
-        while (*p1 && (skipping || *p1 != '"')) {
-	    if (!skipping && (*p1 == '\\')) {
-		skipping = TRUE;
-	    } else {
-		skipping = FALSE;
-		*p2 = *p1;
-		p2++;
-	    }
-	    p1++;
-	}
-        ASSERT(*p1);
-        // p2++;				// Skip over the last character 
-        *p2 = '\0';
-#else
-	ASSERT(p1 && this->lastInteractorLabel);
-	strcpy(this->lastInteractorLabel,(char*)p1);
-	if (had_quote) {	// Find and remove trailing double-quote 
-	    int len = STRLEN(this->lastInteractorLabel);
-	    ASSERT(len > 0);
-	    p1 = this->lastInteractorLabel;
-	    char *p2 = &this->lastInteractorLabel[len-1];
-	    while ((p2 > p1) && *p2 && (*p2 != '"'))
-		p2--;
-	    if (*p2 == '"')
-		*p2 = '\0';
-	}
-#endif
-    } else
-        this->lastInteractorLabel = DuplicateString(label);
+    delete[] this->lastInteractorLabel;
+    this->lastInteractorLabel = replacement.release();
 }
+
 //
 // Determine if this node is of the given class.
 //
