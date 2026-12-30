@@ -171,6 +171,7 @@ static Error parseit(char *inputstring, char *control, Object *out)
 	 *  the string.
 	 */
 	strcat(tcp, "%n");
+	bcount = 0;
 	if ((sscanf(icp, tempcontrol, tempspace, &bcount) != 1) || (bcount <= 0)) {
 	    DXSetError(ERROR_BAD_PARAMETER,
 		       "format %d did not match input", nmatched+1);
