@@ -1675,40 +1675,20 @@ boolean Network::parse(FILE*    input)
 //
 static void GenerateModuleMessage(Dictionary *nodes, char *msg, boolean error)
 {
-    int i, count;
-    char *p, *message;
-
-    /*
-     * Generate one collective error message. 
-     */
-    count = nodes->getSize();
+    int count = MIN(nodes->getSize(), 20);
     if (count == 0)
-	return;
-
-    //
-    // sanity check.  Otherwise we'll dump core in ErrorMessage because of
-    // a fixed buffer.
-    //
-    count = MIN(count, 20);
-
-    message = new char [STRLEN(msg) + 128 * count];
-
-    sprintf(message, "%s:\n",msg);
-    p = message + STRLEN(message);
-
-    for (i = 1; i <= count; i++, p += STRLEN(p))
-    {
-	if (i == count)
-	    sprintf(p,"     %s.",nodes->getStringKey(i));
-	else
-	    sprintf(p,"     %s,\n",nodes->getStringKey(i));
+        return;
+    // Keep the existing limit for compatibility with the error dialog.
+    std::string message = std::string(msg) + ":\n";
+    for (int i = 1; i <= count; ++i) {
+        message += "     ";
+        message += nodes->getStringKey(i);
+        message += (i == count ? "." : ",\n");
     }
-
     if (error)
-	ErrorMessage("%s", message);
+        ErrorMessage("%s", message.c_str());
     else
-	WarningMessage("%s", message);
-    delete message;
+        WarningMessage("%s", message.c_str());
 }
 /*****************************************************************************/
 /* ParseMODULEComment -						     */
