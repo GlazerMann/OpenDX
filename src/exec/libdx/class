@@ -34,6 +34,9 @@ out() {
     x=`basename $1 .X `
     echo "#ifndef __$x"
     echo "#define __$x"
+    if [ "${DX_TEMPLATE_LINES:-no}" = yes ]; then
+        echo "#dx_source $x.X"
+    fi
     cat $1
     echo "#endif"
 }

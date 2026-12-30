@@ -1,37 +1,48 @@
+DX_TEMPLATE_LINES = @DX_TEMPLATE_LINES@
+ifeq ($(DX_TEMPLATE_LINES),yes)
+# Preserve logical locations before tr expands the dollar line separators.
+dx_map = awk -v template=$(@:.c=.Z) -f ${srcdir}/render-lines.awk |
+dx_strip = -e '/^\#line /!{ /^\#/d; }'
+buffer.c lbshade.c plane.c triangle.c quad.c: ${srcdir}/render-lines.awk
+else
+dx_map =
+dx_strip = -e '/^\#/d'
+endif
+
 %.h: ${srcdir}/%.X ${srcdir}/class.awk ${srcdir}/class
 	rm -f $*.h
-	class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -h $< >$*.h
+	DX_TEMPLATE_LINES=$(DX_TEMPLATE_LINES) class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -h $< >$*.h
 
 %.c: ${srcdir}/%.X ${srcdir}/class.awk ${srcdir}/class
 	rm -f $*.c
-	class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -c $< > $*.c
+	DX_TEMPLATE_LINES=$(DX_TEMPLATE_LINES) class_srcdir=${srcdir} srcdir=${srcdir} sh ${srcdir}/class -c $< > $*.c
 
 buffer.c: ${srcdir}/buffer.Z
 	sed -e 's/[ 	][ 	]*\$$/ $$/' ${srcdir}/buffer.Z > __buffer.c
-	@CPP@ __buffer.c | tr -s "\044" "\012" | sed   -e '/^#/d' -e 's/INCLUDE2/#include/' -e 's/^pragma/#pragma/'  > buffer.c
+	@CPP@ __buffer.c | $(dx_map)tr -s "\044" "\012" | sed   $(dx_strip) -e 's/INCLUDE2/#include/' -e 's/^pragma/#pragma/'  > buffer.c
 	rm -f __buffer.c
 
 lbshade.c: ${srcdir}/lbshade.Z
 	sed -e 's/[ 	][ 	]*\$$/ $$/' ${srcdir}/lbshade.Z > __lbshade_.c
-	@CPP@ __lbshade_.c  | tr -s "\044" "\012" | sed -e '/^#/d' -e 's/DEFINE2/#define/'   -e 's/INCLUDE2/#include/' -e 's/[^#]pragma/#pragma/' > lbshade.c
+	@CPP@ __lbshade_.c  | $(dx_map)tr -s "\044" "\012" | sed $(dx_strip) -e 's/DEFINE2/#define/'   -e 's/INCLUDE2/#include/' -e 's/[^#]pragma/#pragma/' > lbshade.c
 	rm -f __lbshade_.c
 
 triangle.c: ${srcdir}/triangle.Z
 	sed -e 's/[ 	][ 	]*\$$/ $$/' ${srcdir}/triangle.Z > __triangle.c
-	@CPP@ -I${srcdir} -DPASS1 __triangle.c | sed -e '/^#/d' -e 's/INCLUDE1/#include/' | tr -s "\044" "\012" > triangle1.c
-	@CPP@ -I${srcdir} -DPASS2 triangle1.c | sed -e '/^#/d' -e 's/INCLUDE2/#include/' | tr -s "\044" "\012" > triangle2.c
-	@CPP@ -I${srcdir} -DPASS3 triangle2.c | tr -s "\044" "\012" | sed -e '/^#/d' -e 's/DEFINE3/#define/' -e 's/INCLUDE3/#include/' -e 's/[^#]pragma/#pragma/' > triangle.c
+	@CPP@ -I${srcdir} -DPASS1 __triangle.c | $(dx_map)sed $(dx_strip) -e 's/INCLUDE1/#include/' | tr -s "\044" "\012" > triangle1.c
+	@CPP@ -I${srcdir} -DPASS2 triangle1.c | $(dx_map)sed $(dx_strip) -e 's/INCLUDE2/#include/' | tr -s "\044" "\012" > triangle2.c
+	@CPP@ -I${srcdir} -DPASS3 triangle2.c | $(dx_map)tr -s "\044" "\012" | sed $(dx_strip) -e 's/DEFINE3/#define/' -e 's/INCLUDE3/#include/' -e 's/[^#]pragma/#pragma/' > triangle.c
 	rm triangle1.c triangle2.c __triangle.c
 
 quad.c: ${srcdir}/quad.Z
 	sed -e 's/[ 	][ 	]*\$$/ $$/' ${srcdir}/quad.Z > __quad.c
-	@CPP@ -I${srcdir} -DPASS1 __quad.c | sed -e '/^#/d' -e 's/INCLUDE1/#include/' | tr -s "\044" "\012" > quad1.c
-	@CPP@ -I${srcdir} -DPASS2 quad1.c | sed -e '/^#/d' -e 's/INCLUDE2/#include/' | tr -s "\044" "\012" > quad2.c
-	@CPP@ -I${srcdir} -DPASS3 quad2.c | tr -s "\044" "\012" | sed -e '/^#/d' -e 's/DEFINE3/#define/' -e 's/INCLUDE3/#include/' -e 's/[^#]pragma/#pragma/' > quad.c
+	@CPP@ -I${srcdir} -DPASS1 __quad.c | $(dx_map)sed $(dx_strip) -e 's/INCLUDE1/#include/' | tr -s "\044" "\012" > quad1.c
+	@CPP@ -I${srcdir} -DPASS2 quad1.c | $(dx_map)sed $(dx_strip) -e 's/INCLUDE2/#include/' | tr -s "\044" "\012" > quad2.c
+	@CPP@ -I${srcdir} -DPASS3 quad2.c | $(dx_map)tr -s "\044" "\012" | sed $(dx_strip) -e 's/DEFINE3/#define/' -e 's/INCLUDE3/#include/' -e 's/[^#]pragma/#pragma/' > quad.c
 	rm -f quad1.c quad2.c __quad.c
 
 plane.c: ${srcdir}/plane.Z
 	cp ${srcdir}/plane.Z _plane.c
-	@CPP@ _plane.c | tr -s "\044" "\012" | sed -e '/^#/d' -e 's/INCLUDE2/#include/' -e 's/[^#]pragma/#pragma/' > plane.c
+	@CPP@ _plane.c | $(dx_map)tr -s "\044" "\012" | sed $(dx_strip) -e 's/INCLUDE2/#include/' -e 's/[^#]pragma/#pragma/' > plane.c
 	rm -f _plane.c
 

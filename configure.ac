@@ -323,6 +323,13 @@ dnl Checks for programs.
 dnl AC_PROG_RANLIB
 AC_PROG_CXXCPP
 AC_PROG_CPP
+AC_ARG_ENABLE([template-line-mapping],
+  [AS_HELP_STRING([--enable-template-line-mapping],
+    [emit template source locations in generated libdx C and headers (default no)])],
+  [AS_CASE([$enableval], [yes|no], [],
+    [AC_MSG_ERROR([--enable-template-line-mapping accepts yes or no])])],
+  [enable_template_line_mapping=no])
+AC_SUBST([DX_TEMPLATE_LINES], [$enable_template_line_mapping])
 DOT_EXE_EXT="$EXEEXT"
 
 AS_CASE([$ARCH],
