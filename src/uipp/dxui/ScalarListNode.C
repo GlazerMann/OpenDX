@@ -6,6 +6,10 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <memory>
+#include <new>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -247,49 +251,28 @@ int ScalarListNode::handleVectorListMsgInfo(const char *line)
 
 boolean ScalarListNode::adjustOutputDimensions(int old_dim, int new_dim)
 {
-
-#define CHUNK	256
-    char buf[256];
-
-    //
-    // Adjust the output value
-    //
+    (void)old_dim;
     const char *outval = this->getOutputValueString(1);
-    char *value = new char[CHUNK];
-    strcpy(value,"{ ");
+    char buf[256];
     int out_index = -1;
-    char *v = value;
-    int valuelen = STRLEN(value);
-    int maxlen = CHUNK;
-    v += valuelen;
-    while (DXValue::NextListItem(outval, &out_index, 
-			DXType::VectorListType, buf, 256)) {
-	char *vec = DXValue::AdjustVectorDimensions(buf,new_dim, 0.0, 
-				this->isIntegerTypeComponent());
-	if (!vec) {
-	    delete[] value;
-	    return FALSE;
-	}
-	int veclen = STRLEN(vec);
-	if (valuelen + veclen + 1 >= maxlen - 1 ) {
-	    // The +1 and -1 above are to make sure we have room for '}'.
-	    char *grown = new char[maxlen + CHUNK];
-	    strcpy(grown, value);
-	    delete[] value;
-	    value = grown;
-	    v = value + valuelen;
-	    maxlen += CHUNK;
-	}
-	sprintf(v,"%s ",vec);
-	v += veclen + sizeof(char); 
-	valuelen += veclen + sizeof(char);
-	delete[] vec;
-    }
-    strcat(v,"}");
-    this->setOutputValue(1,value,DXType::VectorListType,TRUE);
-    delete[] value;
-    return TRUE;
 
+    try {
+        std::string value("{ ");
+        while (DXValue::NextListItem(outval, &out_index,
+                                    DXType::VectorListType, buf, sizeof(buf))) {
+            std::unique_ptr<char[]> vec(DXValue::AdjustVectorDimensions(
+                buf, new_dim, 0.0, this->isIntegerTypeComponent()));
+            if (!vec)
+                return FALSE;
+            value += vec.get();
+            value += ' ';
+        }
+        value += '}';
+            this->setOutputValue(1, value.c_str(), DXType::VectorListType, TRUE);
+        return TRUE;
+    } catch (const std::bad_alloc &) {
+        return FALSE;
+    }
 }
 
 //
