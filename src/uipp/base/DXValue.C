@@ -6,6 +6,12 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <memory>
+#include <vector>
+#include <new>
+#include <climits>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -756,7 +762,7 @@ void DXValue::clear()
 
     if (this->string)
     {
-	delete this->string;
+	delete[] this->string;
         this->string = NUL(char*);
     }
 
@@ -821,7 +827,7 @@ boolean DXValue::setValue(const char* string,
 			//
 			// Convert the string to internal, native form according to type.
 			//
-			char *newval, *p, buf[64];
+			char buf[64];
 			int index;
 			switch(type)
 			{
@@ -832,11 +838,11 @@ boolean DXValue::setValue(const char* string,
 				// 
 				if (strstr(string,"false"))  {
 					this->integer = 0; this->scalar = 0;
-					delete this->string;
+					delete[] this->string;
 					this->string = DuplicateString("0");
 				} else if (strstr(string,"true")) {
 					this->integer = 1; this->scalar = 1;
-					delete this->string;
+					delete[] this->string;
 					this->string = DuplicateString("1");
 				} else {
 					sscanf(string, "%d",  &this->integer);
@@ -856,7 +862,7 @@ boolean DXValue::setValue(const char* string,
 					// Need to make sure that the string representation, really
 					// represents a floating point number and not an integer.
 					//
-					delete this->string;
+					delete[] this->string;
 					this->string = DXValue::FormatDouble(this->scalar);
 				}
 
@@ -888,28 +894,24 @@ boolean DXValue::setValue(const char* string,
 						//
 						if (strchr(this->string,':'))
 							break;
-						newval = new char[STRLEN(this->string) + 1024];
-						index = -1;
-						strcpy(newval,"{ ");
-						p = newval + STRLEN(newval);
-						while (DXValue::NextListItem(this->string,
-							&index,type, buf, 64)) {
-								if (strchr(buf,'.')) {
-									// Already has a decimal, just copy.
-									sprintf(p,"%s ",buf);
-								} else {
-									double d = (double)atof(buf);
-									this->FormatDouble(d,p);
-									strcat(p," ");
-								}
-								clip_trailing_zeros(p);
-								p += STRLEN(p);
-						}	
-						strcat(p,"}");
-						delete this->string;
-						// Copy this so we don't waste space (1024 above).
-						this->string = DuplicateString(newval); 
-						delete[] newval;
+                        {
+                            std::string normalized("{ ");
+                            index = -1;
+                            while (DXValue::NextListItem(this->string, &index, type, buf, sizeof(buf))) {
+                                char formatted[64];
+                                if (strchr(buf, '.'))
+                                    strcpy(formatted, buf);
+                                else
+                                    this->FormatDouble((double)atof(buf), formatted);
+                                clip_trailing_zeros(formatted);
+                                normalized += formatted;
+                                normalized += ' ';
+                            }
+                            normalized += '}';
+                            std::unique_ptr<char[]> replacement(DuplicateString(normalized.c_str()));
+                            delete[] this->string;
+                            this->string = replacement.release();
+                        }
 						break;
 					case DXType::IntegerType:
 					case DXType::FlagType:
@@ -1246,7 +1248,8 @@ char *DXValue::CoerceValue(const char *value, Type type)
 
 		SkipWhiteSpace(p);
 		cnt = STRLEN(p);
-		s = new char[cnt+3];
+		std::vector<char> storage(static_cast<size_t>(cnt) + 3, 0);
+		s = storage.data();
 		if (cnt) {
 			s[0] = ' ';
 			strcpy(&s[1],p);
@@ -1280,6 +1283,8 @@ char *DXValue::CoerceValue(const char *value, Type type)
 			strcpy(s,p);
 		}
 
+		s = DuplicateString(s);
+
 		if (!DXValue::IsValidValue(s,type)) 
 			failed = TRUE;
 		else
@@ -1294,15 +1299,15 @@ char *DXValue::CoerceValue(const char *value, Type type)
 			if ((p = DXValue::CoerceValue(value,basetype))) {
 				char *p2  = DXValue::CoerceValue(p,type);
 				if (p2) {
-					delete s;
+					delete[] s;
 					s = p2;
 					failed = FALSE;
 				}
-				delete p;
+				delete[] p;
 			}
 		}
 		if (failed) {
-			delete s;
+			delete[] s;
 			s = NULL;
 		}
 	}
@@ -1412,7 +1417,7 @@ boolean DXValue::setVectorComponentValue(int component, double val)
     ASSERT(this->tensor);
     boolean r = this->tensor->setVectorComponentValue(component, val);
     if (r) {
-	if (this->string) delete this->string;
+	if (this->string) delete[] this->string;
 	this->string = DuplicateString(this->tensor->getValueString());
     }
     return r;
@@ -1424,45 +1429,33 @@ boolean DXValue::setVectorComponentValue(int component, double val)
 // Otherwise, the returned string must be deleted by the caller.
 //
 char *DXValue::AdjustVectorDimensions(const char *vec, int new_dim,
-                                                double dflt, boolean is_int)
+                                      double dflt, boolean is_int)
 {
+    if (new_dim <= 0)
+        return NULL;
     DXTensor vector;
-    int i;
-
     if (!vector.setValue(vec))
         return NULL;
-
-    int old_dim = vector.getVectorComponentCount();
-    char *value = new char[32 * new_dim];
-    int min_dim = (old_dim > new_dim ? new_dim : old_dim);
-
-    //
-    // Adjust the value
-    //
-    strcpy(value,"[");
-    char *p  = value;
-    for (i = 1, p += STRLEN(value); i<=min_dim; i++, p+= STRLEN(p)) {
-        double v = vector.getVectorComponentValue(i);
-        if (is_int)
-            sprintf(p, "%d ", (int)v);
-        else {
-	    DXValue::FormatDouble(v,p);
-	    strcat(p," ");
-	}
+    try {
+        int old_dim = vector.getVectorComponentCount();
+        std::string value("[");
+        for (int i = 1; i <= new_dim; ++i) {
+            double v = i <= old_dim ? vector.getVectorComponentValue(i) : dflt;
+            char formatted[64];
+            if (is_int)
+                snprintf(formatted, sizeof(formatted), "%d", (int)v);
+            else
+                DXValue::FormatDouble(v, formatted);
+            value += formatted;
+            value += ' ';
+        }
+        value += ']';
+        return DuplicateString(value.c_str());
+    } catch (const std::bad_alloc &) {
+        return NULL;
     }
-    for (i = min_dim+1 ; i<=new_dim; i++) {
-        p += STRLEN(p);
-        if (is_int)
-            sprintf(p, "%d ", (int)dflt);
-        else {
-	    DXValue::FormatDouble(dflt,p);
-	    strcat(p," ");
-	}
-    }
-    strcat(p,"]");
-    return value;
-
 }
+
 //
 // Make sure all values (Scalar[List], Integer[List] and Vector[List] 
 // components) are within the given ranges for each component.  
@@ -1689,7 +1682,7 @@ int DXValue::GetDoublesFromList(const char *list, Type listtype,
 //
 char *DXValue::DeleteListItem(const char *list, Type listtype, int position)
 {
-   char *p, *value = NULL, *newlist, *buf;
+   char *value = NULL;
    int i, idx;
 
    if (position <= 0)  
@@ -1699,37 +1692,30 @@ char *DXValue::DeleteListItem(const char *list, Type listtype, int position)
 	return DuplicateString("NULL");
 
    int len = STRLEN(list);
-   char buf_space[1024];
-   int space_size = 1024;
-   boolean to_be_freed;
-   newlist= new char[len + 1];
-
-   if (len > space_size) {
-       buf = new char[len];
-       to_be_freed = TRUE;
-   } else {
-       buf = buf_space;
-       to_be_freed = FALSE;
-   }
+   if (len < 0 || len == INT_MAX) return NULL;
+   int space_size = (len + 1 > 1024) ? len + 1 : 1024;
+   std::vector<char> scratch(static_cast<size_t>(space_size));
+   char *buf = scratch.data();
+   std::string newlist("{");
 
    //
    // Skip over the first list delimiter.
    //
-   for (idx=0 ; list[idx] != '{' ; idx++);
-   idx++;
+   const char *start = strchr(list, '{');
+   if (!start) return NULL;
+   idx = static_cast<int>(start - list) + 1;
 
    //
    // Skip over the first 'position-1' items.
    //
-   strcpy(newlist,"{"); 
-   p = newlist;
-   for (i=1, p+=STRLEN(p); i<position ; i++, p += STRLEN(p)) {
+
+   for (i=1; i<position; ++i) {
         value = DXValue::NextListItem(list, &idx, listtype, buf,space_size);
         if (!value) {
             break;
 	}
-	strcat(p," ");	
-	strcat(p,value);	
+	newlist += ' ';
+	newlist += value;
    }
    //
    // Skip over the 'position'th item.
@@ -1740,15 +1726,14 @@ char *DXValue::DeleteListItem(const char *list, Type listtype, int position)
    // Add the rest of the items. 
    //
    if (!value)
-       strcat(p,"}");
+       newlist += '}';
    else
-       strcat(p,&list[idx]);
+       newlist += &list[idx];
 
-   if (to_be_freed)
-       delete buf;
+
 
    // FIXME: can return "{ }"
-   return newlist;
+   return DuplicateString(newlist.c_str());
 }
 //
 // Replace a list item in a list value.
@@ -1759,7 +1744,7 @@ char *DXValue::DeleteListItem(const char *list, Type listtype, int position)
 char *DXValue::ReplaceListItem(const char *list, const char *item,
 				Type listtype, int position)
 {
-   char *p, *value = NULL, *newlist, *buf;
+   char *value = NULL;
    int i, idx;
    boolean premature_end;
    int listlen = STRLEN(list);
@@ -1770,63 +1755,56 @@ char *DXValue::ReplaceListItem(const char *list, const char *item,
    if (EqualString(list,"NULL")) 
 	return DuplicateString("NULL");
    
-   char buf_space[1024];
-   int space_size = 1024;
-   boolean to_be_freed;
-   if ((listlen+1) > space_size) {
-       buf = new char[listlen + 1];
-       to_be_freed = TRUE;
-   } else {
-       buf = buf_space;
-       to_be_freed = FALSE;
-   }
-   newlist= new char [listlen + itemlen + position + 4];
+   if (listlen < 0 || listlen == INT_MAX) return NULL;
+   int space_size = (listlen + 1 > 1024) ? listlen + 1 : 1024;
+   std::vector<char> scratch(static_cast<size_t>(space_size));
+   char *buf = scratch.data();
+   std::string newlist("{");
 
    //
    // Skip over the first list delimiter.
    //
-   for (idx=0 ; list[idx] != '{' ; idx++);
-   idx++;
+   const char *start = strchr(list, '{');
+   if (!start) return NULL;
+   idx = static_cast<int>(start - list) + 1;
 
    //
    // Skip over the first 'position-1' items.
    //
-   strcpy(newlist,"{"); 
-   p = newlist;
+
    premature_end = FALSE;
-   for (i=1, p+=STRLEN(p); i<position ; i++, p += STRLEN(p)) {
+   for (i=1; i<position; ++i) {
         value = DXValue::NextListItem(list, &idx, listtype, buf, space_size);
         if (!value) {
    	    premature_end = FALSE;
             break;
 	}
-	strcat(p," ");	
-	strcat(p,buf);	
+	newlist += ' ';
+	newlist += buf;
    }
 
    //
    // Insert the new item. 
    //
-   strcat(p," ");
-   strcat(p,item);
+   newlist += ' ';
+   newlist += item;
 
 
     //
     // Tack on the rest of the list. 
     //
     if (premature_end) {
-   	strcat(p,"}");
+       newlist += '}';
     } else {
 	//
 	// Skip over the 'position'th item.
 	//
 	value = DXValue::NextListItem(list, &idx, listtype, buf,space_size);
-	strcat(p,&list[idx]);
+	newlist += &list[idx];
     }
 
-    if (to_be_freed)
-	delete buf;
-    return newlist;
+
+    return DuplicateString(newlist.c_str());
 }
 //
 // The number of components in a vector or the 1st vector in a vector list
