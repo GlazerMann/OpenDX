@@ -505,7 +505,7 @@ OperBinding _dxdComputeFloors[] = {
 	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
 	{   {0, TYPE_FLOAT, CATEGORY_REAL, 0}}},
     {1, (CompFuncV)floorVD, _dxfComputeCheckSameShape,
-	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
+	{0, TYPE_DOUBLE, CATEGORY_REAL, 0},
 	{   {0, TYPE_DOUBLE, CATEGORY_REAL, 0}}}
 };
 OperBinding _dxdComputeCeils[] = {
@@ -513,7 +513,7 @@ OperBinding _dxdComputeCeils[] = {
 	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
 	{   {0, TYPE_FLOAT, CATEGORY_REAL, 0}}},
     {1, (CompFuncV)ceilVD, _dxfComputeCheckSameShape,
-	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
+	{0, TYPE_DOUBLE, CATEGORY_REAL, 0},
 	{   {0, TYPE_DOUBLE, CATEGORY_REAL, 0}}}
 };
 OperBinding _dxdComputeTruncs[] = {
@@ -521,7 +521,7 @@ OperBinding _dxdComputeTruncs[] = {
 	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
 	{   {0, TYPE_FLOAT, CATEGORY_REAL, 0}}},
     {1, (CompFuncV)truncVD, _dxfComputeCheckSameShape,
-	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
+	{0, TYPE_DOUBLE, CATEGORY_REAL, 0},
 	{   {0, TYPE_DOUBLE, CATEGORY_REAL, 0}}}
 };
 OperBinding _dxdComputeRints[] = {
@@ -529,7 +529,7 @@ OperBinding _dxdComputeRints[] = {
 	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
 	{   {0, TYPE_FLOAT, CATEGORY_REAL, 0}}},
     {1, (CompFuncV)rintVD, _dxfComputeCheckSameShape,
-	{0, TYPE_FLOAT, CATEGORY_REAL, 0},
+	{0, TYPE_DOUBLE, CATEGORY_REAL, 0},
 	{   {0, TYPE_DOUBLE, CATEGORY_REAL, 0}}}
 };
 OperBinding _dxdComputeSigns[] = {
