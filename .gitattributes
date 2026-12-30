@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+# Hand-maintained C generation templates, not compressed or generated files.
+src/exec/libdx/*.X linguist-language=C linguist-detectable=true linguist-generated=false
+src/exec/libdx/*.Z linguist-language=C linguist-detectable=true linguist-generated=false
