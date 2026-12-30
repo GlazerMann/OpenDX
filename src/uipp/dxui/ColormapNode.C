@@ -6,6 +6,12 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <memory>
+#include <vector>
+#include <new>
+#include <limits>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -630,20 +636,18 @@ void ColormapNode::installMaps(
 		int op_count, double *op_level, double *op_value,
 		boolean send_how)
 {
-    int      length;
-    char*    value;
-
     int maxcount = h_count;
     if (s_count > maxcount) maxcount = s_count;
     if (v_count > maxcount) maxcount = v_count;
     if (op_count > maxcount) maxcount = op_count;
-    
-    //
-    // Build the scalar list of hsv data values.
-    //
-    length = maxcount * 32 * 2;
-    value = new char[length];
-    ASSERT(value);
+    if (maxcount < 0)
+        return;
+    // Keep enough capacity for the existing formatting helper.
+    if (static_cast<size_t>(maxcount) >
+        ((std::numeric_limits<size_t>::max)() - 8) / 260)
+        return;
+    std::vector<char> storage(static_cast<size_t>(maxcount) * 260 + 8);
+    char *value = storage.data();
 
     //
     // Keep every setInputValue*() from updating the editor
@@ -693,7 +697,6 @@ void ColormapNode::installMaps(
 	this->setInputValue(OMAP_PARAM_NUM, value, 
 				DXType::UndefinedType, FALSE);
 
-    delete value;
 
     if (send_how == SEND_NOW)
 	this->sendValues(FALSE);
@@ -1072,19 +1075,25 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 					boolean opening,
 					boolean useDefaultOnOpenError)
 {
-    char *map, *cmname, *name,*path,*temp;
-    double min,max;
-    FILE *fp;
-
-    temp = GetDirname(cmapfile);
-    path = GetFullFilePath(temp);
-    name = GetFileBaseName(cmapfile, ".cm");
-    cmname = new char[STRLEN(path)+STRLEN(name)+5];
-    sprintf(cmname, "%s/%s.cm", path, name);
-
-    delete temp;
-    delete path;
-    delete name;
+    char *map;
+    double min, max;
+    FILE *fp = NULL;
+    std::string filename;
+    if (!cmapfile)
+        return FALSE;
+    try {
+        std::unique_ptr<char[]> temp(GetDirname(cmapfile));
+        if (!temp)
+            return FALSE;
+        std::unique_ptr<char[]> path(GetFullFilePath(temp.get()));
+        std::unique_ptr<char[]> name(GetFileBaseName(cmapfile, ".cm"));
+        if (!path || !name)
+            return FALSE;
+        filename = std::string(path.get()) + "/" + name.get() + ".cm";
+    } catch (const std::bad_alloc &) {
+        return FALSE;
+    }
+    const char *cmname = filename.c_str();
 
     //
     // Keep every setInputValue*() from updating the editor
@@ -1117,7 +1126,7 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 	if (!map) 
 	    goto error;
 	this->setInputValue(HMAP_PARAM_NUM,map,DXType::VectorListType,FALSE);
-	delete map;
+	delete[] map;
 	//
 	// Parse the saturation map
 	//
@@ -1125,7 +1134,7 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 	if (!map)
 	    goto error;
 	this->setInputValue(SMAP_PARAM_NUM,map,DXType::VectorListType,FALSE);
-	delete map;
+	delete[] map;
 	//
 	// Parse the value map
 	//
@@ -1133,7 +1142,7 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 	if (!map)
 	    goto error;
 	this->setInputValue(VMAP_PARAM_NUM,map,DXType::VectorListType,FALSE);
-	delete map;
+	delete[] map;
 	//
 	// Parse the opacity map
 	//
@@ -1141,10 +1150,11 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 	if (!map) 
 	    goto error;
 	this->setInputValue(OMAP_PARAM_NUM,map,DXType::VectorListType,FALSE);
-	delete map;
+	delete[] map;
 
     } else {    // Saving
-        char  *file, *tmpfile = NULL;
+        const char *file;
+        char *tmpfile = NULL;
 #if HAS_RENAME
         tmpfile = UniqueFilename(cmname);
 #else
@@ -1179,7 +1189,7 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 #else
 	    ASSERT(0); 
 #endif
-            delete tmpfile;
+            delete[] tmpfile;
         }
     }
 
@@ -1189,13 +1199,11 @@ boolean ColormapNode::cmAccessFile(const char *cmapfile,
 	    return FALSE; 
 	}
     }
-    if (cmname) delete cmname;
 
     this->undeferVisualNotification(); 
     return TRUE;
 
 error:
-    if (cmname) delete cmname;
     if (fp) fclose(fp);
     if (fp && opening && useDefaultOnOpenError)
 	this->installTHEDefaultMaps(FALSE);
