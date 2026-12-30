@@ -55,7 +55,7 @@
 #define IMMEDIATE(s,type) ((type *)((uintptr_t)(s) + sizeof(struct sort)))
 
 static Pointer
-color_item(Pointer colors, int mapped, int byte, int constant, int index)
+color_item(Pointer colors, int mapped, int is_byte, int constant, int index)
 {
     if (!colors)
         return NULL;
@@ -63,7 +63,7 @@ color_item(Pointer colors, int mapped, int byte, int constant, int index)
         return colors;
     if (mapped)
         return &((unsigned char *)colors)[index];
-    if (byte)
+    if (is_byte)
         return (unsigned char *)colors + (size_t)index * sizeof(RGBByteColor);
     return &((RGBColor *)colors)[index];
 }
