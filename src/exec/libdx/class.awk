@@ -25,6 +25,23 @@
 # nvalues[class]		number of class values for given class
 #
 
+# The shell wrapper emits a marker immediately before each input file.
+# Resync after directives and skipped comments without splitting C macros.
+function location(file, line) {
+    if (file != "" && line > 0)
+        printf("#line %d \"%s\"\n", line, file)
+}
+
+/^#dx_source / {
+    input_file = $2
+    first_record = NR
+    next
+}
+
+{
+    input_line = NR - first_record
+}
+
 BEGIN {
     nclasses = 0
     alpha = "abcdefghijklmnopqrstuvwxyz"
@@ -62,6 +79,9 @@ BEGIN {
     # Which class we're defining
     #
     class = $2
+    class_file[class] = input_file
+    class_line[class] = input_line
+    location(input_file, input_line)
     do_class_c[nclasses] = do_c
     classes[nclasses] = class
     nclasses++
@@ -161,6 +181,7 @@ BEGIN {
 	    #
 	    # Declare our implementation
 	    #
+            location(input_file, input_line)
             printf("%s _dxf%s_%s(", returns[method], class, method)
             na = nargs[method]
 	    # note we change type of first arg
@@ -186,6 +207,8 @@ BEGIN {
     split(aaa[1], bbb, " ")
     type = bbb[2]
     method = bbb[3]
+    method_line[class, method] = input_line
+    location(input_file, input_line)
     split(aaa[2], ccc, ")")
     na = split(ccc[1], args, ",")
 
@@ -239,8 +262,12 @@ BEGIN {
     #
     # Copy anything that we don't recongize to the .h file
     #
-    if (do_h)
+    if (do_h) {
+        if (NR != last_copied + 1)
+            location(input_file, input_line)
         print $0
+        last_copied = NR
+    }
     next
 }
 
@@ -265,6 +292,7 @@ END {
 	    #
 	    # Print out the class vector declaration
 	    #
+            location(class_file[class], class_line[class])
             printf("struct %s_class {\n", lc)
             if (super_names[class])
                 printf("    struct %s_class super;\n", lc_names[super])
@@ -274,6 +302,7 @@ END {
             printf("    char *name;\n")
             for (j=f; j<nv; j++) {
                 method = method_name[class j]
+                location(class_file[class], method_line[class, method])
                 printf("    %s (*%s)(", returns[method], method)
                 printf(");\n")
             }
@@ -298,15 +327,20 @@ END {
 	    for (j=f; j<nv; j++) {
 		method = method_name[class j]
 		na = nargs[method]
+	        location(class_file[class], method_line[class, method])
 	        printf("%s %s%s(", returns[method], nop, method);
 	        if (na>0)
 	            printf("%s %s", argtype[method 0], substr(alpha,1,1))
 	        for (k=1; k<na; k++)
 	            printf(",%s %s", argtype[method k], substr(alpha,k+1,1))
 	        printf(") {\n")
+                location(class_file[class], method_line[class, method])
 	        printf("    char *name;\n")
+                location(class_file[class], method_line[class, method])
 	        printf("    name = (*(struct %s_class **)a)->name;\n", lc_names[class])
+                location(class_file[class], method_line[class, method])
  		printf("    DXSetError(ERROR_BAD_PARAMETER, \"#12130\", \"DX%s\", name);\n", method);
+                location(class_file[class], method_line[class, method])
                 if (returns[method] ~ /Error/)
 	           printf("    return ERROR;\n")
                 else
@@ -318,9 +352,12 @@ END {
 	    #
 	    # Create and initialize the class vector itself
 	    #
+            location(class_file[class], class_line[class])
             printf("struct %s_class _dxd%s_class = {\n", lc, lc)
-            for (j=0; j<nv; j++)
+            for (j=0; j<nv; j++) {
+                location(class_file[class], class_line[class])
                 printf("    %s,\n", class_vector[class j])
+            }
             printf("};\n")
 
 	    #
@@ -330,6 +367,7 @@ END {
             for (j=f; j<nv; j++) {
                method = method_name[class j]
                printf("\n")
+                location(class_file[class], method_line[class, method])
                printf("%s _dxf%s(", returns[method], method)
                na = nargs[method]
                if (na>0)
@@ -337,11 +375,14 @@ END {
                for (k=1; k<na; k++)
                    printf(",%s %s", argtype[method k], substr(alpha,k+1,1))
                printf(") {\n")
+                location(class_file[class], method_line[class, method])
 	       printf("    if (!a)\n")
+                location(class_file[class], method_line[class, method])
 	       if (returns[method] ~ /Error/)
 		  printf("        return ERROR;\n")
 	       else
 	          printf("        return NULL;\n")
+                location(class_file[class], method_line[class, method])
 	       printf("    return (*(struct %s_class **)a)->%s(", lc, method)
 	    # note we change type of first arg
                if (na>0)
@@ -356,7 +397,9 @@ END {
 	    #
 	    # Define a Get...Class routine for this class
 	    #
+	    location(class_file[class], class_line[class])
 	    printf("Class DXGet%sClass(%s o) {\n", class, class)
+            location(class_file[class], class_line[class])
 	    printf("    return o? (*(struct %s_class **)o)->class: CLASS_MIN;\n",\
                                                                            lc)
 	    printf("}\n")

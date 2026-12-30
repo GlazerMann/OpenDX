@@ -22,4 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CC=clang CXX=clang++ bash scripts/ci-linux.sh
+          CC=clang CXX=clang++ bash scripts/ci-linux.sh --enable-template-line-mapping
+          grep -Eq '^#line [0-9]+ "arrayClass.X"$' src/exec/libdx/arrayClass.c
+          grep -Eq '^#line [0-9]+ "quad.Z"$' src/exec/libdx/quad.c
+          grep -Eq '^#line [0-9]+ "triangle.Z"$' src/exec/libdx/triangle.c

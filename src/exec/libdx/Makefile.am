@@ -24,7 +24,7 @@ XFILES = \
 	tetrasClass.X quadsII2DClass.X 
 
 EXTRA_DIST = \
-	class class.awk v3.c \
+	class class.awk render-lines.awk v3.c \
 	$(XFILES) \
 	buffer.Z lbshade.Z triangle.Z quad.Z plane.Z  \
 	local.mk.in
@@ -133,6 +133,8 @@ SUFFIXES = .X .Z .h .m .c .o .s .i
 
 @LOCALMAKE@
 
+# Reconfigure can switch mapping in either direction.
+$(built_headers) $(built_sources): local.mk
 $(built_headers) : $(XFILES)
 $(built_sources) : $(built_headers)
 

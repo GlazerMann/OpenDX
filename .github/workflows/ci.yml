@@ -81,7 +81,9 @@ jobs:
           if [[ "$CONFIGURATION" == image-and-data-formats ]]; then
             options+=(--with-tiff --with-netcdf --with-magick)
           else
-            options+=(--without-tiff --without-netcdf --without-magick)
+            # Exercise mapped sources in one full build. Keep the other at defaults.
+            options+=(--without-tiff --without-netcdf --without-magick
+                      --enable-template-line-mapping)
           fi
           if ! ../configure "${options[@]}"; then
             if [[ -f config.log ]]; then
@@ -106,7 +108,12 @@ jobs:
           fi
       - name: Build
         working-directory: build
-        run: make -j2
+        run: |
+          make -j2
+          if [[ "$CONFIGURATION" == minimal ]]; then
+            grep -Eq '^#line [0-9]+ "arrayClass.X"$' src/exec/libdx/arrayClass.c
+            grep -Eq '^#line [0-9]+ "triangle.Z"$' src/exec/libdx/triangle.c
+          fi
       - name: Run Automake checks
         working-directory: build
         run: make check

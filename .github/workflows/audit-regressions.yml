@@ -34,6 +34,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config
           autoreconf -fi
+      - name: Verify template diagnostics and debug locations
+        run: python3 tests/generators/test_line_mapping.py -v
       - name: Run focused probes and source checks
         shell: bash
         run: |
