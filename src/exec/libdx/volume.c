@@ -54,6 +54,20 @@
 
 #define IMMEDIATE(s,type) ((type *)((uintptr_t)(s) + sizeof(struct sort)))
 
+static Pointer
+color_item(Pointer colors, int mapped, int is_byte, int constant, int index)
+{
+    if (!colors)
+        return NULL;
+    if (constant)
+        return colors;
+    if (mapped)
+        return &((unsigned char *)colors)[index];
+    if (is_byte)
+        return (unsigned char *)colors + (size_t)index * sizeof(RGBByteColor);
+    return &((RGBColor *)colors)[index];
+}
+
 Error
 _dxf_VolumeIrregular(struct buffer *b, struct gather *gather, int clip)
 {
@@ -201,17 +215,15 @@ _dxf_VolumeIrregular(struct buffer *b, struct gather *gather, int clip)
 	    }
 	}
 
-#define FCOLORP(i) (Pointer)(xf->cmap? \
-    (Pointer)&(((unsigned char *)xf->fcolors)[xf->fcst ? 0 : i]) : \
-    (Pointer)&(((RGBColor *)xf->fcolors)[xf->fcst ? 0 : i]))
+/* Select one connection's data using the actual storage representation.
+ * A NULL color buffer means that side of the surface has no color. */
+#define FCOLORP(i) color_item(xf->fcolors, xf->cmap != NULL, xf->fbyte, xf->fcst, (i))
+#define BCOLORP(i) color_item(xf->bcolors, xf->cmap != NULL, xf->bbyte, xf->bcst, (i))
 
-#define BCOLORP(i) (Pointer)(xf->cmap? \
-    (Pointer)&(((unsigned char *)xf->bcolors)[xf->fcst ? 0 : i]) : \
-    (Pointer)&(((RGBColor *)xf->bcolors)[xf->fcst ? 0 : i]))
-
-#define OPACITYP(i) (Pointer)(xf->omap? \
-    (Pointer)&(((unsigned char *)xf->opacities)[xf->ocst ? 0 : i]) : \
-    xf->opacities? (Pointer)&(((float *)xf->opacities)[xf->ocst ? 0 : i]) : NULL)
+#define OPACITYP(i) (xf->opacities == NULL ? NULL : \
+    (xf->omap || xf->obyte) ? \
+    (Pointer)&((unsigned char *)xf->opacities)[xf->ocst ? 0 : (i)] : \
+    (Pointer)&((float *)xf->opacities)[xf->ocst ? 0 : (i)])
 
 
 	switch (s->type) {
