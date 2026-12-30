@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -69,21 +71,15 @@ void SaveCFGDialog::installDefaultResources(Widget  baseWidget)
 // and enable that one.
 char *SaveCFGDialog::getDefaultFileName()
 {
-   const char *netname = this->network->getFileName();
-   char *file = new char[STRLEN(netname) + 1];
-   strcpy (file, netname);
+    const char *netname = this->network->getFileName();
+    if (!netname)
+        return NULL;
 
-    //
-    // Remove the .net extension if present
-    //
-#define NetExtension ".net"
-    const char *netext = strrstr(file, NetExtension);
-    int netExtLen = STRLEN(NetExtension);
-    if ((netext) && (STRLEN(netext) == netExtLen)) {
-        int filelen = STRLEN(file);
-        file[filelen-netExtLen] = '\0';
-    }
+    std::string file(netname);
+    const std::string extension(".net");
+    if (file.size() >= extension.size() &&
+        file.compare(file.size() - extension.size(), extension.size(), extension) == 0)
+        file.erase(file.size() - extension.size());
 
-   return Network::FilenameToCfgname(file);
+    return Network::FilenameToCfgname(file.c_str());
 }
-
