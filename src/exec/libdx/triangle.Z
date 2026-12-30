@@ -27,7 +27,7 @@ DEFINE3 CAT(a,b) a##b
     int i1, i2, i3;							    $\
     float ox, oy;							    $\
     InvalidComponentHandle iElts;					    $\
-    RGBColor vcolors[6];						    $\
+    RGBColor vcolors[2][3];						    $\
     int shademe;							    $\
     char fcst = xf->fcst, bcst = xf->bcst, ncst = xf->ncst;		    $\
     char fbyte = xf->fbyte, bbyte = xf->bbyte;				    $\
@@ -38,16 +38,13 @@ DEFINE3 CAT(a,b) a##b
     ox = buf->ox, oy = buf->oy;						    $\
 									    $\
     if (shrgb && xf->lights) {						    $\
-	fcolors = (Pointer)vcolors;					    $\
-	bcolors = (Pointer)(vcolors+3);					    $\
 	_dxfInitApplyLights(xf->kaf, xf->kdf, xf->ksf, xf->kspf,	    $\
 			    xf->kab, xf->kdb, xf->ksb, xf->kspb,            $\
 			    xf->fcolors, xf->bcolors, xf->cmap,		    $\
 			    xf->normals, xf->lights,			    $\
 			    xf->colors_dep, xf->normals_dep,		    $\
-			    fcolors, bcolors, 3, fcst, bcst, ncst,	    $\
+			    vcolors[0], vcolors[1], 3, fcst, bcst, ncst,	    $\
 			    fbyte, bbyte);			    	    $\
-	cmap    = NULL;							    $\
 	shademe = 1;							    $\
     } else {								    $\
 	shademe = 0;							    $\
