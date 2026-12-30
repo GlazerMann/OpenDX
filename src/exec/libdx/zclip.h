@@ -5,69 +5,69 @@
 /* This code licensed under the                                        */
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
+/*
+ * Clipped vertices and faces always use float RGB and opacity buffers.
+ * Decode the source item (including constants and delayed colors) before
+ * interpolating.  Direct byte values use the renderer's 1/256 scale.
+ */
+static RGBColor
+zclip_color(Pointer colors, const RGBColor *map, int is_byte, int constant, int i)
+{
+    if (constant)
+        i = 0;
+    if (map)
+        return map[((const unsigned char *)colors)[i]];
+    if (is_byte) {
+        const unsigned char *c = (const unsigned char *)colors +
+            (size_t)i * sizeof(RGBByteColor);
+        RGBColor value = {c[0] / 256.0f, c[1] / 256.0f, c[2] / 256.0f};
+        return value;
+    }
+    return ((const RGBColor *)colors)[i];
+}
+
+static RGBColor
+zclip_blend(Pointer colors, const RGBColor *map, int is_byte, int constant,
+            int i, int j, float a, float abar)
+{
+    RGBColor c1 = zclip_color(colors, map, is_byte, constant, i);
+    if (constant)
+        return c1;
+    RGBColor c2 = zclip_color(colors, map, is_byte, 0, j);
+    RGBColor value = {c1.r*abar + c2.r*a, c1.g*abar + c2.g*a,
+                      c1.b*abar + c2.b*a};
+    return value;
+}
+
+static float
+zclip_opacity(Pointer opacities, const float *map, int is_byte, int constant, int i)
+{
+    if (constant)
+        i = 0;
+    if (map)
+        return map[((const unsigned char *)opacities)[i]];
+    if (is_byte)
+        return ((const unsigned char *)opacities)[i] / 256.0f;
+    return ((const float *)opacities)[i];
+}
+
 #define SPLIT(z1,z2, p1,p2, v1,v2) {\
     float a = (nearPlane-z1) / (z2-z1); /* XXX */\
     float abar = 1.0-a;\
-    RGBColor *c1, *c2;\
-    float *o1, *o2;\
     xpos->x = p1->x*abar + p2->x*a;\
     xpos->y = p1->y*abar + p2->y*a;\
     xpos->z = nearPlane;\
     xpos++;\
     if (interp_colors) {\
-	if (fcolors) {\
-	    if (fcst) {\
-		xfc->r = fcolors->r;\
-		xfc->g = fcolors->g;\
-		xfc->b = fcolors->b;\
-	    } else {\
-		if (cmap) {\
-		    c1 = cmap + (((unsigned char *)fcolors)[v1]);\
-		    c2 = cmap + (((unsigned char *)fcolors)[v2]);\
-		} else {\
-		    c1 = ((RGBColor *)fcolors) + v1;\
-		    c2 = ((RGBColor *)fcolors) + v2;\
-		}\
-		xfc->r = c1->r*abar + c2->r*a;\
-		xfc->g = c1->g*abar + c2->g*a;\
-		xfc->b = c1->b*abar + c2->b*a;\
-	    }\
-	    xfc++;\
-	}\
-	if (bcolors) {\
-	    if (bcst) {\
-		xbc->r = bcolors->r;\
-		xbc->g = bcolors->g;\
-		xbc->b = bcolors->b;\
-	    } else {\
-		if (cmap) {\
-		    c1 = cmap + (((unsigned char *)bcolors)[v1]);\
-		    c2 = cmap + (((unsigned char *)bcolors)[v2]);\
-		} else {\
-		    c1 = ((RGBColor *)bcolors) + v1;\
-		    c2 = ((RGBColor *)bcolors) + v2;\
-		}\
-		xbc->r = c1->r*abar + c2->r*a;\
-		xbc->g = c1->g*abar + c2->g*a;\
-		xbc->b = c1->b*abar + c2->b*a;\
-	    }\
-	    xbc++;\
-	}\
-	if (opacities) {\
-	    if (ocst) {\
-		*xop = *opacities;\
-	    } else {\
-		if (omap) {\
-		    o1 = omap + (((unsigned char *)opacities)[v1]);\
-		    o2 = omap + (((unsigned char *)opacities)[v2]);\
-		} else {\
-		    o1 = ((float *)opacities) + v1;\
-		    o2 = ((float *)opacities) + v2;\
-		}\
-		*xop = (*o1)*abar + (*o2)*a;\
-	    }\
-	    xop++;\
-	}\
+        if (fcolors)\
+            *xfc++ = zclip_blend(fcolors, cmap, xf->fbyte, fcst, v1, v2, a, abar);\
+        if (bcolors)\
+            *xbc++ = zclip_blend(bcolors, cmap, xf->bbyte, bcst, v1, v2, a, abar);\
+        if (opacities) {\
+            float opacity1 = zclip_opacity(opacities, omap, xf->obyte, ocst, v1);\
+            *xop++ = ocst ? opacity1 : opacity1*abar +\
+                zclip_opacity(opacities, omap, xf->obyte, 0, v2)*a;\
+        }\
     }\
     if (interp_normals) {\
 	if (ncst) {\
@@ -95,24 +95,12 @@
     xtri->q = nxpt+(B);\
     xtri->r = nxpt+(C);\
     if (!interp_colors) {\
-	if (fcolors) {\
-	    if (fcst)      *xfc = *fcolors;\
-	    else if (cmap) *xfc = cmap[((unsigned char *)fcolors)[i]];\
-	    else           *xfc = fcolors[i];\
-	    xfc ++;\
-	}\
-	if (bcolors) {\
-	    if (bcst)      *xbc = *bcolors;\
-	    else if (cmap) *xbc = cmap[((unsigned char *)bcolors)[i]];\
-	    else           *xbc = bcolors[i];\
-	    xbc ++;\
-	}\
-	if (opacities) {\
-	    if (ocst)      *xop = *opacities;\
-	    else if (omap) *xop = omap[((unsigned char *)opacities)[i]];\
-	    else           *xop = opacities[i];\
-	    xop ++;\
-	}\
+        if (fcolors)\
+            *xfc++ = zclip_color(fcolors, cmap, xf->fbyte, fcst, i);\
+        if (bcolors)\
+            *xbc++ = zclip_color(bcolors, cmap, xf->bbyte, bcst, i);\
+        if (opacities)\
+            *xop++ = zclip_opacity(opacities, omap, xf->obyte, ocst, i);\
     }\
     if (!interp_normals && normals) {\
 	if (ncst) *xnrm++ = *normals;\
@@ -128,24 +116,12 @@
 #define ADDPT(v) {\
     *xpos++ = positions[v];\
     if (interp_colors) {\
-	if (fcolors) {\
-	    if (fcst)      *xfc = *fcolors;\
-	    else if (cmap) *xfc = cmap[((unsigned char *)fcolors)[v]];\
-	    else           *xfc = fcolors[v];\
-	    xfc ++;\
-	}\
-	if (bcolors) {\
-	    if (bcst)      *xbc = *bcolors;\
-	    else if (cmap) *xbc = cmap[((unsigned char *)bcolors)[v]];\
-	    else           *xbc = bcolors[v];\
-	    xbc ++;\
-	}\
-	if (opacities) {\
-	    if (ocst)      *xop = *opacities;\
-	    else if (omap) *xop = omap[((unsigned char *)opacities)[v]];\
-	    else           *xop = opacities[v];\
-	    xop ++;\
-	}\
+        if (fcolors)\
+            *xfc++ = zclip_color(fcolors, cmap, xf->fbyte, fcst, v);\
+        if (bcolors)\
+            *xbc++ = zclip_color(bcolors, cmap, xf->bbyte, bcst, v);\
+        if (opacities)\
+            *xop++ = zclip_opacity(opacities, omap, xf->obyte, ocst, v);\
     }\
     if (interp_normals) {\
 	if (ncst) *xnrm++ = *normals;\

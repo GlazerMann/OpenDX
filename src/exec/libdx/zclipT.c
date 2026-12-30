@@ -39,9 +39,9 @@ _dxf_zclip_triangles(struct xfield *xf, int *elements, int i, int *indices,
     Vector   *xnrm;
     Point *xpos, *positions, *p1, *p2, *p3;
     float *xop;
-    RGBColor *fcolors   = xf->fcolors;
-    RGBColor *bcolors   = xf->bcolors;
-    float    *opacities = xf->opacities;
+    Pointer  fcolors   = xf->fcolors;
+    Pointer  bcolors   = xf->bcolors;
+    Pointer  opacities = xf->opacities;
     Vector   *normals   = xf->normals;
     float    nearPlane       = xf->nearPlane;
 
@@ -100,6 +100,8 @@ _dxf_zclip_triangles(struct xfield *xf, int *elements, int i, int *indices,
 	*xx = *xf;
 	xx->cmap = NULL;
 	xx->omap = NULL;
+	/* All generated color/opacity data above is now floating point. */
+	xx->fbyte = xx->bbyte = xx->obyte = 0;
 	xx->fcolors = fcolors? (Pointer)xfcolors : NULL;
 	xx->bcolors = bcolors? (Pointer)xbcolors : NULL;
 	xx->opacities = opacities? (Pointer)xopacities : NULL;
