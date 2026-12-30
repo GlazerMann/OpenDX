@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+name: Check newly discarded scanf results
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: scanf-results-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test source checker
+        run: python3 tests/audit/test_memory_safety_scanf_checker.py
+      - name: Check added source lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check-scanf-results.py --base "$BASE_SHA"
