@@ -6,6 +6,9 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <vector>
+#include <new>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -2177,7 +2180,6 @@ void AutoAxesDialog::setAutoAxesDialogAdjust()
 void AutoAxesDialog::setAutoAxesDialogLabels()
 {
     int i;
-    String *sval;
     
     if (this->deferNotify) return ;
     //
@@ -2188,19 +2190,26 @@ void AutoAxesDialog::setAutoAxesDialogLabels()
 	    XtVaSetValues (this->axes_label[i], XmNvalue, "", NULL);
 	}
     } else {
-        int count = this->image->getAutoAxesLabels (NULL);
-	sval = new String[count+1];
-	for (i=0; i<=count; i++) sval[i] = NULL;
-        this->image->getAutoAxesLabels (sval);
-	for(i = 0; i < 3; i++) {
-	    if (i<count)
-		XtVaSetValues (this->axes_label[i], XmNvalue, sval[i], NULL);
-	    else
-		XtVaSetValues (this->axes_label[i], XmNvalue, "", NULL);
-	}
-	for (i=0; i<count; i++) if (sval[i]) delete sval[i];
-	if (sval) delete sval;
-	sval = NUL(String*);
+        int count = this->image->getAutoAxesLabels(NULL);
+        if (count < 0)
+            return;
+        try {
+            std::vector<String> labels(static_cast<size_t>(count) + 1, NULL);
+            struct LabelCleanup {
+                std::vector<String> &labels;
+                explicit LabelCleanup(std::vector<String> &values) : labels(values) {}
+                ~LabelCleanup() {
+                    for (size_t j = 0; j < labels.size(); ++j)
+                        delete[] labels[j];
+                }
+            } cleanup(labels);
+            this->image->getAutoAxesLabels(labels.data());
+            for (i = 0; i < 3; ++i)
+                XtVaSetValues(this->axes_label[i], XmNvalue,
+                              (i < count && labels[i]) ? labels[i] : "", NULL);
+        } catch (const std::bad_alloc &) {
+            return; // Keep the labels dirty so a later refresh can retry.
+        }
     }
     this->setLabelsSensitivity();
     this->dirtyBits&= ~DIRTY_LABELS;
