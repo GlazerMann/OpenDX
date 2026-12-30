@@ -11,13 +11,13 @@
  * interpolating.  Direct byte values use the renderer's 1/256 scale.
  */
 static RGBColor
-zclip_color(Pointer colors, const RGBColor *map, int byte, int constant, int i)
+zclip_color(Pointer colors, const RGBColor *map, int is_byte, int constant, int i)
 {
     if (constant)
         i = 0;
     if (map)
         return map[((const unsigned char *)colors)[i]];
-    if (byte) {
+    if (is_byte) {
         const unsigned char *c = (const unsigned char *)colors +
             (size_t)i * sizeof(RGBByteColor);
         RGBColor value = {c[0] / 256.0f, c[1] / 256.0f, c[2] / 256.0f};
@@ -27,26 +27,26 @@ zclip_color(Pointer colors, const RGBColor *map, int byte, int constant, int i)
 }
 
 static RGBColor
-zclip_blend(Pointer colors, const RGBColor *map, int byte, int constant,
+zclip_blend(Pointer colors, const RGBColor *map, int is_byte, int constant,
             int i, int j, float a, float abar)
 {
-    RGBColor c1 = zclip_color(colors, map, byte, constant, i);
+    RGBColor c1 = zclip_color(colors, map, is_byte, constant, i);
     if (constant)
         return c1;
-    RGBColor c2 = zclip_color(colors, map, byte, 0, j);
+    RGBColor c2 = zclip_color(colors, map, is_byte, 0, j);
     RGBColor value = {c1.r*abar + c2.r*a, c1.g*abar + c2.g*a,
                       c1.b*abar + c2.b*a};
     return value;
 }
 
 static float
-zclip_opacity(Pointer opacities, const float *map, int byte, int constant, int i)
+zclip_opacity(Pointer opacities, const float *map, int is_byte, int constant, int i)
 {
     if (constant)
         i = 0;
     if (map)
         return map[((const unsigned char *)opacities)[i]];
-    if (byte)
+    if (is_byte)
         return ((const unsigned char *)opacities)[i] / 256.0f;
     return ((const float *)opacities)[i];
 }
