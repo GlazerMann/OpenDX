@@ -1588,9 +1588,9 @@ char stylename[128];
 	return lab->parseComment (comment, filename, lineno);
     }
 
-    items_parsed = sscanf(comment, " decorator %[^\t]\tstyle(%[^)]", decoType, stylename);
+    items_parsed = sscanf(comment, " decorator %127[^\t]\tstyle(%127[^)]", decoType, stylename);
     if (items_parsed != 2)
-	items_parsed = sscanf(comment, " decorator %[^\t]", decoType);
+	items_parsed = sscanf(comment, " decorator %127[^\t]", decoType);
 
     if ((items_parsed != 1) && (items_parsed != 2)) {
 	ErrorMessage("Unrecognized 'decorator' comment (file %s, line %d)",
@@ -1836,7 +1836,7 @@ boolean ControlPanel::cfgParsePanelComment(const char* comment,
         ypos = (int) (height * norm_y + .5 + y);
         xsize = (int) (width * norm_width  + .5);
         ysize = (int) (height * norm_height + .5);
-		if (items_parsed == 7)
+		if (items_parsed >= 7)
 			this->developerStyle = devstyle; // initialized elsewhere
     } else {
 
@@ -1994,17 +1994,19 @@ boolean ControlPanel::cfgParseTitleComment(const char *comment,
 
     int       items_parsed;
     char      title[512];
+    int       consumed = 0;
 
 
     if (strncmp(comment," title",6)) 
 	return FALSE;
 
-    items_parsed = sscanf(comment, " title: value = %[^\n]", title);
+    items_parsed = sscanf(comment, " title: value = %511[^\n]%n", title, &consumed);
 
     /*
      * If not parsed correctly, error.
      */
-    if (items_parsed != 1)
+    if (items_parsed != 1 || (comment[consumed] != '\0' &&
+                              comment[consumed] != '\n'))
     {
 	ErrorMessage("Bad 'title' panel comment (file %s, line %d)",
 				filename, lineno);
