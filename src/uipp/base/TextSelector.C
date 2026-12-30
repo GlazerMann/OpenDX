@@ -6,6 +6,10 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <memory>
+#include <new>
+
 #include <dxconfig.h>
 #include <defines.h>
 
@@ -650,19 +654,21 @@ TextSelector_ModifyCB (Widget w, XtPointer cdata, XtPointer callData)
     XmTextBlock tbrec = tvcs->text;
 
     if ((tbrec->length) && (tvcs->reason == XmCR_MODIFYING_TEXT_VALUE)) {
-	char* cp = XmTextGetString (tsel->textField);
-	int plen = (cp?strlen(cp):0) + tbrec->length + 1;
-	char* proposed = new char[plen];
-
-	//
-	// you might expect cp to be <nil> if there were no chars in the text
-	// widget but, it really should be "" in that case, so it should never
-	// be <nil>.
-	//
-	ASSERT (cp);
-	strcpy (proposed, cp);
-	strcpy (&proposed[tvcs->startPos], tbrec->ptr);
-	strcat (proposed, &cp[tvcs->startPos]);
+        struct XtStringFree {
+            void operator()(char *text) const { if (text) XtFree(text); }
+        };
+        std::unique_ptr<char, XtStringFree> current(XmTextGetString(tsel->textField));
+        const char *cp = current.get();
+        if (!cp || !tbrec->ptr || tvcs->startPos < 0 ||
+            tvcs->endPos < tvcs->startPos ||
+            static_cast<size_t>(tvcs->endPos) > strlen(cp)) {
+            tvcs->doit = False;
+            return;
+        }
+        try {
+            std::string proposed(cp);
+            proposed.replace(tvcs->startPos, tvcs->endPos - tvcs->startPos,
+                             tbrec->ptr, tbrec->length);
 
 	//
 	// Now lookup proposed in the list of items
@@ -676,7 +682,7 @@ TextSelector_ModifyCB (Widget w, XtPointer cdata, XtPointer callData)
 	    if (tsel->equalString (item, cp)) {
 		match = TRUE;
 		break;
-	    } else if (tsel->equalSubstring (item, proposed, plen-1)) {
+	    } else if (tsel->equalSubstring (item, proposed.c_str(), proposed.size())) {
 		found++;
 	    }
 	    i++;
@@ -697,7 +703,9 @@ TextSelector_ModifyCB (Widget w, XtPointer cdata, XtPointer callData)
 		TextSelector_FillWP, (XtPointer) tsel);
 	}
 
-	if (proposed) delete proposed;
+        } catch (const std::bad_alloc &) {
+            good_chars = FALSE;
+        }
     }
     tvcs->doit = (Boolean)good_chars;
     if (!tvcs->doit) 
