@@ -33,6 +33,8 @@ jobs:
           autoreconf -fi
       - name: Check source tree, bitmaps and parallel MDF generation
         run: python3 scripts/ci-source-checks.py
+      - name: Exercise the legacy C source generators
+        run: python3 tests/generators/test_source_generators.py
 
   build:
     name: Linux build (${{ matrix.configuration }})
