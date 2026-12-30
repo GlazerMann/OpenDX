@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -258,16 +260,13 @@ char *ParameterDefinition::getMDFString()
 {
     int i, typecnt= this->getTypes()->getSize();
     const char* const *typeNames = this->getTypeStrings();
-    char *types = new char[64 * typecnt];
-     
-    types[0] = '\0';
-    char *p = types;
-    for (i=0; i<typecnt ; i++, p+=STRLEN(p)) {
-	if (i+1 == typecnt)
-	    sprintf(p,"%s",typeNames[i]);
-	else
-	    sprintf(p,"%s or ",typeNames[i]);
+    std::string types;
+    for (i = 0; i < typecnt; ++i) {
+        if (i)
+            types += " or ";
+        types += typeNames[i];
     }
+    char *p;
     const char *name = this->getNameString();
     char attributes[128];
     const char *dflt = this->getDefaultValue();
@@ -303,28 +302,22 @@ char *ParameterDefinition::getMDFString()
     else
 	*attributes = '\0';
 
-    int len = STRLEN(name) +  STRLEN(attributes)  +
-			STRLEN(types) + STRLEN(dflt) + STRLEN(desc) +
-			20;
-
-     
-    char *mdf = new char[len];
-    if (this->isInput())
-	sprintf(mdf,"INPUT %s %s ; %s ; %s ; %s\n",
-		name,
-		attributes,
-		types,
-		(dflt && !EqualString(dflt,"NULL") ? dflt : ""),
-		(desc ? desc : ""));
-    else 
-	sprintf(mdf,"OUTPUT %s %s ; %s ; %s\n",
-		name,
-		attributes,
-		types,
-		(desc ? desc : ""));
-  
-    delete types;
-    return mdf;
+    std::string mdf = this->isInput() ? "INPUT " : "OUTPUT ";
+    mdf += name;
+    mdf += " ";
+    mdf += attributes;
+    mdf += " ; ";
+    mdf += types;
+    mdf += " ; ";
+    if (this->isInput()) {
+        if (dflt && !EqualString(dflt, "NULL"))
+            mdf += dflt;
+        mdf += " ; ";
+    }
+    if (desc)
+        mdf += desc;
+    mdf += '\n';
+    return DuplicateString(mdf.c_str());
 }
 
 void ParameterDefinition::setDescriptiveValue(const char *d)
