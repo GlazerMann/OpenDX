@@ -84,3 +84,9 @@ Python bindings
 * Preserve third-party notices and update the SWIG sources when changing bindings.
 * Separate automated checks in py-opendx/tests/ from interactive demonstrations
   in py-opendx/test/. Use isolated working directories for executive tests.
+
+Legacy source templates
+
+* Before editing the `.X` or `.Z` files in `src/exec/libdx/`, read the
+  [legacy source template guide](docs/source-templates.md). Make fixes in
+  the hand-maintained inputs, not the generated C files.
