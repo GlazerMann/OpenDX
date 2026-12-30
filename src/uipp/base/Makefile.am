@@ -158,6 +158,7 @@ HDRS2 = \
 	StartWebBrowser.h \
 	StringTable.h \
 	DXStrings.h \
+	UIFileText.h \
 	SymbolManager.h \
 	TemporaryLicense.h \
 	TextEditDialog.h \

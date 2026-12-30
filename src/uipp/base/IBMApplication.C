@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include "../base/UIFileText.h"
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -778,42 +779,19 @@ const char *IBMApplication::getAboutAppString()
 //
 const char *IBMApplication::getTechSupportString()
 {
-    if (!this->techSupportString) {
-	const char *dxroot = this->getUIRoot();
-	const char *nosup = "No Technical Support Available";
-	if (!dxroot) {
-	    this->techSupportString = DuplicateString(nosup);
-	    return this->techSupportString;
-	}
-
-	std::string supfile = std::string(dxroot) + "/ui/support.txt";
-	FILE *fp;
-	int helpsize;
-
-	struct STATSTRUCT buf;
-       
-	if (STATFUNC(supfile.c_str(), &buf) != 0) {
-	    this->techSupportString = DuplicateString(nosup);
-	    return this->techSupportString;
-	}
-	helpsize = buf.st_size;
-	
-	if (!(fp = fopen(supfile.c_str(),"r"))) {
-	    this->techSupportString = DuplicateString(nosup);
-	    return this->techSupportString;
-	}
-
-	this->techSupportString = new char[helpsize + 1];
-	if (!this->techSupportString) {
-	    this->techSupportString = DuplicateString(nosup);
-	    return this->techSupportString;
-	}
-	fread(this->techSupportString,1,helpsize,fp);
-	this->techSupportString[helpsize] = '\0';
-	fclose(fp);
+    if (this->techSupportString)
+        return this->techSupportString;
+    const char *nosup = "No Technical Support Available";
+    const char *dxroot = this->getUIRoot();
+    if (!dxroot)
+        return nosup;
+    try {
+        std::string path = std::string(dxroot) + "/ui/support.txt";
+        this->techSupportString = ReadUITextFile(path.c_str());
+    } catch (const std::bad_alloc &) {
+        return nosup;
     }
-
-    return this->techSupportString;
+    return this->techSupportString ? this->techSupportString : nosup;
 }
 
 //
