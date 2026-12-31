@@ -1,0 +1,96 @@
+name: Independent OpenDX prefixes
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - configure.ac
+      - include/**
+      - dxhdf5/**
+      - py-opendx/**
+      - .github/workflows/independent-prefixes.yml
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config bison flex swig \
+            libmotif-dev libx11-dev libxt-dev libxext-dev libxmu-dev libxpm-dev \
+            libxinerama-dev libgl-dev libglu1-mesa-dev libgif-dev libtiff-dev \
+            libnetcdf-dev libhdf5-dev python3-venv findutils diffutils
+      - name: Check disabled and explicitly requested formats
+        run: |
+          autoreconf -fi
+          for option in tiff netcdf gif; do
+            case "$option" in
+              tiff) bad=TIFF_LIBS=-lmissing_dx_tiff ;;
+              netcdf) bad=NETCDF_LIBS=-lmissing_dx_netcdf ;;
+              gif) bad=ac_cv_header_gif_lib_h=no ;;
+            esac
+            if env "$bad" ./configure --without-x "--with-$option" >probe.log 2>&1; then
+              echo "Unexpected success for --with-$option"
+              exit 1
+            fi
+            grep -F -- "--with-$option requires usable" probe.log || { tail -60 probe.log; exit 1; }
+          done
+          ./configure --without-x --without-gif --without-tiff --without-netcdf
+          if grep -E '^#define HAVE_(LIBTIFF|LIBNETCDF|GIF_LIB_H|LIBGIF) 1' include/dxconfig.h; then
+            exit 1
+          fi
+      - name: Install OpenDX and compile a C++17 consumer
+        run: |
+          ./configure --prefix="$RUNNER_TEMP/core" --enable-shared --disable-static \
+            --with-x --with-gif --with-tiff --with-netcdf --without-cdf --without-hdf \
+            --without-magick --without-javadx
+          make -j2
+          make install
+          export DXROOT="$RUNNER_TEMP/core/dx"
+          echo "DXROOT=$DXROOT" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/core/bin" >> "$GITHUB_PATH"
+          c++ -std=c++17 -I"$DXROOT/include" -x c++ -fsyntax-only - <<'CPP'
+          #include <dxconfig.h>
+          #include <cstddef>
+          #ifdef byte
+          #error byte must not be a macro
+          #endif
+          std::byte value{};
+          CPP
+      - name: Install Python bindings in an isolated environment and connect
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bindings"
+          py="$RUNNER_TEMP/bindings/bin/python"
+          "$py" -m pip install ./py-opendx
+          cd "$RUNNER_TEMP"
+          unset PYTHONPATH DISPLAY
+          timeout 90 "$py" -I - <<'PY'
+          from DX.DXServer import DXServer
+          with DXServer() as server:
+              server.Send('Echo("DXLink connected");')
+              server.Sync()
+          PY
+      - name: Install HDF5 modules separately and exercise their launcher
+        working-directory: dxhdf5
+        run: |
+          autoreconf -fi
+          CXXFLAGS=-std=c++17 DXEXEC="$(command -v dx)" ./configure \
+            --prefix="$RUNNER_TEMP/modules" --with-dxroot="$DXROOT" --enable-shared
+          make -j2
+          make install
+          cd "$RUNNER_TEMP"
+          export DXDATA="$RUNNER_TEMP/modules/samples/moduleTryOut"
+          timeout 90 modules/bin/dxhdf5 -script -execonly -processors 1 >result.log 2>&1 <<'NET'
+          f = ImportHDF5Field("ImportHDF5FieldUsage.h5", NULL, {0 0 0}, {1 1 1});
+          Echo("DX_FIELD", Extract(f, "data"));
+          p = ImportHDF5Species("ImportHDF5SpeciesUsage.h5");
+          Echo("DX_PARTICLES", Extract(p, "positions"));
+          quit
+          NET
+          cat result.log
+          for marker in DX_FIELD DX_PARTICLES; do
+            grep "$marker" result.log | grep -v NULL | grep -E '[0-9]'
+          done
