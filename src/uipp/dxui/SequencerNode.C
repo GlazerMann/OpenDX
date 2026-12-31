@@ -415,37 +415,14 @@ boolean SequencerNode::parseCommonComments(const char* comment,
 //
 char* SequencerNode::valuesString(const char *prefix)
 {
-    char* inputs = this->ShadowedOutputNode::valuesString(prefix); 
-    char* s = new char[STRLEN(inputs) + 128];
- 
-#if 0
-    if (this->isDataDriven()) {
-	sprintf(s, 
-	    "%s\n" 
-	    // FIXME: these -1e6's should be replaced by NULLs and 'play'
-  	    // should not init @nextframe=0 if it sees @nextframe==NULL;
-	    "@startframe = -1e6;\n"
-	    "@nextframe  = -1e6;\n"
-	    "@endframe   = -1e6;\n"
-	    "@deltaframe = -1e6;\n",
-	    inputs);
-    } else 
-#endif
-	{
-	sprintf(s,
-	    "%s\n" 
-	    "@startframe = %d;\n"
-	    "@nextframe  = @startframe;\n"
-	    "@endframe   = %d;\n"
-	    "@deltaframe = %d;\n",
-	    inputs,
-	    this->getStartValue(),
-	    this->getStopValue(),
-	    this->getDeltaValue());
-    }
-
+    char *inputs = this->ShadowedOutputNode::valuesString(prefix);
+    std::string text(inputs ? inputs : "");
     delete[] inputs;
-    return s;
+    text += "\n@startframe = " + std::to_string(this->getStartValue());
+    text += ";\n@nextframe  = @startframe;\n@endframe   = ";
+    text += std::to_string(this->getStopValue());
+    text += ";\n@deltaframe = " + std::to_string(this->getDeltaValue()) + ";\n";
+    return DuplicateString(text.c_str());
 }
 
 Widget  SequencerNode::getVCRWidget()
@@ -908,29 +885,13 @@ void SequencerNode::setPalindromeMode(boolean val)
 //
 char *SequencerNode::getFrameControlString()
 {
-    char *command = new char[128];
-
-#if 0
-    if (this->isDataDriven()) {
-	    // FIXME: these -1e6's should be replaced by NULLs and 'play'
-  	    // should not init @nextframe=0 if it sees @nextframe==NULL;
-	strcpy(command, "@startframe,@frame,@nextframe,@endframe,@deltaframe ="
-			     " -1e6, -1e6, -1e6, -1e6, -1e6;\n");
-    } 
-    else 
-#endif
-    {
-	sprintf(command,
-	     "@startframe,@frame,@nextframe,@endframe,@deltaframe "
-	     "= %d,%d,%d,%d,%d;\n",
-	     this->getStartValue(),
-	     this->current_defined ? this->current : this->next,
-	     this->next,
-	     this->getStopValue(),
-	     this->getDeltaValue());
-    }
-
-    return command;
+    std::string command = "@startframe,@frame,@nextframe,@endframe,@deltaframe = ";
+    command += std::to_string(this->getStartValue()) + ",";
+    command += std::to_string(this->current_defined ? this->current : this->next) + ",";
+    command += std::to_string(this->next) + ",";
+    command += std::to_string(this->getStopValue()) + ",";
+    command += std::to_string(this->getDeltaValue()) + ";\n";
+    return DuplicateString(command.c_str());
 }
 //
 // The Sequencer always expects the 'frame %d %d'  message and when
