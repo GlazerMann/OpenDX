@@ -41,6 +41,6 @@ libdxhdf5base_la_SOURCES = \
 	DhGridField.cpp DhH5FieldFile.cpp DhH5General.cpp DhH5Hyperslab.cpp \
 	DhH5PtclFile.cpp DhH5Slab.cpp DhHDF5GridField.cpp
 
-libdxhdf5base_la_LDFLAGS = -static
+# Let libtool select PIC objects when linking the loadable module.
 
 AM_CPPFLAGS = @HDF5_CPPFLAGS@ @DX_INCDIR@
