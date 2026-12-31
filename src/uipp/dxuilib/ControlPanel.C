@@ -1700,34 +1700,30 @@ boolean ControlPanel::cfgPrintPanelComment(FILE *f, PrintType ptype)
     int x=0, y=0;
     int screen = -1;
 
- #if defined(HAVE_XINERAMA)
-			// Do some Xinerama Magic to use the largest main screen.
-			int dummy_a, dummy_b;
-			int screens;
-			XineramaScreenInfo   *screeninfo = NULL;
-	
-			if ((XineramaQueryExtension (disp, &dummy_a, &dummy_b)) &&
-				(screeninfo = XineramaQueryScreens(disp, &screens))) {
-				// Xinerama Detected
-		
-				if (XineramaIsActive(disp)) {
-					width = 0; height = 0;
-					int i = dummy_a;
-					while ( i < screens ) {
-						if(xpos > screeninfo[i].x_org && 
-							xpos < screeninfo[i].x_org+screeninfo[i].width &&
-							ypos > screeninfo[i].y_org &&
-							ypos < screeninfo[i].y_org+screeninfo[i].height ) {
-							screen = i;
-							width = screeninfo[i].width;
-							height = screeninfo[i].height;
-							x = screeninfo[i].x_org;
-							y = screeninfo[i].y_org;
-						}
-						i++;
-					}
-				}
-			}
+#if defined(HAVE_XINERAMA)
+    // Use the monitor containing the window origin, if one is available.
+    int event_base, error_base;
+    int screens = 0;
+    if (XineramaQueryExtension(disp, &event_base, &error_base) &&
+        XineramaIsActive(disp)) {
+        XineramaScreenInfo *screeninfo = XineramaQueryScreens(disp, &screens);
+        if (screeninfo) {
+            for (int i = 0; i < screens; ++i) {
+                const XineramaScreenInfo &monitor = screeninfo[i];
+                if (monitor.width > 0 && monitor.height > 0 &&
+                    xpos >= monitor.x_org && xpos < monitor.x_org + monitor.width &&
+                    ypos >= monitor.y_org && ypos < monitor.y_org + monitor.height) {
+                    screen = i;
+                    width = monitor.width;
+                    height = monitor.height;
+                    x = monitor.x_org;
+                    y = monitor.y_org;
+                    break;
+                }
+            }
+            XFree(screeninfo);
+        }
+    }
 #endif
 
     float norm_xsize = (float)xsize/width;
@@ -1803,37 +1799,36 @@ boolean ControlPanel::cfgParsePanelComment(const char* comment,
 		int width = DisplayWidth(disp,0);
 		int height = DisplayHeight(disp,0);
 
- #if defined(HAVE_XINERAMA)
-			// Do some Xinerama Magic to use the largest main screen.
-			int dummy_a, dummy_b;
-			int screens;
-			XineramaScreenInfo   *screeninfo = NULL;
-	
-			if ((XineramaQueryExtension (disp, &dummy_a, &dummy_b)) &&
-				(screeninfo = XineramaQueryScreens(disp, &screens))) {
-				// Xinerama Detected
-		
-				if (XineramaIsActive(disp)) {
-					width = 0; height = 0;
-					int i = dummy_a;
-					if(screen != -1 && screen < screens) {
-						width = screeninfo[screen].width;
-						height = screeninfo[screen].height;
-						x = screeninfo[screen].x_org;
-						y = screeninfo[screen].y_org;
-					} else
-					while ( i < screens ) {
-						if(screeninfo[i].width > width) {
-							width = screeninfo[i].width;
-							height = screeninfo[i].height;
-							x = screeninfo[i].x_org;
-							y = screeninfo[i].y_org;
-						}
-						i++;
-					}
-				}
-			}
-#endif		
+#if defined(HAVE_XINERAMA)
+            // Prefer the saved monitor; otherwise use the widest available one.
+            int event_base, error_base;
+            int screens = 0;
+            if (XineramaQueryExtension(disp, &event_base, &error_base) &&
+                XineramaIsActive(disp)) {
+                XineramaScreenInfo *screeninfo = XineramaQueryScreens(disp, &screens);
+                if (screeninfo) {
+                    int selected = -1;
+                    if (screen >= 0 && screen < screens &&
+                        screeninfo[screen].width > 0 && screeninfo[screen].height > 0) {
+                        selected = screen;
+                    } else {
+                        for (int i = 0; i < screens; ++i) {
+                            if (screeninfo[i].width > 0 && screeninfo[i].height > 0 &&
+                                (selected == -1 ||
+                                 screeninfo[i].width > screeninfo[selected].width))
+                                selected = i;
+                        }
+                    }
+                    if (selected != -1) {
+                        width = screeninfo[selected].width;
+                        height = screeninfo[selected].height;
+                        x = screeninfo[selected].x_org;
+                        y = screeninfo[selected].y_org;
+                    }
+                    XFree(screeninfo);
+                }
+            }
+#endif
 		
 		xpos = (int) (width * norm_x + .5 + x);
         ypos = (int) (height * norm_y + .5 + y);
