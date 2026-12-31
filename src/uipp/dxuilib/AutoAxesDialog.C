@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <vector>
+#include <string>
 #include <new>
 
 #include <dxconfig.h>
@@ -2431,6 +2432,22 @@ AutoAxesDialog::isDirty()
     );
 }
 
+static void appendAxisColor(std::string &names, std::string &colors,
+                            const char *name, const char *color)
+{
+    if (names.size() > 1)
+    {
+        names += ',';
+        colors += ',';
+    }
+    names += '"';
+    names += name;
+    names += '"';
+    colors += '"';
+    colors += color;
+    colors += '"';
+}
+
 void AutoAxesDialog::installValues()
 {
     int        i;
@@ -2438,7 +2455,6 @@ void AutoAxesDialog::installValues()
     boolean    first;
     Widget     wid;
     char       value[256];
-    char       colors[256];
     int        ival[3];
     double     dval[6];
     char       *str;
@@ -2834,11 +2850,7 @@ void AutoAxesDialog::installValues()
     // Annotation
     //
     if ((this->dirtyBits&DIRTY_COLORS) && (!this->image->isAutoAxesColorsConnected())) {
-	value[0] = '\0';
-	colors[0] = '\0';
-	strcat(value, "{");
-	strcat(colors, "{");
-	first = TRUE;
+        std::string names("{"), colors("{");
 
 #if BG_IS_TEXTPOPUP
 	str = this->bgColor->getText();
@@ -2847,63 +2859,41 @@ void AutoAxesDialog::installValues()
 #endif
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    strcat(value, "\"background\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\"");
-	    first = FALSE;
+            appendAxisColor(names, colors, "background", str);
 	}
 	XtFree(str);
 
 	str = XmTextGetString(this->grid_color);
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    if(!first) {
-		strcat(value, ",");
-		strcat(colors, ",");
-	    }
-	    strcat(value, "\"grid\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\"");
-	    first = FALSE;
+            appendAxisColor(names, colors, "grid", str);
 	}
 	XtFree(str);
 
 	str = XmTextGetString(this->tick_color);
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    if(!first) {
-		strcat(value, ",");
-		strcat(colors, ",");
-	    }
-	    strcat(value, "\"ticks\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\"");
-	    first = FALSE;
+            appendAxisColor(names, colors, "ticks", str);
 	}
 	XtFree(str);
 
 	str = XmTextGetString(this->label_color);
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    if(!first) {
-		strcat(value, ",");
-		strcat(colors, ",");
-	    }
-	    strcat(value, "\"labels\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\""); first = FALSE;
+            appendAxisColor(names, colors, "labels", str);
 	}
 	XtFree(str);
 
-	if(!first) {
-	    strcat(value, "}");
-	    strcat(colors, "}");
-	    this->image->setAutoAxesAnnotation(value, FALSE);
-	    this->image->setAutoAxesColors(colors, this->dirtyBits == DIRTY_COLORS);
+        if (names.size() > 1) {
+            names += '}';
+            colors += '}';
+            // The legacy setters take mutable, null-terminated arrays.
+            std::vector<char> annotations(names.begin(), names.end());
+            std::vector<char> palette(colors.begin(), colors.end());
+            annotations.push_back(0);
+            palette.push_back(0);
+            this->image->setAutoAxesAnnotation(&annotations[0], FALSE);
+            this->image->setAutoAxesColors(&palette[0], this->dirtyBits == DIRTY_COLORS);
 	} else {
 	    this->image->unsetAutoAxesAnnotation(FALSE);
 	    this->image->unsetAutoAxesColors(this->dirtyBits == DIRTY_COLORS);
