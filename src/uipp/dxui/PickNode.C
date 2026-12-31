@@ -7,6 +7,11 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
+#include <limits.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <ctype.h>
 #include "../base/defines.h"
 
 
@@ -168,20 +173,34 @@ void PickNode::resetCursor()
     this->setInputValueQuietly(PICK_PTS, "NULL");
 }
 
+static bool nextPickIndex(const char *text, int &next)
+{
+    if (!text)
+        return false;
+    char *end;
+    errno = 0;
+    long index = strtol(text, &end, 10);
+    if (errno == ERANGE || end == text || index < INT_MIN || index >= INT_MAX)
+        return false;
+    while (isspace(static_cast<unsigned char>(*end)))
+        ++end;
+    if (*end)
+        return false;
+    next = static_cast<int>(index) + 1;
+    return true;
+}
+
 void PickNode::incrementIndex()
 {
     if (this->isInputDefaulting(PICK_INDEX))
 	this->setInputValue(PICK_INDEX, "0");
     else
     {
-	const char *s = this->getInputValueString(PICK_INDEX);
-	int   i;
-	if (!s || sscanf(s, "%d", &i) != 1)
-	    return;
-	++i;
-	char newS[100];
-	sprintf(newS, "%d", i);
-	this->setInputValueQuietly(PICK_INDEX, newS, DXType::UndefinedType);
+        int next;
+        if (!nextPickIndex(this->getInputValueString(PICK_INDEX), next))
+            return;
+        const std::string value = std::to_string(next);
+        this->setInputValueQuietly(PICK_INDEX, value.c_str(), DXType::UndefinedType);
     }
 }
 
