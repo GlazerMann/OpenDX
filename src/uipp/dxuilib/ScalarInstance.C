@@ -205,7 +205,7 @@ boolean ScalarInstance::verifyVSIAgainstAttributes(const char *val,
     double d, dmin, dmax;
     int ncomp , i, imin, imax;
 
-    if (*reason)
+    if (reason)
 	*reason = NULL;
 
     if (!dxval.setValue(val,t))
