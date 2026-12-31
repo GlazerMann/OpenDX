@@ -142,3 +142,79 @@ for name, text, specifier, expected in (
     SEQUENCE_TEXT_CASES.append((
         f"Parse reads {name}", f'result = Parse("{text}","{specifier}");', expected,
     ))
+
+
+# Ordinary measurement records exercise the conversion and literal-matching
+# paths independently, including the second and third output objects.
+for label, text, specifier, expected in (
+    ("signed decimal", "-42", "%d", (-42,)),
+    ("decimal with leading plus", "+37", "%d", (37,)),
+    ("base-detected hexadecimal", "0x2a", "%i", (42,)),
+    ("unsigned decimal", "125", "%u", (125,)),
+    ("octal digits", "52", "%o", (42,)),
+    ("uppercase hexadecimal digits", "2A", "%x", (42,)),
+    ("signed short", "-125", "%hd", (-125,)),
+    ("unsigned short decimal", "123", "%hu", (123,)),
+    ("signed short with base detection", "023", "%hi", (19,)),
+    ("fixed-point single precision", "-2.5", "%f", (-2.5,)),
+    ("scientific single precision", "1.25e2", "%e", (125,)),
+    ("fixed-point double", "0.125", "%lf", (0.125,)),
+    ("scientific double", "-6.25e-1", "%le", (-0.625,)),
+    ("general double", "3.125", "%lg", (3.125,)),
+    ("word with leading whitespace", "  sample", "%s", "sample"),
+    ("word limited by field width", "sample", "%3s", "sam"),
+    ("token before a comma", "north,west", "%[^,]", "north"),
+    ("numeric character range", "123abc", "%[0-9]", "123"),
+    ("literal prefix before conversion", "count=17", "count=%d", (17,)),
+    ("literal percent before conversion", "%42", "%%%d", (42,)),
+    ("literal suffix after conversion", "25kg", "%dkg", (25,)),
+):
+    SEQUENCE_TEXT_CASES.append((
+        f"scanf coverage: Parse {label}",
+        f"result = Parse({dumps(text)},{dumps(specifier)});", expected,
+    ))
+
+for label, text, specifier, expected in (
+    ("two decimal fields", "12:34", "%d:%d", (12, 34)),
+    ("three decimal fields", "1,2,3", "%d,%d,%d", (1, 2, 3)),
+    ("three fields with whitespace", "4 8 16", "%d %d %d", (4, 8, 16)),
+    ("three double fields", "0.25,0.5,0.75", "%lf,%lf,%lf", (0.25, 0.5, 0.75)),
+    ("literal separators and multiple signs", "x=-3;y=5", "x=%d;y=%d", (-3, 5)),
+    ("literal percent between values", "12%25", "%d%%%d", (12, 25)),
+):
+    # Use the actual number of conversions, not unused output positions.
+    count = len(expected)
+    names = ("a", "b", "c")[:count]
+    SEQUENCE_TEXT_CASES.append((
+        f"scanf coverage: Parse {label}",
+        f"{','.join(names)} = Parse({dumps(text)},{dumps(specifier)});"
+        f" result = List({','.join(names)});",
+        expected,
+    ))
+
+SEQUENCE_TEXT_CASES += [
+    ("scanf coverage: Parse default format",
+     'result = Parse("station west");', "station"),
+    ("scanf coverage: Parse text and number from a labeled record",
+     'site, count = Parse("north:17","%[^:]:%d");'
+     ' result = Format("%s=%d",site,count);', "north=17"),
+    ("scanf coverage: Format and Parse round-trip integer record",
+     'record = Format("x=%d;y=%d",-17,29);'
+     ' a,b = Parse(record,"x=%d;y=%d"); result = List(a,b);', (-17, 29)),
+    ("scanf coverage: Format and Parse round-trip decimal record",
+     'record = Format("%.2f,%.2f",1.25,2.5);'
+     ' a,b = Parse(record,"%f,%f"); result = List(a,b);', (1.25, 2.5)),
+    ("scanf coverage: Format and Parse round-trip word and number",
+     'record = Format("%s:%04d","west",23);'
+     ' a,b = Parse(record,"%[^:]:%d"); result = Format("%s=%d",a,b);', "west=23"),
+]
+
+for label, text, specifier, diagnostic in (
+    ("missing second value", "12:", "%d:%d", r"Parse.*format 2 did not match input"),
+    ("missing labeled count", "count=", "count=%d", r"Parse.*format 1 did not match input"),
+    ("different ordinary label", "site=12", "count=%d", r"Parse.*must match exactly"),
+):
+    SEQUENCE_TEXT_ERRORS.append((
+        f"scanf coverage: Parse reports {label}",
+        f"result = Parse({dumps(text)},{dumps(specifier)});", diagnostic,
+    ))
