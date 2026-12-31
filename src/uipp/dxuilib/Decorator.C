@@ -96,7 +96,9 @@ Decorator::Decorator(void *wClass, const char *name,
 	char *cp = XGetDefault (d, "dxui", "decoratorHighlight");
 	// don't modify cp
 	if ((cp) && (cp[0])) {
-	    sscanf (cp, "%d", &HiLites);
+	    int highlights;
+	    if (sscanf (cp, "%d", &highlights) == 1)
+		Decorator::HiLites = highlights;
 	}
 #endif
     }
@@ -232,12 +234,12 @@ boolean parsed = FALSE;
     this->height = UIComponent::UnspecifiedDimension; 
 
     items_parsed = 
-	sscanf (comment, " decorator %[^\t]\tpos=(%d,%d) size=%dx%d style(%[^)])",
+	sscanf (comment, " decorator %127[^\t]\tpos=(%d,%d) size=%dx%d style(%127[^)])",
 	    stylename, &x,&y,&w,&h, decoStyle);
     if (items_parsed == 6) parsed = TRUE;
 
     if (!parsed)
-	items_parsed = sscanf (comment, " decorator %[^\t]\tpos=(%d,%d) size=%dx%d",
+	items_parsed = sscanf (comment, " decorator %127[^\t]\tpos=(%d,%d) size=%dx%d",
 	    stylename, &x,&y,&w,&h);
     if (items_parsed == 5) parsed = TRUE;
 
@@ -250,7 +252,7 @@ boolean parsed = FALSE;
 #ifndef ERASE_ME
     if (!parsed)
 	items_parsed = 
-	    sscanf (comment, " decorator %[^\t]\tstyle(%[^)]) pos=(%d,%d) size=%dx%d",
+	    sscanf (comment, " decorator %127[^\t]\tstyle(%127[^)]) pos=(%d,%d) size=%dx%d",
 		stylename, decoStyle, &x,&y,&w,&h);
     if (items_parsed == 6) parsed = TRUE;
 #endif
