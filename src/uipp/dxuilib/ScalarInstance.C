@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
+#include <string.h>
 #include "../base/defines.h"
 
 
@@ -120,13 +122,8 @@ char *ScalarInstance::buildValueFromComponents()
     int i, components = this->getComponentCount();
     boolean ints = this->isIntegerTypeComponent();
     char comp_val[128];
-    char *s = new char[components * sizeof(comp_val)];
     boolean isVector = this->isVectorType();
-
-    if (isVector)
-        strcpy(s,"[ ");
-    else
-        strcpy(s,"");
+    std::string value = isVector ? "[ " : "";
 
     for (i=1 ; i<=components ; i++) {
 	if (ints) {
@@ -138,13 +135,15 @@ char *ScalarInstance::buildValueFromComponents()
 	} else {
 	    DXValue::FormatDouble((double)this->getComponentValue(i),comp_val);
 	}
-        strcat(s, comp_val);
-        strcat(s, " ");
+        value += comp_val;
+        value += ' ';
     }
 
-    if (this->isVectorType())
-        strcat(s,"]");
+    if (isVector)
+        value += ']';
 
+    char *s = new char[value.size() + 1];
+    memcpy(s, value.c_str(), value.size() + 1);
     return s;
 }
 //
