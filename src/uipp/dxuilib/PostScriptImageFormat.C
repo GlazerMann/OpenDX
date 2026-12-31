@@ -89,7 +89,7 @@ PostScriptImageFormat::PostScriptImageFormat (const char *name, ImageFormatDialo
 
 PostScriptImageFormat::~PostScriptImageFormat()
 {
-    if (this->pixel_size_val) delete this->pixel_size_val;
+    delete[] this->pixel_size_val;
     if (this->size_timer) XtRemoveTimeOut (this->size_timer);
 }
 
@@ -346,7 +346,6 @@ void PostScriptImageFormat::setCommandActivation()
 {
 int x,y,height;
 double hd, aspect;
-char size_val[64];
 ImageNode *node = this->dialog->getNode();
 
     if (this->dialog->isResetting()) return ;
@@ -542,9 +541,13 @@ ImageNode *node = this->dialog->getNode();
     // Round the float value for height and put the result into
     // the text widget.
     //
-    sprintf (size_val, "%dx%d", this->width, height);
-    if (this->pixel_size_val) delete this->pixel_size_val;
-    this->pixel_size_val = DuplicateString(size_val);
+    const std::string size_val = std::to_string(this->width) + "x" +
+                                 std::to_string(height);
+    char *pixels = new char[size_val.size() + 1];
+    size_val.copy(pixels, size_val.size());
+    pixels[size_val.size()] = 0;
+    delete[] this->pixel_size_val;
+    this->pixel_size_val = pixels;
 
     double width_inches, height_inches;
     width_inches = this->width / (double)this->dpi;
@@ -916,12 +919,9 @@ void PostScriptImageFormat::parsePictureSize(const char *str)
 	}
     } else {
 	if ((width_parsed) && (height_parsed)) {
-	    char msg[256];
-	    sprintf (msg, 
-		"These values (%s) would change the\n%s\n%s", str,
-		"aspect ratio of the image.  You must push the",
-		"\'Allow Rerendering\' toggle, first.");
-	    WarningMessage ("%s", msg);
+	    WarningMessage("These values (%s) would change the\n"
+                           "aspect ratio of the image.  You must push the\n"
+                           "'Allow Rerendering' toggle, first.", str);
 	}
     }
 
