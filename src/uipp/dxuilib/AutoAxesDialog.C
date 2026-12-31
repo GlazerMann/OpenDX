@@ -10,6 +10,7 @@
 #include <new>
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -2431,6 +2432,25 @@ AutoAxesDialog::isDirty()
     );
 }
 
+static bool appendAxisLabel(std::string &labels, const std::string &text)
+{
+    const bool quoted = text.size() >= 2 && text[0] == '"' &&
+                        text[text.size() - 1] == '"';
+    const size_t end = text.size() - (quoted ? 1 : 0);
+    for (size_t j = quoted ? 1 : 0; j < end; ++j)
+        if (text[j] == '"' && (j == 0 || text[j - 1] != '\\'))
+            return false;
+
+    if (!labels.empty())
+        labels += ',';
+    if (!quoted)
+        labels += '"';
+    labels += text;
+    if (!quoted)
+        labels += '"';
+    return true;
+}
+
 void AutoAxesDialog::installValues()
 {
     int        i;
@@ -2715,60 +2735,28 @@ void AutoAxesDialog::installValues()
     // Labels
     //
     if ((this->dirtyBits&DIRTY_LABELS) && (!this->image->isAutoAxesLabelsConnected())) {
-	value[0] = '\0';
-	first = TRUE;
-	int vndx;
-	int j;
-	boolean empty_string_list = TRUE;
-	vndx = 0;
-	for(i = 0; i < 3; i++) {
-	    str = XmTextGetString(this->axes_label[i]);
-
-	    if (str) {
-		int len = STRLEN(str);
-		if ((len != 0) && (len != 2)) 
-		    empty_string_list = FALSE;
-		else if ((len == 2) && ((str[0] != '"')||(str[1] != '"')))
-		    empty_string_list = FALSE;
-	    }
- 
-	    if(!first) value[vndx++] = ',';
-
-	    // If the first or last characters are not "'s,
-	    // place "'s around the string
-	    boolean quote_item;
-	    quote_item = str[0] != '"' || str[STRLEN(str)-1] != '"';
-
-	    int startndx, endndx;
-
-	    if(quote_item) value[vndx++] = '"';
-
-	    if(quote_item) startndx = vndx;
-	    else startndx = vndx + 1;
-
-	    for(j = 0; j < STRLEN(str); j++) value[vndx++] = str[j];
-
-	    if(quote_item) value[vndx++] = '"';
-
-	    endndx = vndx - 1;
-
-	    // Check to make sure all quotes (except the leading and ending quotes)
-	    // are escaped
-	    for(j = startndx; j < endndx; j++) {
-		if((value[j] == '"') && (value[j-1] != '\\')) {
-		    WarningMessage("Bad Label string format: %s", str);
-		    return;
-		}
-	    }
-
-	    first = FALSE;
-	    delete str;
-	}
-	value[vndx++] = '\0';
-	if (empty_string_list)
-	    this->image->unsetAutoAxesLabels(this->dirtyBits == DIRTY_LABELS);
-	else
-	    this->image->setAutoAxesLabels(value, (this->dirtyBits == DIRTY_LABELS));
+        std::string labels;
+        bool empty = true;
+        for (i = 0; i < 3; ++i) {
+            str = XmTextGetString(this->axes_label[i]);
+            if (!str)
+                return;
+            const std::string text(str);
+            XtFree(str);
+            if (!appendAxisLabel(labels, text)) {
+                WarningMessage("Bad Label string format: %s", text.c_str());
+                return;
+            }
+            if (!text.empty() && text != "\"\"")
+                empty = false;
+        }
+        if (empty)
+            this->image->unsetAutoAxesLabels(this->dirtyBits == DIRTY_LABELS);
+        else {
+            std::vector<char> buffer(labels.begin(), labels.end());
+            buffer.push_back(0);
+            this->image->setAutoAxesLabels(&buffer[0], this->dirtyBits == DIRTY_LABELS);
+        }
     }
     did_we_send|= (this->dirtyBits == DIRTY_LABELS);
     this->dirtyBits&= ~DIRTY_LABELS;
