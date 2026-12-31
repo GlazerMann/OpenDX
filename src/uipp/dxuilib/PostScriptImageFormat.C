@@ -7,7 +7,10 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdio.h>
+#include <string>
 #include <ctype.h>
+#include <stdio.h>
 #include "../base/defines.h"
 
 
@@ -48,7 +51,17 @@ boolean PostScriptImageFormat::FmtConnectionWarning = FALSE;
 //
 #define SIZE_FMT 		"%.1fx%.1f"
 //#define SIZE_FMT 		"%.3lgx%.3lg"
-#define PAGE_SIZE_FMT 		SIZE_FMT
+
+// Never display a partial dimension pair as an editable value.
+static void formatDimensions(char *out, size_t capacity, double w, double h)
+{
+    if (!capacity)
+        return;
+    int written = snprintf(out, capacity, SIZE_FMT, w, h);
+    if (written < 0 || (size_t)written >= capacity)
+        out[0] = '\0';
+}
+
 
 #define ILLEGAL_VALUE 		"Ignoring illegal value"
 
@@ -76,7 +89,7 @@ PostScriptImageFormat::PostScriptImageFormat (const char *name, ImageFormatDialo
 
 PostScriptImageFormat::~PostScriptImageFormat()
 {
-    if (this->pixel_size_val) delete this->pixel_size_val;
+    delete[] this->pixel_size_val;
     if (this->size_timer) XtRemoveTimeOut (this->size_timer);
 }
 
@@ -166,10 +179,9 @@ Arg args[9];
     NULL);
     char tbuf[64];
     if (this->isMetric())
-	sprintf (tbuf, PAGE_SIZE_FMT, 
-	    this->page_width*CM_PER_INCH, this->page_height*CM_PER_INCH);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width*CM_PER_INCH, this->page_height*CM_PER_INCH);
     else
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
     this->page_size_text = XtVaCreateManagedWidget ("pageSizeText",
 	xmTextWidgetClass,	body,
 	XmNtopAttachment,	XmATTACH_WIDGET,
@@ -334,7 +346,6 @@ void PostScriptImageFormat::setCommandActivation()
 {
 int x,y,height;
 double hd, aspect;
-char size_val[64];
 ImageNode *node = this->dialog->getNode();
 
     if (this->dialog->isResetting()) return ;
@@ -530,9 +541,13 @@ ImageNode *node = this->dialog->getNode();
     // Round the float value for height and put the result into
     // the text widget.
     //
-    sprintf (size_val, "%dx%d", this->width, height);
-    if (this->pixel_size_val) delete this->pixel_size_val;
-    this->pixel_size_val = DuplicateString(size_val);
+    const std::string size_val = std::to_string(this->width) + "x" +
+                                 std::to_string(height);
+    char *pixels = new char[size_val.size() + 1];
+    size_val.copy(pixels, size_val.size());
+    pixels[size_val.size()] = 0;
+    delete[] this->pixel_size_val;
+    this->pixel_size_val = pixels;
 
     double width_inches, height_inches;
     width_inches = this->width / (double)this->dpi;
@@ -561,10 +576,10 @@ char tbuf[128];
     // Reset page size
     //
     if (this->isMetric()) {
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width * CM_PER_INCH,
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width * CM_PER_INCH,
 	    this->page_height * CM_PER_INCH);
     } else {
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
     }
 
     //
@@ -707,10 +722,9 @@ void PostScriptImageFormat::restore()
 
     char tbuf[64];
     if (this->isMetric())
-	sprintf (tbuf, PAGE_SIZE_FMT, 
-	    this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
     else
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
     this->setTextString (this->page_size_text, tbuf, (void*)
 	PostScriptImageFormat_PageModifyCB);
 
@@ -905,12 +919,9 @@ void PostScriptImageFormat::parsePictureSize(const char *str)
 	}
     } else {
 	if ((width_parsed) && (height_parsed)) {
-	    char msg[256];
-	    sprintf (msg, 
-		"These values (%s) would change the\n%s\n%s", str,
-		"aspect ratio of the image.  You must push the",
-		"\'Allow Rerendering\' toggle, first.");
-	    WarningMessage ("%s", msg);
+	    WarningMessage("These values (%s) would change the\n"
+                           "aspect ratio of the image.  You must push the\n"
+                           "'Allow Rerendering' toggle, first.", str);
 	}
     }
 
@@ -1022,10 +1033,9 @@ void PostScriptImageFormat::parsePageSize(const char *str)
     if (this->page_size_text) {
 	char tbuf[64];
 	if (this->isMetric())
-	    sprintf (tbuf, PAGE_SIZE_FMT, 
-		this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
+	    formatDimensions(tbuf, sizeof(tbuf), this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
 	else
-	    sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	    formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
 
 	this->setTextString (this->page_size_text, tbuf, (void*)
 	    PostScriptImageFormat_PageModifyCB);
@@ -1062,61 +1072,36 @@ void PostScriptImageFormat::parsePageSize(const char *str)
 
 const char* PostScriptImageFormat::getRecordFormat()
 {
-static char formstr[512];
-char tbuf[128];
-int totlen = 0;
- 
-    const char *cp = this->paramString();
-    strcpy (&formstr[totlen], cp);
-    totlen = strlen (cp);
+    static std::string format;
+    format = this->paramString();
 
     if (this->dialog->dirtyGamma()) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	sprintf (tbuf, "gamma=%.3g", this->dialog->getGamma());
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
+        char gamma[64];
+        int n = snprintf(gamma, sizeof(gamma), " gamma=%.3g", this->dialog->getGamma());
+        if (n > 0 && (size_t)n < sizeof(gamma))
+            format += gamma;
     }
 
-    if ((1) || (this->dirty & PostScriptImageFormat::DirtyDpi)) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	sprintf (tbuf, "dpi=%d", this->dpi);
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
-    }
-
-    if (1) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	if (this->chosen_layout == this->landscape_button)
-	    strcpy(tbuf, "orient=landscape");
-	else if (this->chosen_layout == this->portrait_button)
-	    strcpy(tbuf, "orient=portrait");
-	else if (this->aspect >= 1.0)
-	    strcpy(tbuf, "orient=portrait");
-	else
-	    strcpy(tbuf, "orient=landscape");
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
-    }
+    format += " dpi=" + std::to_string(this->dpi);
+    bool portrait = this->chosen_layout == this->portrait_button;
+    if (this->chosen_layout == this->landscape_button)
+        portrait = false;
+    else if (!portrait)
+        portrait = this->aspect >= 1.0;
+    format += portrait ? " orient=portrait" : " orient=landscape";
 
     if (this->dirty & PostScriptImageFormat::DirtyPageSize) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	char *cp = XmTextGetString (this->page_size_text);
-	if (cp) {
-	    sprintf (tbuf, "page=%s", cp);
-	    strcpy (&formstr[totlen], tbuf);
-	    totlen+= strlen(tbuf);
-	    XtFree(cp);
-	}
+        char *page = XmTextGetString(this->page_size_text);
+        if (page) {
+            format += " page=";
+            format += page;
+            XtFree(page);
+        }
     }
 
-    if (this->dialog->getDelayedColors()) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	strcpy (tbuf, "delayed=1");
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
-    }
-	  
-    return formstr;
+    if (this->dialog->getDelayedColors())
+        format += " delayed=1";
+    return format.c_str();
 }
 
 
@@ -1161,9 +1146,9 @@ boolean PostScriptImageFormat::setVerifiedSizeTextString (double width, double h
 
     if (size_valid) {
 	if (this->isMetric()) {
-	    sprintf (tbuf, SIZE_FMT, width * CM_PER_INCH, height * CM_PER_INCH);
+	    formatDimensions(tbuf, sizeof(tbuf), width * CM_PER_INCH, height * CM_PER_INCH);
 	} else {
-	    sprintf (tbuf, SIZE_FMT, width, height);
+	    formatDimensions(tbuf, sizeof(tbuf), width, height);
 	}
 	this->setSizeTextString (this->size_text, tbuf);
     } else {
