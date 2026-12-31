@@ -11,7 +11,6 @@
 #include <new>
 
 #include <dxconfig.h>
-#include <string>
 #include "../base/defines.h"
 
 
@@ -2459,6 +2458,8 @@ static bool appendAxisLabel(std::string &labels, const std::string &text)
     if (!quoted)
         labels += '"';
     return true;
+}
+
 static void appendAxisColor(std::string &names, std::string &colors,
                             const char *name, const char *color)
 {
@@ -2479,9 +2480,7 @@ void AutoAxesDialog::installValues()
 {
     int        i;
     Boolean    set;
-    boolean    first;
     Widget     wid;
-    char       value[256];
     int        ival[3];
     double     dval[6];
     char       *str;
