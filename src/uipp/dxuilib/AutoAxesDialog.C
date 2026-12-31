@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <vector>
+#include <string>
 #include <new>
 
 #include <dxconfig.h>
@@ -1990,26 +1991,29 @@ double *dvals = NULL;
 //
 void AutoAxesDialog::setAutoAxesDialogXTickLabels()
 { 
-String *strs;
-int i, size;
+    int i, size;
+    char blank[] = "";
 
     if (this->deferNotify) return ;
     if ((this->image->isAutoAxesXTickLabelsSet()) ||
 	(!this->image->isAutoAxesTicksSet())) {
 	size = this->image->getAutoAxesXTickLabels(NULL);
 	int listCnt = this->tickList[XTICK_LIST]->getTickCount();
-	if (size) {
-	    strs = new String[size];
-	    for (i=0; i<size; i++) strs[i] = NULL;
-	    ASSERT(size == this->image->getAutoAxesXTickLabels(strs));
-	    for (i=0; i<size; i++) {
-		this->tickList[XTICK_LIST]->setText(i+1, strs[i]);
-		delete strs[i];
-	    }
-	    delete strs;
-	} 
+        if (size < 0)
+            return;
+        if (size > 0) {
+            std::vector<String> labels(size, nullptr);
+            int loaded = this->image->getAutoAxesXTickLabels(labels.data());
+            for (i = 0; i < size; ++i) {
+                if (loaded == size)
+                    this->tickList[XTICK_LIST]->setText(i+1, labels[i] ? labels[i] : blank);
+                delete[] labels[i];
+            }
+            if (loaded != size)
+                return;
+        }
 	for (i=size; i<listCnt; i++) {
-	    this->tickList[XTICK_LIST]->setText(i+1, "");
+	    this->tickList[XTICK_LIST]->setText(i+1, blank);
 	}
     } 
     this->dirtyBits&= ~DIRTY_XTICK_LABELS;
@@ -2018,26 +2022,29 @@ int i, size;
 
 void AutoAxesDialog::setAutoAxesDialogYTickLabels()
 { 
-String *strs;
-int i, size;
+    int i, size;
+    char blank[] = "";
 
     if (this->deferNotify) return ;
     if ((this->image->isAutoAxesYTickLabelsSet()) ||
 	(!this->image->isAutoAxesTicksSet())) {
 	size = this->image->getAutoAxesYTickLabels(NULL);
 	int listCnt = this->tickList[YTICK_LIST]->getTickCount();
-	if (size) {
-	    strs = new String[size];
-	    for (i=0; i<size; i++) strs[i] = NULL;
-	    ASSERT(size == this->image->getAutoAxesYTickLabels(strs));
-	    for (i=0; i<size; i++) {
-		this->tickList[YTICK_LIST]->setText(i+1, strs[i]);
-		delete strs[i];
-	    }
-	    delete strs;
-	} 
+        if (size < 0)
+            return;
+        if (size > 0) {
+            std::vector<String> labels(size, nullptr);
+            int loaded = this->image->getAutoAxesYTickLabels(labels.data());
+            for (i = 0; i < size; ++i) {
+                if (loaded == size)
+                    this->tickList[YTICK_LIST]->setText(i+1, labels[i] ? labels[i] : blank);
+                delete[] labels[i];
+            }
+            if (loaded != size)
+                return;
+        }
 	for (i=size; i<listCnt; i++) {
-	    this->tickList[YTICK_LIST]->setText(i+1, "");
+	    this->tickList[YTICK_LIST]->setText(i+1, blank);
 	}
     } 
     this->dirtyBits&= ~DIRTY_YTICK_LABELS;
@@ -2046,26 +2053,29 @@ int i, size;
 
 void AutoAxesDialog::setAutoAxesDialogZTickLabels()
 { 
-String *strs;
-int i, size;
+    int i, size;
+    char blank[] = "";
 
     if (this->deferNotify) return ;
     if ((this->image->isAutoAxesZTickLabelsSet()) ||
 	(!this->image->isAutoAxesTicksSet())) {
 	size = this->image->getAutoAxesZTickLabels(NULL);
 	int listCnt = this->tickList[ZTICK_LIST]->getTickCount();
-	if (size) {
-	    strs = new String[size];
-	    for (i=0; i<size; i++) strs[i] = NULL;
-	    ASSERT(size == this->image->getAutoAxesZTickLabels(strs));
-	    for (i=0; i<size; i++) {
-		this->tickList[ZTICK_LIST]->setText(i+1, strs[i]);
-		delete strs[i];
-	    }
-	    delete strs;
-	} 
+        if (size < 0)
+            return;
+        if (size > 0) {
+            std::vector<String> labels(size, nullptr);
+            int loaded = this->image->getAutoAxesZTickLabels(labels.data());
+            for (i = 0; i < size; ++i) {
+                if (loaded == size)
+                    this->tickList[ZTICK_LIST]->setText(i+1, labels[i] ? labels[i] : blank);
+                delete[] labels[i];
+            }
+            if (loaded != size)
+                return;
+        }
 	for (i=size; i<listCnt; i++) {
-	    this->tickList[ZTICK_LIST]->setText(i+1, "");
+	    this->tickList[ZTICK_LIST]->setText(i+1, blank);
 	}
     } 
     this->dirtyBits&= ~DIRTY_ZTICK_LABELS;
@@ -2431,6 +2441,22 @@ AutoAxesDialog::isDirty()
     );
 }
 
+static void appendAxisColor(std::string &names, std::string &colors,
+                            const char *name, const char *color)
+{
+    if (names.size() > 1)
+    {
+        names += ',';
+        colors += ',';
+    }
+    names += '"';
+    names += name;
+    names += '"';
+    colors += '"';
+    colors += color;
+    colors += '"';
+}
+
 void AutoAxesDialog::installValues()
 {
     int        i;
@@ -2438,7 +2464,6 @@ void AutoAxesDialog::installValues()
     boolean    first;
     Widget     wid;
     char       value[256];
-    char       colors[256];
     int        ival[3];
     double     dval[6];
     char       *str;
@@ -2834,11 +2859,7 @@ void AutoAxesDialog::installValues()
     // Annotation
     //
     if ((this->dirtyBits&DIRTY_COLORS) && (!this->image->isAutoAxesColorsConnected())) {
-	value[0] = '\0';
-	colors[0] = '\0';
-	strcat(value, "{");
-	strcat(colors, "{");
-	first = TRUE;
+        std::string names("{"), colors("{");
 
 #if BG_IS_TEXTPOPUP
 	str = this->bgColor->getText();
@@ -2847,63 +2868,41 @@ void AutoAxesDialog::installValues()
 #endif
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    strcat(value, "\"background\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\"");
-	    first = FALSE;
+            appendAxisColor(names, colors, "background", str);
 	}
 	XtFree(str);
 
 	str = XmTextGetString(this->grid_color);
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    if(!first) {
-		strcat(value, ",");
-		strcat(colors, ",");
-	    }
-	    strcat(value, "\"grid\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\"");
-	    first = FALSE;
+            appendAxisColor(names, colors, "grid", str);
 	}
 	XtFree(str);
 
 	str = XmTextGetString(this->tick_color);
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    if(!first) {
-		strcat(value, ",");
-		strcat(colors, ",");
-	    }
-	    strcat(value, "\"ticks\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\"");
-	    first = FALSE;
+            appendAxisColor(names, colors, "ticks", str);
 	}
 	XtFree(str);
 
 	str = XmTextGetString(this->label_color);
 	ndx = 0; SkipWhiteSpace(str, ndx);
 	if(STRLEN(&str[ndx]) > 0) {
-	    if(!first) {
-		strcat(value, ",");
-		strcat(colors, ",");
-	    }
-	    strcat(value, "\"labels\"");
-	    strcat(colors, "\"");
-	    strcat(colors, str);
-	    strcat(colors, "\""); first = FALSE;
+            appendAxisColor(names, colors, "labels", str);
 	}
 	XtFree(str);
 
-	if(!first) {
-	    strcat(value, "}");
-	    strcat(colors, "}");
-	    this->image->setAutoAxesAnnotation(value, FALSE);
-	    this->image->setAutoAxesColors(colors, this->dirtyBits == DIRTY_COLORS);
+        if (names.size() > 1) {
+            names += '}';
+            colors += '}';
+            // The legacy setters take mutable, null-terminated arrays.
+            std::vector<char> annotations(names.begin(), names.end());
+            std::vector<char> palette(colors.begin(), colors.end());
+            annotations.push_back(0);
+            palette.push_back(0);
+            this->image->setAutoAxesAnnotation(&annotations[0], FALSE);
+            this->image->setAutoAxesColors(&palette[0], this->dirtyBits == DIRTY_COLORS);
 	} else {
 	    this->image->unsetAutoAxesAnnotation(FALSE);
 	    this->image->unsetAutoAxesColors(this->dirtyBits == DIRTY_COLORS);
