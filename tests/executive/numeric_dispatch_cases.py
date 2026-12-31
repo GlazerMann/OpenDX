@@ -133,3 +133,43 @@ ELEMENTARY = [
 
 
 NUMERIC_DISPATCH_CASES = BROADCAST + PAIRWISE + CASTS + ROUNDING + BOOLEAN + ELEMENTARY
+
+
+# Cover array-shaped dispatch of elementary functions. Unlike the scalar
+# cases above, these require the kernels to visit every element.
+ARRAY_ELEMENTARY = [
+    (f"array dispatch coverage: {kind} {name}",
+     f' a = Compute("{kind}($0)",{values}); result = Compute("{expression}",a);',
+     expected)
+    for kind in ("float", "double")
+    for name, values, expression, expected in (
+        ("square root", "{0.0 4.0 9.0 16.0}", "sqrt($0)", (0, 2, 3, 4)),
+        ("absolute value", "{-3.5 -1.25 0.0 2.5}", "abs($0)", (3.5, 1.25, 0, 2.5)),
+        ("natural log", "{1.0 1.0 1.0}", "ln($0)", (0, 0, 0)),
+        ("base ten log", "{1.0 10.0 100.0}", "log10($0)", (0, 1, 2)),
+        ("zero angle sine", "{0.0 0.0 0.0}", "sin($0)", (0, 0, 0)),
+        ("zero angle cosine", "{0.0 0.0 0.0}", "cos($0)", (1, 1, 1)),
+        ("floor", "{-2.25 0.25 3.75}", "floor($0)", (-3, 0, 3)),
+        ("ceil", "{-2.25 0.25 3.75}", "ceil($0)", (-2, 1, 4)),
+        ("truncation", "{-2.25 0.25 3.75}", "trunc($0)", (-2, 0, 3)),
+        ("finite check", "{-3.5 0.0 2.5}", "finite($0)", (1, 1, 1)),
+        ("not-a-number check", "{-3.5 0.0 2.5}", "isnan($0)", (0, 0, 0)),
+    )
+]
+# Distinct vector elements ensure the operator visits each item/component,
+# rather than only the first vector or first scalar in its data.
+VECTOR_DISPATCH = [
+    (f"array dispatch coverage: {kind} vectors {name}",
+     f' a = Compute("{kind}($0)",{{[1 2 3] [4 5 6]}});'
+     f' b = Compute("{kind}($0)",{{[3 2 1] [6 5 4]}});'
+     f' result = Compute("{expression}",a,b);', expected)
+    for kind in ("float", "double")
+    for name, expression, expected in (
+        ("addition", "$0+$1", (4, 4, 4, 10, 10, 10)),
+        ("subtraction", "$0-$1", (-2, 0, 2, -2, 0, 2)),
+        ("dot product", "dot($0,$1)", (10, 73)),
+        ("cross product", "cross($0,$1)", (-4, 8, -4, -10, 20, -10)),
+        ("vector magnitude", "mag($0)", (14**0.5, 77**0.5)),
+    )
+]
+NUMERIC_DISPATCH_CASES += ARRAY_ELEMENTARY + VECTOR_DISPATCH
