@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
+#include <string.h>
 #include <stdio.h>
 #include "../base/defines.h"
 
@@ -178,26 +180,23 @@ void SequencerNode::openDefaultWindow(Widget parent)
 
 char* SequencerNode::netNodeString(const char *prefix)
 {
-    char *s;
-
+    std::string text("    ");
     if (!this->isDataDriven()) {
-        int inst = this->getInstanceNumber();
-        s = new char[96];
-    	sprintf(s, "    %sSequencer_%d_out_1 = @frame;\n", prefix, inst);
+        text += prefix;
+        text += "Sequencer_";
+        text += std::to_string(this->getInstanceNumber());
+        text += "_out_1 = @frame;\n";
     } else {
-	//
-	// Sequencer_%d_in_(FRAME_PARAM_NUM) = @frame;
-	// Sequencer_%d_out_1 = Sequencer(xxx, xxx, 
- 	//		 	    Sequencer_%d_in_(FRAME_PARAM_NUM)....);
-	// 
-	char buf[128];
-	char *call = this->ShadowedOutputNode::netNodeString(prefix);
-	this->getNetworkInputNameString(FRAME_PARAM_NUM,buf);
-	int len = STRLEN(call) + STRLEN(buf) + 64;
-	s = new char[len];
-	sprintf(s,"    %s = @frame;\n%s", buf, call);
-	delete[] call;
+        char buf[128];
+        char *call = this->ShadowedOutputNode::netNodeString(prefix);
+        this->getNetworkInputNameString(FRAME_PARAM_NUM, buf);
+        text += buf;
+        text += " = @frame;\n";
+        text += call;
+        delete[] call;
     }
+    char *s = new char[text.size() + 1];
+    memcpy(s, text.c_str(), text.size() + 1);
     return s;
 }
 
