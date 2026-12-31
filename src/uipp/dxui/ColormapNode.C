@@ -332,13 +332,24 @@ boolean ColormapNode::initNBinsValue(const char *val)
                                                 NHIST_PARAM_NUM);
     return p->initAttributeValue(val);
 }
+static bool formatBinCount(double bins, std::string &text)
+{
+    // The positive conjunction also rejects NaN.
+    if (!(bins >= (std::numeric_limits<int>::min)() &&
+          bins <= (std::numeric_limits<int>::max)()))
+        return false;
+    text = std::to_string(static_cast<int>(bins));
+    return true;
+}
+
 boolean ColormapNode::setNBinsValue(double nbins)
 {
-    char value[256];
+    std::string value;
+    if (!formatBinCount(nbins, value))
+        return FALSE;
     AttributeParameter *p = (AttributeParameter*) this->getInputParameter(
                                                 NHIST_PARAM_NUM);
-    sprintf(value, "%d", (int)nbins);
-    this->setInputValue(NHIST_PARAM_NUM, value);
+    this->setInputValue(NHIST_PARAM_NUM, value.c_str());
     return p->setAttributeComponentValue(1, nbins);
 }
 double ColormapNode::getNBinsValue()
@@ -1403,12 +1414,11 @@ void ColormapNode::UpdateAttrParam(void *data, void *request_data)
     ColormapNode *cmap = (ColormapNode*)data;
     double min = cmap->getMinimumValue();
     double max = cmap->getMaximumValue();
-    char buffer[1024];
     char v1[128], v2[128];
     DXValue::FormatDouble(min,v1);
     DXValue::FormatDouble(max,v2);
-    sprintf(buffer, "{%s %s}", v1,v2); 
-    cmap->setInputValueQuietly(ATTR_PARAM_NUM,buffer);
+    const std::string bounds = std::string("{") + v1 + " " + v2 + "}";
+    cmap->setInputValueQuietly(ATTR_PARAM_NUM, bounds.c_str());
 }
 //
 // The colormap node is always present in the network (i.e. there is a
