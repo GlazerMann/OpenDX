@@ -17,6 +17,7 @@ function = source[start:source.index("\n}", start) + 2]
 PROBE = r"""
 #include <cassert>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 using boolean = bool;
 const boolean TRUE = true, FALSE = false;
@@ -44,8 +45,22 @@ struct UIComponent {
 #ifdef HAVE_XINERAMA
 struct XineramaScreenInfo { int width,height,x_org,y_org; };
 static XineramaScreenInfo monitors[] = {{800,600,0,0},{1200,900,800,30}};
-static bool XineramaQueryExtension(Display *,int *a,int *b) { *a=0; *b=0; return true; }
-static XineramaScreenInfo *XineramaQueryScreens(Display *,int *n) { *n=2; return monitors; }
+static int screenQueries = 0, screenFrees = 0;
+static bool XineramaQueryExtension(Display *,int *a,int *b) { *a=100; *b=101; return true; }
+static XineramaScreenInfo *XineramaQueryScreens(Display *,int *n) {
+    ++screenQueries;
+    *n=2;
+    auto *result = static_cast<XineramaScreenInfo *>(std::malloc(sizeof(monitors)));
+    assert(result);
+    std::memcpy(result, monitors, sizeof(monitors));
+    return result;
+}
+static int XFree(void *p) {
+    assert(p);
+    ++screenFrees;
+    std::free(p);
+    return 1;
+}
 static bool XineramaIsActive(Display *) { return active; }
 #endif
 """ + function + r"""
@@ -81,6 +96,7 @@ int main() {
            nullptr,200,300,400,150);
     expect(" window: position = (0.25,0.5), size = 0.5x0.25, screen = 1",
            nullptr,1100,480,600,225);
+    assert(screenQueries == 3 && screenFrees == screenQueries);
 #endif
     return 0;
 }
