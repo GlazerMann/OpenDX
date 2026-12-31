@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 #if defined(_AIX41)
@@ -1011,12 +1012,14 @@ PacketIF::parsePacket()
 
 	if (this->echoCallback)
 	{
-		std::unique_ptr<char[]> echo(
-		    new char[payloadLength + STRLEN(PacketIF::PacketTypes[type]) + 50]);
-		char *s = echo.get();
-		sprintf(s, "Received %s:%d: %s\n",
-			PacketIF::PacketTypes[type], id, token);
-		(*this->echoCallback)(this->echoClientData, s);
+        std::string echo = "Received ";
+        echo += PacketIF::PacketTypes[type];
+        echo += ':';
+        echo += std::to_string(id);
+        echo += ": ";
+        echo += token;
+        echo += '\n';
+        (*this->echoCallback)(this->echoClientData, &echo[0]);
 	}
 
 	/*
