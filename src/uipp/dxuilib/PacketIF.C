@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 #if defined(_AIX41)
@@ -819,37 +820,34 @@ void PacketIF::_sendImmediate(const char *string)
 	if (this->stream == NUL(FILE*))
 		return;
 
-	int length = STRLEN(string) + 2;
-	char *newString = new char[length + 1];
-	strcpy(newString, "$");
-	strcat(newString, string);
-	strcat(newString, "\n");
+    if (!string)
+        return;
+    std::string message = "$";
+    message += string;
+    message += '\n';
 
 #if !defined(DXD_NON_UNIX_SOCKETS)
-	if (fputs(newString,this->stream) < 0 ||
+	if (fputs(message.c_str(),this->stream) < 0 ||
 		(fflush(this->stream) == EOF))
 	{
 		this->handleStreamError(errno,"PacketIF::sendImmediate");
 	}
 #else
-	if (UxSend (this->socket, newString, length, 0) == -1 )
+	if (message.size() > INT_MAX) {
+        this->handleStreamError(EINVAL, "PacketIF::sendImmediate");
+        return;
+    }
+    if (UxSend(this->socket, &message[0], static_cast<int>(message.size()), 0) == -1)
 	{
 		this->handleStreamError(errno,"PacketIF::sendPacket");
 	}
 #endif
 
-	if (this->echoCallback)
-	{
-		char *echo_string = new char[length + 32];
-
-		sprintf(echo_string, "-1: ");
-		strncat(echo_string, newString, length);
-		(*this->echoCallback)(this->echoClientData, echo_string);
-
-		delete echo_string;
-	}
-
-	delete newString;
+    if (this->echoCallback)
+    {
+        std::string echo = "-1: " + message;
+        (*this->echoCallback)(this->echoClientData, &echo[0]);
+    }
 }
 
 //
