@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdio.h>
+#include <string>
 #include <ctype.h>
 #include "../base/defines.h"
 
@@ -1062,61 +1064,36 @@ void PostScriptImageFormat::parsePageSize(const char *str)
 
 const char* PostScriptImageFormat::getRecordFormat()
 {
-static char formstr[512];
-char tbuf[128];
-int totlen = 0;
- 
-    const char *cp = this->paramString();
-    strcpy (&formstr[totlen], cp);
-    totlen = strlen (cp);
+    static std::string format;
+    format = this->paramString();
 
     if (this->dialog->dirtyGamma()) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	sprintf (tbuf, "gamma=%.3g", this->dialog->getGamma());
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
+        char gamma[64];
+        int n = snprintf(gamma, sizeof(gamma), " gamma=%.3g", this->dialog->getGamma());
+        if (n > 0 && (size_t)n < sizeof(gamma))
+            format += gamma;
     }
 
-    if ((1) || (this->dirty & PostScriptImageFormat::DirtyDpi)) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	sprintf (tbuf, "dpi=%d", this->dpi);
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
-    }
-
-    if (1) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	if (this->chosen_layout == this->landscape_button)
-	    strcpy(tbuf, "orient=landscape");
-	else if (this->chosen_layout == this->portrait_button)
-	    strcpy(tbuf, "orient=portrait");
-	else if (this->aspect >= 1.0)
-	    strcpy(tbuf, "orient=portrait");
-	else
-	    strcpy(tbuf, "orient=landscape");
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
-    }
+    format += " dpi=" + std::to_string(this->dpi);
+    bool portrait = this->chosen_layout == this->portrait_button;
+    if (this->chosen_layout == this->landscape_button)
+        portrait = false;
+    else if (!portrait)
+        portrait = this->aspect >= 1.0;
+    format += portrait ? " orient=portrait" : " orient=landscape";
 
     if (this->dirty & PostScriptImageFormat::DirtyPageSize) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	char *cp = XmTextGetString (this->page_size_text);
-	if (cp) {
-	    sprintf (tbuf, "page=%s", cp);
-	    strcpy (&formstr[totlen], tbuf);
-	    totlen+= strlen(tbuf);
-	    XtFree(cp);
-	}
+        char *page = XmTextGetString(this->page_size_text);
+        if (page) {
+            format += " page=";
+            format += page;
+            XtFree(page);
+        }
     }
 
-    if (this->dialog->getDelayedColors()) {
-	formstr[totlen++] = ' '; formstr[totlen] = '\0';
-	strcpy (tbuf, "delayed=1");
-	strcpy (&formstr[totlen], tbuf);
-	totlen+= strlen(tbuf);
-    }
-	  
-    return formstr;
+    if (this->dialog->getDelayedColors())
+        format += " delayed=1";
+    return format.c_str();
 }
 
 
