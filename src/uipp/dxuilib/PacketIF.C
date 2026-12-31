@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 #if defined(_AIX41)
@@ -241,6 +242,18 @@ void PacketIF::sendPacket(int type, int packetId, const char *data, int length)
 /*                                                                           */
 /*****************************************************************************/
 
+static std::string outgoingEcho(int id, const char *type, const char *data, int length)
+{
+    std::string text = std::to_string(id) + " [" + type + "]: ";
+    if (data && length > 0) {
+        int used = 0;
+        while (used < length && data[used])
+            ++used;
+        text.append(data, used);
+    }
+    return text;
+}
+
 void PacketIF::_sendPacket(int type, int packetId, const char *data, int length)
 {
 
@@ -277,19 +290,14 @@ void PacketIF::_sendPacket(int type, int packetId, const char *data, int length)
 	{
 		this->handleStreamError(errno,"PacketIF::sendPacket");
 	}
-	delete tempbuf;
+	delete[] tempbuf;
 #endif
 
 	if (this->echoCallback)
 	{
-		char *echo_string = new char[length + 32];
-
-		sprintf(echo_string, "%d [%s]: ", packetId, PacketIF::PacketTypes[type]);
-		if ((length) && (data))
-			strncat(echo_string, data, length);
-		(*this->echoCallback)(this->echoClientData, echo_string);
-
-		delete echo_string;
+        std::string echo = outgoingEcho(packetId, PacketIF::PacketTypes[type],
+                                        data, length);
+        (*this->echoCallback)(this->echoClientData, &echo[0]);
 	}
 }
 
@@ -840,16 +848,11 @@ void PacketIF::_sendImmediate(const char *string)
 
 	if (this->echoCallback)
 	{
-		char *echo_string = new char[length + 32];
-
-		sprintf(echo_string, "-1: ");
-		strncat(echo_string, newString, length);
-		(*this->echoCallback)(this->echoClientData, echo_string);
-
-		delete echo_string;
+        std::string echo = std::string("-1: ") + newString;
+        (*this->echoCallback)(this->echoClientData, &echo[0]);
 	}
 
-	delete newString;
+	delete[] newString;
 }
 
 //
@@ -1011,12 +1014,14 @@ PacketIF::parsePacket()
 
 	if (this->echoCallback)
 	{
-		std::unique_ptr<char[]> echo(
-		    new char[payloadLength + STRLEN(PacketIF::PacketTypes[type]) + 50]);
-		char *s = echo.get();
-		sprintf(s, "Received %s:%d: %s\n",
-			PacketIF::PacketTypes[type], id, token);
-		(*this->echoCallback)(this->echoClientData, s);
+        std::string echo = "Received ";
+        echo += PacketIF::PacketTypes[type];
+        echo += ':';
+        echo += std::to_string(id);
+        echo += ": ";
+        echo += token;
+        echo += '\n';
+        (*this->echoCallback)(this->echoClientData, &echo[0]);
 	}
 
 	/*

@@ -155,16 +155,12 @@ const char *const ImageNode::GifMacroTxt[] = {
 
 void ImageNode::setRecordEnable(int use, boolean send)
 {
-    char s[32];
-    sprintf(s, "%d", use);
-    this->setInputValue(RECENABLE, s, DXType::FlagType, send);
+    this->setInputValue(RECENABLE, std::to_string(use).c_str(), DXType::FlagType, send);
 }
 
 void ImageNode::setRecordResolution(int x, boolean send)
 {
-    char s[100];
-    sprintf(s, "%d", x);
-    this->setInputValue(RECRESOLUTION, s, DXType::IntegerType, send);
+    this->setInputValue(RECRESOLUTION, std::to_string(x).c_str(), DXType::IntegerType, send);
 }
 
 void ImageNode::setRecordAspect(double aspect, boolean send)
@@ -845,16 +841,14 @@ void ImageNode::getAutoAxesZTickLocs (double **t, int *size)
 
 void ImageNode::setAutoAxesTicks (int t1, int t2, int t3, boolean send)
 {
-char buf[128];
-    sprintf (buf, "{ %d %d %d }", t1, t2, t3);
-    this->setInputValue(AATICKS,buf, DXType::IntegerListType, send);
+    const std::string ticks = "{ " + std::to_string(t1) + " " +
+        std::to_string(t2) + " " + std::to_string(t3) + " }";
+    this->setInputValue(AATICKS, ticks.c_str(), DXType::IntegerListType, send);
 }
 
 void ImageNode::setAutoAxesTicks (int t, boolean send)
 {
-char buf[32];
-    sprintf (buf, "%d", t);
-    this->setInputValue(AATICKS,buf, DXType::IntegerType, send);
+    this->setInputValue(AATICKS, std::to_string(t).c_str(), DXType::IntegerType, send);
 }
 
 void ImageNode::setAutoAxesXTickLocs (double *t, int size, boolean send)
@@ -996,9 +990,7 @@ int ImageNode::getAutoAxesInteger(int index)
 
 void ImageNode::setAutoAxesInteger (int index, int d, boolean send)
 {
-char buf[64];
-    sprintf (buf, "%d", d);
-    this->setInputValue(index, buf, DXType::IntegerType, send);
+    this->setInputValue(index, std::to_string(d).c_str(), DXType::IntegerType, send);
 }
 
 
