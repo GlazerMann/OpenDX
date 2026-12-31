@@ -8,6 +8,7 @@
 
 #include <dxconfig.h>
 #include <memory>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -1019,20 +1020,11 @@ extern "C" void SetScalarAttrDialog_NumberWarningCB(Widget w,
     //
     // Insert "increment" in the message for the increment number widget.
     //
-    char *message = new char[STRLEN(warning->message) + 15];
-    strcpy(message, warning->message);
-    char *colon   = strchr(message, ':');
+    std::string message(warning->message);
+    const std::string::size_type colon = message.find(':');
+    if (colon != std::string::npos)
+        message.insert(colon, " increment");
 
-    if(colon)
-    {
-        colon[0] = '\0';
-        strcat(message, " increment");
-        colon = strchr(warning->message, ':');
-        strcat(message, colon);
-    }
-
-    ModalWarningMessage(sad->getRootWidget(), "%s", message);
-
-    delete message;
+    ModalWarningMessage(sad->getRootWidget(), "%s", message.c_str());
 }
 

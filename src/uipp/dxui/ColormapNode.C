@@ -332,13 +332,24 @@ boolean ColormapNode::initNBinsValue(const char *val)
                                                 NHIST_PARAM_NUM);
     return p->initAttributeValue(val);
 }
+static bool formatBinCount(double bins, std::string &text)
+{
+    // The positive conjunction also rejects NaN.
+    if (!(bins >= (std::numeric_limits<int>::min)() &&
+          bins <= (std::numeric_limits<int>::max)()))
+        return false;
+    text = std::to_string(static_cast<int>(bins));
+    return true;
+}
+
 boolean ColormapNode::setNBinsValue(double nbins)
 {
-    char value[256];
+    std::string value;
+    if (!formatBinCount(nbins, value))
+        return FALSE;
     AttributeParameter *p = (AttributeParameter*) this->getInputParameter(
                                                 NHIST_PARAM_NUM);
-    sprintf(value, "%d", (int)nbins);
-    this->setInputValue(NHIST_PARAM_NUM, value);
+    this->setInputValue(NHIST_PARAM_NUM, value.c_str());
     return p->setAttributeComponentValue(1, nbins);
 }
 double ColormapNode::getNBinsValue()
@@ -1321,26 +1332,23 @@ char *ColormapNode::makeControlPointList(int count,
 			double *level, double *value, 
 			char *valstr)
 {
-    if (count <= 0) { 
-	if (valstr)
-	    strcpy(valstr,"NULL");
-	else
-	    valstr = DuplicateString("NULL");
-    } else {
-	int i;
-	char *p;
-	if (!valstr)
-	    valstr =  new char[32 * 2 * count];
-	strcpy(valstr,"{ ");
-	p = valstr;
-	for (i=0, p += STRLEN(p) ; i<count ; i++, p+=STRLEN(p)) {
-	    char v1[128], v2[128];
-	    DXValue::FormatDouble(level[i],v1);
-	    DXValue::FormatDouble(value[i],v2);
-	    sprintf(p, "[%s %s] ", v1,v2); 
-	} 
-	strcat(p,"}");
+    std::string text = count > 0 ? "{ " : "NULL";
+    for (int i = 0; i < count; ++i) {
+        char v1[128], v2[128];
+        DXValue::FormatDouble(level[i], v1);
+        DXValue::FormatDouble(value[i], v2);
+        text += '[';
+        text += v1;
+        text += ' ';
+        text += v2;
+        text += "] ";
     }
+    if (count > 0)
+        text += '}';
+    if (!valstr)
+        valstr = new char[text.size() + 1];
+    text.copy(valstr, text.size());
+    valstr[text.size()] = 0;
     return valstr;
 }
 //
@@ -1349,40 +1357,23 @@ char *ColormapNode::makeControlPointList(int count,
 // and returned.  The returned string must be freed by the caller.  If
 // there are any errors parsing the file, then NULL is returned.
 //
-char *ColormapNode::cmParseMap(FILE *fp, double min, double max)
+char *ColormapNode::cmParseMap(FILE *fp, double /* min */, double /* max */)
 {
-#define BUFLEN 1024
-    double *values = NULL, *levels = NULL; 
-    char *map=NULL, buffer[BUFLEN];
+    char buffer[1024];
     int count;
+    if (!fgets(buffer, sizeof(buffer), fp) || sscanf(buffer, "%d", &count) != 1)
+        return NULL;
 
-    if (!fgets(buffer,BUFLEN, fp))
-	goto error;
-
-    if (sscanf(buffer,"%d", &count) != 1)
-	goto error;
-
-    if (count > 0) {
-	levels = new double[2 * count];
-	values = &levels[count]; 
-	int i;
-	
-	for (i=0 ; i<count ; i++) {
-	    if (!fgets(buffer,BUFLEN, fp))
-		goto error;
-	    if (sscanf(buffer,"%lg %lg", &levels[i], &values[i]) != 2)
-		goto error;
-	}
-    } 
-    map = this->makeControlPointList(count, levels, values);
-    
-    if (levels) delete levels;
-    return map;
-
-error:
-    if (levels) delete levels;
-    if (map) delete map;
-    return NULL;
+    std::vector<double> levels, values;
+    for (int i = 0; i < count; ++i) {
+        double level, value;
+        if (!fgets(buffer, sizeof(buffer), fp) ||
+            sscanf(buffer, "%lg %lg", &level, &value) != 2)
+            return NULL;
+        levels.push_back(level);
+        values.push_back(value);
+    }
+    return this->makeControlPointList(count, levels.data(), values.data());
 }
 //
 // Print lines to the color map file that describe a particular
@@ -1423,12 +1414,11 @@ void ColormapNode::UpdateAttrParam(void *data, void *request_data)
     ColormapNode *cmap = (ColormapNode*)data;
     double min = cmap->getMinimumValue();
     double max = cmap->getMaximumValue();
-    char buffer[1024];
     char v1[128], v2[128];
     DXValue::FormatDouble(min,v1);
     DXValue::FormatDouble(max,v2);
-    sprintf(buffer, "{%s %s}", v1,v2); 
-    cmap->setInputValueQuietly(ATTR_PARAM_NUM,buffer);
+    const std::string bounds = std::string("{") + v1 + " " + v2 + "}";
+    cmap->setInputValueQuietly(ATTR_PARAM_NUM, bounds.c_str());
 }
 //
 // The colormap node is always present in the network (i.e. there is a
