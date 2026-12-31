@@ -1321,26 +1321,23 @@ char *ColormapNode::makeControlPointList(int count,
 			double *level, double *value, 
 			char *valstr)
 {
-    if (count <= 0) { 
-	if (valstr)
-	    strcpy(valstr,"NULL");
-	else
-	    valstr = DuplicateString("NULL");
-    } else {
-	int i;
-	char *p;
-	if (!valstr)
-	    valstr =  new char[32 * 2 * count];
-	strcpy(valstr,"{ ");
-	p = valstr;
-	for (i=0, p += STRLEN(p) ; i<count ; i++, p+=STRLEN(p)) {
-	    char v1[128], v2[128];
-	    DXValue::FormatDouble(level[i],v1);
-	    DXValue::FormatDouble(value[i],v2);
-	    sprintf(p, "[%s %s] ", v1,v2); 
-	} 
-	strcat(p,"}");
+    std::string text = count > 0 ? "{ " : "NULL";
+    for (int i = 0; i < count; ++i) {
+        char v1[128], v2[128];
+        DXValue::FormatDouble(level[i], v1);
+        DXValue::FormatDouble(value[i], v2);
+        text += '[';
+        text += v1;
+        text += ' ';
+        text += v2;
+        text += "] ";
     }
+    if (count > 0)
+        text += '}';
+    if (!valstr)
+        valstr = new char[text.size() + 1];
+    text.copy(valstr, text.size());
+    valstr[text.size()] = 0;
     return valstr;
 }
 //
@@ -1349,40 +1346,23 @@ char *ColormapNode::makeControlPointList(int count,
 // and returned.  The returned string must be freed by the caller.  If
 // there are any errors parsing the file, then NULL is returned.
 //
-char *ColormapNode::cmParseMap(FILE *fp, double min, double max)
+char *ColormapNode::cmParseMap(FILE *fp, double /* min */, double /* max */)
 {
-#define BUFLEN 1024
-    double *values = NULL, *levels = NULL; 
-    char *map=NULL, buffer[BUFLEN];
+    char buffer[1024];
     int count;
+    if (!fgets(buffer, sizeof(buffer), fp) || sscanf(buffer, "%d", &count) != 1)
+        return NULL;
 
-    if (!fgets(buffer,BUFLEN, fp))
-	goto error;
-
-    if (sscanf(buffer,"%d", &count) != 1)
-	goto error;
-
-    if (count > 0) {
-	levels = new double[2 * count];
-	values = &levels[count]; 
-	int i;
-	
-	for (i=0 ; i<count ; i++) {
-	    if (!fgets(buffer,BUFLEN, fp))
-		goto error;
-	    if (sscanf(buffer,"%lg %lg", &levels[i], &values[i]) != 2)
-		goto error;
-	}
-    } 
-    map = this->makeControlPointList(count, levels, values);
-    
-    if (levels) delete levels;
-    return map;
-
-error:
-    if (levels) delete levels;
-    if (map) delete map;
-    return NULL;
+    std::vector<double> levels, values;
+    for (int i = 0; i < count; ++i) {
+        double level, value;
+        if (!fgets(buffer, sizeof(buffer), fp) ||
+            sscanf(buffer, "%lg %lg", &level, &value) != 2)
+            return NULL;
+        levels.push_back(level);
+        values.push_back(value);
+    }
+    return this->makeControlPointList(count, levels.data(), values.data());
 }
 //
 // Print lines to the color map file that describe a particular
