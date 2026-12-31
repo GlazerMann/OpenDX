@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <memory>
 #include "../base/defines.h"
 
 
@@ -204,7 +205,7 @@ void SetScalarAttrDialog::initInstanceData(ScalarInstance *si)
 
 SetScalarAttrDialog::~SetScalarAttrDialog()
 {
-    delete this->attributes;
+    delete[] this->attributes;
 }
 
 
@@ -318,8 +319,7 @@ boolean SetScalarAttrDialog::storeAttributes()
     int component_index, ncomp = this->numComponents;
     ScalarNode *sinode; 
     ScalarInstance *si = (ScalarInstance*) this->interactorInstance;
-    double *mins = NULL;
-    double *maxs = NULL; 
+    std::unique_ptr<double[]> mins, maxs;
 
     ASSERT(si);
     sinode = (ScalarNode*)si->getNode();
@@ -333,9 +333,9 @@ boolean SetScalarAttrDialog::storeAttributes()
     // value).
     //
     if (XtIsSensitive(this->minNumber))
-	mins = new double[ncomp];
+        mins.reset(new double[ncomp]);
     if (XtIsSensitive(this->maxNumber))
-    	maxs = new double[ncomp];
+        maxs.reset(new double[ncomp]);
 
     for (component_index=1 ; component_index<=ncomp ; component_index++) {
 	struct _ScalarAttr *attr = &this->attributes[component_index - 1];
@@ -379,9 +379,7 @@ boolean SetScalarAttrDialog::storeAttributes()
     // Set these all at once as advised by ScalarNode so that we send a 
     // clamped value only once (for Vector, *List and VectorList). 
     //
-    sinode->setAllComponentRanges(mins,maxs);
-    if (mins) delete mins;
-    if (maxs) delete maxs;
+    sinode->setAllComponentRanges(mins.get(), maxs.get());
 
     return TRUE;
 }
