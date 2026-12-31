@@ -1980,6 +1980,12 @@ boolean ConfigurationDialog::widgetChanged(int i, boolean send)
     boolean retval = TRUE;
     char pname[128];
 
+    // A failed widget read must not reset the input to its default.
+    if (!s)
+    {
+        input->valueChanged = TRUE;
+        return FALSE;
+    }
     if (*s == '\0')
     {
 	this->node->useDefaultInputValue(i, send);
@@ -1988,10 +1994,7 @@ boolean ConfigurationDialog::widgetChanged(int i, boolean send)
     }
     else if (EqualString(s, this->node->getInputDefaultValueString(i)))
     {
-	if ((s) && (s[0]))
-	    this->node->setInputValue(i, s, DXType::UndefinedType, send);
-	else
-	    this->node->setInputValue(i, "NULL", DXType::UndefinedType, send);
+        this->node->setInputValue(i, s, DXType::UndefinedType, send);
     }
     else if (this->node->setInputValue(i, s, DXType::UndefinedType, send) ==
 	     DXType::UndefinedType)
