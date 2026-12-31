@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdio.h>
 #include "../base/defines.h"
 
 
@@ -679,16 +680,24 @@ boolean SequencerNode::isStopVisuallyWriteable()
 boolean SequencerNode::isDeltaVisuallyWriteable()
 	{ return this->isAttributeVisuallyWriteable(DELTA_PARAM_NUM); }
 
+static bool formatSequencerInteger(char *buf, size_t capacity, int value)
+{
+    int n = snprintf(buf, capacity, "%d", value);
+    return n >= 0 && (size_t)n < capacity;
+}
+
 boolean SequencerNode::initMinimumValue(int val)
 {
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->initInputAttributeParameter(MIN_PARAM_NUM,buf);
 }
 boolean SequencerNode::setMinimumValue(int val)
 {
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->setInputAttributeParameter(MIN_PARAM_NUM,buf);
 }
 #if 0
@@ -705,13 +714,15 @@ int SequencerNode::getMinimumValue()
 boolean SequencerNode::initMaximumValue(int val)
 {
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->initInputAttributeParameter(MAX_PARAM_NUM,buf);
 }
 boolean SequencerNode::setMaximumValue(int val)
 {
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->setInputAttributeParameter(MAX_PARAM_NUM,buf);
 }
 #if 0
@@ -728,13 +739,15 @@ int SequencerNode::getMaximumValue()
 boolean SequencerNode::initDeltaValue(int val)
 {
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->initInputAttributeParameter(DELTA_PARAM_NUM,buf);
 }
 boolean SequencerNode::setDeltaValue(int val)
 {
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->setInputAttributeParameter(DELTA_PARAM_NUM,buf);
 }
 #if 0
@@ -756,7 +769,8 @@ boolean SequencerNode::initStartValue(int val)
     return TRUE;
 #else
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->initInputAttributeParameter(START_PARAM_NUM,buf);
 #endif
 }
@@ -768,7 +782,8 @@ boolean SequencerNode::setStartValue(int val)
     return TRUE;
 #else
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->setInputAttributeParameter(START_PARAM_NUM,buf);
 #endif
 }
@@ -795,7 +810,8 @@ boolean SequencerNode::initStopValue(int val)
     return TRUE;
 #else
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->initInputAttributeParameter(STOP_PARAM_NUM,buf);
 #endif
 }
@@ -807,7 +823,8 @@ boolean SequencerNode::setStopValue(int val)
     return TRUE;
 #else
     char buf[64];
-    sprintf(buf,"%d",val);
+    if (!formatSequencerInteger(buf, sizeof(buf), val))
+        return FALSE;
     return this->setInputAttributeParameter(STOP_PARAM_NUM,buf);
 #endif
 }
@@ -1017,13 +1034,15 @@ void SequencerNode::updateAttributes()
      // is undeferred (i.e. in reflectStateChange);
      //
      if (!this->isVisualNotificationDeferred()) {
-	 sprintf(val,"{ %d %d %d %d %d %d }", 
+	 int written = snprintf(val, sizeof(val), "{ %d %d %d %d %d %d }",
 				  this->getMinimumValue(), 
 				  this->getMaximumValue(),
 				  this->getDeltaValue(),
 				  this->getStartValue(),
 				  this->getStopValue(),
 				  this->wasExecuted ? 1 : 0);
+         if (written < 0 || (size_t)written >= sizeof(val))
+             return;
 	 this->setInputValueQuietly(ATTR_PARAM_NUM,val, 
 				DXType::IntegerListType);
     }
