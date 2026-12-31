@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdio.h>
 #include "../base/defines.h"
 
 
@@ -193,6 +194,21 @@ boolean ScalarInstance::verifyValueAgainstAttributes(int output,
 }
 
 
+template <typename... Args>
+static char *validationReason(const char *format, Args... args)
+{
+    int n = snprintf(NULL, 0, format, args...);
+    if (n < 0)
+        return NULL;
+    size_t capacity = static_cast<size_t>(n) + 1;
+    char *message = new char[capacity];
+    if (snprintf(message, capacity, format, args...) != n) {
+        delete[] message;
+        return NULL;
+    }
+    return message;
+}
+
 //
 // Perform the functions of ScalarInstance::verifyValueAgainstAttributes()
 // on a single Vector, Scalar or Integer (VSI) string value.
@@ -223,8 +239,7 @@ boolean ScalarInstance::verifyVSIAgainstAttributes(const char *val,
 	    if ((i < imin) || (i > imax)) {
 		r = FALSE;
 		if (reason) {
-		    *reason = new char[128];
-		    sprintf(*reason,"Integer values must be greater than or "
+		    *reason = validationReason("Integer values must be greater than or "
 				    "equal to %d and less than or equal to %d.",
 				    imin, imax);
 		}
@@ -239,8 +254,7 @@ boolean ScalarInstance::verifyVSIAgainstAttributes(const char *val,
 	    if ((d < dmin) || (d > dmax)) {
 		r = FALSE;
 		if (reason) {
-		    *reason = new char[128];
-		    sprintf(*reason,"Scalar values must be greater than or "
+		    *reason = validationReason("Scalar values must be greater than or "
 				    "equal to %g and less than or equal to %g.",
 				    dmin, dmax);
 		}
@@ -252,8 +266,7 @@ boolean ScalarInstance::verifyVSIAgainstAttributes(const char *val,
 	    if (dxval.getVectorComponentCount() != ncomp) {
 		r = FALSE;
 		if (reason) {
-		    *reason = new char[128];
-		    sprintf(*reason,"Vector values must be %d dimensional.",
+		    *reason = validationReason("Vector values must be %d dimensional.",
 				   	ncomp); 
 		}
 	    } else {
@@ -264,8 +277,7 @@ boolean ScalarInstance::verifyVSIAgainstAttributes(const char *val,
 		    if ((d < dmin) || (d > dmax)) {
 			r = FALSE;
 			if (reason) {
-			    *reason = new char[128];
-			    sprintf(*reason,
+			    *reason = validationReason(
 				"Vector component #%d must be greater than or "
 				"equal to %g and less than or equal to %g.",
 					    i, dmin, dmax);
