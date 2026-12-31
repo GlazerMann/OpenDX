@@ -8,6 +8,7 @@
 
 #include <dxconfig.h>
 #include <string>
+#include <stdio.h>
 #include <string.h>
 #include "../base/defines.h"
 
@@ -454,7 +455,7 @@ ControlPanel::~ControlPanel()
     if (editor && this == editor->currentPanel)
 	editor->currentPanel = NULL;
 
-    if (this->java_variable) delete this->java_variable;
+    delete[] this->java_variable;
 }
 
 
@@ -3804,11 +3805,23 @@ boolean ControlPanel::printAsJava(FILE* aplf)
     return success;
 }
 
+static char *panelInstanceName(const char *prefix, int instance)
+{
+    char suffix[32];
+    int n = snprintf(suffix, sizeof(suffix), "%d", instance);
+    if (n < 0 || (size_t)n >= sizeof(suffix))
+        return NULL;
+    size_t len = strlen(prefix);
+    char *result = new char[len + n + 1];
+    memcpy(result, prefix, len);
+    memcpy(result + len, suffix, n + 1);
+    return result;
+}
+
 const char* ControlPanel::getJavaVariableName()
 {
     if (this->java_variable == NUL(char*)) {
-	this->java_variable = new char[32];
-	sprintf (this->java_variable, "cp_%d", this->getInstanceNumber());
+        this->java_variable = panelInstanceName("cp_", this->getInstanceNumber());
     }
     return this->java_variable;
 }
@@ -3829,10 +3842,9 @@ void ControlPanel::getGeometryAlternateNames(String* names, int* count, int max)
 { 
     int cnt = *count;
     if (cnt < (max-1)) {
-	char* name = new char[32];
-	sprintf (name, "%s%d", this->name,this->instanceNumber);
-	names[cnt++] = name;
-	*count = cnt;
+        char *name = panelInstanceName(this->name, this->instanceNumber);
+        if (name)
+            names[(*count)++] = name;
     }
     this->DXWindow::getGeometryAlternateNames(names, count, max);
 }
