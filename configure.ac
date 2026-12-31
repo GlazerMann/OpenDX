@@ -1317,8 +1317,14 @@ AC_FUNC_VPRINTF
 
 DX_CHECK_TYPE(uint, unsigned int)
 dnl Keep the legacy type without rewriting std::byte in downstream C++ headers.
+dnl Like DX_CHECK_TYPE, include the Windows SDK when probing its native types.
 AC_CHECK_TYPE([byte], [AC_DEFINE([DX_HAVE_BYTE_TYPE], [1],
-    [Define if the platform already supplies byte.])], [])
+    [Define if the platform already supplies byte.])], [],
+    [AC_INCLUDES_DEFAULT
+#if HAVE_WINDOWS_H
+# include <windows.h>
+#endif
+])
 AH_VERBATIM([dx_byte_type], [
 #ifndef DX_HAVE_BYTE_TYPE
 #ifndef DX_BYTE_TYPE_DEFINED
