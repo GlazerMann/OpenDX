@@ -9,6 +9,16 @@ on:
       - 'scripts/ci-linux.sh'
       - 'scripts/ci-smoke-test.sh'
       - 'tests/exec/**'
+      - 'src/exec/dxmods/parse.c'
+      - 'src/uipp/base/UIComponent.C'
+      - 'src/uipp/widgets/ControlPoint.c'
+      - 'src/uipp/dxui/Node.C'
+      - 'src/uipp/dxui/ScalarNode.C'
+      - 'src/uipp/dxui/SequencerNode.C'
+      - 'src/uipp/dxuilib/ControlPanel.C'
+      - 'src/uipp/dxuilib/Decorator.C'
+      - 'src/uipp/dxuilib/ImageNodeUtils.C'
+      - 'src/uipp/dxuilib/PostScriptImageFormat.C'
       - 'tests/executive/**'
       - 'tests/programs/**'
       - 'dxsamples/**'
@@ -73,7 +83,23 @@ jobs:
           g++ --version
           gcov --version
           "$RUNNER_TEMP/gcovr-venv/bin/gcovr" --version
-          "$RUNNER_TEMP/gcovr-venv/bin/gcovr" -r . -f src/ --txt
+          out="$RUNNER_TEMP/opendx-coverage"
+          mkdir -p "$out"
+          # One scan creates both the human-readable report and reusable
+          # machine-readable data, including per-function execution records.
+          "$RUNNER_TEMP/gcovr-venv/bin/gcovr" -r . -f src/ \
+            --txt "$out/coverage.txt" \
+            --json "$out/coverage.json" \
+            --json-summary "$out/coverage-summary.json"
+          cat "$out/coverage.txt"
+      - name: Upload coverage reports
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opendx-source-coverage
+          path: ${{ runner.temp }}/opendx-coverage/
+          if-no-files-found: error
+          retention-days: 14
       - name: Check Clang readability
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
