@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include "../base/defines.h"
 
 
@@ -1122,17 +1123,19 @@ boolean MsgWin::openEditorIfNecessary(Network *net,
 	    //
 	    const char *macro = net->getNameString();
 	    const char *file = net->getFileName();
-	    char *confMsg = new char[32 + STRLEN(file) + STRLEN(macro)];
-	    sprintf (confMsg, "Open editor on %s (%s)?", macro, file);
+            std::string confMsg = "Open editor on ";
+            confMsg += macro ? macro : "";
+            confMsg += " (";
+            confMsg += file ? file : "";
+            confMsg += ")?";
 	    theQuestionDialogManager->modalPost(
 		theDXApplication->getAnchor()->getRootWidget(), 
-		confMsg, "Open Editor Confirmation",
+		&confMsg[0], "Open Editor Confirmation",
 		(void*)edinfo,
 		MsgWin::ShowEditor, MsgWin::NoShowEditor, NULL,
 		"Yes", "No", NULL,
 		XmDIALOG_FULL_APPLICATION_MODAL
 	    );
-	    delete[] confMsg;
 	    questionPosted = TRUE;
 	} 
     } 

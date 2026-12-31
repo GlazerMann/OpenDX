@@ -12,6 +12,8 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <stdio.h>
+#include <string.h>
 #include "../base/defines.h"
 
 
@@ -100,66 +102,57 @@ boolean PickNode::isA(Symbol classname)
 	return this->ProbeNode::isA(classname);
 }
 
-void PickNode::setCursorValue(int cursor,
-							  double x, double y, double /* z ignored */)
+static bool insertPickPoint(std::string &out, const char *value, int cursor,
+                            const char *point)
 {
-	char s[100];
-	const char *value = this->getInputValueString(PICK_PTS);
+    out = "{";
+    if (value && *value && strcmp(value, "NULL") != 0) {
+        const char *end = strchr(value, '}');
+        if (!end || cursor < -1)
+            return false;
+        const char *term = strchr(value, '[');
+        if (cursor == -1 && term && term < end) {
+            out.assign(value, end - value);
+            out += ',';
+            term = NULL;
+        }
+        for (int i = 0; i < cursor; ++i) {
+            if (!term || term >= end)
+                return false;
+            const char *last = strchr(term, ']');
+            if (!last || last >= end)
+                return false;
+            out.append(term, last - term + 1);
+            out += ',';
+            term = strchr(last + 1, '[');
+        }
+        out += point;
+        if (term && term < end) {
+            out += ',';
+            out += term;
+            return true;
+        }
+    } else {
+        out += point;
+    }
+    out += '}';
+    return true;
+}
 
-	this->incrementIndex();
+void PickNode::setCursorValue(int cursor, double x, double y, double /* z ignored */)
+{
+    char point[100];
+    int n = snprintf(point, sizeof(point), "[%g, %g]", x, y);
+    if (n < 0 || (size_t)n >= sizeof(point))
+        return;
 
-	sprintf(s, "[%g, %g]", x, y);
-	if (this->isInputDefaulting(PICK_PTS) || 
-		value == NULL || EqualString(value, "NULL") || *value == '\0')
-	{
-		char newValue[102];
-		strcpy(newValue, "{");
-		strcat(newValue, s);
-		strcat(newValue, "}");
-		this->setInputValue(PICK_PTS, newValue);
-	}
-	else if (cursor == -1)
-	{
-		char *newValue = new char[STRLEN(value) + 102];
-		strcpy(newValue, value);
-		char *brace = strchr(newValue, '}');
-		ASSERT(brace);
-		*brace = '\0';
-		strcat(newValue, ",");
-		strcat(newValue, s);
-		strcat(newValue, "}");
-		this->setInputValue(PICK_PTS, newValue);
-		delete newValue;
-	}
-	else
-	{
-		char *newValue = new char[STRLEN(value) + 102];
-		const char *term = strchr(value, '[');
-		strcpy (newValue, "{");
-		for (int i = 0; i < cursor; ++i)
-		{
-			ASSERT(term);
-			int termLen;
-			const char *end = strchr(term, ']');
-			ASSERT(end);
-			termLen = end - term + 1;
-			strncat(newValue, term, termLen);
-			strcat(newValue, ",");
-			term = strchr(end, '[');
-		}
-		strcat(newValue, s);
-		if (term)
-		{
-			strcat(newValue, ",");
-			strcat(newValue, term);
-		}
-		else
-			strcat(newValue, "}");
-
-		this->setInputValue(PICK_PTS, newValue);
-		delete newValue;
-	}
-
+    const char *value = this->isInputDefaulting(PICK_PTS) ?
+        NULL : this->getInputValueString(PICK_PTS);
+    std::string updated;
+    if (!insertPickPoint(updated, value, cursor, point))
+        return;
+    this->incrementIndex();
+    this->setInputValue(PICK_PTS, updated.c_str());
 }
 
 void PickNode::resetCursor()

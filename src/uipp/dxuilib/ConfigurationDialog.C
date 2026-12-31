@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
 #include "../base/UIFileText.h"
 #include <dxconfig.h>
 #include "../base/defines.h"
@@ -1051,6 +1052,18 @@ void ConfigurationDialog::post()
     }
 }
 
+static std::string configurationTypes(const char *const *types)
+{
+    std::string result;
+    for (const char *const *t = types; t && *t; ++t)
+    {
+        if (t != types)
+            result += ", ";
+        result += *t;
+    }
+    return result;
+}
+
 void ConfigurationDialog::changeInput(int i)
 {
 boolean callbacksWereEnabled;
@@ -1111,33 +1124,9 @@ Node *n = this->node;
 	if (!visible)
 	    XtSetSensitive(this->collapse, True);
 
-	const char * const*typeString = n->getInputTypeStrings(i);
-	XmString typeList;
-	if (typeString[0] != NULL)
-	{
-	    const char * const*ts = typeString;
-	    int len = STRLEN(*ts) + 1;
-	    ++ts;
-	    while (*ts != NULL)
-	    {
-		len += STRLEN(*ts) + 2;
-		++ts;
-	    }
-	    ts = typeString;
-	    char *s = new char[len];
-	    strcpy(s, *ts);
-	    ++ts;
-	    while (*ts != NULL)
-	    {
-		strcat(s, ", ");
-		strcat(s, *ts);
-		++ts;
-	    }
-	    typeList = XmStringCreate(s, XmSTRING_DEFAULT_CHARSET);
-	    delete s;
-	}
-	else
-	    typeList = XmStringCreate("", XmSTRING_DEFAULT_CHARSET);
+        std::string types = configurationTypes(n->getInputTypeStrings(i));
+        XmString typeList = XmStringCreate((char *)types.c_str(),
+                                           XmSTRING_DEFAULT_CHARSET);
 	XtVaSetValues(input->typeWidget, XmNlabelString, typeList, NULL);
 	XmStringFree(typeList);
 	
@@ -1314,64 +1303,28 @@ void ConfigurationDialog::changeOutput(int i)
 	    NULL);
 	XmStringFree(name);
 
-	const char * const*typeString = n->getOutputTypeStrings(i);
-	XmString typeList;
-	if (typeString[0] != NULL)
-	{
-	    const char * const*ts = typeString;
-	    int len = STRLEN(*ts) + 1;
-	    ++ts;
-	    while (*ts != NULL)
-	    {
-		len += STRLEN(*ts) + 2;
-		++ts;
-	    }
-	    ts = typeString;
-	    char *s = new char[len];
-	    strcpy(s, *ts);
-	    ++ts;
-	    while (*ts != NULL)
-	    {
-		strcat(s, ", ");
-		strcat(s, *ts);
-		++ts;
-	    }
-	    typeList = XmStringCreate(s, XmSTRING_DEFAULT_CHARSET);
-	    delete s;
-	}
-	else
-	    typeList = XmStringCreate("", XmSTRING_DEFAULT_CHARSET);
+        std::string types = configurationTypes(n->getOutputTypeStrings(i));
+        XmString typeList = XmStringCreate((char *)types.c_str(),
+                                           XmSTRING_DEFAULT_CHARSET);
 	XtVaSetValues(output->typeWidget, XmNlabelString, typeList, NULL);
 	XmStringFree(typeList);
 
 	XmString s;
 	if (n->isOutputConnected(i))
 	{
-	    char *destString;
-	    List *arcs = (List *)n->getOutputArks(i);
-	    ListIterator li(*arcs);
-	    Ark *a = (Ark*)li.getNext();
-	    int dummy;
-	    Node *dest = a->getDestinationNode(dummy);
-	    int len = STRLEN(dest->getNameString()) + 1;
-	    while ((a = (Ark*)li.getNext()) != NULL)
-	    {
-		dest = a->getDestinationNode(dummy);
-		len += STRLEN(dest->getNameString()) + 2;
-	    }
-	    destString = new char[len];
-	    li.setList(*arcs);
-	    a = (Ark*)li.getNext();
-	    dest = a->getDestinationNode(dummy);
-	    strcpy(destString, dest->getNameString());
-	    while ((a = (Ark*)li.getNext()) != NULL)
-	    {
-		dest = a->getDestinationNode(dummy);
-		strcat(destString, ", ");
-		strcat(destString, dest->getNameString());
-	    }
-	    s = XmStringCreate(destString, XmSTRING_DEFAULT_CHARSET);
-	    delete destString;
+            std::string destinations;
+            ListIterator li(*(List *)n->getOutputArks(i));
+            Ark *a;
+            int dummy;
+            bool first = true;
+            while ((a = (Ark*)li.getNext()) != NULL)
+            {
+                if (!first)
+                    destinations += ", ";
+                destinations += a->getDestinationNode(dummy)->getNameString();
+                first = false;
+            }
+            s = XmStringCreate((char *)destinations.c_str(), XmSTRING_DEFAULT_CHARSET);
 	}
 	else {
 	    s = XmStringCreate("", XmSTRING_DEFAULT_CHARSET);
@@ -1980,6 +1933,12 @@ boolean ConfigurationDialog::widgetChanged(int i, boolean send)
     boolean retval = TRUE;
     char pname[128];
 
+    // A failed widget read must not reset the input to its default.
+    if (!s)
+    {
+        input->valueChanged = TRUE;
+        return FALSE;
+    }
     if (*s == '\0')
     {
 	this->node->useDefaultInputValue(i, send);
@@ -1988,10 +1947,7 @@ boolean ConfigurationDialog::widgetChanged(int i, boolean send)
     }
     else if (EqualString(s, this->node->getInputDefaultValueString(i)))
     {
-	if ((s) && (s[0]))
-	    this->node->setInputValue(i, s, DXType::UndefinedType, send);
-	else
-	    this->node->setInputValue(i, "NULL", DXType::UndefinedType, send);
+        this->node->setInputValue(i, s, DXType::UndefinedType, send);
     }
     else if (this->node->setInputValue(i, s, DXType::UndefinedType, send) ==
 	     DXType::UndefinedType)

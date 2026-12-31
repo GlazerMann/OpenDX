@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <vector>
 #include "../base/defines.h"
 
 
@@ -85,12 +86,11 @@ void OpenNetworkDialog::okFileWork(const char *string)
 void OpenNetworkDialog::helpCallback(Dialog* dialog)
 {
 #define BUFSIZE UI_YYLMAX 
-#define REALLOC_CHUNK	512
     char *f = this->getSelectedFileName();
     char buffer[BUFSIZE];
-    boolean parsing = FALSE, done = FALSE;
-    char *pc = NULL, *comment = NULL, *netfile = NULL; 
-    int comment_len=0, maxlen=0;
+    bool found = false;
+    std::vector<char> comment;
+    char *netfile = NULL;
     FILE *fp = NULL;
     char *errmsg = "";
     boolean wasEncoded;
@@ -109,33 +109,29 @@ void OpenNetworkDialog::helpCallback(Dialog* dialog)
 	goto out;
     }
 
-    while (!done && fgets(buffer, BUFSIZE, fp)) {
-	if (EqualSubstring(buffer,"// comment: ",12)) {
-	    char *p = buffer + 12;
-	    int  len = STRLEN(p) + 1;	
-	    if (comment_len+len > maxlen) {
-	        int max = comment_len+len;
-		maxlen += REALLOC_CHUNK;
-		if (max > maxlen)
-		    maxlen = max;
-		comment = (char*)REALLOC(comment,maxlen*sizeof(char));
-		pc = comment;
-		if (comment_len == 0) {
-		    *pc = '\0';
-		    parsing = TRUE;
-	 	}
-	    }
-	    strcat(pc, p);
-	    comment_len += len;
-	    pc += STRLEN(pc); 
-	} else if (parsing) {
-	    done = TRUE;
-	}
+    while (fgets(buffer, BUFSIZE, fp)) {
+        char *line = buffer;
+        if (EqualSubstring(buffer, "// comment: ", 12)) {
+            found = true;
+            line += 12;
+        } else if (found) {
+            break;
+        }
+
+        // Only the first chunk of a physical line can contain a marker.
+        for (;;) {
+            size_t length = strlen(line);
+            if (found)
+                comment.insert(comment.end(), line, line + length);
+            if (!length || line[length - 1] == '\n' || !fgets(buffer, BUFSIZE, fp))
+                break;
+            line = buffer;
+        }
     }
     Network::CloseNetworkFILE(fp,wasEncoded);
 
 
-    if (!comment) {
+    if (!found) {
 	ModalInfoMessage(this->getRootWidget(),
 		"No comments were found in file %s", netfile);
 	goto out;
@@ -148,10 +144,10 @@ void OpenNetworkDialog::helpCallback(Dialog* dialog)
     } else {
 	this->netCommentDialog->manage();
     }
-    this->netCommentDialog->installEditorText(comment);
+    comment.push_back(0);
+    this->netCommentDialog->installEditorText(&comment[0]);
 
 out:
     if (f) 	 delete f;
     if (netfile) delete netfile;
-    if (comment) delete comment;
 }
