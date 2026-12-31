@@ -1991,26 +1991,29 @@ double *dvals = NULL;
 //
 void AutoAxesDialog::setAutoAxesDialogXTickLabels()
 { 
-String *strs;
-int i, size;
+    int i, size;
+    char blank[] = "";
 
     if (this->deferNotify) return ;
     if ((this->image->isAutoAxesXTickLabelsSet()) ||
 	(!this->image->isAutoAxesTicksSet())) {
 	size = this->image->getAutoAxesXTickLabels(NULL);
 	int listCnt = this->tickList[XTICK_LIST]->getTickCount();
-	if (size) {
-	    strs = new String[size];
-	    for (i=0; i<size; i++) strs[i] = NULL;
-	    ASSERT(size == this->image->getAutoAxesXTickLabels(strs));
-	    for (i=0; i<size; i++) {
-		this->tickList[XTICK_LIST]->setText(i+1, strs[i]);
-		delete strs[i];
-	    }
-	    delete strs;
-	} 
+        if (size < 0)
+            return;
+        if (size > 0) {
+            std::vector<String> labels(size, nullptr);
+            int loaded = this->image->getAutoAxesXTickLabels(labels.data());
+            for (i = 0; i < size; ++i) {
+                if (loaded == size)
+                    this->tickList[XTICK_LIST]->setText(i+1, labels[i] ? labels[i] : blank);
+                delete[] labels[i];
+            }
+            if (loaded != size)
+                return;
+        }
 	for (i=size; i<listCnt; i++) {
-	    this->tickList[XTICK_LIST]->setText(i+1, "");
+	    this->tickList[XTICK_LIST]->setText(i+1, blank);
 	}
     } 
     this->dirtyBits&= ~DIRTY_XTICK_LABELS;
@@ -2019,26 +2022,29 @@ int i, size;
 
 void AutoAxesDialog::setAutoAxesDialogYTickLabels()
 { 
-String *strs;
-int i, size;
+    int i, size;
+    char blank[] = "";
 
     if (this->deferNotify) return ;
     if ((this->image->isAutoAxesYTickLabelsSet()) ||
 	(!this->image->isAutoAxesTicksSet())) {
 	size = this->image->getAutoAxesYTickLabels(NULL);
 	int listCnt = this->tickList[YTICK_LIST]->getTickCount();
-	if (size) {
-	    strs = new String[size];
-	    for (i=0; i<size; i++) strs[i] = NULL;
-	    ASSERT(size == this->image->getAutoAxesYTickLabels(strs));
-	    for (i=0; i<size; i++) {
-		this->tickList[YTICK_LIST]->setText(i+1, strs[i]);
-		delete strs[i];
-	    }
-	    delete strs;
-	} 
+        if (size < 0)
+            return;
+        if (size > 0) {
+            std::vector<String> labels(size, nullptr);
+            int loaded = this->image->getAutoAxesYTickLabels(labels.data());
+            for (i = 0; i < size; ++i) {
+                if (loaded == size)
+                    this->tickList[YTICK_LIST]->setText(i+1, labels[i] ? labels[i] : blank);
+                delete[] labels[i];
+            }
+            if (loaded != size)
+                return;
+        }
 	for (i=size; i<listCnt; i++) {
-	    this->tickList[YTICK_LIST]->setText(i+1, "");
+	    this->tickList[YTICK_LIST]->setText(i+1, blank);
 	}
     } 
     this->dirtyBits&= ~DIRTY_YTICK_LABELS;
@@ -2047,26 +2053,29 @@ int i, size;
 
 void AutoAxesDialog::setAutoAxesDialogZTickLabels()
 { 
-String *strs;
-int i, size;
+    int i, size;
+    char blank[] = "";
 
     if (this->deferNotify) return ;
     if ((this->image->isAutoAxesZTickLabelsSet()) ||
 	(!this->image->isAutoAxesTicksSet())) {
 	size = this->image->getAutoAxesZTickLabels(NULL);
 	int listCnt = this->tickList[ZTICK_LIST]->getTickCount();
-	if (size) {
-	    strs = new String[size];
-	    for (i=0; i<size; i++) strs[i] = NULL;
-	    ASSERT(size == this->image->getAutoAxesZTickLabels(strs));
-	    for (i=0; i<size; i++) {
-		this->tickList[ZTICK_LIST]->setText(i+1, strs[i]);
-		delete strs[i];
-	    }
-	    delete strs;
-	} 
+        if (size < 0)
+            return;
+        if (size > 0) {
+            std::vector<String> labels(size, nullptr);
+            int loaded = this->image->getAutoAxesZTickLabels(labels.data());
+            for (i = 0; i < size; ++i) {
+                if (loaded == size)
+                    this->tickList[ZTICK_LIST]->setText(i+1, labels[i] ? labels[i] : blank);
+                delete[] labels[i];
+            }
+            if (loaded != size)
+                return;
+        }
 	for (i=size; i<listCnt; i++) {
-	    this->tickList[ZTICK_LIST]->setText(i+1, "");
+	    this->tickList[ZTICK_LIST]->setText(i+1, blank);
 	}
     } 
     this->dirtyBits&= ~DIRTY_ZTICK_LABELS;
