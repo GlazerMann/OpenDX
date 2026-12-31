@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <ctype.h>
 #include "../base/defines.h"
 
 
@@ -625,7 +626,7 @@ void PostScriptImageFormat::parseRecordFormat(const char* value)
 	Widget new_choice = NUL(Widget);
 	if (cp) {
 	    char ori[128];
-	    int items_parsed = sscanf (cp, "orient=%[^ ]", ori);
+	    int items_parsed = sscanf (cp, "orient=%127[^ ]", ori);
 	    if (items_parsed == 1) {
 		int len = strlen(ori);
 		if ((len) && (ori[len-1] == '"'))
@@ -658,8 +659,10 @@ void PostScriptImageFormat::parseRecordFormat(const char* value)
 	if (cp) {
 	    char psize[64];
 	    cp+= strlen(matchstr);
-	    int items_parsed = sscanf (cp, "%s", psize);
-	    if (items_parsed == 1) {
+	    int consumed = 0;
+	    int items_parsed = sscanf (cp, "%63s%n", psize, &consumed);
+	    if (items_parsed == 1 && (cp[consumed] == '\0' ||
+	        isspace((unsigned char)cp[consumed]))) {
 		this->parsePageSize(psize);
 		this->dirty|= PostScriptImageFormat::DirtyPageSize;
 		refreshed = TRUE;
