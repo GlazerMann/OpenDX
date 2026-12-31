@@ -342,7 +342,7 @@ boolean ImageNode::isSetAutoAxesFlag(int index)
     if (EqualString(v,"NULL")) return FALSE;
 
     int val = 0;
-    if (!sscanf(v,"%d",&val)) return FALSE;
+    if (sscanf(v,"%d",&val) != 1) return FALSE;
     if (!val) return FALSE;
     return TRUE;
 }
@@ -965,8 +965,10 @@ int ImageNode::getAutoAxesString (int index, char *sval)
 {
 const char *v = this->getInputValueString(index);
 
+    if (!sval) return 0;
     sval[0] = '\0';
-    sscanf (v, "\"%[^\"]\"", sval);
+    if (!v || sscanf (v, "\"%[^\"]\"", sval) != 1)
+        return 0;
     return strlen(sval);
 }
 
@@ -988,7 +990,7 @@ int ImageNode::getAutoAxesInteger(int index)
     if (EqualString(v,"NULL")) return 0;
 
     int val = 0;
-    sscanf(v,"%d",&val);
+    if (sscanf(v,"%d",&val) != 1) return 0;
     return val;
 }
 
@@ -1051,7 +1053,7 @@ double ImageNode::getAutoAxesDouble(int index)
     if (EqualString(v,"NULL")) return 0.0;
 
     double val = 0.0;
-    sscanf(v,"%lf",&val);
+    if (sscanf(v,"%lf",&val) != 1) return 0.0;
     return val;
 }
 
