@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <string>
 #include <stdio.h>
 #include <string.h>
 #include "../base/defines.h"
@@ -1950,29 +1951,18 @@ boolean ControlPanel::cfgParseCommentComment(const char *comment,
                                 const char *, int )
 {
    
-    char *c, *keyword = " comment: ";
-    int keyword_size = STRLEN(keyword);
-    ASSERT(comment);
+    static const char keyword[] = " comment: ";
+    const size_t prefix = sizeof(keyword) - 1;
+    if (!comment || strncmp(comment, keyword, prefix) != 0)
+        return FALSE;
 
-    if (strncmp(comment,keyword,keyword_size)) 
-	return FALSE;
-
-
-    if (this->comment != NUL(char*))
-    {
-	int newsize = 2 + STRLEN(this->comment) + STRLEN(comment) 
-					        - keyword_size;
-	char *new_comment = new char[newsize];
-	strcpy(new_comment, this->comment);
-	strcat(new_comment, "\n");
-	strcat(new_comment, comment + keyword_size);
-	delete[] this->comment;
-	this->comment = new_comment;
-	c = this->comment;
-    } else
-        c = (char*)(comment + keyword_size);
-
-    this->setPanelComment(c);
+    std::string text;
+    if (this->comment) {
+        text = this->comment;
+        text += '\n';
+    }
+    text += comment + prefix;
+    this->setPanelComment(text.c_str());
 
     return TRUE;
 }
