@@ -99,3 +99,41 @@ for name, source in (
         f"Select rejects an out-of-range omitted index for a {name}",
         source + 'result = Select(g,{1 5},except=1);', r"Select.*between",
     ))
+
+
+# Combine mutation, ordered selection and serialization into user-visible
+# operations. Check actual values and tags, not just object class.
+for layout in ("dx text follows", "dx msb binary", "dx lsb binary follows"):
+    for label, setup, expression, expected in (
+        ("named group values", NAMED,
+         'a = Select(imported,"west"); b = Select(imported,"east"); result = List(a,b);',
+         (11, 29)),
+        ("named group order", NAMED,
+         'names = Inquire(imported,"member names"); a = Select(names,1); b = Select(names,2);'
+         ' result = Format("%s:%s",a,b);', "west:south"),
+        ("series positions", SERIES,
+         'result = Inquire(imported,"series positions");', (0.5, 1.5, 3.25, 7)),
+        ("series member values", SERIES,
+         'a = Select(imported,0); b = Select(imported,3); result = List(a,b);', (7, 29)),
+    ):
+        OBJECT_DISPATCH_CASES.append((
+            f"collection feature: {label} after {layout} round trip",
+            setup + f' Export(g,"group.dx","{layout}"); imported = Import("group.dx",format="dx");'
+            + expression, expected,
+        ))
+
+OBJECT_DISPATCH_CASES += [
+    ("collection feature: select and reorder named members",
+     NAMED + 'chosen = Select(g,{"east" "north"});'
+     ' a = Select(chosen,0); b = Select(chosen,1); result = List(a,b);', (29, 7)),
+    ("collection feature: append then select by name",
+     NAMED + 'h = Append(g,53,"center"); a = Select(h,"center");'
+     ' b = Inquire(h,"member count"); result = List(a,b);', (53, 5)),
+    ("collection feature: original series keeps its positions after retagging",
+     SERIES + 'h = ChangeGroupType(g,"series",{2.0 4.0 6.0 8.0});'
+     ' a = Inquire(g,"series positions"); b = Inquire(h,"series positions"); result = List(a,b);',
+     (0.5, 1.5, 3.25, 7, 2, 4, 6, 8)),
+    ("collection feature: converting named group to series retains members",
+     NAMED + 'h = ChangeGroupType(g,"series",{0.5 1.5 2.5 3.5});'
+     ' a = Select(h,0); b = Select(h,3); result = List(a,b);', (7, 29)),
+]
