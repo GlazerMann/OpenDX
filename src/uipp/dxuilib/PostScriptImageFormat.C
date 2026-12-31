@@ -8,6 +8,7 @@
 
 #include <dxconfig.h>
 #include <ctype.h>
+#include <stdio.h>
 #include "../base/defines.h"
 
 
@@ -48,7 +49,17 @@ boolean PostScriptImageFormat::FmtConnectionWarning = FALSE;
 //
 #define SIZE_FMT 		"%.1fx%.1f"
 //#define SIZE_FMT 		"%.3lgx%.3lg"
-#define PAGE_SIZE_FMT 		SIZE_FMT
+
+// Never display a partial dimension pair as an editable value.
+static void formatDimensions(char *out, size_t capacity, double w, double h)
+{
+    if (!capacity)
+        return;
+    int written = snprintf(out, capacity, SIZE_FMT, w, h);
+    if (written < 0 || (size_t)written >= capacity)
+        out[0] = '\0';
+}
+
 
 #define ILLEGAL_VALUE 		"Ignoring illegal value"
 
@@ -166,10 +177,9 @@ Arg args[9];
     NULL);
     char tbuf[64];
     if (this->isMetric())
-	sprintf (tbuf, PAGE_SIZE_FMT, 
-	    this->page_width*CM_PER_INCH, this->page_height*CM_PER_INCH);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width*CM_PER_INCH, this->page_height*CM_PER_INCH);
     else
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
     this->page_size_text = XtVaCreateManagedWidget ("pageSizeText",
 	xmTextWidgetClass,	body,
 	XmNtopAttachment,	XmATTACH_WIDGET,
@@ -561,10 +571,10 @@ char tbuf[128];
     // Reset page size
     //
     if (this->isMetric()) {
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width * CM_PER_INCH,
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width * CM_PER_INCH,
 	    this->page_height * CM_PER_INCH);
     } else {
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
     }
 
     //
@@ -707,10 +717,9 @@ void PostScriptImageFormat::restore()
 
     char tbuf[64];
     if (this->isMetric())
-	sprintf (tbuf, PAGE_SIZE_FMT, 
-	    this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
     else
-	sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
     this->setTextString (this->page_size_text, tbuf, (void*)
 	PostScriptImageFormat_PageModifyCB);
 
@@ -1022,10 +1031,9 @@ void PostScriptImageFormat::parsePageSize(const char *str)
     if (this->page_size_text) {
 	char tbuf[64];
 	if (this->isMetric())
-	    sprintf (tbuf, PAGE_SIZE_FMT, 
-		this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
+	    formatDimensions(tbuf, sizeof(tbuf), this->page_width * CM_PER_INCH, this->page_height * CM_PER_INCH);
 	else
-	    sprintf (tbuf, PAGE_SIZE_FMT, this->page_width, this->page_height);
+	    formatDimensions(tbuf, sizeof(tbuf), this->page_width, this->page_height);
 
 	this->setTextString (this->page_size_text, tbuf, (void*)
 	    PostScriptImageFormat_PageModifyCB);
@@ -1161,9 +1169,9 @@ boolean PostScriptImageFormat::setVerifiedSizeTextString (double width, double h
 
     if (size_valid) {
 	if (this->isMetric()) {
-	    sprintf (tbuf, SIZE_FMT, width * CM_PER_INCH, height * CM_PER_INCH);
+	    formatDimensions(tbuf, sizeof(tbuf), width * CM_PER_INCH, height * CM_PER_INCH);
 	} else {
-	    sprintf (tbuf, SIZE_FMT, width, height);
+	    formatDimensions(tbuf, sizeof(tbuf), width, height);
 	}
 	this->setSizeTextString (this->size_text, tbuf);
     } else {
