@@ -645,7 +645,8 @@ _Solve_Grid(int nd, int nSamples,
 	float *iOrigin, float *iDeltas, int *iCounts, int eltDim)
 {
     int tCounts[3], oCounts[3], i, j, k;
-    float A, B, a, l[3], d, oOrigin[3], oDeltas[9], tDeltas[9];
+    double A, B, a, l[3], d;
+    float oOrigin[3], oDeltas[9], tDeltas[9];
 
     /*
      * Compress the n-D grid so the first k are non-trivial
@@ -720,7 +721,7 @@ _Solve_Grid(int nd, int nSamples,
 		    oCounts[0] = (int)(a + 0.5);
 		    if (oCounts[0] == 0)
 			oCounts[0] = 1;
-		    oCounts[1] = (int)((nSamples / oCounts[0]) + 0.5);
+		    oCounts[1] = (int)(((double)nSamples / oCounts[0]) + 0.5);
 		    oCounts[2] = 1;
 		    break;
 
@@ -743,7 +744,7 @@ _Solve_Grid(int nd, int nSamples,
 		case 2:
 		    A = l[1] / l[0];
 		    B = l[2] / l[0];
-		    a = sqrt(3*nSamples / (A + B + A*B));
+		    a = sqrt(3.0*nSamples / (A + B + A*B));
 		    oCounts[0] = (int)(a + 0.5);
 		    oCounts[1] = (int)((a*A) + 0.5);
 		    oCounts[2] = (int)((a*B) + 0.5);
@@ -752,17 +753,17 @@ _Solve_Grid(int nd, int nSamples,
 		case 3:
 		    A = l[0] / l[2];
 		    B = l[1] / l[2];
-		    a = pow(nSamples / (A*B), 0.333333333);
+		    a = pow(nSamples / (A*B), 1.0 / 3.0);
 		    oCounts[2] = (int)(a + 0.5);
 		    if (oCounts[2] < 1) 
 			oCounts[2] = 1;
-		    nSamples = ((float)nSamples / (float)oCounts[2]) + 0.5;
+		    nSamples = ((double)nSamples / oCounts[2]) + 0.5;
 		    A = l[1] / l[0];
 		    a = sqrt(nSamples / A);
 		    oCounts[0] = (int)(a + 0.5);
 		    if (oCounts[0] == 0)
 			oCounts[0] = 1;
-		    oCounts[1] = (int)((nSamples / oCounts[0]) + 0.5);
+		    oCounts[1] = (int)(((double)nSamples / oCounts[0]) + 0.5);
 		    break;
 
 		default:
@@ -780,7 +781,7 @@ _Solve_Grid(int nd, int nSamples,
     {
 	if (oCounts[i] > 0)
 	{
-	    d = ((float)tCounts[i] - 1) / oCounts[i];
+	    d = ((double)tCounts[i] - 1) / oCounts[i];
 
 	    for (j = 0; j < nd; j++)
 		oDeltas[i*nd + j] = d * tDeltas[i*nd + j];
@@ -2017,7 +2018,8 @@ PlanarSurface(Field field, int vPerE,
 	if (DXQueryGridPositions(pA, &nd, counts, NULL, deltas))
 	{
 	    int i, j;
-	    float l, *d;
+	    double l;
+            float *d;
 	    for (bVol = 1.0, d = deltas, i = 0; i < nd; i++)
 	    {
 		if (counts[i] <= 1)
@@ -2027,7 +2029,7 @@ PlanarSurface(Field field, int vPerE,
 		else
 		{
 		    for (l = 0.0, j = 0; j < nd; j++, d++)
-			l += *d * *d;
+			l += (double)*d * *d;
 		    bVol *= (counts[i]-1)*sqrt(l);
 		}
 	    }
@@ -2990,7 +2992,7 @@ PolylinesSample(Field field, int nSamples, Array grid)
 
 	for (j = 0, seg++; j < knt; j++, seg++)
 	{
-	    float l;
+	    double l;
 
 	    p0 = p1;
 	    p1 = (float *)DXGetArrayEntry(points, *seg,
@@ -2998,7 +3000,7 @@ PolylinesSample(Field field, int nSamples, Array grid)
 
 	    for (l = 0.0, k = 0; k < nDim; k++)
 	    {
-		float d = p1[k] - p0[k];
+		double d = (double)p1[k] - p0[k];
 		l += d*d;
 	    }
 
@@ -3023,7 +3025,7 @@ PolylinesSample(Field field, int nSamples, Array grid)
 	float *p0, p0Buf[10];
 	float *p1, p1Buf[10];
 	int   start, end, knt, *seg;
-	float l0, l1, l;
+	double l0, l1, l;
 	int   p, q;
 
 	if (ich && DXIsElementInvalid(ich, i))
@@ -3049,7 +3051,7 @@ PolylinesSample(Field field, int nSamples, Array grid)
 
 	    for (l = 0.0, k = 0; k < nDim; k++)
 	    {
-		float d = p1[k] - p0[k];
+		double d = (double)p1[k] - p0[k];
 		l += d*d;
 	    }
 
@@ -3196,7 +3198,7 @@ LineSample(Field field, int nSamples, Array grid)
 	int   *elt, eBuf[2];
 	float *p0, p0Buf[10];
 	float *p1, p1Buf[10];
-	float l;
+	double l;
 
 	segment[i].visited = 0;
 	segment[i].seg     = i;
@@ -3218,7 +3220,7 @@ LineSample(Field field, int nSamples, Array grid)
 
 	for (l = 0.0, j = 0; j < nDim; j++)
 	{
-	    float d = p1[j] - p0[j];
+	    double d = (double)p1[j] - p0[j];
 	    l += d*d;
 	}
 
@@ -4055,14 +4057,14 @@ static float
 LineLength(float **pts, int pDim)
 {
     int i;
-    float d, l;
+    double d, l;
     float *p0 = pts[0];
     float *p1 = pts[1];
 
     l = 0.0;
     for (i = 0; i < pDim; i++)
     {
-       d = p0[i] - p1[i];
+       d = (double)p0[i] - p1[i];
        l += d*d;
     }
 
@@ -4819,10 +4821,10 @@ _Sample_Grid_Regular(Object o, int nSamples, int eltDim)
      */
     for (i = 0, d = deltas; i < ed; i++)
     {
-	lengths[i] = 0.0;
-	for (j = 0; j < sd; j++, d++)
-	    lengths[i] += (*d)*(*d);
-	lengths[i] = (counts[i]-1)*sqrt(lengths[i]);
+        double squared = 0;
+        for (j = 0; j < sd; j++, d++)
+            squared += (double)*d * *d;
+        lengths[i] = (counts[i]-1)*sqrt(squared);
     }
 
     if (nSamples > 1)
