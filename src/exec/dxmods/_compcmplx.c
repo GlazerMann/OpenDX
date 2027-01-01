@@ -17,6 +17,7 @@
 #include "_compute.h"
 #include "_compputils.h"
 #include "_compoper.h"
+#include <complex.h>
 
 complexFloat
 _dxfComputeAddComplexFloat(complexFloat x, complexFloat y) 
@@ -188,25 +189,18 @@ complexFloat
 _dxfComputeTanComplexFloat(complexFloat x)
 {
     complexFloat result;
-    float        denom;
-
-    denom = cos(2.0*REAL(x)) + cosh(2.0*IMAG(x));
-    REAL(result) =  sin(2.0*REAL(x)) / denom;
-    IMAG(result) = sinh(2.0*IMAG(x)) / denom;
-
+    double _Complex value = ctan((double)REAL(x) + (double)IMAG(x) * _Complex_I);
+    REAL(result) = creal(value);
+    IMAG(result) = cimag(value);
     return result;
 }
 complexFloat
 _dxfComputeTanhComplexFloat(complexFloat x)
 {
     complexFloat result;
-
-    result = _dxfComputeCoshComplexFloat(x);
-    if (REAL(result) == 0 && IMAG(result) == 0)
-	REAL(result) = IMAG(result) = 1e20F;
-    else
-	result = _dxfComputeDivComplexFloat(_dxfComputeSinhComplexFloat(x), result);
-
+    double _Complex value = ctanh((double)REAL(x) + (double)IMAG(x) * _Complex_I);
+    REAL(result) = creal(value);
+    IMAG(result) = cimag(value);
     return result;
 }
 
