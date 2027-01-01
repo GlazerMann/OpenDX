@@ -332,7 +332,7 @@ fi
 # current machine hostname & version
 thissys=`uname  -s | sed -e 's/ ..*$//'`
 thismach=`uname  -m`
-thishost=`hostname | sed -e 's/\..*$//'` 
+thishost=`uname -n | sed -e 's/\..*$//'`
 thisver=`uname  -r`
 remote=/usr/bin/rsh
 showversion=0

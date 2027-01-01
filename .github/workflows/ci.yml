@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       - name: Check unsafe calls in legacy C templates
         run: python3 tests/generators/test_template_safety.py
+      - name: Test launcher with a minimal PATH
+        run: python3 tests/launcher/test_launcher.py
       - name: Bootstrap the build system
         shell: bash
         run: |
