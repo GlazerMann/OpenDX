@@ -773,25 +773,25 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
     Category cat;
     int	     nInItems, nOutItems, r, s[MAXDIM];
     unsigned char    *dIn;
-    float    *dOut;
-    float    *src;
-    float    *dst;
+    double    *dOut;
+    double    *src;
+    double    *dst;
     int	     i, j, k, skip[MAXDIM], counts[MAXDIM];
     int	     level;
     int	     olim, oskp;
     int	     nBytes, nValues;
     int	     oddCount, o;
-    float    div;
-    float    *buffer;
+    double    div;
+    double    *buffer;
     struct
     {
 	int    inc;
 	int    start;
 	int    limit;
 	int    skip;
-	float  *ptr;
+	double  *ptr;
 	} outerLoop[MAXDIM], innerLoop[MAXDIM], *loop0, *loop1;
-    static float divisors[] = {1.0/1.0,  1.0/2.0, 
+    static double divisors[] = {1.0/1.0,  1.0/2.0,
 			       1.0/4.0,  1.0/8.0, 
 			       1.0/16.0, 1.0/32.0};
     
@@ -819,11 +819,11 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
      * that affects it.  Create a local buffer (if possible) for the
      * output values.  Leave the input in global memory.
      */
-    buffer = (float *)DXAllocateLocal((unsigned long)nOutItems * nValues * sizeof(float));
+    buffer = (double *)DXAllocateLocal((unsigned long)nOutItems * nValues * sizeof(double));
     if (! buffer)
     {
 	DXResetError();
-	buffer = (float *)DXAllocate((unsigned long)nOutItems * nValues * sizeof(float));
+	buffer = (double *)DXAllocate((unsigned long)nOutItems * nValues * sizeof(double));
     }
     if (! buffer)
 	goto error;
@@ -831,7 +831,7 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
     /*
      * We will be accumulating in the buffer, so we must zero it first.
      */
-    memset(buffer, 0, (unsigned long)nOutItems * nValues * sizeof(float));
+    memset(buffer, 0, (unsigned long)nOutItems * nValues * sizeof(double));
     
     dIn  = DXGetArrayData(inArray);
     dOut = buffer;
@@ -1112,8 +1112,8 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
 
 #define COPYOUT_CONVERSION(type)					\
 	{								\
-	    register float *limit;					\
-	    register float *srcPtr;					\
+	    register double *limit;					\
+	    register double *srcPtr;					\
 	    register type  *dstPtr;					\
 									\
 	    if (! DXAddArrayData(outArray, 0, nOutItems, NULL))		\
@@ -1131,8 +1131,8 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
 
     switch(type)
     {
-	case TYPE_DOUBLE: COPYOUT_CONVERSION(double); break;
-	case TYPE_FLOAT:
+	case TYPE_FLOAT: COPYOUT_CONVERSION(float); break;
+	case TYPE_DOUBLE:
 	    if (! DXAddArrayData(outArray, 0, nOutItems, (Pointer)buffer))
 		goto error;
 	    break;
