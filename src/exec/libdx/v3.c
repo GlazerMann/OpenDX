@@ -140,7 +140,7 @@ STATIC double Length3(Point3 v)
 #ifdef Normalize3
 STATIC Point3 Normalize3(Point3 v)
 {
-    float d = Length3(v);
+    double d = Length3(v);
     if (d) {
 	v.c1 /= d;
 	v.c2 /= d;
