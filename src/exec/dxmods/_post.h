@@ -21,7 +21,7 @@ Array _dxfPostArray( Field, char *, char * );
 
 #define COPYOUT(TYPE, KNT)						\
 		    {							\
-			float *fPtr = (float *)accumulator;		\
+			double *fPtr = (double *)accumulator;		\
 			TYPE  *dPtr = (TYPE *)DXGetArrayData(nArray);   \
 			int j, k;					\
 									\
@@ -33,13 +33,13 @@ Array _dxfPostArray( Field, char *, char * );
 			{						\
 			    if (*kPtr > 1)				\
 			    {						\
-				float d;				\
+				double d;				\
 									\
-				d = 1.0 / (float)(*kPtr);		\
+				d = *kPtr;		\
 			       						\
 				for (k = 0; k < vPerI; k++)		\
 				{					\
-				    *dPtr = (double)*fPtr * d;		\
+				    *dPtr = *fPtr / d;		\
 				    fPtr ++;				\
 				    dPtr ++;				\
 				}					\
@@ -65,7 +65,7 @@ Array _dxfPostArray( Field, char *, char * );
 			while(1)					\
 			{						\
 			    TYPE  *cPtr, *c;				\
-			    float *pPtr, *p;				\
+			    double *pPtr, *p;				\
 			    int   k, l;					\
 			    Loop  *lptr;				\
 									\
@@ -73,7 +73,7 @@ Array _dxfPostArray( Field, char *, char * );
 									\
 			    kPtr = lptr->kPtr;				\
 			    cPtr = (TYPE *)lptr->cPtr;			\
-			    pPtr = (float *)lptr->pPtr;			\
+			    pPtr = (double *)lptr->pPtr;			\
 									\
 			    for (j = 0; j < (lptr->limit-1); j++)	\
 			    {						\
@@ -128,11 +128,11 @@ Array _dxfPostArray( Field, char *, char * );
 			int   k;					\
 			uint32_t *kPtr;					\
 			TYPE  *cPtr;					\
-			float *fPtr;					\
+			double *fPtr;					\
 			int   *ePtr;					\
 		     							\
 			cPtr = (TYPE *)srcData;				\
-			fPtr = (float *)accumulator;			\
+			fPtr = (double *)accumulator;			\
 									\
 			for (j = 0; j < nConnections; j++)		\
 			{						\
@@ -141,7 +141,7 @@ Array _dxfPostArray( Field, char *, char * );
 									\
 			    for (k = 0; k < vPerE; k++)			\
 			    {						\
-				float *p;				\
+				double *p;				\
 				TYPE *c;				\
 									\
 				p = fPtr + (*ePtr * vPerI);		\
@@ -167,14 +167,14 @@ Array _dxfPostArray( Field, char *, char * );
 									\
 			while(1)					\
 			{						\
-			    float *cPtr, *c;				\
+			    double *cPtr, *c;				\
 			    TYPE  *pPtr, *p;				\
 			    int   k, l;					\
 			    Loop  *lptr;				\
 									\
 			    lptr = loop;				\
 									\
-			    cPtr = (float *)lptr->cPtr;			\
+			    cPtr = (double *)lptr->cPtr;			\
 			    kPtr = (uint32_t *)lptr->kPtr;			\
 			    pPtr = (TYPE  *)lptr->pPtr;			\
 									\
@@ -230,10 +230,10 @@ Array _dxfPostArray( Field, char *, char * );
 			int   k;					\
 			TYPE  *pPtr;					\
 			uint32_t *kPtr;					\
-			float *cPtr;					\
+			double *cPtr;					\
 			int   *ePtr;					\
 		     							\
-			cPtr = (float *)accumulator;			\
+			cPtr = (double *)accumulator;			\
 			pPtr = (TYPE *)srcData;				\
 									\
 			for (j = 0; j < nConnections; j++)		\
@@ -243,7 +243,7 @@ Array _dxfPostArray( Field, char *, char * );
 									\
 			    for (k = 0; k < vPerE; k++)			\
 			    {						\
-				float *c;				\
+				double *c;				\
 				TYPE  *p;				\
 									\
 				p = pPtr + (*ePtr * vPerI);		\
