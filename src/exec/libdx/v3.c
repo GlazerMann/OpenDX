@@ -173,7 +173,7 @@ STATIC Matrix3 Transpose3(Matrix3 t)
 }
 #endif
 
-#define COF(a,b,c,d) (t.A[a][c] * t.A[b][d] - t.A[a][d] * t.A[b][c])
+#define COF(a,b,c,d) ((double)t.A[a][c] * t.A[b][d] - (double)t.A[a][d] * t.A[b][c])
 
 #ifdef Invert3
 STATIC Matrix3 Invert3(Matrix3 t)
