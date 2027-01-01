@@ -17,6 +17,7 @@ from coverage_cases import COVERAGE_CASES
 from file_format_cases import FILE_FORMAT_CASES
 from geometry_dispatch_cases import GEOMETRY_DISPATCH_CASES
 from gridding_cases import GRIDDING_CASES
+from high_valence_cases import HIGH_VALENCE_CASES
 from import_path_cases import IMPORT_PATH_CASES, IMPORT_PATH_ERRORS
 from interpolation_cases import INTERPOLATION_CASES
 from io_variant_cases import IO_VARIANT_CASES, IO_VARIANT_ERRORS
@@ -311,7 +312,7 @@ def main():
         + CONTROL_FLOW_CASES + IO_VARIANT_CASES + NUMERICAL_OPERATION_CASES
         + OBJECT_CASES + VISUAL_CONTROL_CASES
         + SEQUENCE_TEXT_CASES + TABLE_PALETTE_CASES + TOPOLOGY_VARIANT_CASES
-        + GEOMETRY_DISPATCH_CASES + OBJECT_DISPATCH_CASES
+        + GEOMETRY_DISPATCH_CASES + OBJECT_DISPATCH_CASES + HIGH_VALENCE_CASES
     )
     suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
     error_cases = (

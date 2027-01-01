@@ -11,6 +11,8 @@
 
 
 #include <stdio.h>
+#include <stdint.h>
+#include <limits.h>
 #include <string.h>
 #include <dx/dx.h>
 #include "_post.h"
@@ -359,7 +361,8 @@ _dxfPostToPositions(Field field, char **comp)
     Array 	array, nArray;
     int   	i, j, regConnections, vPerE;
     int   	cCounts[32], cDim;
-    byte 	*knts, *dstData, *srcData;
+    uint32_t *knts;
+    byte *dstData, *srcData;
     Type  	type; Category c; int r, s[32];
     int   	nPositions, nConnections;
     char 	*name;
@@ -415,11 +418,16 @@ _dxfPostToPositions(Field field, char **comp)
 	    goto error;
     }
 
-    knts = (byte *)DXAllocateLocal(nPositions * sizeof(byte));
+    if (nPositions < 0 || (unsigned int)nPositions > UINT_MAX / sizeof(*knts))
+    {
+        DXSetError(ERROR_DATA_INVALID, "Post contribution count array is too large");
+        goto error;
+    }
+    knts = (uint32_t *)DXAllocateLocal((unsigned int)nPositions * sizeof(*knts));
     if (! knts)
     {
 	DXResetError();
-	knts = (byte *)DXAllocate(nPositions * sizeof(byte));
+	knts = (uint32_t *)DXAllocate((unsigned int)nPositions * sizeof(*knts));
     }
     if (! knts)
 	goto error;
@@ -531,7 +539,7 @@ _dxfPostToPositions(Field field, char **comp)
 		goto error;
 	    
 	    memset(accumulator, 0, (unsigned long)nPositions*vPerI*sizeof(float));
-	    memset(knts, 0, nPositions * sizeof(byte));
+	    memset(knts, 0, (size_t)nPositions * sizeof(*knts));
 
 	    nArray = DXNewArrayV(type, c, r, s);
 
@@ -546,7 +554,8 @@ _dxfPostToPositions(Field field, char **comp)
 		int pSkip[32], cSkip[32], adj[32];
 		typedef struct {
 		    int	inc, limit;
-		    byte   *cPtr, *pPtr, *kPtr;
+		    byte   *cPtr, *pPtr;
+		    uint32_t *kPtr;
 		    int 	kSkip, pSkip, cSkip;
 		} Loop;
 		Loop loop[32];
@@ -724,7 +733,8 @@ _dxfPostToConnections(Field field, char **comp)
     Array array, nArray;
     int   i, j, regConnections, vPerE;
     int   cCounts[32], cDim, *elements;
-    byte *knts, *dstData, *srcData;
+    uint32_t *knts;
+    byte *dstData, *srcData;
     Type  type; Category c; int r, s[32];
     int   nPositions, nConnections;
     char  *name;
@@ -786,11 +796,16 @@ _dxfPostToConnections(Field field, char **comp)
 	    goto error;
     }
 
-    knts = (byte *)DXAllocateLocal(nConnections * sizeof(byte));
+    if (nConnections < 0 || (unsigned int)nConnections > UINT_MAX / sizeof(*knts))
+    {
+        DXSetError(ERROR_DATA_INVALID, "Post contribution count array is too large");
+        goto error;
+    }
+    knts = (uint32_t *)DXAllocateLocal((unsigned int)nConnections * sizeof(*knts));
     if (! knts)
     {
 	DXResetError();
-	knts = (byte *)DXAllocate(nConnections * sizeof(byte));
+	knts = (uint32_t *)DXAllocate((unsigned int)nConnections * sizeof(*knts));
     }
     if (! knts)
 	goto error;
@@ -902,7 +917,7 @@ _dxfPostToConnections(Field field, char **comp)
 		goto error;
 	    
 	    memset(accumulator, 0, (unsigned long)nConnections*vPerI*sizeof(float));
-	    memset(knts, 0, nConnections * sizeof(byte));
+	    memset(knts, 0, (size_t)nConnections * sizeof(*knts));
 
 	    nArray = DXNewArrayV(type, c, r, s);
 
@@ -917,7 +932,8 @@ _dxfPostToConnections(Field field, char **comp)
 		int pSkip[32], cSkip[32], adj[32];
 		typedef struct {
 		    int	inc, limit;
-		    byte   *cPtr, *pPtr, *kPtr;
+		    byte   *cPtr, *pPtr;
+		    uint32_t *kPtr;
 		    int 	kSkip, pSkip, cSkip;
 		} Loop;
 		Loop loop[32];
