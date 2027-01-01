@@ -103,13 +103,16 @@ complexFloat
 _dxfComputePowComplexFloatFloat(complexFloat x, float y)
 {
     complexFloat result;
-    float        k;
-
-    k = pow(_dxfComputeAbsComplexFloat(x), y);
-
-    REAL(result) = k * cos((double)y * _dxfComputeArgComplexFloat(x));
-    IMAG(result) = k * sin((double)y * _dxfComputeArgComplexFloat(x));
-
+    double a = REAL(x), b = IMAG(x);
+    double magnitude = pow(hypot(a, b), y);
+    double phase = (double)y * atan2(b, a);
+    if (b == 0 && y == trunc(y)) {
+        REAL(result) = pow(a, y);
+        IMAG(result) = 0;
+    } else {
+        REAL(result) = magnitude * cos(phase);
+        IMAG(result) = magnitude * sin(phase);
+    }
     return result;
 }
 complexFloat
@@ -129,10 +132,16 @@ complexFloat
 _dxfComputePowComplexFloat(complexFloat x, complexFloat y)
 {
     complexFloat result;
-
-    result = _dxfComputeMulComplexFloat(y, _dxfComputeLnComplexFloat(x));
-    result = _dxfComputeExpComplexFloat(result);
-
+    double a = REAL(x), b = IMAG(x), c = REAL(y), d = IMAG(y);
+    double radius, angle, magnitude, phase;
+    if (d == 0)
+        return _dxfComputePowComplexFloatFloat(x, REAL(y));
+    radius = log(hypot(a, b));
+    angle = atan2(b, a);
+    magnitude = exp(c * radius - d * angle);
+    phase = d * radius + c * angle;
+    REAL(result) = magnitude * cos(phase);
+    IMAG(result) = magnitude * sin(phase);
     return result;
 }
 complexFloat
