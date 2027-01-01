@@ -281,13 +281,15 @@ _dxfGetStereoCameras (void *globals, Camera c, Camera *lcp, Camera *rcp)
     float Near, Far;
     float lto[3], lfrom[3], lup[3], *lProjection;
     float rto[3], rfrom[3], rup[3], *rProjection;
-    float zaxis[3], x, y, z, d;
+    float zaxis[3];
+    double x, y, z, d;
     Camera sc;
 
-    x = CURRENT_TO[0] - CURRENT_FROM[0];
-    y = CURRENT_TO[1] - CURRENT_FROM[1];
-    z = CURRENT_TO[2] - CURRENT_FROM[2];
+    x = (double)CURRENT_TO[0] - CURRENT_FROM[0];
+    y = (double)CURRENT_TO[1] - CURRENT_FROM[1];
+    z = (double)CURRENT_TO[2] - CURRENT_FROM[2];
     d = sqrt(x*x + y*y + z*z);
+    if (d == 0) return ERROR;
     zaxis[0] = x/d;
     zaxis[1] = y/d;
     zaxis[2] = z/d;
@@ -330,12 +332,14 @@ _dxfDrawStereo (gatherO gather, void* globals, dxObject o, Camera c, int buttonU
     float Near, Far;
     float lto[3], lfrom[3], lup[3], *lProjection;
     float rto[3], rfrom[3], rup[3], *rProjection;
-    float zaxis[3], x, y, z, d;
+    float zaxis[3];
+    double x, y, z, d;
 
-    x = CURRENT_TO[0] - CURRENT_FROM[0];
-    y = CURRENT_TO[1] - CURRENT_FROM[1];
-    z = CURRENT_TO[2] - CURRENT_FROM[2];
+    x = (double)CURRENT_TO[0] - CURRENT_FROM[0];
+    y = (double)CURRENT_TO[1] - CURRENT_FROM[1];
+    z = (double)CURRENT_TO[2] - CURRENT_FROM[2];
     d = sqrt(x*x + y*y + z*z);
+    if (d == 0) return ERROR;
     zaxis[0] = x/d;
     zaxis[1] = y/d;
     zaxis[2] = z/d;
