@@ -676,42 +676,21 @@ static int write_transform(Matrix mat,int *trans_two)
       }
     }
     if (mat.A[0][0]==1)	{	/* about the x-axis */
-      /* angle = acos(mat.A[1][1]); */
-      angle = asin(mat.A[1][2]);
-      if (mat.A[1][1] >= 0)
-	angle = angle;
-      else {
-	angle = 3.14159 - angle;
-        fprintf(fp,"%s %g\n","# cos sin ",angle);
-      }
+      angle = atan2(mat.A[1][2], mat.A[1][1]);
       fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
         fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
       fprintf(fp,"%s %.9g\n","rotation 1 0 0",angle);
     }
     else if (mat.A[1][1]==1) {	/* about the y-axis */
-      /* angle = acos(mat.A[0][0]); */
-      angle = -asin(mat.A[0][2]);
-      if (mat.A[0][0] >= 0)
-	angle = angle;
-      else {
-	angle = 3.14159 - angle;
-        fprintf(fp,"%s %g\n","# cos sin ",angle);
-      }
+      angle = atan2(mat.A[2][0], mat.A[2][2]);
       fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
         fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
       fprintf(fp,"%s %.9g\n","rotation 0 1 0",angle);
     }
     else if (mat.A[2][2]==1) {	/* about the z-axis */
-      /* angle = acos(mat.A[0][0]); */
-      angle = asin(mat.A[0][1]);
-      if (mat.A[0][0] >= 0)
-	angle = angle;
-      else {
-	angle = 3.14159 - angle;
-        fprintf(fp,"%s %g\n","# cos sin ",angle);
-      }
+      angle = atan2(mat.A[0][1], mat.A[0][0]);
       fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
         fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
@@ -726,10 +705,10 @@ static int write_transform(Matrix mat,int *trans_two)
           fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
         fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
-          fprintf(fp,"%s\n","rotation 0 1 0 1.57");
+          fprintf(fp,"%s\n","rotation 0 1 0 1.5707963267948966");
 	  fprintf(fp,"%s\n"," children[");
 	  fprintf(fp,"%s\n","Transform {");
-          fprintf(fp,"%s\n","rotation 0 0 1 1.57");
+          fprintf(fp,"%s\n","rotation 0 0 1 1.5707963267948966");
 	  *trans_two=1;
 	}
 	else return 0;
@@ -741,10 +720,10 @@ static int write_transform(Matrix mat,int *trans_two)
           fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
         fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
-          fprintf(fp,"%s\n","rotation 1 0 0 -1.57");
+          fprintf(fp,"%s\n","rotation 1 0 0 -1.5707963267948966");
 	  fprintf(fp,"%s\n"," children[");
 	  fprintf(fp,"%s\n","Transform {");
-          fprintf(fp,"%s\n","rotation 0 0 1 -1.57");
+          fprintf(fp,"%s\n","rotation 0 0 1 -1.5707963267948966");
 	  *trans_two=1;
 	}
 	else return 0;
