@@ -437,7 +437,7 @@ _dxfGradientRegular(Field field, int *counts, float *deltas, int nDim, int *perm
 static Error
 _dxfGradientCubesRegular(Field field, int *counts, float *deltas, int *permute)
 {
-    float   dxInv, dyInv, dzInv;
+    double   dxInv, dyInv, dzInv;
     int     xKnt  = counts[0];
     int     yKnt  = counts[1];
     int     zKnt  = counts[2];
@@ -446,7 +446,7 @@ _dxfGradientCubesRegular(Field field, int *counts, float *deltas, int *permute)
     Type    type;
     int     i, j, k;
     int     lx, ly, lz, nx, ny, nz;
-    float   dx, dy, dz;
+    double   dx, dy, dz;
     int	    nItems;
 
     if (permute)
@@ -555,15 +555,15 @@ _dxfGradientCubesRegular(Field field, int *counts, float *deltas, int *permute)
 									\
 		last = data - lx;					\
 		next = data + nx;					\
-		vectors->x = (((float)(*next)) - *last) * dx;		\
+		vectors->x = (((double)(*next)) - *last) * dx;		\
 									\
 		last = data - ly;					\
 		next = data + ny;					\
-		vectors->y = (((float)(*next)) - *last) * dy;		\
+		vectors->y = (((double)(*next)) - *last) * dy;		\
 									\
 		last = data - lz;					\
 		next = data + nz;					\
-		vectors->z = (((float)(*next)) - *last) * dz;		\
+		vectors->z = (((double)(*next)) - *last) * dz;		\
 									\
 		data ++;						\
 		vectors ++;						\
@@ -641,8 +641,8 @@ error:
 static Error
 _dxfGradientQuadsRegular(Field field, int *counts, float *deltas, int *permute)
 {
-    float   dxInv;
-    float   dyInv;
+    double   dxInv;
+    double   dyInv;
     int     xKnt  = counts[0];
     int     yKnt  = counts[1];
     float   *vectors;
@@ -650,7 +650,7 @@ _dxfGradientQuadsRegular(Field field, int *counts, float *deltas, int *permute)
     Type    type = TYPE_FLOAT;
     int     i, j;
     int     lx, ly, nx, ny;
-    float   dx, dy;
+    double   dx, dy;
     int	    nItems = 0;
 
     if (permute)
@@ -735,11 +735,11 @@ _dxfGradientQuadsRegular(Field field, int *counts, float *deltas, int *permute)
 									\
 	    last = data - lx;						\
 	    next = data + nx;						\
-	    *vectors++ = (((float)(*next)) - *last) * dx;		\
+	    *vectors++ = (((double)(*next)) - *last) * dx;		\
 									\
 	    last = data - ly;						\
 	    next = data + ny;						\
-	    *vectors++ = (((float)(*next)) - *last) * dy;		\
+	    *vectors++ = (((double)(*next)) - *last) * dy;		\
 									\
 	    data ++;							\
 	}								\
@@ -810,14 +810,14 @@ error:
 static Error
 _dxfGradientLinesRegular(Field field, int *counts, float *deltas, int *permute)
 {
-    float   dxInv = 1.0 / deltas[0];
+    double   dxInv = 1.0 / deltas[0];
     int     xKnt  = counts[0];
     float   *vectors;
     Array   inArray, outArray;
     Type    type = TYPE_FLOAT;
     int     i;
     int     lx, nx;
-    float   dx;
+    double   dx;
     int	    nItems = 0;
 
     outArray = NULL;
@@ -864,7 +864,7 @@ _dxfGradientLinesRegular(Field field, int *counts, float *deltas, int *permute)
 									\
 	last = data - lx;						\
 	next = data + nx;						\
-	*vectors++ = (((float)(*next)) - *last) * dx;			\
+	*vectors++ = (((double)(*next)) - *last) * dx;			\
 									\
 	data ++;							\
     }									\
