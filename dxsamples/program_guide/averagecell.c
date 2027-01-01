@@ -599,18 +599,19 @@ AverageCell_worker(
    */
 
    int *itemcounts = NULL, i, neighbor;
-
+   double *sums = NULL;
    /* make scratch space to hold the number of items added for each element */
    itemcounts = DXAllocate(input_knt*sizeof(int));
    if (!itemcounts)
       goto error;
-
+   sums = DXAllocate(input_knt * sizeof(double));
+   if (!sums) goto error;
    /* 
     * first initialize the output data component to zero, and itemcounts to
     * zero. 
     */
    for (i=0; i<input_knt; i++) {
-      output_data[i] = 0;
+      sums[i] = 0;
       itemcounts[i]=0;
    }
 
@@ -619,42 +620,44 @@ AverageCell_worker(
     */
    for (i=0; i<input_knt; i++) {
       /* first do itself */
-      output_data[i]+=input_data[i];
+      sums[i]+=input_data[i];
       itemcounts[i]++;
 
       /* now do neighbors in fastest varying dimension */
       neighbor = i-1;
       if (neighbor >= 0 && ((i % (c_counts[1]-1)) != 0)) {
-         output_data[neighbor]+=input_data[i];
+         sums[neighbor]+=input_data[i];
          itemcounts[neighbor]++;
       }
 
       neighbor = i+1;
       if (neighbor < input_knt &&(((i+1)%(c_counts[1]-1)) != 0)) {
-         output_data[neighbor]+=input_data[i];
+         sums[neighbor]+=input_data[i];
          itemcounts[neighbor]++;
       }
 
       /* now do neighbors in slowest varying dimension */
       neighbor = i - (c_counts[1]-1);
       if (neighbor >= 0) {
-         output_data[neighbor]+=input_data[i];
+         sums[neighbor]+=input_data[i];
          itemcounts[neighbor]++;
       }
       neighbor = i + (c_counts[1]-1);
       if (neighbor < input_knt) {
-         output_data[neighbor]+=input_data[i];
+         sums[neighbor]+=input_data[i];
          itemcounts[neighbor]++;
       }
    }
 
    /* now divide by the number of items added for that cell */
    for (i=0; i< input_knt; i++)
-      output_data[i] = output_data[i]/itemcounts[i];
+      output_data[i] = sums[i]/itemcounts[i];
 
+   if (sums) DXFree((Pointer)sums);
    DXFree((Pointer)itemcounts);
    return OK;
 error:
+   if (sums) DXFree((Pointer)sums);
    DXFree((Pointer)itemcounts);
    return ERROR;
 }

@@ -60,7 +60,8 @@ static Error AddCellTask(Pointer p)
   int i, j, numitems, shape, *neighbors_ptr, sum, neighbor;
   int dim, counts[3];
   char *attribute;
-  float *data_ptr, *newdata_ptr, dataaverage;
+  float *data_ptr, *newdata_ptr;
+  double dataaverage;
   Array connections, data, newdata=NULL, neighbors;
   Field field;
   
