@@ -54,14 +54,27 @@ HIGH_VALENCE_CASES += [
     for n in COUNTS
 ]
 
+DIVCURL_SETUP = (
+    READ + 'p = Extract(field,"positions");'
+    ' v = Compute("[-$0.y,$0.x,$0.z]",p); vector = Replace(v,field);'
+    ' d,c = DivCurl(vector);'
+)
+
 HIGH_VALENCE_CASES += [
-    (f"high-valence DivCurl {component} with {n} incident tetrahedra",
-     READ + 'p = Extract(field,"positions");'
-     ' v = Compute("[-$0.y,$0.x,$0.z]",p); vector = Replace(v,field);'
-     ' d,c = DivCurl(vector); data = Extract(' + output + '); result = Select(data,{0 1});',
-     expected * 2, {"fan.dx": fan_file(n)})
+    (f"high-valence DivCurl divergence with {n} incident tetrahedra",
+     DIVCURL_SETUP + ' data = Extract(d); result = Select(data,{0 1});',
+     (1, 1), {"fan.dx": fan_file(n)})
     for n in COUNTS
-    for component, output, expected in (
-        ("divergence", "d", (1,)), ("curl", "c", (0, 0, 2)),
-    )
+]
+
+# The narrow tetrahedral sectors introduce floating-point cancellation in the
+# curl calculation. Test both vertices against a local vector-error bound of
+# 1e-4 (well below a counter-overflow error), without weakening other tests.
+HIGH_VALENCE_CASES += [
+    (f"high-valence DivCurl curl with {n} incident tetrahedra",
+     DIVCURL_SETUP + ' data = Extract(c); samples = Select(data,{0 1});'
+     ' Echo("high-valence curl",samples);'
+     ' result = Compute("mag($0-[0,0,2])<=0.0001",samples);',
+     (1, 1), {"fan.dx": fan_file(n)})
+    for n in COUNTS
 ]
