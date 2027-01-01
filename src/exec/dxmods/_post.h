@@ -11,6 +11,7 @@
  */
 
 #include <dxconfig.h>
+#include <stdint.h>
 
 #ifndef __POST_H
 #define __POST_H
@@ -27,7 +28,7 @@ Array _dxfPostArray( Field, char *, char * );
 			if (! dPtr)					\
 			    goto error;					\
 									\
-			kPtr = (byte *)knts;				\
+			kPtr = (uint32_t *)knts;				\
 			for (j = 0; j < KNT; j++)			\
 			{						\
 			    if (*kPtr > 1)				\
@@ -59,7 +60,7 @@ Array _dxfPostArray( Field, char *, char * );
 
 #define TO_POSITIONS_REGULAR(TYPE)					\
 		    {							\
-			byte  *kPtr;					\
+			uint32_t *kPtr;					\
 									\
 			while(1)					\
 			{						\
@@ -125,7 +126,7 @@ Array _dxfPostArray( Field, char *, char * );
 #define TO_POSITIONS_IRREGULAR(TYPE)					\
 		    {							\
 			int   k;					\
-			byte  *kPtr;					\
+			uint32_t *kPtr;					\
 			TYPE  *cPtr;					\
 			float *fPtr;					\
 			int   *ePtr;					\
@@ -162,7 +163,7 @@ Array _dxfPostArray( Field, char *, char * );
 
 #define TO_CONNECTIONS_REGULAR(TYPE)					\
 		    {							\
-			byte *kPtr;					\
+			uint32_t *kPtr;					\
 									\
 			while(1)					\
 			{						\
@@ -174,7 +175,7 @@ Array _dxfPostArray( Field, char *, char * );
 			    lptr = loop;				\
 									\
 			    cPtr = (float *)lptr->cPtr;			\
-			    kPtr = (byte  *)lptr->kPtr;			\
+			    kPtr = (uint32_t *)lptr->kPtr;			\
 			    pPtr = (TYPE  *)lptr->pPtr;			\
 									\
 			    for (j = 0; j < (lptr->limit-1); j++)	\
@@ -228,7 +229,7 @@ Array _dxfPostArray( Field, char *, char * );
 		    {							\
 			int   k;					\
 			TYPE  *pPtr;					\
-			byte  *kPtr;					\
+			uint32_t *kPtr;					\
 			float *cPtr;					\
 			int   *ePtr;					\
 		     							\
