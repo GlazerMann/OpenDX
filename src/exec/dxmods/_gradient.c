@@ -10,6 +10,8 @@
  */
 
 #include <dxconfig.h>
+#include <stdint.h>
+#include <limits.h>
 
 
 #include <stdio.h>
@@ -32,13 +34,13 @@ static Error  _dxfGradientIrregular(Field);
 static Error  _dxfRecursiveSetGroupTypeV(Object, Type, Category, int, int *);
 
 static void   _dxfTrisGradient(ArrayHandle, Pointer, Type,
-				float *, byte *, int *, int);
+				float *, uint32_t *, int *, int);
 static void   _dxfQuadsGradient(ArrayHandle, Pointer, Type,
-				float *, byte *, int *, int);
+				float *, uint32_t *, int *, int);
 static void   _dxfTetrasGradient(ArrayHandle, Pointer, Type,
-				float *, byte *, int *, int);
+				float *, uint32_t *, int *, int);
 static void   _dxfCubesGradient(ArrayHandle, Pointer, Type,
-				float *, byte *, int *, int);
+				float *, uint32_t *, int *, int);
 
 Object
 _dxfGradient(Object object)
@@ -926,12 +928,12 @@ _dxfGradientIrregular(Field field)
     int         pDim, nVperE, nPoints, nElements;
     Type        dataType;
     char        *eltType;
-    byte        *counts = NULL;
+    uint32_t    *counts = NULL;
     float       *gradients = NULL;
     Pointer     data = NULL;
     int	        i, j, nInv;
     float       *v;
-    byte        *c;
+    uint32_t    *c;
     ArrayHandle pHandle = NULL, cHandle = NULL;
     InvalidComponentHandle icH = NULL;
     InvalidComponentHandle ipH = NULL;
@@ -1040,11 +1042,16 @@ _dxfGradientIrregular(Field field)
      * Allocation a counts array, recalling the number of element
      * gradients that have been accumulated for each position.
      */
-    counts = (byte *)DXAllocateLocalZero(nPoints);
+    if (nPoints < 0 || (unsigned int)nPoints > UINT_MAX / sizeof(*counts))
+    {
+        DXSetError(ERROR_DATA_INVALID, "Gradient contribution count array is too large");
+        goto error;
+    }
+    counts = (uint32_t *)DXAllocateLocalZero((unsigned int)nPoints * sizeof(*counts));
     if (! counts)
     {
        DXResetError();
-       counts = (byte *)DXAllocateZero(nPoints);
+       counts = (uint32_t *)DXAllocateZero((unsigned int)nPoints * sizeof(*counts));
     }
     if (! counts)
 	goto error;
@@ -1295,7 +1302,7 @@ static int CubeEdgeTable[] =
 
 static void
 _dxfCubesGradient(ArrayHandle points, Pointer data,
-	    Type type, float *gradients, byte *counts, int *cube, int pDim)
+	    Type type, float *gradients, uint32_t    *counts, int *cube, int pDim)
 {
     Vector  pBuf[8];
     Vector  *pPtrs[8];
@@ -1330,7 +1337,7 @@ static int TetraEdgeTable[] =
 
 static void
 _dxfTetrasGradient(ArrayHandle points, Pointer data,
-	    Type type, float *gradients, byte *counts, int *tet, int pDim)
+	    Type type, float *gradients, uint32_t    *counts, int *tet, int pDim)
 {
     Vector  pBuf[4];
     Vector  *pPtrs[4];
@@ -1357,7 +1364,7 @@ _dxfTetrasGradient(ArrayHandle points, Pointer data,
 
 static void
 _dxfTrisGradient(ArrayHandle points, Pointer data,
-		Type type, float *gradients, byte *counts, int *tri, int pDim)
+		Type type, float *gradients, uint32_t    *counts, int *tri, int pDim)
 {
 
     float   scale;
@@ -1475,7 +1482,7 @@ _dxfTrisGradient(ArrayHandle points, Pointer data,
 
 static void
 _dxfQuadsGradient(ArrayHandle points, Pointer data,
-	    Type type, float *gradients, byte *counts, int *quad, int pDim)
+	    Type type, float *gradients, uint32_t    *counts, int *quad, int pDim)
 {
     float   scale;
     Vector  v0, v1, cross;
