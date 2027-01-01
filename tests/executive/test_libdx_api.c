@@ -185,7 +185,7 @@ static void byte_array_arithmetic(void)
     DXResetError();
 
     /* The product has a partial sum of 200, but its final result fits. */
-    signed char terms_data[] = {100, 100, -100};
+    signed char terms_data[] = {100, 100, -90};
     Array terms[3];
     for (int i = 0; i < 3; ++i) {
         terms[i] = DXNewArray(TYPE_BYTE, CATEGORY_REAL, 0);
@@ -196,10 +196,10 @@ static void byte_array_arithmetic(void)
     h = DXCreateArrayHandle(a);
     CHECK(h);
     entry = DXCalculateArrayEntry(h, 0, &scratch);
-    CHECK(entry && *entry == 100);
+    CHECK(entry && *entry == 110);
     CHECK(DXFreeArrayHandle(h));
     values = DXGetArrayData(a);
-    CHECK(values && values[0] == 100);
+    CHECK(values && values[0] == 110);
     DXDelete((Object)a);
 
     /* This product has a final sum of 200. Both read paths must fail. */
@@ -217,6 +217,36 @@ static void byte_array_arithmetic(void)
     CHECK(!DXGetArrayData(a) && DXGetError() != ERROR_NONE);
     DXResetError();
     DXDelete((Object)a);
+
+    /* Unsigned products must return 255 exactly and reject 256 in both paths. */
+    for (int last = 155; last <= 156; ++last) {
+        unsigned char addends[] = {100, (unsigned char)last};
+        unsigned char uscratch;
+        for (int i = 0; i < 2; ++i) {
+            terms[i] = DXNewArray(TYPE_UBYTE, CATEGORY_REAL, 0);
+            CHECK(terms[i] && DXAddArrayData(terms[i], 0, 1, &addends[i]));
+        }
+        a = (Array)DXNewProductArrayV(2, terms);
+        CHECK(a);
+        h = DXCreateArrayHandle(a);
+        CHECK(h);
+        const unsigned char *uentry = DXCalculateArrayEntry(h, 0, &uscratch);
+        if (last == 155) {
+            CHECK(uentry && *uentry == 255);
+        } else {
+            CHECK(!uentry && DXGetError() != ERROR_NONE);
+            DXResetError();
+        }
+        CHECK(DXFreeArrayHandle(h));
+        uvalues = DXGetArrayData(a);
+        if (last == 155) {
+            CHECK(uvalues && uvalues[0] == 255);
+        } else {
+            CHECK(!uvalues && DXGetError() != ERROR_NONE);
+            DXResetError();
+        }
+        CHECK(DXDelete((Object)a));
+    }
 }
 
 static void grid_arrays(void)
