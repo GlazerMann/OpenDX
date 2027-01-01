@@ -117,18 +117,19 @@ defCreateStereoCameras0(void *data,
 		    float *rto, float *rfrom, float *rup, float **rProj)
 {
     StereoArgs *args = (StereoArgs *)data;
-    float vx, vy, vz;
-    float ux, uy, uz;
-    float ax, ay, az;
-    float d;
+    double vx, vy, vz;
+    double ux, uy, uz;
+    double ax, ay, az;
+    double d;
     float l, r, b, t;
     float *lp = args->lp;
     float *rp = args->rp;
 
-    vx = from[0] - to[0];
-    vy = from[1] - to[1];
-    vz = from[2] - to[2];
+    vx = (double)from[0] - to[0];
+    vy = (double)from[1] - to[1];
+    vz = (double)from[2] - to[2];
     d = sqrt(vx*vx + vy*vy + vz*vz);
+    if (!(d > 0)) return ERROR;
     vx = vx / d;
     vy = vy / d;
     vz = vz / d;
@@ -137,9 +138,10 @@ defCreateStereoCameras0(void *data,
     uy = up[1];
     uz = up[2];
     d = sqrt(ux*ux + uy*uy + uz*uz);
+    if (!(d > 0)) return ERROR;
     ux = ux / d;
     uy = uy / d;
-    vz = vz / d;
+    uz = uz / d;
 
     ax = uy*vz - uz*vy;
     ay = uz*vx - ux*vz;
