@@ -459,9 +459,9 @@ _dxfDivCurlRegular(Field field, int *counts, float *deltas, int nDim)
 static Error
 _dxfDivCurlCubesRegular(Field field, int *counts, float *deltas)
 {
-    float   		   dxInv = 1.0 / deltas[0];
-    float   		   dyInv = 1.0 / deltas[4];
-    float   		   dzInv = 1.0 / deltas[8];
+    double   		   dxInv = 1.0 / deltas[0];
+    double   		   dyInv = 1.0 / deltas[4];
+    double   		   dzInv = 1.0 / deltas[8];
     int     		   xKnt  = counts[0];
     int     		   yKnt  = counts[1];
     int     		   zKnt  = counts[2];
@@ -503,8 +503,8 @@ _dxfDivCurlCubesRegular(Field field, int *counts, float *deltas)
 {									\
     type  *data, *last, *next;						\
     int   xSkip, ySkip, zSkip;						\
-    float dx[3], dy[3], dz[3];						\
-    float xStep, yStep, zStep;						\
+    double dx[3], dy[3], dz[3];						\
+    double xStep, yStep, zStep;						\
 									\
     data    = (type  *)DXGetArrayData(inArray);				\
     if (! data || DXGetError())						\
@@ -583,23 +583,23 @@ _dxfDivCurlCubesRegular(Field field, int *counts, float *deltas)
 		last = data - lx;					\
 		next = data + nx;					\
 									\
-		dx[0] = ((float)*next++ - (float)*last++) * xStep;	\
-		dx[1] = ((float)*next++ - (float)*last++) * xStep;	\
-		dx[2] = ((float)*next   - (float)*last  ) * xStep;	\
+		dx[0] = ((double)*next++ - (double)*last++) * xStep;	\
+		dx[1] = ((double)*next++ - (double)*last++) * xStep;	\
+		dx[2] = ((double)*next   - (double)*last  ) * xStep;	\
 									\
 		last = data - ly;					\
 		next = data + ny;					\
 									\
-		dy[0] = ((float)*next++ - (float)*last++) * yStep;	\
-		dy[1] = ((float)*next++ - (float)*last++) * yStep;	\
-		dy[2] = ((float)*next   - (float)*last  ) * yStep;	\
+		dy[0] = ((double)*next++ - (double)*last++) * yStep;	\
+		dy[1] = ((double)*next++ - (double)*last++) * yStep;	\
+		dy[2] = ((double)*next   - (double)*last  ) * yStep;	\
 									\
 		last = data - lz;					\
 		next = data + nz;					\
 									\
-		dz[0] = ((float)*next++ - (float)*last++) * zStep;	\
-		dz[1] = ((float)*next++ - (float)*last++) * zStep;	\
-		dz[2] = ((float)*next   - (float)*last  ) * zStep;	\
+		dz[0] = ((double)*next++ - (double)*last++) * zStep;	\
+		dz[1] = ((double)*next++ - (double)*last++) * zStep;	\
+		dz[2] = ((double)*next   - (double)*last  ) * zStep;	\
 									\
 		if (div)						\
 		{							\
