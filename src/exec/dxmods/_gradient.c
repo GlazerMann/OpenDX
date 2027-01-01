@@ -1217,7 +1217,7 @@ error:
 #define INVERT(m, s, r, ok)						\
 {									\
     double i;								\
-    float  M[9];							\
+    double M[9];							\
 									\
     M[0] = m[4]*m[8] - m[5]*m[7];					\
     M[3] = m[5]*m[6] - m[3]*m[8];					\
@@ -1253,19 +1253,19 @@ error:
 	int _q = q;								\
 	int i1 = element[_q];							\
 	Vector *p1 = pPtrs[_q];							\
-	(m)[moff+0] = p1->x - p0->x;						\
-	(m)[moff+1] = p1->y - p0->y;						\
-	(m)[moff+2] = p1->z - p0->z;						\
-	s[soff]   = -(((float)dPtr[i1]) - d0);					\
+	(m)[moff+0] = (double)p1->x - p0->x;						\
+	(m)[moff+1] = (double)p1->y - p0->y;						\
+	(m)[moff+2] = (double)p1->z - p0->z;						\
+	s[soff]   = -(((double)dPtr[i1]) - d0);					\
     }										\
 
 
 #define LOOP(ctype, n, table, element)						\
 {										\
     Vector *p0;									\
-    float m[9], s[3], r[3], *gPtr;						\
+    double m[9], s[3], r[3]; float *gPtr;						\
     int     i0; 								\
-    float   d0; 								\
+    double  d0; 								\
     ctype *dPtr = (ctype *)data;						\
     int *t = table, ok;								\
     for (i = 0; i < n; i++)							\
@@ -1369,7 +1369,7 @@ _dxfTrisGradient(ArrayHandle points, Pointer data,
 
     float   scale;
     Vector  v0, v1, cross;
-    float   d0=0, d1=0, d2=0;
+    double  d0=0, d1=0, d2=0;
     float   *gPtr;
     int     p, q, r;
     float   pBuf[3], qBuf[3], rBuf[3];
@@ -1385,9 +1385,9 @@ _dxfTrisGradient(ArrayHandle points, Pointer data,
 
 #define GET_Zs(type)			\
 {					\
-    d0 = (float)((type *)data)[p];	\
-    d1 = (float)((type *)data)[q];	\
-    d2 = (float)((type *)data)[r];	\
+    d0 = (double)((type *)data)[p];	\
+    d1 = (double)((type *)data)[q];	\
+    d2 = (double)((type *)data)[r];	\
 }
 
     switch(type)
@@ -1407,7 +1407,7 @@ _dxfTrisGradient(ArrayHandle points, Pointer data,
 
     if (pDim == 2)
     {
-	v0.x = p1->x - p0->x; v0.y = p1->y - p0->y; v0.z = 0.0;
+	v0.x = (double)p1->x - p0->x; v0.y = (double)p1->y - p0->y; v0.z = 0.0;
 	v1.x = p2->x - p0->x; v1.y = p2->y - p0->y; v1.z = 0.0;
 
 	vector_cross(&v1, &v0, &cross);
@@ -1450,9 +1450,9 @@ _dxfTrisGradient(ArrayHandle points, Pointer data,
 	
 	vector_scale(&cross, 1.0/scale, &normal);
 
-	vector_scale(&normal, d0, &dp0);
-	vector_scale(&normal, d1, &dp1);
-	vector_scale(&normal, d2, &dp2);
+	vector_scale(&normal, 0.0, &dp0);
+	vector_scale(&normal, d1 - d0, &dp1);
+	vector_scale(&normal, d2 - d0, &dp2);
 
 	vector_add(&dp0, p0, &dp0);
 	vector_add(&dp1, p1, &dp1);
@@ -1486,7 +1486,7 @@ _dxfQuadsGradient(ArrayHandle points, Pointer data,
 {
     float   scale;
     Vector  v0, v1, cross;
-    float   d0=0, d1=0, d2=0, d3=0;
+    double  d0=0, d1=0, d2=0, d3=0;
     float   *gPtr;
     int     p, q, r, s;
     float   pBuf[3], qBuf[3], rBuf[3], sBuf[3];
@@ -1498,10 +1498,10 @@ _dxfQuadsGradient(ArrayHandle points, Pointer data,
 
 #define GET_Zs(type)			\
 {					\
-    d0 = (float)((type *)data)[p];	\
-    d1 = (float)((type *)data)[q];	\
-    d2 = (float)((type *)data)[r];	\
-    d3 = (float)((type *)data)[s];	\
+    d0 = (double)((type *)data)[p];	\
+    d1 = (double)((type *)data)[q];	\
+    d2 = (double)((type *)data)[r];	\
+    d3 = (double)((type *)data)[s];	\
 }
 
     switch(type)
@@ -1581,10 +1581,10 @@ _dxfQuadsGradient(ArrayHandle points, Pointer data,
 	
 	vector_scale(&cross, 1.0/scale, &normal);
 
-	vector_scale(&normal, d0, &dp0);
-	vector_scale(&normal, d1, &dp1);
-	vector_scale(&normal, d2, &dp2);
-	vector_scale(&normal, d3, &dp3);
+	vector_scale(&normal, 0.0, &dp0);
+	vector_scale(&normal, d1 - d0, &dp1);
+	vector_scale(&normal, d2 - d0, &dp2);
+	vector_scale(&normal, d3 - d0, &dp3);
 
 	vector_add(&dp0, p0, &dp0);
 	vector_add(&dp1, p1, &dp1);
