@@ -920,18 +920,18 @@ _dxfCleanup(TetrasInterpolator ti)
 
 static int _dxfbarycentric_coords (TetraArgs *args)
 {
-    float 	vol0, vol1, vol2, vol3, vol;
-    float	xt, x0, x1, x2, x3;
-    float	yt, y0, y1, y2, y3;
-    float	zt, z0, z1, z2, z3;
-    float 	x01, x02, x03, x0t, xt1, xt2, xt3;
-    float 	y01, y02, y03, y0t, yt1, yt2, yt3;
-    float 	z01, z02, z03, z0t, zt1, zt2, zt3;
-    float	yz012, yz013, yz023, yzt12, yzt13;
-    float	yzt23, yz0t2, yz0t3, yz01t, yz02t;
+    double 	vol0, vol1, vol2, vol3, vol;
+    double	xt, x0, x1, x2, x3;
+    double	yt, y0, y1, y2, y3;
+    double	zt, z0, z1, z2, z3;
+    double 	x01, x02, x03, x0t, xt1, xt2, xt3;
+    double 	y01, y02, y03, y0t, yt1, yt2, yt3;
+    double 	z01, z02, z03, z0t, zt1, zt2, zt3;
+    double	yz012, yz013, yz023, yzt12, yzt13;
+    double	yzt23, yz0t2, yz0t3, yz01t, yz02t;
     Point       *pt, *p0, *p1, *p2, *p3;
     BaryCoord	*b;
-    float	fuzz;
+
 
     pt   = args->point;
     p0   = args->p0;
@@ -975,40 +975,21 @@ static int _dxfbarycentric_coords (TetraArgs *args)
     if (vol == 0.0)
 	return ZERO_VOLUME;
 
-    b->p = vol0;
-    b->q = vol1;
-    b->r = vol2;
-    b->s = vol3;
-
-#if 1
-    if (((b->p >=  0.0)&&(b->q >=  0.0)&&(b->r >=  0.0)&&(b->s >=  0.0)) ||
-	((b->p <=  0.0)&&(b->q <=  0.0)&&(b->r <=  0.0)&&(b->s <=  0.0)))
-#else
-    if (((b->p >=  0.0)&&(b->q >=  0.0)&&(b->r >=  0.0)&&(b->s >=  0.0)) ||
-	((b->p <=  0.0)&&(b->q <=  0.0)&&(b->r <=  0.0)&&(b->s <=  0.0)) ||
-	((b->p ==  0.0)||(b->q ==  0.0)||(b->r ==  0.0)||(b->s ==  0.0)))
-#endif
-    {
-	vol = 1.0 / vol;
-	b->p *= vol;
-	b->q *= vol;
-	b->r *= vol;
-	b->s *= vol;
-	return INSIDE;
-    }
-
-    fuzz = args->fuzz * vol;
-    
-    if (((b->p >= -fuzz)&&(b->q >= -fuzz)&&(b->r >= -fuzz)&&(b->s >= -fuzz)) ||
-	((b->p <=  fuzz)&&(b->q <=  fuzz)&&(b->r <=  fuzz)&&(b->s <=  fuzz)))
-    {
-	vol = 1.0 / vol;
-	b->p *= vol;
-	b->q *= vol;
-	b->r *= vol;
-	b->s *= vol;
-	return POS_FUZZ;
-    }
+    /* Keep raw volumes wide, including the sign tests for fuzzy hits. */
+    double tolerance = fabs((double)args->fuzz * vol);
+    int inside = (vol0 >= 0 && vol1 >= 0 && vol2 >= 0 && vol3 >= 0) ||
+                 (vol0 <= 0 && vol1 <= 0 && vol2 <= 0 && vol3 <= 0);
+    int close = vol > 0 ?
+        (vol0 >= -tolerance && vol1 >= -tolerance && vol2 >= -tolerance && vol3 >= -tolerance) :
+        (vol0 <= tolerance && vol1 <= tolerance && vol2 <= tolerance && vol3 <= tolerance);
+    /* Neighbor walking uses the signs of unnormalized outside weights. */
+    double divisor = inside || close ? vol : fabs(vol);
+    b->p = vol0 / divisor;
+    b->q = vol1 / divisor;
+    b->r = vol2 / divisor;
+    b->s = vol3 / divisor;
+    if (inside) return INSIDE;
+    if (close) return POS_FUZZ;
 
     if (vol > 0)
 	return POS_OUT;
