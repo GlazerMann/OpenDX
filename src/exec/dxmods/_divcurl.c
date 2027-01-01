@@ -973,246 +973,56 @@ error:
     return ERROR;
 }
 
-#define TETRA_WEIGHTS(x, y, z, w0, w1, w2, w3)			\
-{								\
-    float x0t, y0t, z0t;					\
-    float xt1, yt1, zt1;					\
-    float xt2, yt2, zt2;					\
-    float xt3, yt3, zt3;					\
-    float yzt12, yzt13, yzt23, yz0t2, yz0t3, yz01t, yz02t;	\
-								\
-    x0t = (x) -  x0;     y0t = (y) -  y0;     z0t = (z) -  z0;	\
-    xt1 =  x1 - (x);     yt1 =  y1 - (y);     zt1 =  z1 - (z);	\
-    xt2 =  x2 - (x);     yt2 =  y2 - (y);     zt2 =  z2 - (z);	\
-    xt3 =  x3 - (x);     yt3 =  y3 - (y);     zt3 =  z3 - (z);	\
-   								\
-    yzt12 = yt1 * zt2 - yt2 * zt1;				\
-    yzt13 = yt1 * zt3 - yt3 * zt1;				\
-    yzt23 = yt2 * zt3 - yt3 * zt2;				\
-    yz0t2 = y0t * z02 - y02 * z0t;				\
-    yz0t3 = y0t * z03 - y03 * z0t;				\
-    yz01t = y01 * z0t - y0t * z01;				\
-    yz02t = y02 * z0t - y0t * z02;				\
-								\
-    w0 = (xt1 * yzt23 - xt2 * yzt13 + xt3 * yzt12) * invVolume;	\
-    w1 = (x0t * yz023 - x02 * yz0t3 + x03 * yz0t2) * invVolume;	\
-    w2 = (x01 * yz0t3 - x0t * yz013 + x03 * yz01t) * invVolume;	\
-    w3 = (x01 * yz02t - x02 * yz01t + x0t * yz012) * invVolume;	\
-}
-
-#define TETRA_VECTOR(type, p, q, r, s, wp, wq, wr, ws, vector)	\
-{								\
-    type  *dp, *dq, *dr, *ds;					\
-								\
-    /*								\
-     * Get the data values at the vertices			\
-     */								\
-    dp = ((type *)data) + 3*p;					\
-    dq = ((type *)data) + 3*q;					\
-    dr = ((type *)data) + 3*r;					\
-    ds = ((type *)data) + 3*s;					\
-								\
-    /*								\
-     * DXInterpolate the data values for the			\
-     * center point and the points a step away			\
-     * along the three axes					\
-     */								\
-    vector[0] = wp*(*dp++)+wq*(*dq++)+wr*(*dr++)+ws*(*ds++);	\
-    vector[1] = wp*(*dp++)+wq*(*dq++)+wr*(*dr++)+ws*(*ds++);	\
-    vector[2] = wp*(*dp)  +wq*(*dq)  +wr*(*dr)  +ws*(*ds)  ;	\
-}
-
-#define DELTA_VECTORS(vc, vx, vy, vz, dx, dy, dz)		\
-{								\
-    dx[0]=vx[0]-vc[0]; dx[1]=vx[1]-vc[1]; dx[2]=vx[2]-vc[2];	\
-    dy[0]=vy[0]-vc[0]; dy[1]=vy[1]-vc[1]; dy[2]=vy[2]-vc[2];	\
-    dz[0]=vz[0]-vc[0]; dz[1]=vz[1]-vc[1]; dz[2]=vz[2]-vc[2];	\
-}
-
-#define IRREG_CURL(dx, dy, dz, curl)				\
-{								\
-    curl[0] = (dy[2] - dz[1]) * invStep;			\
-    curl[1] = (dz[0] - dx[2]) * invStep;			\
-    curl[2] = (dx[1] - dy[0]) * invStep;			\
-}
-
-#define IRREG_DIV(dx, dy, dz, div)				\
-{								\
-    div = (dx[0] + dy[1] + dz[2]) * invStep;			\
+/* Rows of the inverse edge matrix are gradients of barycentric weights. */
+static int tetraDerivatives(double edge[3][3], double diff[3][3],
+                            double *div, double curl[3])
+{
+    double grad[3][3] = {{0}}, det = 0;
+    for (int k = 0; k < 3; ++k) {
+        const double *a = edge[(k+1)%3], *b = edge[(k+2)%3];
+        for (int j = 0; j < 3; ++j) {
+            double cofactor = a[(j+1)%3]*b[(j+2)%3] - a[(j+2)%3]*b[(j+1)%3];
+            if (k == 0) det += edge[0][j]*cofactor;
+            for (int c = 0; c < 3; ++c)
+                grad[j][c] += cofactor * diff[k][c];
+        }
+    }
+    if (det == 0) return 0;
+    *div = (grad[0][0]+grad[1][1]+grad[2][2])/det;
+    for (int j = 0; j < 3; ++j)
+        curl[j] = (grad[(j+1)%3][(j+2)%3] - grad[(j+2)%3][(j+1)%3])/det;
+    return 1;
 }
 
 static void
-_dxfTetrasDivCurl(ArrayHandle pH, Pointer data,
-		Type type, float *divs, float *curls, uint32_t    *counts, int *tetra)
+_dxfTetrasDivCurl(ArrayHandle pH, Pointer data, Type type, float *divs,
+                  float *curls, uint32_t *counts, int *tetra)
 {
-    float   *pt;
-    int     p, q, r, s;
-    float   x0, x1, x2, x3;
-    float   y0, y1, y2, y3;
-    float   z0, z1, z2, z3;
-    float   x01, x02, x03;
-    float   y01, y02, y03;
-    float   z01, z02, z03;
-    float   wc0, wc1, wc2, wc3; /* weights for 4 vertices for centroid */
-    float   wx0, wx1, wx2, wx3; /* weights for 4 vertices for x step   */
-    float   wy0, wy1, wy2, wy3; /* weights for 4 vertices for y step   */
-    float   wz0, wz1, wz2, wz3; /* weights for 4 vertices for z step   */
-    float   volume, invVolume;
-    float   step, invStep;
-    float   yz012, yz013, yz023;
-    float   cx, cy, cz;		/* centroid			       */
-    float   curl[3]= {0,0,0}, div;
-    float   vc[3], vx[3], vy[3], vz[3];
-    float   dx[3], dy[3], dz[3];
-    float   pbuf[3];
-
-    p = *tetra++;
-    q = *tetra++;
-    r = *tetra++;
-    s = *tetra;
-
-    pt = DXGetArrayEntry(pH, p, (Pointer)pbuf);
-    x0 = *pt++; y0 = *pt++; z0 = *pt;
-
-    pt = DXGetArrayEntry(pH, q, (Pointer)pbuf);
-    x1 = *pt++; y1 = *pt++; z1 = *pt;
-
-    pt = DXGetArrayEntry(pH, r, (Pointer)pbuf);
-    x2 = *pt++; y2 = *pt++; z2 = *pt;
-
-    pt = DXGetArrayEntry(pH, s, (Pointer)pbuf);
-    x3 = *pt++; y3 = *pt++; z3 = *pt;
-
-    x01 = x1 - x0; y01 = y1 - y0; z01 = z1 - z0;
-    x02 = x2 - x0; y02 = y2 - y0; z02 = z2 - z0;
-    x03 = x3 - x0; y03 = y3 - y0; z03 = z3 - z0;
-
-    /*
-     * Need to get a handle on the size of the tetrahedra.  Use manhattan
-     * length to estimate edge length; average three edges incident on p0
-     * to get an average edge length; take 0.01 of that.
-     */
-    step = ((x01 + y01 + z01) + (x02 + y02 + z02) + (x03 + y03 + z03)) * 0.0333;
-    if (step == 0.0)
-	return;
-    
-    /*
-     * Need to divide data delta by step length
-     */
-    invStep = 1.0 / step;
-
-    /*
-     * A few intermediates we will be re-using
-     */
-    yz012 = y01 * z02 - y02 * z01;
-    yz013 = y01 * z03 - y03 * z01;
-    yz023 = y02 * z03 - y03 * z02;
-
-    /*
-     * volume of tetrahedra
-     */
-    volume = x01 * yz023 - x02 * yz013 + x03 * yz012;
-    if (volume == 0.0)
-	return;
-
-    /*
-     * Need to normalize weights later
-     */
-    invVolume = 1.0 / volume;
-
-    /*
-     * Get a point inside the tetrahedra 
-     */
-    cx = (x0 + x1 + x2 + x3) * 0.25;
-    cy = (y0 + y1 + y2 + y3) * 0.25;
-    cz = (z0 + z1 + z2 + z3) * 0.25;
-
-    /*
-     * evalate weights for center point and for
-     * points one step up along each axis
-     */
-    TETRA_WEIGHTS(cx,      cy,      cz,      wc0, wc1, wc2, wc3);
-    TETRA_WEIGHTS(cx+step, cy,      cz,      wx0, wx1, wx2, wx3);
-    TETRA_WEIGHTS(cx,      cy+step, cz,      wy0, wy1, wy2, wy3);
-    TETRA_WEIGHTS(cx,      cy,      cz+step, wz0, wz1, wz2, wz3);
-
-    switch(type)
-    {
-	case TYPE_DOUBLE:
-	    TETRA_VECTOR(double, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(double, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(double, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(double, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-
-	case TYPE_FLOAT:
-	    TETRA_VECTOR(float, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(float, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(float, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(float, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-	
-	case TYPE_INT:
-	    TETRA_VECTOR(int, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(int, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(int, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(int, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-
-	case TYPE_UINT:
-	    TETRA_VECTOR(uint, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(uint, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(uint, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(uint, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-
-	case TYPE_SHORT:
-	    TETRA_VECTOR(short, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(short, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(short, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(short, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-	
-	case TYPE_USHORT:
-	    TETRA_VECTOR(ushort, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(ushort, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(ushort, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(ushort, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-	
-	case TYPE_BYTE:
-	    TETRA_VECTOR(dx_byte, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(dx_byte, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(dx_byte, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(dx_byte, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-	
-	case TYPE_UBYTE:
-	    TETRA_VECTOR(ubyte, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(ubyte, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(ubyte, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(ubyte, p, q, r, s, wz0, wz1, wz2, wz3, vz);
-
-	    break;
-	
-	default:
-	    return;
+    int p=tetra[0], q=tetra[1], r=tetra[2], s=tetra[3];
+    float scratch[3], first[3];
+    double edge[3][3], diff[3][3], curl[3], div;
+    float *origin = DXGetArrayEntry(pH, p, (Pointer)first);
+    for (int k=0; k<3; ++k) {
+        int t=tetra[k+1];
+        float *pt=DXGetArrayEntry(pH, t, (Pointer)scratch);
+        for (int j=0; j<3; ++j) {
+            edge[k][j]=(double)pt[j]-origin[j];
+#define DIFF(T) ((double)((T *)data)[3*t+j] - ((T *)data)[3*p+j])
+            switch (type) {
+            case TYPE_DOUBLE: diff[k][j]=DIFF(double); break;
+            case TYPE_FLOAT: diff[k][j]=DIFF(float); break;
+            case TYPE_INT: diff[k][j]=DIFF(int); break;
+            case TYPE_UINT: diff[k][j]=DIFF(uint); break;
+            case TYPE_SHORT: diff[k][j]=DIFF(short); break;
+            case TYPE_USHORT: diff[k][j]=DIFF(ushort); break;
+            case TYPE_BYTE: diff[k][j]=DIFF(dx_byte); break;
+            case TYPE_UBYTE: diff[k][j]=DIFF(ubyte); break;
+            default: return;
+            }
+#undef DIFF
+        }
     }
-
-    DELTA_VECTORS(vc, vx, vy, vz, dx, dy, dz);
-
-    if (curls)
-	IRREG_CURL(dx, dy, dz, curl);
-    
-    if (divs)
-	IRREG_DIV(dx, dy, dz, div);
+    if (!tetraDerivatives(edge,diff,&div,curl)) return;
 
     if (divs)
     {
