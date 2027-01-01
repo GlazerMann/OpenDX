@@ -247,22 +247,8 @@ complexFloat
 _dxfComputeAtanComplexFloat(complexFloat x)
 {
     complexFloat result;
-    complexFloat ix;
-    complexFloat temp;
-
-    REAL(temp) = 0;
-    IMAG(temp) = 1;
-    ix = _dxfComputeMulComplexFloat(temp, x);
-    REAL(temp) = 1;
-    IMAG(temp) = 0;
-    result = _dxfComputeAddComplexFloat(temp, ix);
-    temp = _dxfComputeSubComplexFloat(temp, ix);
-    if (REAL(temp) != 0 || IMAG(temp) != 0)
-	result = _dxfComputeDivComplexFloat(result, temp);
-    result = _dxfComputeLnComplexFloat(result);
-    REAL(temp) = 0;
-    IMAG(temp) = -0.5;
-    result = _dxfComputeMulComplexFloat(result, temp);
-
+    double _Complex value = catan((double)REAL(x) + (double)IMAG(x) * _Complex_I);
+    REAL(result) = creal(value);
+    IMAG(result) = cimag(value);
     return result;
 }
