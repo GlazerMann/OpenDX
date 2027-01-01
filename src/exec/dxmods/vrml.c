@@ -44,7 +44,6 @@ static int write_transform(Matrix mat, int *trans_two);
 Error SetViewPoint(Object dxobject);
 static Error write_caption(Object o,Point *box);
 static Error write_text(Object dxobject);
-static void DGetRotationOfMatrix(Matrix mat, Vector *rotvec, float *sinhrot);
 
 Error _dxfExportVRML(Object dxobject, char *filename)
 {
@@ -645,8 +644,6 @@ Error SetViewPoint(Object dxobject)
 static int write_transform(Matrix mat,int *trans_two)
 {
   float angle;
-  float sinhrot;
-  Vector rotvec;
 
   /* what kind of transformation is it */
   if (mat.A[0][1]==0 && mat.A[0][2]==0 && mat.A[1][0]==0 && mat.A[1][2]==0 &&
@@ -664,8 +661,20 @@ static int write_transform(Matrix mat,int *trans_two)
       fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
   }
   else{ 		/* rotation */
-    DGetRotationOfMatrix(mat, &rotvec, &sinhrot);
-    fprintf(fp,"%s %g %g %g %g\n","# rot angle ",rotvec.x,rotvec.y,rotvec.z,    	2.*asin((double)sinhrot));
+    /* A fixed diagonal alone does not establish an axis rotation. */
+    int axis;
+    for (axis = 0; axis < 3; ++axis) {
+      if (mat.A[axis][axis] == 1) {
+        int j = (axis+1)%3, k = (axis+2)%3;
+        double c = mat.A[j][j], s = mat.A[j][k];
+        if (mat.A[axis][j] || mat.A[axis][k] ||
+            mat.A[j][axis] || mat.A[k][axis] ||
+            mat.A[k][k] != c || mat.A[k][j] != -s ||
+            !(fabs(c*c+s*s-1) <= 2e-7) || fabs(s)>1)
+          return 0;
+        break;
+      }
+    }
     if (mat.A[0][0]==1)	{	/* about the x-axis */
       /* angle = acos(mat.A[1][1]); */
       angle = asin(mat.A[1][2]);
@@ -893,87 +902,4 @@ write_text(Object dxobject)
   fprintf(fp,"%s%s\n",tab[--itab],"}");
   */
   return OK;
-}
-
-void DGetRotationOfMatrix(Matrix mat, Vector *rotvec, float *sinhrot)
-{
-    /* Double precision version of GetRotationOfMatrix.			*/
-    /* Input:	pointer to mat = rotation/transl (no scaling) matrix	*/
-    /* Output:	pointer to rotvec = rotation unit vector		*/
-    /* 		pointer to sinhrot = sine of rotation half-angle	*/
-
-    int i, j, imax1=0, imax2=0;
-    float rows[3][3],rowmag[3];
-    Vector tanvec, cenvec, sensvec, maxaxis;
-    float maxmag=0, minmag=0;
-    Vector row_max,row_med,mat_max;
-
-    /* Find the row of (mat - identity) whose magnitude is maximum, and	*/
-    /* similarly for minimum.  The latter is to get the median row by	*/
-    /* the process of elimination.					*/
-
-    for(i = 0; i < 3; i++) {
-	float amag = (float)sqrt(mat.A[i][0]*mat.A[i][0] + mat.A[i][1]*mat.A[i][1]
-						+ mat.A[i][2]*mat.A[i][2]);
-	rowmag[i] = 0.;
-	for(j = 0; j < 3; j++) {
-	    rows[i][j] = mat.A[i][j]/amag - (float)(i == j);
-	    rowmag[i] += rows[i][j]*rows[i][j];
-	}
-	rowmag[i] = (float)sqrt(rowmag[i]);
-	if(!i || rowmag[i] > maxmag) {
-	    maxmag = rowmag[i];
-	    imax1 = i;
-	}
-	if(!i || rowmag[i] < minmag) {
-	    minmag = rowmag[i];
-	    imax2 = i;
-	}
-    }
-    /* If all changes are the same, complement one of the indices.	*/
-    if(imax1 == imax2) imax2 = 2 - imax1;
-    if(maxmag < 1.e-14) {
-	/* There is no rotation.  Return a vector along z with zero	*/
-	/* rotation (sine = 0).						*/
-	rotvec->x = rotvec->y = *sinhrot = 0.;
-	rotvec->z = 1.;
-	return;
-    }
-    /* With min and max rows in hand, median row is only one left.	*/
-    /* Find it from the fact that the sum of indices = 3.		*/
-    imax2 = 3 - imax1 - imax2;
-    row_max.x = rows[imax1][0];
-    row_max.y = rows[imax1][1];
-    row_max.z = rows[imax1][2];
-    row_med.x = rows[imax2][0];
-    row_med.y = rows[imax2][1];
-    row_med.z = rows[imax2][2];
-    mat_max.x = mat.A[imax1][0];
-    mat_max.y = mat.A[imax1][1];
-    mat_max.z = mat.A[imax1][2];
-    /* Cross the max row with the second max row and unitize to get the	*/
-    /* rotation unit vector.						*/
-    *rotvec = DXNormalize(DXCross(row_max,row_med));
-    /* Determine which direction it should point (backward or not)	*/
-    /* by forcing it to lie in the same hemisphere as the cross product	*/
-    /* of the axis vector corresponding to max row and its change.	*/
-    /* That product establishes the right-handedness of the rotation.	*/
-    sensvec = DXCross(mat_max, row_max);
-    if(DXDot(*rotvec, sensvec) < 0.)
-      *rotvec = DXNeg(*rotvec);
-    /* Cross rotation vector into axis vector corresponding to max	*/
-    /* row, and unitize to get direction of axis tip motion at 		*/
-    /* beginning of rotation (i. e. initial tangent).			*/
-    maxaxis.x=maxaxis.y=maxaxis.z=0.;
-    if (imax1 == 0) maxaxis.x=1.;
-    else if (imax1 == 1) maxaxis.y=1.;
-    else maxaxis.z=1.;
-    tanvec = DXNormalize(DXCross(*rotvec, maxaxis));
-    /* Cross rotation unit vector into that initial tangent vector	*/
-    /* to get corresponding centripetal vector.				*/
-    cenvec = DXCross(*rotvec, tanvec);
-    /* The centripetal component (dot product with centripetal unit	*/
-    /* of unitized max row is sine of half-rotation angle.		*/
-    row_max = DXNormalize(row_max);
-    *sinhrot = DXDot(row_max, cenvec);
 }
