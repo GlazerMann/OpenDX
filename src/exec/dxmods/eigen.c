@@ -22,7 +22,8 @@
 Error
 _dxfEigen(float **a, int n, float d[], float **v)
 {
-    float threshold, angle, tau, t, sum, s, h, g, c, *b, *z;
+    double threshold, angle, tau, t, sum, s, h, g, c;
+    float *b, *z;
     int j, Q, P, i, row, col;
 
     /* check if matrix symmetric */
@@ -70,12 +71,12 @@ _dxfEigen(float **a, int n, float d[], float **v)
 	    	    && (float)(fabs(d[Q]) + g) == (float)fabs(d[Q]))
 	            a[P][Q]=0.0;
 		else if (fabs(a[P][Q]) > threshold) {
-		    h = d[Q] - d[P];
-		    if ((float)(fabs(h) + g) == (float)fabs(h))
+		    h = (double)d[Q] - d[P];
+		    if ((fabs(h) + g) == fabs(h))
 			t = (a[P][Q]) / h;
 		    else {
 			angle = 0.5 * h / (a[P][Q]);
-			t = 1.0 / (fabs(angle) + sqrt(1.0 + angle*angle));
+			t = 1.0 / (fabs(angle) + hypot(1.0, angle));
 			if (angle < 0.0) t = -t;
 	    	    }
 	    	    c = 1.0 / sqrt(1 + t * t);
@@ -110,6 +111,8 @@ _dxfEigen(float **a, int n, float d[], float **v)
     }
 
     /* evidently it shouldn't get here */
+    _dxfEigenFreeVector(z,1);
+    _dxfEigenFreeVector(b,1);
     DXSetError (ERROR_DATA_INVALID, "Error calculating eigenvectors.");
     return ERROR;
 }
