@@ -737,9 +737,9 @@ _dxfTetrasInterpolator_PrimitiveInterpolate(TetrasInterpolator ti, int *n,
 			tet->s, (Pointer)(dbuf+3*itemSize));	\
 								\
 	for (i = 0; i < ti->nElements; i++)			\
-	    *r++ = (*d0++ * bary.p) + (*d1++ * bary.q) + 	\
-		    (*d2++ * bary.r) + (*d3++ * bary.s) +	\
-			round;					\
+	    { double sample = ((double)*d0++ * bary.p) + ((double)*d1++ * bary.q) +	\
+		    ((double)*d2++ * bary.r) + ((double)*d3++ * bary.s) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }					\
 								\
 	v = (Pointer)r;						\
     }

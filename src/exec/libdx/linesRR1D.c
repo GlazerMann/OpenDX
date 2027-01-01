@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <math.h>
 #include <dxconfig.h>
 
 
@@ -291,7 +292,8 @@ _dxfLinesRR1DInterpolator_PrimitiveInterpolate(LinesRR1DInterpolator li, int *n,
 				ix+1, (Pointer)(dbuf+itemSize));	\
 									\
     for (i = 0; i < li->nElements; i++)					\
-	*r++ = w1*(*v1++) + w0*(*v0++) + round;				\
+	{ double sample = w1*((double)*v1++) + w0*((double)*v0++) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }				\
 									\
     v = (Pointer)r;							\
 }

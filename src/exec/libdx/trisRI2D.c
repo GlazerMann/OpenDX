@@ -393,9 +393,10 @@ _dxfTrisRI2DInterpolator_PrimitiveInterpolate(TrisRI2DInterpolator ti,
     d2 = (type *)DXGetArrayEntry(ti->dHandle, tri->r, 		\
 				(Pointer)(dbuf+2*itemSize));	\
     for (i = 0; i < ti->nElements; i++)				\
-	*r++ = (*d0++ * triCoord.p) + 				\
-		    (*d1++ * triCoord.q) + 			\
-			    (*d2++ * triCoord.r) + round;	\
+	{ double sample = ((double)*d0++ * triCoord.p) +				\
+		    ((double)*d1++ * triCoord.q) +			\
+			    ((double)*d2++ * triCoord.r) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }	\
 								\
     v = (Pointer)r;						\
 }

@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <math.h>
 #include <dxconfig.h>
 
 
@@ -300,10 +301,11 @@ _dxfCleanup(CubesRRInterpolator ci)
 				(Pointer)(dbuf+7*itemSize));		   \
 									   \
     for (i = 0; i < ci->nElements; i++)					   \
-	*r++ = weight000*(*ptr000++) + weight001*(*ptr001++) +		   \
-	       weight010*(*ptr010++) + weight011*(*ptr011++) +		   \
-	       weight100*(*ptr100++) + weight101*(*ptr101++) +		   \
-	       weight110*(*ptr110++) + weight111*(*ptr111++) + round;	   \
+	{ double sample = weight000*((double)*ptr000++) + weight001*((double)*ptr001++) +		   \
+	       weight010*((double)*ptr010++) + weight011*((double)*ptr011++) +		   \
+	       weight100*((double)*ptr100++) + weight101*((double)*ptr101++) +		   \
+	       weight110*((double)*ptr110++) + weight111*((double)*ptr111++) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }	   \
 									   \
     v = (Pointer)r;							   \
 }
