@@ -656,9 +656,9 @@ static int write_transform(Matrix mat,int *trans_two)
     }
     fprintf(fp,"Transform {\n");
     if (scale)
-      fprintf(fp,"scale %f %f %f\n",mat.A[0][0],mat.A[1][1],mat.A[2][2]);
+      fprintf(fp,"scale %.9g %.9g %.9g\n",mat.A[0][0],mat.A[1][1],mat.A[2][2]);
     if (move)
-      fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
+      fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
   }
   else{ 		/* rotation */
     /* A fixed diagonal alone does not establish an axis rotation. */
@@ -686,8 +686,8 @@ static int write_transform(Matrix mat,int *trans_two)
       }
       fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
-        fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
-      fprintf(fp,"%s %f\n","rotation 1 0 0",angle);
+        fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
+      fprintf(fp,"%s %.9g\n","rotation 1 0 0",angle);
     }
     else if (mat.A[1][1]==1) {	/* about the y-axis */
       /* angle = acos(mat.A[0][0]); */
@@ -700,8 +700,8 @@ static int write_transform(Matrix mat,int *trans_two)
       }
       fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
-        fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
-      fprintf(fp,"%s %f\n","rotation 0 1 0",angle);
+        fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
+      fprintf(fp,"%s %.9g\n","rotation 0 1 0",angle);
     }
     else if (mat.A[2][2]==1) {	/* about the z-axis */
       /* angle = acos(mat.A[0][0]); */
@@ -714,8 +714,8 @@ static int write_transform(Matrix mat,int *trans_two)
       }
       fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
-        fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
-      fprintf(fp,"%s %f\n","rotation 0 0 1",angle);
+        fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
+      fprintf(fp,"%s %.9g\n","rotation 0 0 1",angle);
     }
     else {
       /* special case check for permutations (AutoAxes uses these) */
@@ -725,7 +725,7 @@ static int write_transform(Matrix mat,int *trans_two)
 	    mat.A[2][1]==0 && mat.A[2][2]==0){
           fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
-        fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
+        fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
           fprintf(fp,"%s\n","rotation 0 1 0 1.57");
 	  fprintf(fp,"%s\n"," children[");
 	  fprintf(fp,"%s\n","Transform {");
@@ -740,7 +740,7 @@ static int write_transform(Matrix mat,int *trans_two)
 	    mat.A[2][0]==0 && mat.A[2][2]==0){
           fprintf(fp,"%s\n","Transform {");
       if (mat.b[0]!=0 || mat.b[1]!=0 || mat.b[2]!=0)
-        fprintf(fp,"translation %f %f %f\n",mat.b[0],mat.b[1],mat.b[2]);
+        fprintf(fp,"translation %.9g %.9g %.9g\n",mat.b[0],mat.b[1],mat.b[2]);
           fprintf(fp,"%s\n","rotation 1 0 0 -1.57");
 	  fprintf(fp,"%s\n"," children[");
 	  fprintf(fp,"%s\n","Transform {");
