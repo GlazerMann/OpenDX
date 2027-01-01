@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <stdint.h>
+#include <limits.h>
 
 
 /*
@@ -32,9 +34,9 @@ static Error  _dxfDivCurlIrregular(Field);
 static Error  _dxfRecursiveSetGroupTypeV(Object, Type, Category, int, int *);
 
 static void  _dxfTetrasDivCurl(ArrayHandle, Pointer, Type, float *,
-					float *, byte *, int *);
+					float *, uint32_t *, int *);
 static void  _dxfCubesDivCurl(ArrayHandle, Pointer, Type, float *,
-					float *, byte *, int *);
+					float *, uint32_t *, int *);
 
 typedef struct {
     Field field;
@@ -671,13 +673,13 @@ _dxfDivCurlIrregular(Field field)
     int         pDim, nVperE, nPoints, nElements, eDim = 0;
     Type        dataType;
     char        *eltType;
-    byte        *counts = NULL;
+    uint32_t    *counts = NULL;
     float       *divs = NULL;
     float       *curls = NULL;
     Pointer     data = NULL;
     int	        *e, i, j;
     float       *dPtr, *cPtr;
-    byte        *c;
+    uint32_t    *c;
     int         curlsInLocal=0, divsInLocal=0;
     ArrayHandle pH = NULL, cH = NULL;
     InvalidComponentHandle icH = NULL;
@@ -804,11 +806,16 @@ _dxfDivCurlIrregular(Field field)
      * Allocation a counts array, recalling the number of element
      * samples that have been accumulated for each position.
      */
-    counts = (byte *)DXAllocateLocalZero(nPoints);
+    if (nPoints < 0 || (unsigned int)nPoints > UINT_MAX / sizeof(*counts))
+    {
+        DXSetError(ERROR_DATA_INVALID, "DivCurl contribution count array is too large");
+        goto error;
+    }
+    counts = (uint32_t *)DXAllocateLocalZero((unsigned int)nPoints * sizeof(*counts));
     if (! counts)
     {
        DXResetError();
-       counts = (byte *)DXAllocateZero(nPoints);
+       counts = (uint32_t *)DXAllocateZero((unsigned int)nPoints * sizeof(*counts));
     }
     if (! counts)
 	goto error;
@@ -1036,7 +1043,7 @@ error:
 
 static void
 _dxfTetrasDivCurl(ArrayHandle pH, Pointer data,
-		Type type, float *divs, float *curls, byte *counts, int *tetra)
+		Type type, float *divs, float *curls, uint32_t    *counts, int *tetra)
 {
     float   *pt;
     int     p, q, r, s;
@@ -1250,7 +1257,7 @@ _dxfTetrasDivCurl(ArrayHandle pH, Pointer data,
 
 static void
 _dxfCubesDivCurl(ArrayHandle pH, Pointer data,
-		Type type, float *div, float *curl, byte *counts, int *cube)
+		Type type, float *div, float *curl, uint32_t    *counts, int *cube)
 {
     int tetra[4];
 
