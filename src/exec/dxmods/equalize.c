@@ -965,7 +965,7 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
     {
 	switch (type)
 	{
-	    case TYPE_BYTE:	ILOOPK (byte,256,-128);	break;
+	    case TYPE_BYTE:	ILOOPK (dx_byte,256,-128);	break;
 	    case TYPE_UBYTE:	ILOOPK (ubyte,256,0);	break;
 	    case TYPE_USHORT:	ILOOP  (ushort);	break;
 	    case TYPE_UINT:	ILOOP  (uint);		break;
@@ -991,7 +991,7 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
 
 	switch (type)
 	{
-	    case TYPE_BYTE:	IOLOOPK (byte,256,-128);break;
+	    case TYPE_BYTE:	IOLOOPK (dx_byte,256,-128);break;
 	    case TYPE_UBYTE:	IOLOOPK (ubyte,256,0);	break;
 	    case TYPE_USHORT:	IOLOOP  (ushort);	break;
 	    case TYPE_UINT:	IOLOOP  (uint);		break;

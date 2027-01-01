@@ -176,8 +176,8 @@ int _dxf_cat_cmp_str( catinfo *cp, Pointer s, Pointer t )
     return ( c > 0 ? 1 : c < 0 ? -1 : 0 );
 }
 
-#define CMP(TYPE)       \
-int _dxf_cat_cmp_ ## TYPE(catinfo *cp, Pointer s, Pointer t)  \
+#define CMP_NAMED(TYPE, NAME)       \
+int _dxf_cat_cmp_ ## NAME(catinfo *cp, Pointer s, Pointer t)  \
 { int i;        \
   TYPE *a = (TYPE *)s;       \
   TYPE *b = (TYPE *)t;       \
@@ -186,7 +186,8 @@ int _dxf_cat_cmp_ ## TYPE(catinfo *cp, Pointer s, Pointer t)  \
   if (i == count) return 0;      \
   return (*a < *b ? -1 : 1); }
 
-CMP( char )
+#define CMP(TYPE) CMP_NAMED(TYPE, TYPE)
+CMP_NAMED(dx_byte, char)
 CMP( ubyte )
 CMP( short )
 CMP( ushort )
@@ -195,6 +196,7 @@ CMP( int )
 CMP( uint )
 CMP( double )
 #undef CMP
+#undef CMP_NAMED
 
 int _dxf_cat_hashcmp( Key searchkey, Element element )
 {

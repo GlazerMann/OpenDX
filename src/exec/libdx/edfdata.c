@@ -355,7 +355,7 @@ Error _dxfreadarray_text(struct finfo *f, Array a)
 	break;
  
       case TYPE_BYTE:
-        GETITEMS(byte, "signed byte")
+        GETITEMS(dx_byte, "signed byte")
 	break;
  
       case TYPE_SHORT:
@@ -447,7 +447,7 @@ Error _dxfskiparray_text(struct finfo *f, int items, Type type)
 	break;
  
       case TYPE_BYTE:
-        GETITEMSX(byte, "signed byte")
+        GETITEMSX(dx_byte, "signed byte")
 	break;
  
       case TYPE_SHORT:

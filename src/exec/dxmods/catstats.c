@@ -520,7 +520,7 @@ CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_ar
 
 	switch (cat_type) {
 	    case TYPE_UBYTE:	c = (uint)(*((ubyte *)last)); 	break;
-	    case TYPE_BYTE: 	c = (uint)(*((char *)last)); 	break;
+	    case TYPE_BYTE: 	c = (uint)(*((dx_byte *)last)); 	break;
 	    case TYPE_USHORT: 	c = (uint)(*((ushort *)last)); 	break;
 	    case TYPE_SHORT: 	c = (uint)(*((short *)last)); 	break;
 	    case TYPE_UINT: 	c = (uint)(*((uint *)last)); 	break;
@@ -537,7 +537,7 @@ CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_ar
 		case TYPE_FLOAT: 	d = (float)(*((float *)ldat)); 	break;
 		case TYPE_DOUBLE: 	d = (float)(*((double *)ldat));	break;
 		case TYPE_UBYTE:	d = (float)(*((ubyte *)ldat)); 	break;
-		case TYPE_BYTE: 	d = (float)(*((char *)ldat));	break;
+		case TYPE_BYTE: 	d = (float)(*((dx_byte *)ldat));	break;
 		case TYPE_USHORT: 	d = (float)(*((ushort *)ldat));	break;
 		case TYPE_SHORT: 	d = (float)(*((short *)ldat)); 	break;
 		case TYPE_UINT: 	d = (float)(*((uint *)ldat)); 	break;

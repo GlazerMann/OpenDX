@@ -530,7 +530,7 @@ type ## _det( type *a, int rank)			    \
  */
 
 type_det(ubyte)
-type_det(byte)
+type_det(dx_byte)
 type_det(ushort)
 type_det(short)
 type_det(uint)
@@ -556,22 +556,22 @@ matr3D_conv(ubyte)
 matrND_conv(ubyte)
 
 
-scalar_stats(byte, -128, 127)
-regscalar_stats(byte, -128, 127)
-vect2D_stats(byte, -128, 127)
-vect3D_stats(byte, -128, 127)
-vectND_stats(byte, -128, 127)
-matr2D_stats(byte, -128, 127)
-matr3D_stats(byte, -128, 127)
-matrND_stats(byte, -128, 127)
+scalar_stats(dx_byte, -128, 127)
+regscalar_stats(dx_byte, -128, 127)
+vect2D_stats(dx_byte, -128, 127)
+vect3D_stats(dx_byte, -128, 127)
+vectND_stats(dx_byte, -128, 127)
+matr2D_stats(dx_byte, -128, 127)
+matr3D_stats(dx_byte, -128, 127)
+matrND_stats(dx_byte, -128, 127)
 
-scalar_conv(byte)
-vect2D_conv(byte)
-vect3D_conv(byte)
-vectND_conv(byte)
-matr2D_conv(byte)
-matr3D_conv(byte)
-matrND_conv(byte)
+scalar_conv(dx_byte)
+vect2D_conv(dx_byte)
+vect3D_conv(dx_byte)
+vectND_conv(dx_byte)
+matr2D_conv(dx_byte)
+matr3D_conv(dx_byte)
+matrND_conv(dx_byte)
 
 
 scalar_stats(ushort, 0, (ushort)(~ 0))
@@ -1338,7 +1338,7 @@ static Stats Add__Stats(Object o, char *compname,
     switch(type) { \
       case TYPE_UBYTE: ubyte##ss##_stat((ubyte *)dp, size, s, hasinvalid); \
 	break; \
-      case TYPE_BYTE: byte##ss##_stat((byte *)dp, size, s, hasinvalid); \
+      case TYPE_BYTE: dx_byte##ss##_stat((dx_byte *)dp, size, s, hasinvalid); \
 	break; \
       case TYPE_USHORT: ushort##ss##_stat((ushort *)dp, size, s, hasinvalid); \
 	break; \
@@ -1360,7 +1360,7 @@ static Stats Add__Stats(Object o, char *compname,
 	ubyte##ss##_stat((ubyte *)dp, (ubyte *)dp2, size, s, hasinvalid); \
 	break; \
       case TYPE_BYTE: \
-        byte##ss##_stat((byte *)dp, (byte *)dp2, size, s, hasinvalid); \
+        dx_byte##ss##_stat((dx_byte *)dp, (dx_byte *)dp2, size, s, hasinvalid); \
 	break; \
       case TYPE_USHORT: \
         ushort##ss##_stat((ushort *)dp, (ushort *)dp2, size, s, hasinvalid); \
@@ -1388,7 +1388,7 @@ static Stats Add__Stats(Object o, char *compname,
         ubyte##ss##_stat((ubyte *)dp, size, len, s, hasinvalid); \
 	break; \
       case TYPE_BYTE: \
-        byte##ss##_stat((byte *)dp, size, len, s, hasinvalid); \
+        dx_byte##ss##_stat((dx_byte *)dp, size, len, s, hasinvalid); \
 	break; \
       case TYPE_USHORT: \
         ushort##ss##_stat((ushort *)dp, size, len, s, hasinvalid); \
@@ -1689,7 +1689,7 @@ Array DXScalarConvert(Array a)
     switch(type) { \
       case TYPE_UBYTE: ubyte##ss##_conv((ubyte *)dp, nitems, fp); \
 	break; \
-      case TYPE_BYTE: byte##ss##_conv((byte *)dp, nitems, fp); \
+      case TYPE_BYTE: dx_byte##ss##_conv((dx_byte *)dp, nitems, fp); \
 	break; \
       case TYPE_USHORT: ushort##ss##_conv((ushort *)dp, nitems, fp); \
 	break; \
@@ -1711,7 +1711,7 @@ Array DXScalarConvert(Array a)
     switch(type) { \
       case TYPE_UBYTE: ubyte##ss##_conv((ubyte *)dp, nitems, len, fp); \
 	break; \
-      case TYPE_BYTE: byte##ss##_conv((byte *)dp, nitems, len, fp); \
+      case TYPE_BYTE: dx_byte##ss##_conv((dx_byte *)dp, nitems, len, fp); \
 	break; \
       case TYPE_USHORT: ushort##ss##_conv((ushort *)dp, nitems, len, fp); \
 	break; \
@@ -1874,7 +1874,7 @@ ConstantData(Array a, double *origin)
 	 */
 	switch(type) {
 	  case TYPE_UBYTE:	MAKEDOUBLE(ubyte);	break;
-	  case TYPE_BYTE:	MAKEDOUBLE(byte);	break;
+	  case TYPE_BYTE:	MAKEDOUBLE(dx_byte);	break;
 	  case TYPE_USHORT:	MAKEDOUBLE(ushort);	break;
 	  case TYPE_SHORT:	MAKEDOUBLE(short);	break;
 	  case TYPE_UINT:	MAKEDOUBLE(uint);	break;
@@ -1914,7 +1914,7 @@ ConstantData(Array a, double *origin)
      */
     switch(type) {
       case TYPE_UBYTE:	CHECKDELTAS(ubyte);	break;
-      case TYPE_BYTE:	CHECKDELTAS(byte);	break;
+      case TYPE_BYTE:	CHECKDELTAS(dx_byte);	break;
       case TYPE_USHORT:	CHECKDELTAS(ushort);	break;
       case TYPE_SHORT:	CHECKDELTAS(short);	break;
       case TYPE_UINT:	CHECKDELTAS(uint);	break;

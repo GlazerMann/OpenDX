@@ -450,7 +450,7 @@ _dxfLinesII1DInterpolator_PrimitiveInterpolate(LinesII1DInterpolator li,
             }
             else if (dataType == TYPE_BYTE)
             {
-                INTERPOLATE(byte, 0.5);
+                INTERPOLATE(dx_byte, 0.5);
             }
             else if (dataType == TYPE_UBYTE)
             {

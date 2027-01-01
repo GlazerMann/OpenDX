@@ -1305,7 +1305,7 @@ expanded:
 		
 	      case TYPE_BYTE:
 		for (j=dim; j<shape[0]-1; j++) {
-		    Plus(byte, deltas); Plus(byte, origins);
+		    Plus(dx_byte, deltas); Plus(dx_byte, origins);
 		}
 		break;
 		
@@ -1388,7 +1388,7 @@ expanded:
 		for (j=dim; j<shape[0]-1; j++) Plus(ubyte, origins); break;
 		
 	      case TYPE_BYTE:
-		for (j=dim; j<shape[0]-1; j++) Plus(byte, origins); break;
+		for (j=dim; j<shape[0]-1; j++) Plus(dx_byte, origins); break;
 		
 	      case TYPE_USHORT:
 		for (j=dim; j<shape[0]-1; j++) Plus(ushort, origins); break;
@@ -1892,7 +1892,7 @@ static Error fromdouble(Type t, double v1, Pointer v2, int i2)
 {
     switch (t) {
       case TYPE_UBYTE:  TYPE_FROM(ubyte,  v1, v2, i2);  return OK;
-      case TYPE_BYTE:   TYPE_FROM(byte,   v1, v2, i2);  return OK;
+      case TYPE_BYTE:   TYPE_FROM(dx_byte,   v1, v2, i2);  return OK;
       case TYPE_USHORT: TYPE_FROM(ushort, v1, v2, i2);  return OK;
       case TYPE_SHORT:  TYPE_FROM(short,  v1, v2, i2);  return OK;
       case TYPE_UINT:   TYPE_FROM(uint,   v1, v2, i2);  return OK;
@@ -1912,7 +1912,7 @@ static Error todouble(Type t, Pointer v1, int i1, double *v2)
 {
     switch (t) {
       case TYPE_UBYTE:  TYPE_TO(ubyte,  v1, i1, v2);  return OK;
-      case TYPE_BYTE:   TYPE_TO(byte,   v1, i1, v2);  return OK;
+      case TYPE_BYTE:   TYPE_TO(dx_byte,   v1, i1, v2);  return OK;
       case TYPE_USHORT: TYPE_TO(ushort, v1, i1, v2);  return OK;
       case TYPE_SHORT:  TYPE_TO(short,  v1, i1, v2);  return OK;
       case TYPE_UINT:   TYPE_TO(uint,   v1, i1, v2);  return OK;
@@ -1935,7 +1935,7 @@ static int my_iszero (Type t, Pointer v1, int i1)
 
     switch (t) {
       case TYPE_UBYTE:  TYPE_EQ(ubyte,  v1, i1, rc);  return rc;
-      case TYPE_BYTE:   TYPE_EQ(byte,   v1, i1, rc);  return rc;
+      case TYPE_BYTE:   TYPE_EQ(dx_byte,   v1, i1, rc);  return rc;
       case TYPE_USHORT: TYPE_EQ(ushort, v1, i1, rc);  return rc;
       case TYPE_SHORT:  TYPE_EQ(short,  v1, i1, rc);  return rc;
       case TYPE_UINT:   TYPE_EQ(uint,   v1, i1, rc);  return rc;

@@ -435,7 +435,7 @@ _dxfTrisRI2DInterpolator_PrimitiveInterpolate(TrisRI2DInterpolator ti,
             }
             else if (dataType == TYPE_BYTE)
             {
-                INTERPOLATE(byte, 0.5);
+                INTERPOLATE(dx_byte, 0.5);
             }
             else if (dataType == TYPE_UBYTE)
             {

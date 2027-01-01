@@ -3549,7 +3549,7 @@ MapArrays_PDep_Irreg(Array old, SegList *iBuf)
 	     INTERPOLATE_INTERCEPT(ushort, 0.5);
 	     break;
 	case TYPE_BYTE:
-	     INTERPOLATE_INTERCEPT(byte, 0.5);
+	     INTERPOLATE_INTERCEPT(dx_byte, 0.5);
 	     break;
 	case TYPE_UBYTE:
 	     INTERPOLATE_INTERCEPT(ubyte, 0.5);

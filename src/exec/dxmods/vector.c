@@ -595,7 +595,7 @@ Error vec_minmax(Object o,int dim,int *size,int rank, float *min, float *max)
    int *vec_i=NULL;
    double *vec_d=NULL;
    short *vec_s=NULL;
-   byte *vec_b=NULL;
+   dx_byte *vec_b=NULL;
    uint *vec_ui=NULL;
    ubyte *vec_ub=NULL;
    ushort *vec_us=NULL;
@@ -665,7 +665,7 @@ Error vec_minmax(Object o,int dim,int *size,int rank, float *min, float *max)
       vec_s = (short *)DXGetArrayData(a);
       break;
    case (TYPE_BYTE):
-      vec_b = (byte *)DXGetArrayData(a);
+      vec_b = (dx_byte *)DXGetArrayData(a);
       break;
    case (TYPE_UINT):
       vec_ui = (uint *)DXGetArrayData(a);
@@ -770,7 +770,7 @@ Error constant_minmax(Array a, Type type, int dim, float *min, float *max)
    int *vec_i;
    double *vec_d;
    short *vec_s;
-   byte *vec_b;
+   dx_byte *vec_b;
    uint *vec_ui;
    ubyte *vec_ub;
    ushort *vec_us;
@@ -806,7 +806,7 @@ Error constant_minmax(Array a, Type type, int dim, float *min, float *max)
 	      DXFree(vec_s);
               break;
            case (TYPE_BYTE):
-           vec_b = (byte *)DXAllocate(sizeof(byte) *dim);
+           vec_b = (dx_byte *)DXAllocate(sizeof(dx_byte) *dim);
               DXQueryConstantArray(a,NULL,vec_b);
               for (i=0; i<dim; i++)
                  min[i] = (double)vec_b[i];

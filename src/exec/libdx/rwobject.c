@@ -2157,7 +2157,7 @@ Object _dxfExportBin(Object o, char *dataset)
 
     /* fill in label */
     flp = (struct f_label *)header;
-    header = (Pointer)((byte *)header + sizeof(struct f_label));
+    header = (Pointer)((unsigned char *)header + sizeof(struct f_label));
     byteoffset += sizeof(struct f_label);
 
 
@@ -2516,7 +2516,7 @@ Object _dxfExportBin_FP(Object o, int fd)
 
     /* fill in label */
     flp = (struct f_label *)header;
-    header = (Pointer)((byte *)header + sizeof(struct f_label));
+    header = (Pointer)((unsigned char *)header + sizeof(struct f_label));
     byteoffset += sizeof(struct f_label);
 
 
@@ -2767,7 +2767,7 @@ _dxfExportBin_Buffer(Object o, int *size, void **buffer)
 
     /* fill in label */
     flp = (struct f_label *)header;
-    header = (Pointer)((byte *)header + sizeof(struct f_label));
+    header = (Pointer)((unsigned char *)header + sizeof(struct f_label));
     byteoffset += sizeof(struct f_label);
 
     /* version number */

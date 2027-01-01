@@ -978,7 +978,7 @@ ApplyTransform_RegularArray(Array array, Matrix *matrix, int norm)
 		break;
 
 	case TYPE_BYTE:
-		TRANSFORM_REGULARARRAY(byte, 0.5);
+		TRANSFORM_REGULARARRAY(dx_byte, 0.5);
 		break;
 
 	case TYPE_UBYTE:
@@ -1115,9 +1115,9 @@ ApplyTransform_ConstantArray(Array array, Matrix *matrix, int norm)
 		break;
 
 	case TYPE_BYTE:
-		TRANSFORM_CONSTANTARRAY(byte, 0.5);
+		TRANSFORM_CONSTANTARRAY(dx_byte, 0.5);
 		if (norm)
-		    NORMALIZE_CONSTANTARRAY(byte);
+		    NORMALIZE_CONSTANTARRAY(dx_byte);
 		break;
 
 	case TYPE_UBYTE:
@@ -1252,9 +1252,9 @@ ApplyTransform_GenericArray(Array array, Matrix *m, int norm)
 		break;
 
 	case TYPE_BYTE:
-		TRANSFORM_GENERICARRAY(byte, 0.5);
+		TRANSFORM_GENERICARRAY(dx_byte, 0.5);
 		if (norm)
-		    NORMALIZE_GENERICARRAY(byte);
+		    NORMALIZE_GENERICARRAY(dx_byte);
 		break;
 
 	case TYPE_UBYTE:

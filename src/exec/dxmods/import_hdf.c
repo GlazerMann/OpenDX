@@ -595,7 +595,7 @@ int read_scale(Type type,int dim,int *dimsize,float *pos)
    int *data_i;
    double *data_d;
    short *data_s;
-   byte *data_b;
+   dx_byte *data_b;
    uint *data_ui;
    ushort *data_us;
    ubyte *data_ub;
@@ -617,7 +617,7 @@ int read_scale(Type type,int dim,int *dimsize,float *pos)
       DXFree(data_f);
       break;
    case(TYPE_BYTE):
-      data_b = (byte *)DXAllocateLocal(sizeof(byte)*dimsize[dim]);
+      data_b = (dx_byte *)DXAllocateLocal(sizeof(dx_byte)*dimsize[dim]);
       if ((DFSDgetdimscale(dim+1,dimsize[dim],data_b))!=0)
          return -1;
       else{

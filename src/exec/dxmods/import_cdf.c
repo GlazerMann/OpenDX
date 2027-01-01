@@ -407,7 +407,7 @@ static Error loadSerPos(Infocdf cdfp, Infovar vptime, double *timeval)
 	case TYPE_BYTE:
 	  for (i=0; i<=cdfp->maxRec; i++)
 	    {
-	      timeval[i] = (double)*((byte *)(dp));
+	      timeval[i] = (double)*((dx_byte *)(dp));
 	      ++dp;
 	    }
 	  break;
@@ -1485,7 +1485,7 @@ static Error buildAxis(int n, Infocdf cdfp, Infovar vp, float *data,float *diff)
     case TYPE_BYTE:
       for (i=0; i<size; i++)
 	{
-	  mydata[i] = (float)*((byte *)(dp));
+	  mydata[i] = (float)*((dx_byte *)(dp));
 	  ++dp;
 	}
       break;
@@ -1683,7 +1683,7 @@ static Error buildAxis2(Infocdf cdfp, Infovar vp, float *data, int cntvar)
 	case TYPE_BYTE:
 	  for (i=0; i<size; i++)
 	    {
-	      mydata[i] = (float)*((byte *)(dp));
+	      mydata[i] = (float)*((dx_byte *)(dp));
 	      ++dp;
 	    }
 	  break;

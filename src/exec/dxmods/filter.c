@@ -75,7 +75,7 @@ typedef union
     int			*i;
     float		*f;
     double		*d;
-    char		*b;
+    dx_byte		*b;
     ushort		*us;
     uint		*ui;
     Pointer		p;
@@ -922,7 +922,7 @@ setupmask:
 }
 	switch (type)
 	{
-	    case TYPE_BYTE:	COPYUP (byte);	 break;
+	    case TYPE_BYTE:	COPYUP (dx_byte);	 break;
 	    case TYPE_UBYTE:	COPYUP (ubyte);	 break;
 	    case TYPE_USHORT:	COPYUP (ushort); break;
 	    case TYPE_UINT:	COPYUP (uint);	 break;
@@ -1722,7 +1722,7 @@ _Filter_Array (Field obj, Filter *filter, Array ga, Array oa, DepOn d,
 
     switch (ot)
     {
-	case TYPE_BYTE:		tsize = sizeof (byte);   break;
+	case TYPE_BYTE:		tsize = sizeof (dx_byte);   break;
 	case TYPE_UBYTE:	tsize = sizeof (ubyte);  break;
 	case TYPE_USHORT:	tsize = sizeof (ushort); break;
 	case TYPE_UINT:		tsize = sizeof (uint);   break;
@@ -2121,7 +2121,7 @@ static void _Apply_Irregular (IrregularData *data)
 	case FT_CONVOLVE:
 	    switch (input.type)
 	    {
-		case TYPE_BYTE:		LOOPC (b,byte);		break;
+		case TYPE_BYTE:		LOOPC (b,dx_byte);		break;
 		case TYPE_UBYTE:	LOOPC (c,ubyte);	break;
 		case TYPE_USHORT:	LOOPC (us,ushort); 	break;
 		case TYPE_UINT:		LOOPC (ui,uint); 	break;
@@ -2136,7 +2136,7 @@ static void _Apply_Irregular (IrregularData *data)
 	case FT_RANKVALUE:
 	    switch (input.type)
 	    {
-		case TYPE_BYTE:		RVLOOP (b,byte);	break;
+		case TYPE_BYTE:		RVLOOP (b,dx_byte);	break;
 		case TYPE_UBYTE:	RVLOOP (c,ubyte);	break;
 		case TYPE_USHORT:	RVLOOP (us,ushort);	break;
 		case TYPE_UINT:		RVLOOP (ui,uint);	break;
@@ -2151,7 +2151,7 @@ static void _Apply_Irregular (IrregularData *data)
 	case FT_ERODE:
 	    switch (input.type)
 	    {
-		case TYPE_BYTE:		ERLOOP (b,byte);	break;
+		case TYPE_BYTE:		ERLOOP (b,dx_byte);	break;
 		case TYPE_UBYTE:	ERLOOP (c,ubyte);	break;
 		case TYPE_USHORT:	ERLOOP (us,ushort);	break;
 		case TYPE_UINT:		ERLOOP (ui,uint);	break;
@@ -2166,7 +2166,7 @@ static void _Apply_Irregular (IrregularData *data)
 	case FT_DILATE:
 	    switch (input.type)
 	    {
-		case TYPE_BYTE:		DLOOP (b,byte);		break;
+		case TYPE_BYTE:		DLOOP (b,dx_byte);		break;
 		case TYPE_UBYTE:	DLOOP (c,ubyte);	break;
 		case TYPE_USHORT:	DLOOP (us,ushort);	break;
 		case TYPE_UINT:		DLOOP (ui,uint);	break;
@@ -2267,7 +2267,7 @@ static Error _Apply_3x3 (IrregularData *data)
 
     switch (input.type)
     {
-	case TYPE_BYTE:		LOOP(b,byte);	break;
+	case TYPE_BYTE:		LOOP(b,dx_byte);	break;
 	case TYPE_UBYTE:	LOOP(c,ubyte);	break;
 	case TYPE_USHORT:	LOOP(us,ushort);break;
 	case TYPE_UINT:		LOOP(ui,uint);	break;
@@ -2291,7 +2291,7 @@ static Error _Apply_3x3 (IrregularData *data)
 
 	switch (input.type)
 	{
-	    case TYPE_BYTE:	LOOP(b,byte);	break;
+	    case TYPE_BYTE:	LOOP(b,dx_byte);	break;
 	    case TYPE_UBYTE:	LOOP(c,ubyte);	break;
 	    case TYPE_USHORT:	LOOP(us,ushort);break;
 	    case TYPE_UINT:	LOOP(ui,uint);break;
@@ -2418,7 +2418,7 @@ static Error _Apply_3x3 (IrregularData *data)
 
 	switch (input.type)
 	{
-	    case TYPE_BYTE:	LOOPC(b,byte);	break;
+	    case TYPE_BYTE:	LOOPC(b,dx_byte);	break;
 	    case TYPE_UBYTE:	LOOPC(c,ubyte);	break;
 	    case TYPE_USHORT:	LOOPC(us,ushort);break;
 	    case TYPE_UINT:	LOOPC(ui,uint);break;

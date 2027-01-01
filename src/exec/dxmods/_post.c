@@ -362,11 +362,11 @@ _dxfPostToPositions(Field field, char **comp)
     int   	i, j, regConnections, vPerE;
     int   	cCounts[32], cDim;
     uint32_t *knts;
-    byte *dstData, *srcData;
+    unsigned char *dstData, *srcData;
     Type  	type; Category c; int r, s[32];
     int   	nPositions, nConnections;
     char 	*name;
-    byte  	*accumulator = NULL;
+    unsigned char  	*accumulator = NULL;
     char  	*originalDeleteList[100];
     int   	nDelete = 0;
     ArrayHandle cHandle = NULL;
@@ -518,7 +518,7 @@ _dxfPostToPositions(Field field, char **comp)
 	}
 	else
 	{
-	    srcData = (byte *)DXGetArrayData(array);
+	    srcData = (unsigned char *)DXGetArrayData(array);
 	    if (! srcData)
 		goto error;
 
@@ -529,11 +529,11 @@ _dxfPostToPositions(Field field, char **comp)
 	    /*
 	     * Now create a local array buffer
 	     */
-	    accumulator = (byte *)DXAllocateLocal((unsigned long)nPositions*vPerI*sizeof(float));
+	    accumulator = (unsigned char *)DXAllocateLocal((unsigned long)nPositions*vPerI*sizeof(float));
 	    if (! accumulator)
 	    {
 		DXResetError();
-		accumulator = (byte *)DXAllocate((unsigned long)nPositions*vPerI*sizeof(float));
+		accumulator = (unsigned char *)DXAllocate((unsigned long)nPositions*vPerI*sizeof(float));
 	    }
 	    if (! accumulator)
 		goto error;
@@ -554,7 +554,7 @@ _dxfPostToPositions(Field field, char **comp)
 		int pSkip[32], cSkip[32], adj[32];
 		typedef struct {
 		    int	inc, limit;
-		    byte   *cPtr, *pPtr;
+		    unsigned char   *cPtr, *pPtr;
 		    uint32_t *kPtr;
 		    int 	kSkip, pSkip, cSkip;
 		} Loop;
@@ -617,7 +617,7 @@ _dxfPostToPositions(Field field, char **comp)
 			break;
 
 		    case TYPE_BYTE:
-			TO_POSITIONS_REGULAR(byte);
+			TO_POSITIONS_REGULAR(dx_byte);
 			break;
 
 		    case TYPE_UBYTE:
@@ -660,7 +660,7 @@ _dxfPostToPositions(Field field, char **comp)
 			    break;
 
 		    case TYPE_BYTE:
-			    TO_POSITIONS_IRREGULAR(byte);
+			    TO_POSITIONS_IRREGULAR(dx_byte);
 			    break;
 
 		    case TYPE_UBYTE:
@@ -734,11 +734,11 @@ _dxfPostToConnections(Field field, char **comp)
     int   i, j, regConnections, vPerE;
     int   cCounts[32], cDim, *elements;
     uint32_t *knts;
-    byte *dstData, *srcData;
+    unsigned char *dstData, *srcData;
     Type  type; Category c; int r, s[32];
     int   nPositions, nConnections;
     char  *name;
-    byte *accumulator = NULL;
+    unsigned char *accumulator = NULL;
     ArrayHandle cHandle = NULL;
     Pointer	ebuf = NULL;
     InvalidComponentHandle ich = NULL;
@@ -895,7 +895,7 @@ _dxfPostToConnections(Field field, char **comp)
 	}
 	else
 	{
-	    srcData = (byte *)DXGetArrayData(array);
+	    srcData = (unsigned char *)DXGetArrayData(array);
 	    if (! srcData)
 		goto error;
 
@@ -907,11 +907,11 @@ _dxfPostToConnections(Field field, char **comp)
 	    /*
 	     * Now create a local array buffer
 	     */
-	    accumulator = (byte *)DXAllocateLocal((unsigned long)nConnections*vPerI*sizeof(float));
+	    accumulator = (unsigned char *)DXAllocateLocal((unsigned long)nConnections*vPerI*sizeof(float));
 	    if (! accumulator)
 	    {
 		DXResetError();
-		accumulator = (byte *)DXAllocate((unsigned long)nConnections*vPerI*sizeof(float));
+		accumulator = (unsigned char *)DXAllocate((unsigned long)nConnections*vPerI*sizeof(float));
 	    }
 	    if (! accumulator)
 		goto error;
@@ -932,7 +932,7 @@ _dxfPostToConnections(Field field, char **comp)
 		int pSkip[32], cSkip[32], adj[32];
 		typedef struct {
 		    int	inc, limit;
-		    byte   *cPtr, *pPtr;
+		    unsigned char   *cPtr, *pPtr;
 		    uint32_t *kPtr;
 		    int 	kSkip, pSkip, cSkip;
 		} Loop;
@@ -995,7 +995,7 @@ _dxfPostToConnections(Field field, char **comp)
 			break;
 
 		    case TYPE_BYTE:
-			TO_CONNECTIONS_REGULAR(byte);
+			TO_CONNECTIONS_REGULAR(dx_byte);
 			break;
 
 		    case TYPE_UBYTE:
@@ -1039,7 +1039,7 @@ _dxfPostToConnections(Field field, char **comp)
 			break;
 
 		    case TYPE_BYTE:
-			TO_CONNECTIONS_IRREGULAR(byte);
+			TO_CONNECTIONS_IRREGULAR(dx_byte);
 			break;
 
 		    case TYPE_UBYTE:

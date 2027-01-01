@@ -926,7 +926,7 @@ static Error Array_Format (Array array, struct fmt_info *p)
 	      case 1:
 		PRDATA(ubyte); break;
 	      case 2:
-		PRDATA(byte); break;
+		PRDATA(dx_byte); break;
 	      case 3:
 		PRDATA(ushort); break;
 	      case 4:
@@ -1456,7 +1456,7 @@ static void pv(FILE *fp, Type t, Pointer value, int offset)
       case TYPE_UBYTE:
         fprintf(fp, "%u ", ((ubyte *)value)[offset]); break;
       case TYPE_BYTE:
-        fprintf(fp, "%d ", ((byte *)value)[offset]); break;
+        fprintf(fp, "%d ", ((dx_byte *)value)[offset]); break;
       case TYPE_HYPER:
       default:
         fprintf(fp, "? "); break;

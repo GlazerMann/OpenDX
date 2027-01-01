@@ -503,7 +503,7 @@ int _dxflookdict(struct dict *d, char *word)
 					       (Pointer)&search)) == NULL)
 	return BADINDEX;
 
-    return (int)((byte *)di - (byte *)d->dicttab);
+    return (int)((unsigned char *)di - (unsigned char *)d->dicttab);
 
 }
 
@@ -518,7 +518,7 @@ char *_dxfdictname(struct dict *d, int slot)
     if (!d || !slot)
         return NULL;
 
-    di = (struct dinfo *)((byte *)d->dicttab + slot);
+    di = (struct dinfo *)((unsigned char *)d->dicttab + slot);
     return di->contents;
 }
 
@@ -534,7 +534,7 @@ Error _dxfsetdictalias(struct dict *d, int slot, int *value)
     if (!d || !slot)
         return ERROR;
 
-    di = (struct dinfo *)((byte *)d->dicttab + slot);
+    di = (struct dinfo *)((unsigned char *)d->dicttab + slot);
 
     id = _dxfgetuniqueid(d);
     if (id < 0)
@@ -560,7 +560,7 @@ Error _dxfgetdictinfo(struct dict *d, int slot, int *type, int *value)
     if (!d || !slot)
         return ERROR;
 
-    di = (struct dinfo *)((byte *)d->dicttab + slot);
+    di = (struct dinfo *)((unsigned char *)d->dicttab + slot);
 
     if (type)
 	*type = di->type;
@@ -589,7 +589,7 @@ Error _dxfgetdictalias(struct dict *d, int alias, int *value)
 	if (di->type != ALIAS)
 	    continue;
 	if (di->value == alias) {
-	    *value = (int)((byte *)di - (byte *)d->dicttab);
+	    *value = (int)((unsigned char *)di - (unsigned char *)d->dicttab);
 	    return OK;
 	}
     }

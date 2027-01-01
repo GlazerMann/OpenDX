@@ -534,7 +534,7 @@ static Error cullout(Object *slist,Object *vlist)
          *(cp+n) = string;
          if (i<item1){
             outval = DXAllocate(bytsize);
-            memcpy(outval,(void *)((byte *)old +bytsize*i),(size_t)bytsize);
+            memcpy(outval,(void *)((unsigned char *)old +bytsize*i),(size_t)bytsize);
             if (!DXAddArrayData((Array)newlist,n,1,(Pointer)outval)){
 	       DXFree((Pointer)outval);
                return ERROR;
@@ -660,14 +660,14 @@ static Error dolist(Object o,Object *out,int iout,struct einfo *ep,
      /* create output object for value */
 #if !defined(SELECTOR_LIST_SUPPORT)
      outval = DXAllocate(bytsize);
-     memcpy(outval,(void *)((byte *)p +bytsize*index),(size_t)bytsize);
+     memcpy(outval,(void *)((unsigned char *)p +bytsize*index),(size_t)bytsize);
 #else
      outval = DXAllocate(bytsize * matches);
      dest = outval;
      for (i=0 ; i<matches ; i++) {
-	void *src = (void*)((byte*)p + bytsize * matched_indices[i]);
+	void *src = (void*)((unsigned char*)p + bytsize * matched_indices[i]);
 	memcpy(dest,src,(size_t)bytsize);
-	dest = (byte*)dest + bytsize;
+	dest = (unsigned char*)dest + bytsize;
      }
 #endif
      out[iout] = (Object)DXNewArrayV(type,cat,rank,shape);

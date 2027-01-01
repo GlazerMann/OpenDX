@@ -646,7 +646,7 @@ _dxfDivCurlCubesRegular(Field field, int *counts, float *deltas)
 	    break;
 		
 	case TYPE_BYTE:
-	    REG_CUBES_DIVCURL(byte);
+	    REG_CUBES_DIVCURL(dx_byte);
 	    break;
 
 	case TYPE_UBYTE:
@@ -1187,10 +1187,10 @@ _dxfTetrasDivCurl(ArrayHandle pH, Pointer data,
 	    break;
 	
 	case TYPE_BYTE:
-	    TETRA_VECTOR(byte, p, q, r, s, wc0, wc1, wc2, wc3, vc);
-	    TETRA_VECTOR(byte, p, q, r, s, wx0, wx1, wx2, wx3, vx);
-	    TETRA_VECTOR(byte, p, q, r, s, wy0, wy1, wy2, wy3, vy);
-	    TETRA_VECTOR(byte, p, q, r, s, wz0, wz1, wz2, wz3, vz);
+	    TETRA_VECTOR(dx_byte, p, q, r, s, wc0, wc1, wc2, wc3, vc);
+	    TETRA_VECTOR(dx_byte, p, q, r, s, wx0, wx1, wx2, wx3, vx);
+	    TETRA_VECTOR(dx_byte, p, q, r, s, wy0, wy1, wy2, wy3, vy);
+	    TETRA_VECTOR(dx_byte, p, q, r, s, wz0, wz1, wz2, wz3, vz);
 
 	    break;
 	

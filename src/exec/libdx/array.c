@@ -23,7 +23,7 @@ int
 DXTypeSize(Type t)
 {
     switch (t) {
-        case TYPE_BYTE:   return sizeof(byte);
+        case TYPE_BYTE:   return sizeof(dx_byte);
         case TYPE_UBYTE:  return sizeof(ubyte);
         case TYPE_SHORT:  return sizeof(short);
         case TYPE_USHORT: return sizeof(ushort);

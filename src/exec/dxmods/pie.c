@@ -468,7 +468,7 @@ static Error MakePie(Object In_percents, Object In_colors, int percentflag,
         FILL_PERCENT_ARRAY(int);
         break;
      case (TYPE_BYTE):
-        FILL_PERCENT_ARRAY(byte);
+        FILL_PERCENT_ARRAY(dx_byte);
         break;
      case (TYPE_SHORT):
         FILL_PERCENT_ARRAY(short);
@@ -1856,7 +1856,7 @@ given, or with a guess otherwise) */
               FORMAT_LIST(ushort);
               break;
            case (TYPE_BYTE):
-              FORMAT_LIST(byte);
+              FORMAT_LIST(dx_byte);
               break;
            case (TYPE_UBYTE):
               FORMAT_LIST(ubyte);

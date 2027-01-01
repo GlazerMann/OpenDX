@@ -3728,7 +3728,7 @@ PickTraverse(Object object, Matrix *stack, Point xyz,
 			case TYPE_UINT:   INTERPOLATE_PICK(uint,0.5);   break;
 			case TYPE_SHORT:  INTERPOLATE_PICK(short,0.5);  break;
 			case TYPE_USHORT: INTERPOLATE_PICK(ushort,0.5); break;
-			case TYPE_BYTE:   INTERPOLATE_PICK(byte,0.5);   break;
+			case TYPE_BYTE:   INTERPOLATE_PICK(dx_byte,0.5);   break;
 			case TYPE_UBYTE:  INTERPOLATE_PICK(ubyte,0.5);  break;
 		    	default: break;
 		    }

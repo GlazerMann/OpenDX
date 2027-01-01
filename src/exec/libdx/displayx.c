@@ -472,19 +472,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
         if (translation->translationType == NoTranslation)
         {
 	    if (outType == OUT_INT8)
-		LOOP(sizeof(byte), 1, 0, BYTE_SCALAR_TO_INDEX, 
+		LOOP(sizeof(unsigned char), 1, 0, BYTE_SCALAR_TO_INDEX,
 		    NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE,
 		    DIRECT_PIXEL_1, NO_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(sizeof(byte), 2, 0, BYTE_SCALAR_TO_INDEX,
+		LOOP(sizeof(unsigned char), 2, 0, BYTE_SCALAR_TO_INDEX,
 		    NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE,
 		    DIRECT_PIXEL_1, NO_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(sizeof(byte), 3, 0, BYTE_SCALAR_TO_INDEX,
+		LOOP(sizeof(unsigned char), 3, 0, BYTE_SCALAR_TO_INDEX,
 		    NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE,
 		    DIRECT_PIXEL_1, NO_XLATE, STORE_INT24)
 	    else
-		LOOP(sizeof(byte), 4, 0, BYTE_SCALAR_TO_INDEX,
+		LOOP(sizeof(unsigned char), 4, 0, BYTE_SCALAR_TO_INDEX,
 		    NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE,
 		    DIRECT_PIXEL_1, NO_XLATE, STORE_INT32);
         }
@@ -532,19 +532,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	        bb    = translation->blueRange;
       
 		if (outType == OUT_INT8)
-		    LOOP(sizeof(byte), 1, 1, BYTE_SCALAR_TO_INDEX,
+		    LOOP(sizeof(unsigned char), 1, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1,
 		      ONE_XLATE, STORE_INT8)
 		else if (1 == OUT_INT16)
-		    LOOP(sizeof(byte), 2, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 2, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1,
 		      ONE_XLATE, STORE_INT16)
 		else if (1 == OUT_INT24)
-		    LOOP(sizeof(byte), 3, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 3, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1,
 		      ONE_XLATE, STORE_INT24)
 		else
-		    LOOP(sizeof(byte), 4, 1, BYTE_SCALAR_TO_INDEX,
+		    LOOP(sizeof(unsigned char), 4, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1,
 		      ONE_XLATE, STORE_INT32);
 	    }
@@ -555,19 +555,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 		btable = translation->btable;
 
 		if (outType == OUT_INT8)
-		    LOOP(sizeof(byte), 1, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 1, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT8)
 		else if (outType == OUT_INT16)
-		    LOOP(sizeof(byte), 2, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 2, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT16)
 		else if (outType == OUT_INT24)
-		    LOOP(sizeof(byte), 3, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 3, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT24)
 		else
-		    LOOP(sizeof(byte), 4, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 4, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT32);
 	    }
@@ -581,19 +581,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 		
 
 		if (outType == OUT_INT8)
-		    LOOP(sizeof(byte), 1, 0, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 1, 0, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, ONE_XLATE, STORE_INT8)
 		else if (outType == OUT_INT16)
-		    LOOP(sizeof(byte), 2, 0, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 2, 0, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, ONE_XLATE, STORE_INT16)
 		else if (outType == OUT_INT24)
-		    LOOP(sizeof(byte), 3, 0, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 3, 0, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, ONE_XLATE, STORE_INT24)
 		else
-		    LOOP(sizeof(byte), 4, 0, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 4, 0, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, 
 		      PIXEL_SUM, ONE_XLATE, STORE_INT32);
 	    }
@@ -607,19 +607,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 		bb     = translation->blueRange;
 
 		if (outType == OUT_INT8)
-		    LOOP(sizeof(byte), 1, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 1, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT8)
 		else if (outType == OUT_INT16)
-		    LOOP(sizeof(byte), 2, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 2, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT16)
 		else if (outType == OUT_INT24)
-		    LOOP(sizeof(byte), 3, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 3, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT24)
 		else
-		    LOOP(sizeof(byte), 4, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 4, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_SUM, NO_XLATE, STORE_INT32);
 	    }
@@ -630,19 +630,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	        btable = translation->btable;
     
 		if (outType == OUT_INT8)
-		    LOOP(sizeof(byte), 1, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 1, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_3, NO_XLATE, STORE_INT8)
 		else if (outType == OUT_INT16)
-		    LOOP(sizeof(byte), 2, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 2, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_3, NO_XLATE, STORE_INT16)
 		else if (outType == OUT_INT24)
-		    LOOP(sizeof(byte), 3, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 3, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_3, NO_XLATE, STORE_INT24)
 		else
-		    LOOP(sizeof(byte), 4, 1, BYTE_SCALAR_TO_INDEX, 
+		    LOOP(sizeof(unsigned char), 4, 1, BYTE_SCALAR_TO_INDEX,
 		      COLORMAP, GAMMA, DITHER, THREE_XLATE, 
 		      PIXEL_3, NO_XLATE, STORE_INT32);
 	    }
@@ -1082,19 +1082,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	if (translation->translationType == NoTranslation)
 	{
 	    if (outType == OUT_INT8)
-		LOOP(3*sizeof(byte), 1, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 1, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3,
 		  NO_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(3*sizeof(byte), 2, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 2, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3,
 		  NO_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(3*sizeof(byte), 3, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 3, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3,
 		  NO_XLATE, STORE_INT24)
 	    else
-		LOOP(3*sizeof(byte), 4, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 4, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3,
 		  NO_XLATE, STORE_INT32);
 	}
@@ -1105,19 +1105,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	    btable = translation->btable;
 
 	    if (outType == OUT_INT8)
-		LOOP(3*sizeof(byte), 1, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 1, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  NO_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(3*sizeof(byte), 2, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 2, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  NO_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(3*sizeof(byte), 3, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 3, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  NO_XLATE, STORE_INT24)
 	    else
-		LOOP(3*sizeof(byte), 4, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 4, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  NO_XLATE, STORE_INT32);
 	}
@@ -1130,19 +1130,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	    table = translation->table;
 	    
 	    if (outType == OUT_INT8)
-		LOOP(3*sizeof(byte), 1, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 1, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  ONE_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(3*sizeof(byte), 2, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 2, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  ONE_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(3*sizeof(byte), 3, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 3, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  ONE_XLATE, STORE_INT24)
 	    else
-		LOOP(3*sizeof(byte), 4, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 4, 0, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, NO_DITHER, THREE_XLATE, PIXEL_SUM,
 		  ONE_XLATE, STORE_INT32);
 	}
@@ -1156,19 +1156,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	    bb     = translation->blueRange;
 	    
 	    if (outType == OUT_INT8)
-		LOOP(3*sizeof(byte), 1, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 1, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_SUM, 
 		  NO_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(3*sizeof(byte), 2, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 2, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_SUM, 
 		  NO_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(3*sizeof(byte), 3, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 3, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_SUM, 
 		  NO_XLATE, STORE_INT24)
 	    else
-		LOOP(3*sizeof(byte), 4, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 4, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_SUM, 
 		  NO_XLATE, STORE_INT32);
 	}
@@ -1180,19 +1180,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	    bb    = translation->blueRange;
 
 	    if (outType == OUT_INT8)
-		LOOP(3*sizeof(byte), 1, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 1, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1, 
 		  ONE_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(3*sizeof(byte), 2, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 2, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1, 
 		  ONE_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(3*sizeof(byte), 3, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 3, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1, 
 		  ONE_XLATE, STORE_INT24)
 	    else
-		LOOP(3*sizeof(byte), 4, 1, BYTE_VECTOR_TO_INDEX_VECTOR, 
+		LOOP(3*sizeof(unsigned char), 4, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1,
 		  ONE_XLATE, STORE_INT32);
 	}
@@ -1203,19 +1203,19 @@ _dxf_translateXImage(Object image, /* object defining overall pixel grid        
 	    btable = translation->btable;
 
 	    if (outType == OUT_INT8)
-		LOOP(3*sizeof(byte), 1, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 1, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_3, 
 		  NO_XLATE, STORE_INT8)
 	    else if (outType == OUT_INT16)
-		LOOP(3*sizeof(byte), 2, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 2, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_3, 
 		  NO_XLATE, STORE_INT16)
 	    else if (outType == OUT_INT24)
-		LOOP(3*sizeof(byte), 3, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 3, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_3, 
 		  NO_XLATE, STORE_INT24)
 	    else
-		LOOP(3*sizeof(byte), 4, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
+		LOOP(3*sizeof(unsigned char), 4, 1, BYTE_VECTOR_TO_INDEX_VECTOR,
 		  NO_COLORMAP, GAMMA, DITHER, THREE_XLATE, PIXEL_3, 
 		  NO_XLATE, STORE_INT32);
 	}

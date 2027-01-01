@@ -2408,7 +2408,7 @@ GetTail(Object o, char *name, Pointer l)
     Field f;
     Object next;
     int n, i;
-    byte *ptr;
+    unsigned char *ptr;
     int  size;
     Array a;
 
@@ -2439,7 +2439,7 @@ GetTail(Object o, char *name, Pointer l)
     size = DXGetItemSize(a);
     DXGetArrayInfo(a, &n, NULL, NULL, NULL, NULL);
 
-    ptr = ((byte *)DXGetArrayData(a)) + (n-1)*size;
+    ptr = ((unsigned char *)DXGetArrayData(a)) + (n-1)*size;
     memcpy(l, ptr, size);
 
     return OK;

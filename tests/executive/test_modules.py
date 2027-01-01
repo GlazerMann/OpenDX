@@ -18,6 +18,7 @@ from file_format_cases import FILE_FORMAT_CASES
 from geometry_dispatch_cases import GEOMETRY_DISPATCH_CASES
 from gridding_cases import GRIDDING_CASES
 from high_valence_cases import HIGH_VALENCE_CASES
+from signed_byte_cases import SIGNED_BYTE_CASES
 from import_path_cases import IMPORT_PATH_CASES, IMPORT_PATH_ERRORS
 from interpolation_cases import INTERPOLATION_CASES
 from io_variant_cases import IO_VARIANT_CASES, IO_VARIANT_ERRORS
@@ -223,9 +224,10 @@ ERROR_LINE = re.compile(r"^[ \t]*(?:\d+:[ \t]*)?ERROR:[ \t]*(.*)$", re.MULTILINE
 
 
 class ExecutiveCase(unittest.TestCase):
-    def __init__(self, root, name, script, expected, files=None, artifacts=None, env=None, *, error=False):
+    def __init__(self, root, name, script, expected, files=None, artifacts=None, env=None, *, error=False, executable=None):
         super().__init__()
         self.root = root
+        self.executable = executable or root / "bin_linux" / "dxexec"
         self.name = name
         self.script = script
         self.expected = expected
@@ -239,7 +241,7 @@ class ExecutiveCase(unittest.TestCase):
 
     def runTest(self):
         env = {key: value for key, value in os.environ.items() if not key.startswith("DX")}
-        env.update(DXROOT=str(self.root), DXEXECROOT=str(self.root), LC_ALL="C")
+        env.update(DXROOT=self.root.as_posix(), DXEXECROOT=self.root.as_posix(), LC_ALL="C")
         env.update(self.env)
         with tempfile.TemporaryDirectory(prefix="opendx-test-") as work:
             for name, contents in self.files.items():
@@ -250,7 +252,7 @@ class ExecutiveCase(unittest.TestCase):
                 else:
                     path.write_text(contents, encoding="utf-8")
             run = subprocess.run(
-                [self.root / "bin_linux" / "dxexec", "-p", "1", "-M", "128"],
+                [self.executable, "-p", "1", "-M", "128"],
                 input=f'{self.script}\nEcho("{RESULT}", result);\n',
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -299,9 +301,19 @@ class ExecutiveCase(unittest.TestCase):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="path to the installed dx directory")
-    root = parser.parse_args().root.resolve()
-    if not (root / "bin_linux" / "dxexec").is_file() or not (root / "lib" / "dx.mdf").is_file():
-        parser.error(f"{root} must contain bin_linux/dxexec and lib/dx.mdf")
+    parser.add_argument("--match", action="append", default=[],
+                        help="run cases with a name containing any supplied substring")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    candidates = (root / "bin_linux" / "dxexec",
+                  root / "bin_mingw" / "dxexec.exe",
+                  root / "bin_mingw" / "dxexec")
+    executable = next((path for path in candidates if path.is_file()), None)
+    if executable is None or not (root / "lib" / "dx.mdf").is_file():
+        parser.error(f"{root} must contain an installed dxexec and lib/dx.mdf")
+
+    def selected(case):
+        return not args.match or any(word in case[0] for word in args.match)
 
     successful_cases = (
         NUMERIC + STRUCTURE + FIELDS + ADVANCED + PIPELINE + ANALYSIS
@@ -312,9 +324,10 @@ def main():
         + CONTROL_FLOW_CASES + IO_VARIANT_CASES + NUMERICAL_OPERATION_CASES
         + OBJECT_CASES + VISUAL_CONTROL_CASES
         + SEQUENCE_TEXT_CASES + TABLE_PALETTE_CASES + TOPOLOGY_VARIANT_CASES
-        + GEOMETRY_DISPATCH_CASES + OBJECT_DISPATCH_CASES + HIGH_VALENCE_CASES
+        + GEOMETRY_DISPATCH_CASES + OBJECT_DISPATCH_CASES + HIGH_VALENCE_CASES + SIGNED_BYTE_CASES
     )
-    suite = unittest.TestSuite(ExecutiveCase(root, *case) for case in successful_cases)
+    suite = unittest.TestSuite(ExecutiveCase(root, *case, executable=executable)
+                               for case in successful_cases if selected(case))
     error_cases = (
         ERRORS + ADVANCED_ERRORS + PIPELINE_ERRORS + ANALYSIS_ERRORS
         + VERIFICATION_ERRORS + REPRESENTATION_ERRORS + IMPORT_PATH_ERRORS + PATH_LENGTH_ERRORS
@@ -323,7 +336,10 @@ def main():
         + SEQUENCE_TEXT_ERRORS + TABLE_PALETTE_ERRORS + TOPOLOGY_VARIANT_ERRORS
         + OBJECT_DISPATCH_ERRORS
     )
-    suite.addTests(ExecutiveCase(root, *case, error=True) for case in error_cases)
+    suite.addTests(ExecutiveCase(root, *case, error=True, executable=executable)
+                   for case in error_cases if selected(case))
+    if not suite.countTestCases():
+        parser.error("no executive test cases matched")
     return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
 
 

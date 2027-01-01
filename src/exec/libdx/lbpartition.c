@@ -124,7 +124,7 @@ partition(Field f, int *n, int size, Object *o, int delete)
     Array posA = NULL, negA = NULL;
     char *pptr = NULL, *nptr = NULL;
     int  *ipsrc = NULL, *insrc = NULL;
-    byte *c_part  = NULL; /* table indicating which side the element lies in */
+    unsigned char *c_part  = NULL; /* table indicating which side the element lies in */
     int  *c_index = NULL; /* table indicating index of connection in partition */
     int  shape[32];
 
@@ -267,7 +267,7 @@ partition(Field f, int *n, int size, Object *o, int delete)
 	 * on the side that we just put the element on.
 	 */
 
-	c_part  = (byte *)DXAllocateLocal(nconnections*sizeof(byte));
+	c_part  = (unsigned char *)DXAllocateLocal(nconnections*sizeof(unsigned char));
 	c_index = (int  *)DXAllocateLocal(nconnections*sizeof(int));
 	if (! c_part || ! c_index)
 	    goto error;

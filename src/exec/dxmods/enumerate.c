@@ -159,7 +159,7 @@ Array MakeSequence(Array start, Array end, int *n, Array delta, char *method)
 }
 
 #define MAXSHAPE 100
-#define INCVOID(d, n) (void *)((byte *)d + n)
+#define INCVOID(d, n) (void *)((dx_byte *)d + n)
 
 #define MAXCOMPINPUTS 22
 
@@ -824,7 +824,7 @@ static int IsZero(Array a)
 	return 0;
 
     switch (t) {
-        case TYPE_BYTE:   return (byte)0     == *(byte *)value;
+        case TYPE_BYTE:   return (dx_byte)0     == *(dx_byte *)value;
         case TYPE_UBYTE:  return (ubyte)0    == *(ubyte *)value;
         case TYPE_SHORT:  return (short)0    == *(short *)value;
         case TYPE_USHORT: return (ushort)0   == *(ushort *)value;
@@ -877,7 +877,7 @@ static void Negate(Array a)
 	return;
     
     switch (t) {
-      case TYPE_BYTE:   *(byte *)value = - *(byte *)value;  break;
+      case TYPE_BYTE:   *(dx_byte *)value = - *(dx_byte *)value;  break;
       case TYPE_SHORT:  *(short *)value = - *(short *)value;  break;
       case TYPE_INT:    *(int *)value = - *(int *)value;  break;
       case TYPE_FLOAT:  *(float *)value = - *(float *)value;  break;
@@ -909,7 +909,7 @@ static int IsNegative(Array a)
 	return 0;
     
     switch (t) {
-      case TYPE_BYTE:   return (*(byte *)value < (byte)0);
+      case TYPE_BYTE:   return (*(dx_byte *)value < (dx_byte)0);
       case TYPE_SHORT:  return (*(short *)value < (short)0);
       case TYPE_INT:    return (*(int *)value < 0);
       case TYPE_FLOAT:  return (*(float *)value < 0.0);

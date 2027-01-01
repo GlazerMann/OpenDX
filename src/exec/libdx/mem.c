@@ -120,9 +120,9 @@ static int alloc_chunks;
 /* some compilers don't let you do math on void *, so cast
  * them to char * first
  */
-#define ADD_INT(a, b)  ((Pointer)((byte *)(a) + (b)))
-#define SUB_INT(a, b)  ((Pointer)((byte *)(a) - (b)))
-#define SUB_PTR(a, b)  ((Pointer)((byte *)(a) - (byte *)(b)))
+#define ADD_INT(a, b)  ((Pointer)((unsigned char *)(a) + (b)))
+#define SUB_INT(a, b)  ((Pointer)((unsigned char *)(a) - (b)))
+#define SUB_PTR(a, b)  ((Pointer)((unsigned char *)(a) - (unsigned char *)(b)))
 #define ERR_PTR        ((Pointer)(-1))
 
 

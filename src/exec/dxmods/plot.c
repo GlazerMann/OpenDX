@@ -1736,7 +1736,7 @@ static Error plottask(Pointer p) {
     int *old_int_ptr=NULL;
     uint *old_uint_ptr=NULL;
     ushort *old_ushort_ptr=NULL;
-    byte *old_byte_ptr=NULL;
+    dx_byte *old_byte_ptr=NULL;
     double *old_double_ptr=NULL;
 
     ino = arg->ino;
@@ -1813,7 +1813,7 @@ static Error plottask(Pointer p) {
                         old_double_ptr = (double *)DXGetArrayData(adata);
             break;
             case (TYPE_BYTE):
-                        old_byte_ptr = (byte *)DXGetArrayData(adata);
+                        old_byte_ptr = (dx_byte *)DXGetArrayData(adata);
             break;
             case (TYPE_USHORT):
                         old_ushort_ptr = (ushort *)DXGetArrayData(adata);
@@ -1995,7 +1995,7 @@ static Error PlotDepConnections(struct arg *arg) {
     short *p_data_s=NULL;
     ushort *p_data_us=NULL;
     ubyte *p_data_ub=NULL;
-    byte *p_data_b=NULL;
+    dx_byte *p_data_b=NULL;
     double *p_data_d=NULL;
     Type type;
     float dataval;
@@ -2102,7 +2102,7 @@ static Error PlotDepConnections(struct arg *arg) {
                         goto error;
         break;
         case (TYPE_BYTE):
-                    if (!(p_data_b = (byte *)DXGetArrayData(adata)))
+                    if (!(p_data_b = (dx_byte *)DXGetArrayData(adata)))
                         goto error;
         break;
         case (TYPE_USHORT):
@@ -2438,7 +2438,7 @@ static Error PlotBarDepPositions(struct arg *arg) {
     short *p_data_s=NULL;
     ushort *p_data_us=NULL;
     ubyte *p_data_ub=NULL;
-    byte *p_data_b=NULL;
+    dx_byte *p_data_b=NULL;
     double *p_data_d=NULL;
     Type type;
     float dataval;
@@ -2582,7 +2582,7 @@ static Error PlotBarDepPositions(struct arg *arg) {
                 goto error;
             break;
         case (TYPE_BYTE):
-            if (!(p_data_b = (byte *)DXGetArrayData(adata)))
+            if (!(p_data_b = (dx_byte *)DXGetArrayData(adata)))
                 goto error;
             break;
         case (TYPE_USHORT):
@@ -2802,7 +2802,7 @@ static Error PlotDepPositions(struct arg *arg) {
     short *p_data_s=NULL;
     ushort *p_data_us=NULL;
     double *p_data_d=NULL;
-    byte *p_data_b=NULL;
+    dx_byte *p_data_b=NULL;
     ubyte *p_data_ub=NULL;
     float *p_data_f=NULL;
     int *p_data_i=NULL;
@@ -2926,7 +2926,7 @@ static Error PlotDepPositions(struct arg *arg) {
                         goto error;
         break;
         case (TYPE_BYTE):
-                    if (!(p_data_b= (byte *)DXGetArrayData(adata)))
+                    if (!(p_data_b= (dx_byte *)DXGetArrayData(adata)))
                         goto error;
         break;
         case (TYPE_USHORT):

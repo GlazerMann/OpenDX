@@ -2189,7 +2189,7 @@ parse_datafile(struct place_state *dataps)
 	    f = (float)DREF(ubyte,_dxd_gi_fromfile[i]->data,num);
 	    break;
 	 case(TYPE_BYTE):
-	    f = (float)DREF(byte,_dxd_gi_fromfile[i]->data,num);
+	    f = (float)DREF(dx_byte,_dxd_gi_fromfile[i]->data,num);
 	    break;
 	 case(TYPE_USHORT):
 	    f = (float)DREF(ushort,_dxd_gi_fromfile[i]->data,num);

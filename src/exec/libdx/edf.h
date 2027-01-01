@@ -509,7 +509,9 @@ extern Error  _dxfsetparse(struct finfo *f, long byteoffset, int lines, int line
 
 extern Error  _dxfnexttoken(struct finfo *f, int *class, int *subclass, int *id);
 extern Error  _dxfisnexttoken(struct finfo *f, int *class, int *subclass, int *id);
-extern Error  _dxfmatchbyte(struct finfo *f, byte *p);
+extern Error  _dxfmatchbyte(struct finfo *f, dx_byte *p);
+/* The readers paste their numeric type into the matcher name. */
+#define _dxfmatchdx_byte _dxfmatchbyte
 extern Error  _dxfmatchubyte(struct finfo *f, ubyte *p);
 extern Error  _dxfmatchshort(struct finfo *f, short *p);
 extern Error  _dxfmatchushort(struct finfo *f, ushort *p);

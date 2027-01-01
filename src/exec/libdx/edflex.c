@@ -1065,7 +1065,7 @@ Error _dxfskip_object_or_attr(struct finfo *f)
  
 /* some routines to promote ints to floats, chars to ints, etc.
  */
-Error _dxfmatchbyte(struct finfo *f, byte *cp)
+Error _dxfmatchbyte(struct finfo *f, dx_byte *cp)
 {
     Error rc = OK;
  
@@ -1080,7 +1080,7 @@ Error _dxfmatchbyte(struct finfo *f, byte *cp)
 	if (f->t.token.i > DXD_MAX_BYTE || f->t.token.i < DXD_MIN_BYTE)
 	    return ERROR;
 	
-	*cp = (byte)f->t.token.i;
+	*cp = (dx_byte)f->t.token.i;
         rc = _dxflexinput(f);
         return rc;
     } 

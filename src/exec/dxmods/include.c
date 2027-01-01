@@ -492,7 +492,7 @@ Field_Include(Field f, int justcull, int shape, float *min, float *max,
 		DXDelete ((Object)f);
 		return (DXEndField((Field)o));
 	    } else {
-		byte d = 1;
+		unsigned char d = 1;
 		o = (Object)DXNewConstantArray(items, (Pointer)&d,
 					       TYPE_BYTE, CATEGORY_REAL,
 					       0);

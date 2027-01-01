@@ -469,7 +469,7 @@ static Error ConnectNearest(Group ino, Field base, int numnearest,
   int      *new_data_ptr_i=NULL, *missingval_i=NULL;
   short    *new_data_ptr_s=NULL, *missingval_s=NULL;
   double   *new_data_ptr_d=NULL, *missingval_d=NULL;
-  byte     *new_data_ptr_b=NULL, *missingval_b=NULL;
+  dx_byte     *new_data_ptr_b=NULL, *missingval_b=NULL;
   ubyte    *new_data_ptr_ub=NULL, *missingval_ub=NULL;
   ushort   *new_data_ptr_us=NULL, *missingval_us=NULL;
   uint     *new_data_ptr_ui=NULL, *missingval_ui=NULL;
@@ -686,7 +686,7 @@ static Error ConnectNearest(Group ino, Field base, int numnearest,
         break;
       case (TYPE_BYTE):
         CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent), 
-                                   byte, type, shape[0], missingval_b);
+                                   dx_byte, type, shape[0], missingval_b);
         break;
       case (TYPE_UINT):
         CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent), 
@@ -734,7 +734,7 @@ static Error ConnectNearest(Group ino, Field base, int numnearest,
       new_data_ptr_s = (short *)DXGetArrayData(newcomponent);
       break;
     case (TYPE_BYTE):
-      new_data_ptr_b = (byte *)DXGetArrayData(newcomponent);
+      new_data_ptr_b = (dx_byte *)DXGetArrayData(newcomponent);
       break;
     case (TYPE_DOUBLE):
       new_data_ptr_d = (double *)DXGetArrayData(newcomponent);
@@ -823,7 +823,7 @@ static Error ConnectNearest(Group ino, Field base, int numnearest,
 	      INSERT_NEAREST_BUFFER(double); 
 	      break;
 	    case (TYPE_BYTE):
-	      INSERT_NEAREST_BUFFER(byte); 
+	      INSERT_NEAREST_BUFFER(dx_byte);
 	      break;
 	    case (TYPE_UBYTE):
 	      INSERT_NEAREST_BUFFER(ubyte); 
@@ -853,7 +853,7 @@ static Error ConnectNearest(Group ino, Field base, int numnearest,
 	    ACCUMULATE_DATA(int);
 	    break;
 	  case (TYPE_BYTE):
-	    ACCUMULATE_DATA(byte);
+	    ACCUMULATE_DATA(dx_byte);
 	    break;
 	  case (TYPE_DOUBLE):
 	    ACCUMULATE_DATA(double);
@@ -953,7 +953,7 @@ static Error ConnectNearest(Group ino, Field base, int numnearest,
 	    if (distanceweight != 0) {
 	      for (dc=0; dc<shape[0]; dc++) {
 		new_data_ptr_b[data_count++] =
-		  (byte)(RND(data[dc]/distanceweight));
+		  (dx_byte)(RND(data[dc]/distanceweight));
 	      }
 	    }
 	    else {
@@ -1586,11 +1586,11 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
   float *pos_ino_ptr, distance, *weights_ptr=NULL;
   float *data_ptr = NULL;
   float rsquared;
-  byte *exact_hit;
+  unsigned char *exact_hit;
   Point box[8];
   char *name;
   float    *data_in_f=NULL, *data_f=NULL, *missingval_f=NULL;
-  byte     *data_in_b=NULL, *data_b=NULL, *missingval_b=NULL;
+  dx_byte     *data_in_b=NULL, *data_b=NULL, *missingval_b=NULL;
   int      *data_in_i=NULL, *data_i=NULL, *missingval_i=NULL;
   short    *data_in_s=NULL, *data_s=NULL, *missingval_s=NULL;
   double   *data_in_d=NULL, *data_d=NULL, *missingval_d=NULL;
@@ -1747,7 +1747,7 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
                                    type, shape[0], missingval_i);
         break;
       case (TYPE_BYTE):
-        CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent), byte,
+        CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent), dx_byte,
                                    type, shape[0], missingval_b);
         break;
       case (TYPE_DOUBLE):
@@ -1804,7 +1804,7 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
       goto error;
 
     /* allocate the exact hit buf */                   
-    exact_hit = (byte *)DXAllocateLocalZero(numitemsbase*sizeof(byte));
+    exact_hit = (unsigned char *)DXAllocateLocalZero(numitemsbase*sizeof(unsigned char));
 
 
     switch (type) {
@@ -1825,8 +1825,8 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
         data_s = (short *)DXGetArrayData(newcomponent);          
         break;
      case (TYPE_BYTE):
-        data_in_b = (byte *)DXGetArrayData(oldcomponent);        
-        data_b = (byte *)DXGetArrayData(newcomponent);          
+        data_in_b = (dx_byte *)DXGetArrayData(oldcomponent);
+        data_b = (dx_byte *)DXGetArrayData(newcomponent);
         break;
      case (TYPE_UBYTE):
         data_in_ub = (ubyte *)DXGetArrayData(oldcomponent);         
@@ -2038,7 +2038,7 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
            INCREMENT_DATA_1D(int, data_in_i);
            break;
          case(TYPE_BYTE):
-           INCREMENT_DATA_1D(byte, data_in_b);
+           INCREMENT_DATA_1D(dx_byte, data_in_b);
            break;
          case(TYPE_SHORT):
            INCREMENT_DATA_1D(short, data_in_s);
@@ -2069,7 +2069,7 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
            INCREMENT_DATA_2D(int, data_in_i);
            break;
          case(TYPE_BYTE):
-           INCREMENT_DATA_2D(byte, data_in_b);
+           INCREMENT_DATA_2D(dx_byte, data_in_b);
            break;
          case(TYPE_SHORT):
            INCREMENT_DATA_2D(short, data_in_s);
@@ -2100,7 +2100,7 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
            INCREMENT_DATA_3D(int, data_in_i);
            break;
          case(TYPE_BYTE):
-           INCREMENT_DATA_3D(byte, data_in_b);
+           INCREMENT_DATA_3D(dx_byte, data_in_b);
            break;
          case(TYPE_SHORT):
            INCREMENT_DATA_3D(short, data_in_s);
@@ -2185,14 +2185,14 @@ static Error ConnectRadiusRegular(Field ino, Field base, float radius,
         if (DXIsElementValid(out_invalidhandle, i))
           for (c=0; c<shape[0]; c++)
 	    data_b[i*shape[0]+c] = 
-                  (byte)(RND(data_ptr[i*shape[0]+c]/weights_ptr[i]));
+                  (dx_byte)(RND(data_ptr[i*shape[0]+c]/weights_ptr[i]));
 	else {
 	  if (missing) 
             for (c=0; c<shape[0]; c++)
-              data_b[i*shape[0]+c] = (byte)missingval_b[c];
+              data_b[i*shape[0]+c] = (dx_byte)missingval_b[c];
           else
             for (c=0; c<shape[0]; c++)
-              data_b[i*shape[0]+c] = (byte)0;
+              data_b[i*shape[0]+c] = (dx_byte)0;
         }
       }
       break;
@@ -2456,7 +2456,7 @@ static Error FillDataArray(Type type, Array oldcomponent,
   int    *d_in_i=NULL, *d_i=NULL, *missingval_i=NULL;
   short  *d_in_s=NULL, *d_s=NULL, *missingval_s=NULL;
   double *d_in_d=NULL, *d_d=NULL, *missingval_d=NULL;
-  byte   *d_in_b=NULL, *d_b=NULL, *missingval_b=NULL;
+  dx_byte   *d_in_b=NULL, *d_b=NULL, *missingval_b=NULL;
   uint   *d_in_ui=NULL, *d_ui=NULL, *missingval_ui=NULL;
   ushort *d_in_us=NULL, *d_us=NULL, *missingval_us=NULL;
   ubyte  *d_in_ub=NULL, *d_ub=NULL, *missingval_ub=NULL;
@@ -2478,7 +2478,7 @@ static Error FillDataArray(Type type, Array oldcomponent,
                                  type, shape, missingval_i);
       break;
     case (TYPE_BYTE):
-      CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent), byte, 
+      CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent), dx_byte,
                                  type, shape, missingval_b);
       break;
     case (TYPE_DOUBLE):
@@ -2525,8 +2525,8 @@ static Error FillDataArray(Type type, Array oldcomponent,
       d_d = (double *)DXGetArrayData(newcomponent);
       break;
     case (TYPE_BYTE):
-      d_in_b = (byte *)DXGetArrayData(oldcomponent);
-      d_b = (byte *)DXGetArrayData(newcomponent);
+      d_in_b = (dx_byte *)DXGetArrayData(oldcomponent);
+      d_b = (dx_byte *)DXGetArrayData(newcomponent);
       break;
     case (TYPE_UBYTE):
       d_in_ub = (ubyte *)DXGetArrayData(oldcomponent);
@@ -2642,7 +2642,7 @@ static Error FillDataArray(Type type, Array oldcomponent,
 	   d_s[shape*i+k] = (short)(RND(buffer[k]/weight));
            break;
           case (TYPE_BYTE):
-	   d_b[shape*i+k] = (byte)(RND(buffer[k]/weight));
+	   d_b[shape*i+k] = (dx_byte)(RND(buffer[k]/weight));
            break;
           case (TYPE_UBYTE):
 	   d_ub[shape*i+k] = (ubyte)(RND(buffer[k]/weight));
@@ -2670,7 +2670,7 @@ static Error FillDataArray(Type type, Array oldcomponent,
 	     d_i[i*shape+k] = (int)missingval_i[k];
              break;
            case (TYPE_BYTE):
-	     d_b[i*shape+k] = (byte)missingval_b[k];
+	     d_b[i*shape+k] = (dx_byte)missingval_b[k];
              break;
            case (TYPE_DOUBLE):
 	     d_d[i*shape+k] = (double)missingval_d[k];
@@ -2976,7 +2976,7 @@ static Error ConnectScatter(Field ino, Field base, Array missing)
   int      *old_data_i=NULL, *new_data_ptr_i=NULL, *missingval_i=NULL;
   short    *old_data_s=NULL, *new_data_ptr_s=NULL, *missingval_s=NULL;
   double   *old_data_d=NULL, *new_data_ptr_d=NULL, *missingval_d=NULL;
-  byte     *old_data_b=NULL, *new_data_ptr_b=NULL, *missingval_b=NULL;
+  dx_byte     *old_data_b=NULL, *new_data_ptr_b=NULL, *missingval_b=NULL;
   ubyte    *old_data_ub=NULL, *new_data_ptr_ub=NULL, *missingval_ub=NULL;
   ushort   *old_data_us=NULL, *new_data_ptr_us=NULL, *missingval_us=NULL;
   uint     *old_data_ui=NULL, *new_data_ptr_ui=NULL, *missingval_ui=NULL;
@@ -3177,7 +3177,7 @@ static Error ConnectScatter(Field ino, Field base, Array missing)
         break;
       case (TYPE_BYTE):
         CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent),
-                                   byte, type, shape[0], missingval_b);
+                                   dx_byte, type, shape[0], missingval_b);
         break;
       case (TYPE_UINT):
         CHECK_AND_ALLOCATE_MISSING(missing, DXGetItemSize(oldcomponent),
@@ -3242,8 +3242,8 @@ static Error ConnectScatter(Field ino, Field base, Array missing)
       }
       break;
     case (TYPE_BYTE):
-      old_data_b = (byte *)DXGetArrayData(oldcomponent);
-      new_data_ptr_b = (byte *)DXGetArrayData(newcomponent);
+      old_data_b = (dx_byte *)DXGetArrayData(oldcomponent);
+      new_data_ptr_b = (dx_byte *)DXGetArrayData(newcomponent);
       for(i=0;i<nitemsbase;i++){
         for(j=0;j<shape[0];j++){
           new_data_ptr_b[i*shape[0]+j] = missingval_b[j];

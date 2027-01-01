@@ -353,7 +353,7 @@ typedef struct {int index; unsigned short value;} usval;
 #undef QUICKSORT
 #undef QUICKSORT_LOCAL
 
-typedef struct {int index; char value;} bval;
+typedef struct {int index; dx_byte value;} bval;
 #define TYPE		bval
 #define QUICKSORT 	SortByte
 #define QUICKSORT_LOCAL	SortByte_local
@@ -480,7 +480,7 @@ break;
 	case TYPE_UINT:   SORTARRAY(unsigned int,   uival, SortUInt);   break;
 	case TYPE_SHORT:  SORTARRAY(short,          sval,  SortShort);  break;
 	case TYPE_USHORT: SORTARRAY(unsigned short, usval, SortUShort); break;
-	case TYPE_BYTE:   SORTARRAY(char,           bval,  SortByte);   break;
+	case TYPE_BYTE:   SORTARRAY(dx_byte,        bval,  SortByte);   break;
 	case TYPE_UBYTE:  SORTARRAY(unsigned char,  ubval, SortUByte);  break;
 	default: 
 	{

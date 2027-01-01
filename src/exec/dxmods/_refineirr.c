@@ -1648,7 +1648,7 @@ RefinePArray(Array in, InterpTable *table, int boolean)
 		    AVERAGE(ubyte, table);
 		    break;
 		case TYPE_BYTE:
-		    AVERAGE(byte, table);
+		    AVERAGE(dx_byte, table);
 		    break;
 		case TYPE_USHORT:
 		    AVERAGE(ushort, table);
@@ -1692,7 +1692,7 @@ RefineCArray(Array in, int nCopies)
     Category      cat;
     int	          rank, shape[32], i, j;
     int           itemSize;
-    byte          *inPtr, *outPtr;
+    unsigned char          *inPtr, *outPtr;
 
     if (DXGetObjectClass((Object)in) != CLASS_ARRAY)
 	goto error;
@@ -1715,8 +1715,8 @@ RefineCArray(Array in, int nCopies)
 	if (! DXAddArrayData(out, 0, nIn*nCopies, NULL))
 	    goto error;
     
-	inPtr  = (byte *)DXGetArrayData(in);
-	outPtr = (byte *)DXGetArrayData(out);
+	inPtr  = (unsigned char *)DXGetArrayData(in);
+	outPtr = (unsigned char *)DXGetArrayData(out);
 	if (! inPtr || ! outPtr)
 	    goto error;
     

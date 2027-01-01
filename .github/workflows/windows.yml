@@ -21,6 +21,7 @@ on:
       - 'bootstrap'
       - 'autogen.sh'
       - 'scripts/ci-smoke-test.sh'
+      - 'tests/executive/**'
       - '.gitattributes'
 
 permissions:
@@ -67,6 +68,7 @@ jobs:
             mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-libpng
             mingw-w64-ucrt-x86_64-freetype
+            mingw-w64-ucrt-x86_64-python
 
       - name: Diagnose line endings
         run: |
@@ -174,3 +176,11 @@ jobs:
           ls -la "$prefix/dx"/bin_* 2>/dev/null || true
           find "$prefix" -name 'dxexec*' -print 2>/dev/null || true
           bash scripts/ci-smoke-test.sh "$prefix/dx" --headless
+
+      - name: Test signed byte and high-valence numerical behavior
+        run: |
+          set -euo pipefail
+          export PATH="/ucrt64/bin:$PATH"
+          prefix="$(cygpath -u "$RUNNER_TEMP")/odx"
+          python tests/executive/test_modules.py "$(cygpath -m "$prefix/dx")" \
+            --match "byte signedness" --match "high-valence"
