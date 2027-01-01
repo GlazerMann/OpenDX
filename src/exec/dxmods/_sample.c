@@ -709,8 +709,8 @@ _Solve_Grid(int nd, int nSamples,
 	    switch(eltDim)
 	    {
 		case 1:
-		    oCounts[0] = nSamples * (l[0] / (l[1] + l[1]));
-		    oCounts[1] = nSamples * (l[1] / (l[1] + l[1]));
+		    oCounts[0] = nSamples * (l[0] / (l[0] + l[1]));
+		    oCounts[1] = nSamples * (l[1] / (l[0] + l[1]));
 		    oCounts[2] = 1;
 		    break;
 		
@@ -735,9 +735,9 @@ _Solve_Grid(int nd, int nSamples,
 	    switch(eltDim)
 	    {
 		case 1:
-		    oCounts[0] = nSamples * (l[0] / (l[1] + l[1] + l[2]));
-		    oCounts[1] = nSamples * (l[1] / (l[1] + l[1] + l[2]));
-		    oCounts[2] = nSamples * (l[2] / (l[1] + l[1] + l[2]));
+		    oCounts[0] = nSamples * (l[0] / (l[0] + l[1] + l[2]));
+		    oCounts[1] = nSamples * (l[1] / (l[0] + l[1] + l[2]));
+		    oCounts[2] = nSamples * (l[2] / (l[0] + l[1] + l[2]));
 		    break;
 		
 		case 2:
