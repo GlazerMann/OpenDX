@@ -1593,24 +1593,19 @@ InitFrame(Vector *v, Vector *n, Vector *b)
 	n->y = -1.0;
     else
     {
-	float d;
-
-	if (v->z != 0.0)
-	{
-	    n->x = n->y = 1.0;
-	    n->z = -(v->x + v->y) / v->z;
-	}
-	else if (v->y != 0.0)
-	{
-	    n->x = n->z = 1.0;
-	    n->y = -(v->x + v->z) / v->y;
-	}
-    
-	d = 1.0 / sqrt(n->x*n->x + n->y*n->y + n->z*n->z);
-	
-	n->x *= d;
-	n->y *= d;
-	n->z *= d;
+        /* Preserve the existing frame orientation. Normalize before
+         * storing the potentially large perpendicular component. */
+        double nx = 1, ny = 1, nz = 1, length;
+        if (v->z != 0)
+            nz = -((double)v->x + v->y) / v->z;
+        else if (v->y != 0)
+            ny = -((double)v->x + v->z) / v->y;
+        else
+            return ERROR;
+        length = hypot(hypot(nx, ny), nz);
+        n->x = nx / length;
+        n->y = ny / length;
+        n->z = nz / length;
     }
 
     _dxfvector_cross_3D(n, v, b);
