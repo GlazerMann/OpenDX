@@ -11,6 +11,7 @@
 
 #include <string.h>
 #include <stdarg.h>
+#include <limits.h>
 #include "arrayClass.h"
 
 
@@ -33,6 +34,22 @@ _NewProductArrayV(int n, Array *terms, struct productarray_class *class)
 	category = CATEGORY_REAL;
 	rank = 0;
 	shape = NULL;
+    }
+
+    /* Byte products are also accepted by the legacy constructor; keep
+     * their item-count calculation representable before allocating. */
+    if (type == TYPE_BYTE || type == TYPE_UBYTE)
+    {
+        for (i = 0, items = 1; i < n; ++i)
+        {
+            if (terms[i]->items < 0 ||
+                (terms[i]->items && items > INT_MAX / terms[i]->items))
+            {
+                DXSetError(ERROR_DATA_INVALID, "byte product array item count overflow");
+                return NULL;
+            }
+            items *= terms[i]->items;
+        }
     }
 
     /* create array */
@@ -117,6 +134,47 @@ DXGetProductArrayInfo(ProductArray a, int *n, Array *terms)
  * is little kludgy; we really need a better solution to this problem.
  */
 
+/* Match the lazy byte-product path instead of treating the data as float. */
+static Pointer
+ExpandByteProduct(ProductArray a)
+{
+    ArrayHandle handle;
+    unsigned char *data;
+    int i;
+    int size = a->array.size;
+    int items = a->array.items;
+
+    if (size <= 0 || items < 0 ||
+        (unsigned int)items > UINT_MAX / (unsigned int)size)
+    {
+        DXSetError(ERROR_DATA_INVALID, "byte product array size overflow");
+        return NULL;
+    }
+    data = DXAllocate((unsigned int)size * (unsigned int)items);
+    if (!data)
+        return NULL;
+    if (items == 0)
+        return data;
+
+    handle = DXCreateArrayHandle((Array)a);
+    if (!handle)
+    {
+        DXFree(data);
+        return NULL;
+    }
+    for (i = 0; i < items; ++i)
+    {
+        if (!DXCalculateArrayEntry(handle, i, data + (size_t)i * size))
+        {
+            DXFreeArrayHandle(handle);
+            DXFree(data);
+            return NULL;
+        }
+    }
+    DXFreeArrayHandle(handle);
+    return data;
+}
+
 Pointer
 _dxfProductArray_GetArrayData(ProductArray a)
 {
@@ -127,6 +185,14 @@ _dxfProductArray_GetArrayData(ProductArray a)
 
     /* DXlock array */
     EXPAND_LOCK(a);
+
+    if (a->array.type == TYPE_BYTE || a->array.type == TYPE_UBYTE)
+    {
+        Pointer bytes = ExpandByteProduct(a);
+        if (!bytes)
+            EXPAND_ERROR(a);
+        EXPAND_RETURN(a, bytes);
+    }
 
     nterms = a->nterms;
     terms = a->terms;

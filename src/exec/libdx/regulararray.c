@@ -11,13 +11,54 @@
 
 
 #include <string.h>
+#include <stdint.h>
+#include <limits.h>
 #include "arrayClass.h"
 
 RegularArray
 _dxf_NewRegularArray(Type t, int dim, int n, Pointer origin, Pointer delta,
 		 struct regulararray_class *class)
 {
-    RegularArray a = (RegularArray) _dxf_NewArrayV(t, CATEGORY_REAL, 1, &dim,
+    RegularArray a;
+
+    if (t == TYPE_BYTE || t == TYPE_UBYTE)
+    {
+        int j;
+        if (n < 0 || dim <= 0 || !origin || !delta ||
+            (n && dim > INT_MAX / n))
+        {
+            DXSetError(ERROR_BAD_PARAMETER, "invalid byte regular array dimensions");
+            return NULL;
+        }
+        /* A linear progression is in range iff both endpoints are in range.
+         * Multiply before narrowing; the number of elements is an int. */
+        for (j = 0; n > 0 && j < dim; ++j)
+        {
+            int64_t last;
+            if (t == TYPE_BYTE)
+            {
+                last = (int64_t)((signed char *)origin)[j] +
+                       (int64_t)(n - 1) * ((signed char *)delta)[j];
+                if (last < DXD_MIN_BYTE || last > DXD_MAX_BYTE)
+                {
+                    DXSetError(ERROR_DATA_INVALID, "signed byte regular array result out of range");
+                    return NULL;
+                }
+            }
+            else
+            {
+                last = (int64_t)((unsigned char *)origin)[j] +
+                       (int64_t)(n - 1) * ((unsigned char *)delta)[j];
+                if (last > DXD_MAX_UBYTE)
+                {
+                    DXSetError(ERROR_DATA_INVALID, "unsigned byte regular array result out of range");
+                    return NULL;
+                }
+            }
+        }
+    }
+
+    a = (RegularArray) _dxf_NewArrayV(t, CATEGORY_REAL, 1, &dim,
 				      (struct array_class *)class);
     if (!a)
 	return NULL;
@@ -62,7 +103,7 @@ DXGetRegularArrayInfo(RegularArray a, int *count, Pointer origin, Pointer delta)
     return a;
 }
 
-#define EXPAND(type) {							\
+#define EXPAND(type, value) {							\
 									\
     type *data = (type *) DXAllocate(size * items);			\
     type *origin = (type *) DXAllocateLocal(2 * size);			\
@@ -81,7 +122,7 @@ DXGetRegularArrayInfo(RegularArray a, int *count, Pointer origin, Pointer delta)
     /* fill in the new items */						\
     for (i=0, d=data; i<items; i++)					\
 	for (j=0; j<n; j++)						\
-	    *d++ = origin[j] + (type)(i*delta[j]);			\
+	    *d++ = (value);			\
 									\
     /* free local copy */						\
     DXFree((Pointer)origin);						\
@@ -103,21 +144,21 @@ _dxfRegularArray_GetArrayData(RegularArray a)
     EXPAND_LOCK(a);
 
     if (a->array.type==TYPE_SHORT) {
-	EXPAND(short);
+	EXPAND(short, origin[j] + (short)(i*delta[j]));
     } else if (a->array.type==TYPE_BYTE) {
-	EXPAND(byte);
+	EXPAND(signed char, (int64_t)origin[j] + (int64_t)i*delta[j]);
     } else if (a->array.type==TYPE_UBYTE) {
-	EXPAND(ubyte);
+	EXPAND(unsigned char, (int64_t)origin[j] + (int64_t)i*delta[j]);
     } else if (a->array.type==TYPE_USHORT) {
-	EXPAND(ushort);
+	EXPAND(ushort, origin[j] + (ushort)(i*delta[j]));
     } else if (a->array.type==TYPE_UINT) {
-	EXPAND(uint);
+	EXPAND(uint, origin[j] + (uint)(i*delta[j]));
     } else if (a->array.type==TYPE_INT) {
-	EXPAND(int);
+	EXPAND(int, origin[j] + (int)(i*delta[j]));
     } else if (a->array.type==TYPE_FLOAT) {
-	EXPAND(float);
+	EXPAND(float, origin[j] + (float)(i*delta[j]));
     } else if (a->array.type==TYPE_DOUBLE) {
-	EXPAND(double);
+	EXPAND(double, origin[j] + (double)(i*delta[j]));
     } else
 	DXErrorGoto(ERROR_BAD_PARAMETER, "unknown array type");
 

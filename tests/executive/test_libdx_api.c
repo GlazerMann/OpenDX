@@ -139,6 +139,86 @@ static void compact_array_handles(void)
     CHECK(DXDelete((Object)regular) && DXDelete((Object)repeat) && DXDelete((Object)path));
 }
 
+
+static void byte_array_arithmetic(void)
+{
+    /* Intermediate i*delta can exceed signed-byte range even when the
+     * final result is valid. Check both compact and expanded access. */
+    signed char origin = -128, delta = 127;
+    signed char scratch;
+    Array a = (Array)DXNewRegularArray(TYPE_BYTE, 1, 3, &origin, &delta);
+    CHECK(a);
+    ArrayHandle h = DXCreateArrayHandle(a);
+    CHECK(h);
+    const signed char *entry = DXCalculateArrayEntry(h, 2, &scratch);
+    CHECK(entry && *entry == 126);
+    CHECK(DXFreeArrayHandle(h));
+    const signed char *values = DXGetArrayData(a);
+    CHECK(values && values[0] == -128 && values[1] == -1 && values[2] == 126);
+    DXDelete((Object)a);
+
+    origin = 127;
+    delta = -127;
+    a = (Array)DXNewRegularArray(TYPE_BYTE, 1, 3, &origin, &delta);
+    CHECK(a);
+    values = DXGetArrayData(a);
+    CHECK(values && values[0] == 127 && values[1] == 0 && values[2] == -127);
+    DXDelete((Object)a);
+
+    /* A final result that cannot fit is rejected rather than wrapped. */
+    origin = 127; delta = 1;
+    CHECK(!DXNewRegularArray(TYPE_BYTE, 1, 2, &origin, &delta));
+    CHECK(DXGetError() != ERROR_NONE);
+    DXResetError();
+    origin = -128; delta = -1;
+    CHECK(!DXNewRegularArray(TYPE_BYTE, 1, 2, &origin, &delta));
+    CHECK(DXGetError() != ERROR_NONE);
+    DXResetError();
+    unsigned char uorigin = 254, udelta = 1;
+    a = (Array)DXNewRegularArray(TYPE_UBYTE, 1, 2, &uorigin, &udelta);
+    CHECK(a);
+    const unsigned char *uvalues = DXGetArrayData(a);
+    CHECK(uvalues && uvalues[0] == 254 && uvalues[1] == 255);
+    DXDelete((Object)a);
+    CHECK(!DXNewRegularArray(TYPE_UBYTE, 1, 3, &uorigin, &udelta));
+    CHECK(DXGetError() != ERROR_NONE);
+    DXResetError();
+
+    /* The product has a partial sum of 200, but its final result fits. */
+    signed char terms_data[] = {100, 100, -100};
+    Array terms[3];
+    for (int i = 0; i < 3; ++i) {
+        terms[i] = DXNewArray(TYPE_BYTE, CATEGORY_REAL, 0);
+        CHECK(terms[i] && DXAddArrayData(terms[i], 0, 1, &terms_data[i]));
+    }
+    a = (Array)DXNewProductArrayV(3, terms);
+    CHECK(a);
+    h = DXCreateArrayHandle(a);
+    CHECK(h);
+    entry = DXCalculateArrayEntry(h, 0, &scratch);
+    CHECK(entry && *entry == 100);
+    CHECK(DXFreeArrayHandle(h));
+    values = DXGetArrayData(a);
+    CHECK(values && values[0] == 100);
+    DXDelete((Object)a);
+
+    /* This product has a final sum of 200. Both read paths must fail. */
+    for (int i = 0; i < 2; ++i) {
+        terms[i] = DXNewArray(TYPE_BYTE, CATEGORY_REAL, 0);
+        CHECK(terms[i] && DXAddArrayData(terms[i], 0, 1, &terms_data[i]));
+    }
+    a = (Array)DXNewProductArrayV(2, terms);
+    CHECK(a);
+    h = DXCreateArrayHandle(a);
+    CHECK(h && !DXCalculateArrayEntry(h, 0, &scratch));
+    CHECK(DXGetError() != ERROR_NONE);
+    DXResetError();
+    CHECK(DXFreeArrayHandle(h));
+    CHECK(!DXGetArrayData(a) && DXGetError() != ERROR_NONE);
+    DXResetError();
+    DXDelete((Object)a);
+}
+
 static void grid_arrays(void)
 {
     int shape[] = {3, 4};
@@ -1227,6 +1307,7 @@ int main(void)
         { "explicit array", explicit_array },
         { "compact array handles", compact_array_handles },
         { "grid arrays", grid_arrays },
+        { "byte array arithmetic", byte_array_arithmetic },
         { "attributes and copies", attributes_and_copies },
         { "component storage contracts", component_storage_contracts },
         { "group and series", group_and_series },
