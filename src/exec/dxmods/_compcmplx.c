@@ -82,14 +82,11 @@ complexFloat
 _dxfComputeSqrtComplexFloat(complexFloat x)
 {
     complexFloat result;
-
-    REAL(result) = REAL(x) + _dxfComputeAbsComplexFloat(x);
-    REAL(result) = sqrt(REAL(result) / 2.0);
-    IMAG(result) = -REAL(x) + _dxfComputeAbsComplexFloat(x);
-    IMAG(result) = sqrt(IMAG(result) / 2.0);
-    if (IMAG(x) < 0)
-	IMAG(result) = -IMAG(result);
-
+    double a = REAL(x), b = IMAG(x);
+    double big = sqrt((hypot(a, b) + fabs(a)) * 0.5);
+    double small = big == 0 ? 0 : fabs(b) / (2 * big);
+    REAL(result) = a < 0 ? small : big;
+    IMAG(result) = copysign(a < 0 ? big : small, b);
     return result;
 }
 complexFloat
