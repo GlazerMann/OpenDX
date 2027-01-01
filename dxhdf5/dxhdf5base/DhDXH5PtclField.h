@@ -61,22 +61,22 @@ class DhDXH5PtclField : public DhDXPtclField, public DhH5PtclFile
   /**
    * Sets a minimum condition on some position coordinate.
    */
-  void setXmin(int index, float value);
+  void setXmin(int index, double value);
 
   /**
    * Sets a maximum condition on some position coordinate.
    */
-  void setXmax(int index, float value);
+  void setXmax(int index, double value);
 
   /**
    * Sets a minimum condition on some velocity coordinate.
    */
-  void setUmin(int index, float value);
+  void setUmin(int index, double value);
 
   /**
    * Sets a maximum condition on some velocity coordinate.
    */
-  void setUmax(int index, float value);
+  void setUmax(int index, double value);
 
   /**
    * Prints debug information.
@@ -100,7 +100,7 @@ class DhDXH5PtclField : public DhDXPtclField, public DhH5PtclFile
     bool pos;
     bool min;
     unsigned int index;
-    float value;
+    double value;
   };
 
   /**
