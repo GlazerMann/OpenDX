@@ -207,7 +207,7 @@ DXLError
 DXLSetScalar(DXLConnection *conn, const char *gvarname, const double value)
 {
     char buf[128];
-    int length = snprintf(buf, sizeof(buf), "%.*g",8,value);
+    int length = snprintf(buf, sizeof(buf), "%.17g", value);
     if (length < 0 || (size_t)length >= sizeof(buf))
         return ERROR;
     return DXLSetValue(conn,gvarname,buf);
@@ -257,7 +257,7 @@ DXLSetInputScalar(DXLConnection *conn,
     const char *macro, const char *module, const int instance, const int number,
     const double value)
 {
-    char *buffer = _dxl_Format("%f", value);
+    char *buffer = _dxl_Format("%.17g", value);
     int sts;
 
     if (!buffer)
@@ -314,7 +314,7 @@ DXLSetOutputScalar(DXLConnection *conn,
     const double value)
 {
     char buf[128];
-    int length = snprintf(buf, sizeof(buf), "%.*g",8,value);
+    int length = snprintf(buf, sizeof(buf), "%.17g", value);
     if (length < 0 || (size_t)length >= sizeof(buf))
         return ERROR;
     return DXLSetOutputValue(conn,macro,module,instance,number,buf);
