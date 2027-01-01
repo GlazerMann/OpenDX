@@ -10,6 +10,7 @@
 
 #include <stdarg.h>
 #include <limits.h>
+#include <stdint.h>
 #include <string.h>
 #include "arrayClass.h"
 
@@ -494,7 +495,7 @@ DXCreateArrayHandle(Array array)
 			goto error;
 		    
 		    handle->scratch[i]=DXAllocate(DXGetItemSize(terms[i]));
-		    if (NULL == handle->scratch)
+		    if (NULL == handle->scratch[i])
 			goto error;
 		    
 		    DXGetArrayInfo(terms[i], &handle->counts[i],
@@ -547,7 +548,7 @@ DXCreateArrayHandle(Array array)
 			goto error;
 		    
 		    handle->scratch[i]=DXAllocate(DXGetItemSize(terms[i]));
-		    if (NULL == handle->scratch)
+		    if (NULL == handle->scratch[i])
 			goto error;
 		    
 		    DXGetArrayInfo(terms[i], &handle->counts[i],
@@ -587,8 +588,10 @@ DXFreeArrayHandle(ArrayHandle handle)
     {
 	for (i = 0; i < handle->nTerms; i++)
 	{
-	    DXFreeArrayHandle(handle->handles[i]);
-	    DXFree(handle->scratch[i]);
+	    if (handle->handles)
+	        DXFreeArrayHandle(handle->handles[i]);
+	    if (handle->scratch)
+	        DXFree(handle->scratch[i]);
 	}
 
 	DXFree((Pointer)handle->strides);
@@ -616,6 +619,16 @@ DXFreeArrayHandle(ArrayHandle handle)
     for (i = 0; i < handle->nValues; i++)				\
 	*dst++ = *org++ + offset*(*del++);				\
 }	
+
+#define BYTE_REGULAR_GETELEMENT(type)                         \
+{                                                            \
+    type *dst = (type *)scratch;                              \
+    type *org = (type *)handle->origin;                       \
+    type *del = (type *)handle->delta;                        \
+    int i;                                                   \
+    for (i = 0; i < handle->nValues; i++)                     \
+        dst[i] = (type)((int64_t)org[i] + (int64_t)offset * del[i]); \
+}
 
 #define MESHARRAY_ADDTERM(type)						\
 {									\
@@ -645,6 +658,45 @@ _dxfTermIndices(ArrayHandle handle, int offset, int *indices)
     indices[handle->nTerms-1] = offset;
 }
 
+/* The product of byte terms may have a partial sum outside the byte
+ * range even when its final sum fits; never narrow a partial sum. */
+static Pointer
+ByteProductEntry(ArrayHandle handle, Pointer scratch)
+{
+    int j, i;
+    int is_signed = handle->type == TYPE_BYTE;
+    for (j = 0; j < handle->nValues; ++j)
+    {
+        int64_t sum = 0;
+        for (i = 0; i < handle->nTerms; ++i)
+        {
+            Pointer term = DXGetArrayEntry(handle->handles[i], handle->indices[i],
+                                           handle->scratch[i]);
+            if (!term)
+                return NULL;
+            sum += is_signed ? (int64_t)((signed char *)term)[j]
+                             : (int64_t)((unsigned char *)term)[j];
+        }
+        if (is_signed)
+        {
+            if (sum < DXD_MIN_BYTE || sum > DXD_MAX_BYTE)
+                goto out_of_range;
+            ((signed char *)scratch)[j] = (signed char)sum;
+        }
+        else
+        {
+            if (sum > DXD_MAX_UBYTE)
+                goto out_of_range;
+            ((unsigned char *)scratch)[j] = (unsigned char)sum;
+        }
+    }
+    return scratch;
+
+out_of_range:
+    DXSetError(ERROR_DATA_INVALID, "byte product array result out of range");
+    return NULL;
+}
+
 Pointer
 DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 {
@@ -665,8 +717,8 @@ DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 		    case TYPE_UINT:   REGULAR_GETELEMENT(uint);    break;
 		    case TYPE_SHORT:  REGULAR_GETELEMENT(short);   break;
 		    case TYPE_USHORT: REGULAR_GETELEMENT(ushort);  break;
-		    case TYPE_BYTE:   REGULAR_GETELEMENT(byte);    break;
-		    case TYPE_UBYTE:  REGULAR_GETELEMENT(ubyte);   break;
+		    case TYPE_BYTE:   BYTE_REGULAR_GETELEMENT(signed char); break;
+		    case TYPE_UBYTE:  BYTE_REGULAR_GETELEMENT(unsigned char); break;
 		    case TYPE_HYPER: case TYPE_STRING: break;
 		}
 	    break;
@@ -727,6 +779,9 @@ DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 	    {
 		_dxfTermIndices(handle, offset, handle->indices);
 
+		if (handle->type == TYPE_BYTE || handle->type == TYPE_UBYTE)
+		    return ByteProductEntry(handle, scratch);
+
 		if (handle->nTerms == 1)
 		{
 		    memcpy(scratch, DXGetArrayEntry(handle->handles[0],
@@ -747,8 +802,6 @@ DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 			case TYPE_UINT:   MESHARRAY_ADDTERM(uint);    break;
 			case TYPE_SHORT:  MESHARRAY_ADDTERM(short);   break;
 			case TYPE_USHORT: MESHARRAY_ADDTERM(ushort);  break;
-			case TYPE_BYTE:   MESHARRAY_ADDTERM(byte);    break;
-			case TYPE_UBYTE:  MESHARRAY_ADDTERM(ubyte);   break;
 		    case TYPE_HYPER: case TYPE_STRING: break;
 		    }
 		}
