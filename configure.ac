@@ -10,6 +10,13 @@ AM_INIT_AUTOMAKE([foreign])
 AM_MAINTAINER_MODE([disable])
 AC_CANONICAL_HOST
 AC_ARG_VAR([ARCH], [override the OpenDX platform directory name])
+# Libtool uses find to assemble static libraries, even on minimal build hosts.
+AC_PATH_PROG([DX_FIND], [find])
+AC_PATH_PROG([DX_CMP], [cmp])
+AC_PATH_PROG([DX_DIFF], [diff])
+AS_IF([test -z "$DX_FIND"], [AC_MSG_ERROR([find is required (findutils)])])
+AS_IF([test -z "$DX_CMP" || test -z "$DX_DIFF"],
+      [AC_MSG_ERROR([cmp and diff are required (diffutils)])])
 AC_PROG_CC
 AC_PROG_CXX
 LT_INIT([disable-shared])
@@ -130,9 +137,11 @@ AC_ARG_WITH(hdf,
 
 # Enable TIFF.
 AC_ARG_WITH(tiff,
-	      [  --with-tiff             enable TIFF (default is yes)],
+	      [  --with-tiff             require TIFF (default: auto)],
 	      [with_tiff=$withval],
-	      [with_tiff='yes'])
+	      [with_tiff=auto])
+AS_CASE([$with_tiff], [yes|no|auto], [],
+    [AC_MSG_ERROR([--with-tiff expects yes, no or auto])])
 
 AC_ARG_WITH(magick,
 	      [  --with-magick           enable ImageMagick (default is yes)],
@@ -152,9 +161,11 @@ AC_ARG_WITH(cdf,
 
 # Enable NetCDF.
 AC_ARG_WITH(netcdf,
-	      [  --with-netcdf           enable NetCDF (default is yes)],
+	      [  --with-netcdf           require NetCDF (default: auto)],
 	      [with_netcdf=$withval],
-	      [with_netcdf='yes'])
+	      [with_netcdf=auto])
+AS_CASE([$with_netcdf], [yes|no|auto], [],
+    [AC_MSG_ERROR([--with-netcdf expects yes, no or auto])])
 
 # Enable 64-bit arenas, if supported
 AC_ARG_WITH(large-arenas,
@@ -255,7 +266,7 @@ if test "$GCC" = yes; then
 fi
 
 # OpenDX C++ compatibility mode (begin).
-# The legacy byte macro clashes with std::byte in C++17 standard headers.
+# Keep the existing default for legacy UI sources independently of the installed headers.
 # Respect explicit language-standard options and older compiler defaults.
 if test "$GXX" = yes; then
     dx_cxx_std_selected=no
@@ -528,6 +539,16 @@ if test -n "$x_libraries" && test "$x_libraries" != NONE; then
     LIBS="-L$x_libraries $LIBS"
 fi
 
+# Supplement manual paths with pkg-config hints. Keep the link checks below
+# for platforms without .pc files and for their HAVE_LIB* definitions.
+PKG_CHECK_MODULES([DX_X11], [x11 xt xext xmu], [
+    CPPFLAGS="$CPPFLAGS $DX_X11_CFLAGS"
+    LIBS="$DX_X11_LIBS $LIBS"
+], [:])
+PKG_CHECK_MODULES([DX_GL], [gl glu], [
+    CPPFLAGS="$CPPFLAGS $DX_GL_CFLAGS"
+    LIBS="$DX_GL_LIBS $LIBS"
+], [:])
 AC_CHECK_LIB(ICE, IceConnectionNumber)
 AC_CHECK_LIB(SM, SmcSetProperties)
 AC_CHECK_LIB(xlibcon, printf)
@@ -588,11 +609,16 @@ DX_X_LINK_LIBS=""
 AS_IF([test "$with_x" != no], [DX_X_LINK_LIBS="$LIBS"])
 
 # Optional GIF decoder for the native help viewer (giflib 5.1 or later).
+AC_ARG_WITH([gif], [AS_HELP_STRING([--with-gif], [require giflib 5.1+ (default: auto)])],
+    [], [with_gif=auto])
+AS_CASE([$with_gif], [yes|no|auto], [],
+    [AC_MSG_ERROR([--with-gif expects yes, no or auto])])
+dx_have_help_gif=no
+AS_IF([test "$with_gif" != no], [
 AC_CHECK_HEADERS([gif_lib.h])
 AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes], [
     AC_CHECK_LIB([gif], [DGifOpenFileName])
 ])
-dx_have_help_gif=no
 AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes &&
        test "x$ac_cv_lib_gif_DGifOpenFileName" = xyes], [
     AC_MSG_CHECKING([whether giflib headers support native help graphics])
@@ -604,6 +630,9 @@ AS_IF([test "x$ac_cv_header_gif_lib_h" = xyes &&
     ]], [[]])], [dx_have_help_gif=yes], [])
     AC_MSG_RESULT([$dx_have_help_gif])
 ])
+])
+AS_IF([test "$with_gif" = yes && test "$dx_have_help_gif" != yes],
+    [AC_MSG_ERROR([--with-gif requires usable giflib 5.1 or later])])
 
 
 if test "$with_x" != no; then
@@ -683,6 +712,8 @@ then
         AC_MSG_RESULT([no])
         CPPFLAGS="$tiff_save_CPPFLAGS"
         LIBS="$tiff_save_LIBS"
+        AS_IF([test "$with_tiff" = yes],
+            [AC_MSG_ERROR([--with-tiff requires usable TIFF headers and libraries])])
     ])
 fi
 
@@ -867,6 +898,8 @@ then
         AC_MSG_RESULT([no])
         CPPFLAGS="$netcdf_save_CPPFLAGS"
         LIBS="$netcdf_save_LIBS"
+        AS_IF([test "$with_netcdf" = yes],
+            [AC_MSG_ERROR([--with-netcdf requires usable NetCDF headers and libraries])])
     ])
 fi
 
@@ -1283,7 +1316,22 @@ AC_FUNC_FORK([])
 AC_FUNC_VPRINTF
 
 DX_CHECK_TYPE(uint, unsigned int)
-DX_CHECK_TYPE(byte, signed char)
+dnl Keep the legacy type without rewriting std::byte in downstream C++ headers.
+dnl Like DX_CHECK_TYPE, include the Windows SDK when probing its native types.
+AC_CHECK_TYPE([byte], [AC_DEFINE([DX_HAVE_BYTE_TYPE], [1],
+    [Define if the platform already supplies byte.])], [],
+    [AC_INCLUDES_DEFAULT
+#if HAVE_WINDOWS_H
+# include <windows.h>
+#endif
+])
+AH_VERBATIM([dx_byte_type], [
+#ifndef DX_HAVE_BYTE_TYPE
+#ifndef DX_BYTE_TYPE_DEFINED
+#define DX_BYTE_TYPE_DEFINED 1
+typedef signed char byte;
+#endif
+#endif])
 DX_CHECK_TYPE(ubyte, unsigned char)
 DX_CHECK_TYPE(short, short)
 DX_CHECK_TYPE(ushort, unsigned short)
@@ -1495,7 +1543,7 @@ dx_summary_feature "XPM" "$dx_with_gui" "$have_xpm" \
     "XPM headers or libraries not usable; XPM support disabled."
 dx_summary_feature "Xinerama" "$dx_with_gui" "$have_xinerama" \
     "Xinerama headers or libraries not usable; Xinerama support disabled."
-dx_summary_feature "Native help GIF decoder" yes "$dx_have_help_gif" \
+dx_summary_feature "Native help GIF decoder" "$with_gif" "$dx_have_help_gif" \
     "giflib 5.1+ headers or libraries not usable; native help illustrations will not be displayed. Install giflib-devel (RPM) or libgif-dev (Debian/Ubuntu), then reconfigure."
 if test "$dx_have_help_gif" = yes && test "$with_installhtml" != yes; then
     printf '  WARNING: HTML documentation installation disabled; native help illustrations require the installed HTML image assets.\n'
