@@ -706,10 +706,11 @@ _dxfRenormalizeView (register float m[4][4])
   ENTRY(("_dxfRenormalizeView(0x%x)", m));
   
   /* normalize Z axis */
-  len = sqrt((double)(m[0][2]*m[0][2] + m[1][2]*m[1][2] + m[2][2]*m[2][2])) ;
-  m[0][2] = z[0] = m[0][2] / len ;
-  m[1][2] = z[1] = m[1][2] / len ;
-  m[2][2] = z[2] = m[2][2] / len ;
+  len = hypot(hypot(m[0][2], m[1][2]), m[2][2]);
+  if (len == 0) return;
+  z[0] = m[0][2] / len ;
+  z[1] = m[1][2] / len ;
+  z[2] = m[2][2] / len ;
 
   /* cross Y with Z to get X axis */
   x[0] = m[1][1]*z[2] - m[2][1]*z[1] ;
@@ -718,6 +719,10 @@ _dxfRenormalizeView (register float m[4][4])
 
   /* normalize the X axis */
   len = sqrt(x[0]*x[0] + x[1]*x[1] + x[2]*x[2]) ;
+  if (len == 0) return;
+  m[0][2] = z[0];
+  m[1][2] = z[1];
+  m[2][2] = z[2];
   m[0][0] = x[0] = x[0] / len ;
   m[1][0] = x[1] = x[1] / len ;
   m[2][0] = x[2] = x[2] / len ;
