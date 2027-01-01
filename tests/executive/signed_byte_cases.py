@@ -24,6 +24,11 @@ end
 
 for datatype, code, values in (("signed byte", "b", SIGNED),
                                ("unsigned byte", "B", UNSIGNED)):
+    # Echo prints six significant digits. Subtract an exactly representable
+    # integer from the mean before printing, preserving the absolute error
+    # and the test runner's existing tolerance without display rounding.
+    expected_mean = sum(values) / len(values)
+    mean_offset = int(expected_mean)
     header = f'object "data" class array type {datatype} rank 0 items {len(values)}'
     text = field_file(header + " data follows\n" + " ".join(map(str, values)), len(values))
     binary = field_file(header + " lsb binary data file bytes.bin,0", len(values))
@@ -35,8 +40,9 @@ for datatype, code, values in (("signed byte", "b", SIGNED),
             ("Echo", "result = data;", values),
             ("float widening", 'result = Compute("float($0)",data);', values),
             ("double widening", 'result = Compute("double($0)",data);', values),
-            ("statistics", 'mean, sd, var, lo, hi = Statistics(data); result = List(lo,hi,mean);',
-             (min(values), max(values), sum(values) / len(values))),
+            ("statistics", 'mean, sd, var, lo, hi = Statistics(data);'
+             f' centered = Compute("$0-$1",mean,{mean_offset}); result = List(lo,hi,centered);',
+             (min(values), max(values), expected_mean - mean_offset)),
             ("sort", "result = Sort(data);", tuple(sorted(values))),
         ):
             SIGNED_BYTE_CASES.append(
