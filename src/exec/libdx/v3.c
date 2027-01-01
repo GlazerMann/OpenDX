@@ -154,9 +154,9 @@ STATIC Point3 Normalize3(Point3 v)
 STATIC Point3 Apply3(Point3 p, Matrix3 t)
 {
     Point3 q;
-    q.c1 = t.A[0][0]*p.c1 + t.A[1][0]*p.c2 + t.A[2][0]*p.c3 + t.b[0];
-    q.c2 = t.A[0][1]*p.c1 + t.A[1][1]*p.c2 + t.A[2][1]*p.c3 + t.b[1];
-    q.c3 = t.A[0][2]*p.c1 + t.A[1][2]*p.c2 + t.A[2][2]*p.c3 + t.b[2];
+    q.c1 = (double)t.A[0][0]*p.c1 + (double)t.A[1][0]*p.c2 + (double)t.A[2][0]*p.c3 + t.b[0];
+    q.c2 = (double)t.A[0][1]*p.c1 + (double)t.A[1][1]*p.c2 + (double)t.A[2][1]*p.c3 + t.b[1];
+    q.c3 = (double)t.A[0][2]*p.c1 + (double)t.A[1][2]*p.c2 + (double)t.A[2][2]*p.c3 + t.b[2];
     return q;
 }
 #endif
