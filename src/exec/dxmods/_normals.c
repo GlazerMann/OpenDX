@@ -1891,7 +1891,8 @@ GridNormalsField(Field field, int dep)
 {
     Array pArray, cArray, nArray;
     int pDim, cDim, n, counts[3];
-    float x, y, z, d, *vectors[2], deltas[9], norm[3];
+    double x, y, z, d;
+    float *vectors[2], deltas[9], norm[3];
     int i, j;
     Object attr;
 
@@ -1917,15 +1918,15 @@ GridNormalsField(Field field, int dep)
     
     if (pDim == 3)
     {
-	x = vectors[0][1]*vectors[1][2] - vectors[0][2]*vectors[1][1];
-	y = vectors[0][2]*vectors[1][0] - vectors[0][0]*vectors[1][2];
-	z = vectors[0][0]*vectors[1][1] - vectors[0][1]*vectors[1][0];
+	x = (double)vectors[0][1]*vectors[1][2] - (double)vectors[0][2]*vectors[1][1];
+	y = (double)vectors[0][2]*vectors[1][0] - (double)vectors[0][0]*vectors[1][2];
+	z = (double)vectors[0][0]*vectors[1][1] - (double)vectors[0][1]*vectors[1][0];
     }
     else
     {
 	x = 0.0;
 	y = 0.0;
-	z = vectors[0][0]*vectors[1][1] - vectors[0][1]*vectors[1][0];
+	z = (double)vectors[0][0]*vectors[1][1] - (double)vectors[0][1]*vectors[1][0];
     }
 
     d = x*x + y*y + z*z;
