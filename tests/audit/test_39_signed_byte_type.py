@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compile production signed-byte definitions and statistics on both byte models."""
+"""Compile production signed-byte statistics and comparators on both byte models."""
 import os
 from pathlib import Path
 import re
@@ -81,3 +81,48 @@ with tempfile.TemporaryDirectory() as tmp:
         "int main() { std::byte value{}; (void)value; }\n")
     subprocess.run([*shlex.split(os.environ.get("CXX", "c++")), "-std=c++17",
                     str(path / "probe.cpp"), "-o", str(path / "probe-cxx")], check=True)
+
+# Autoconf can define missing platform types as preprocessor macros rather than
+# typedefs. Compile the actual comparator declarations on both configurations:
+# forwarding a type macro into a token-pasting macro can change the symbol name.
+comparators = (ROOT / "src/exec/dxmods/_cat_util.c").read_text()
+start = comparators.index("#define CMP_NAMED(")
+end = comparators.index("#undef CMP_NAMED", start) + len("#undef CMP_NAMED")
+comparator_block = comparators[start:end]
+comparator_probe = r"""
+#include <assert.h>
+typedef void *Pointer;
+typedef struct { int count; } catinfo;
+""" + comparator_block + r"""
+int main(void) {
+    catinfo cp = {2};
+    dx_byte a[] = {0, -128}, b[] = {0, 127};
+    ubyte u[] = {0, 128}, v[] = {0, 127};
+    ushort h[] = {0, 65535}, i[] = {0, 1};
+    uint j[] = {0, 1}, k[] = {0, 2};
+    assert(_dxf_cat_cmp_char(&cp, a, b) == -1);
+    assert(_dxf_cat_cmp_char(&cp, b, a) == 1);
+    assert(_dxf_cat_cmp_char(&cp, a, a) == 0);
+    assert(_dxf_cat_cmp_ubyte(&cp, u, v) == 1);
+    assert(_dxf_cat_cmp_ushort(&cp, h, i) == 1);
+    assert(_dxf_cat_cmp_uint(&cp, j, k) == -1);
+    cp.count = 1;
+    assert(_dxf_cat_cmp_char(&cp, a, b) == 0);
+    assert(_dxf_cat_cmp_ubyte(&cp, u, v) == 0);
+    return 0;
+}
+"""
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)
+    for use_macros in (False, True):
+        types = {"ubyte": "unsigned char", "ushort": "unsigned short",
+                 "uint": "unsigned int"}
+        legacy = "".join(
+            f"#define {name} {ctype}\n" if use_macros else f"typedef {ctype} {name};\n"
+            for name, ctype in types.items()
+        )
+        (path / "probe.c").write_text(legacy + alias.group(1) + comparator_probe)
+        subprocess.run([*shlex.split(os.environ.get("CC", "cc")), "-std=c99",
+                        *shlex.split(os.environ.get("CFLAGS", "-O1 -g")),
+                        str(path / "probe.c"), "-o", str(path / "probe")], check=True)
+        subprocess.run([str(path / "probe")], check=True)
