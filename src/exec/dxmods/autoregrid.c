@@ -19,6 +19,7 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <limits.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -31,7 +32,6 @@
 static
   Object MakeGrid(Object, float *, Object);
 
-#define RND(x) (x<0? x-0.5 : x+0.5)
 
 int
   m_AutoGrid(Object *in, Object *out)
@@ -366,10 +366,10 @@ static Object MakeGrid(Object object, float *radius, Object density)
 
    Point box[8], origin, densvector;
    int numitems, rank, shape[10];
-   float DX, DY, DZ;
+   double DX, DY, DZ;
    float dx, dy, dz;
    float densval;
-   float nx_float, ny_float, nz_float;
+   double nx_float, ny_float, nz_float;
    int nx, ny, nz;
    Class class;
    Field field, grid;
@@ -444,7 +444,14 @@ static Object MakeGrid(Object object, float *radius, Object density)
          goto error;
       }
       dx = dx/densval;
-      numitems = RND(numitems*densval);
+      {
+         double bins = (double)numitems*densval;
+         if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+            DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+            goto error;
+         }
+         numitems = (int)(bins + 0.5);
+      }
       gridpositions = DXMakeGridPositions(1, numitems+1, origin.x, dx);
       *radius = 2*dx;
       gridconnections = DXMakeGridConnections(1, numitems+1);
@@ -467,8 +474,8 @@ static Object MakeGrid(Object object, float *radius, Object density)
       }
 
       origin = box[0];
-      DX = box[7].x - box[0].x;
-      DY = box[7].y - box[0].y;
+      DX = (double)box[7].x - box[0].x;
+      DY = (double)box[7].y - box[0].y;
       if ((DX == 0)&&(DY==0)) {
          DXSetError(ERROR_DATA_INVALID,"object has size 0 bounding box");
          goto error;
@@ -478,7 +485,14 @@ static Object MakeGrid(Object object, float *radius, Object density)
       if (DX == 0) {
          /* down in dimensionality */
          ny_float = numitems;
-         ny = RND(ny_float*densvector.y);
+         {
+            double bins = (double)ny_float*densvector.y;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            ny = (int)(bins + 0.5);
+         }
          if (ny < 2) ny = 2;
          dy = DY/ny;
          gridpositions = DXMakeGridPositions(2, 
@@ -493,7 +507,14 @@ static Object MakeGrid(Object object, float *radius, Object density)
       else if (DY == 0) {
          /* down in dimensionality */
          nx_float = numitems;
-         nx = RND(nx_float*densvector.x);
+         {
+            double bins = (double)nx_float*densvector.x;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nx = (int)(bins + 0.5);
+         }
          if (nx < 2) nx = 2;
          dx = DX/nx;
          gridpositions = DXMakeGridPositions(2, 
@@ -508,8 +529,22 @@ static Object MakeGrid(Object object, float *radius, Object density)
       else {
          ny_float = sqrt((numitems * DY)/DX);
          nx_float = (DX/DY)*ny_float;
-         ny = RND(ny_float*densvector.y);
-         nx = RND(nx_float*densvector.x);
+         {
+            double bins = (double)ny_float*densvector.y;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            ny = (int)(bins + 0.5);
+         }
+         {
+            double bins = (double)nx_float*densvector.x;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nx = (int)(bins + 0.5);
+         }
 
          if (nx < 2) nx = 2;
          if (ny < 2) ny = 2;
@@ -544,9 +579,9 @@ static Object MakeGrid(Object object, float *radius, Object density)
         goto error;
       }
       origin = box[0];
-      DX = box[7].x - box[0].x;
-      DY = box[7].y - box[0].y;
-      DZ = box[7].z - box[0].z;
+      DX = (double)box[7].x - box[0].x;
+      DY = (double)box[7].y - box[0].y;
+      DZ = (double)box[7].z - box[0].z;
       if ((DX == 0)&&(DY==0)&&(DZ==0)) {
          DXSetError(ERROR_DATA_INVALID,"object has size 0 bounding box");
          goto error;
@@ -555,7 +590,14 @@ static Object MakeGrid(Object object, float *radius, Object density)
       if ((DX == 0) && (DY == 0)) {
          /* make lines in 3-space */
          nz_float = numitems;
-         nz = RND(nz_float*densvector.z);
+         {
+            double bins = (double)nz_float*densvector.z;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nz = (int)(bins + 0.5);
+         }
          if (nz < 2) nz = 2;
          dz = DZ/nz;
          gridpositions = DXMakeGridPositions(3, 
@@ -571,7 +613,14 @@ static Object MakeGrid(Object object, float *radius, Object density)
       else if ((DX == 0) && (DZ == 0)) {
          /* make lines in 3-space */
          ny_float = numitems;
-         ny = RND(ny_float*densvector.y);
+         {
+            double bins = (double)ny_float*densvector.y;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            ny = (int)(bins + 0.5);
+         }
          if (ny < 2) ny = 2;
          dy = DY/ny;
          gridpositions = DXMakeGridPositions(3, 
@@ -587,7 +636,14 @@ static Object MakeGrid(Object object, float *radius, Object density)
       else if ((DY == 0) && (DZ == 0)) {
          /* make lines in 3-space */
          nx_float = numitems;
-         nx = RND(nx_float*densvector.x);
+         {
+            double bins = (double)nx_float*densvector.x;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nx = (int)(bins + 0.5);
+         }
          if (nx < 2) nx = 2;
          dx = DX/nx;
          gridpositions = DXMakeGridPositions(3, 
@@ -604,8 +660,22 @@ static Object MakeGrid(Object object, float *radius, Object density)
          /* down a dimension */
          nz_float = sqrt((numitems * DZ)/DY);
          ny_float = (DY/DZ)*nz_float;
-         nz = RND(nz_float*densvector.z);
-         ny = RND(ny_float*densvector.y);
+         {
+            double bins = (double)nz_float*densvector.z;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nz = (int)(bins + 0.5);
+         }
+         {
+            double bins = (double)ny_float*densvector.y;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            ny = (int)(bins + 0.5);
+         }
          if (ny < 2) ny = 2;
          if (nz < 2) nz = 2;
          dy = DY/ny;
@@ -624,8 +694,22 @@ static Object MakeGrid(Object object, float *radius, Object density)
          /* down a dimension */
          nz_float = sqrt((numitems * DZ)/DX);
          nx_float = (DX/DZ)*nz_float;
-         nz = RND(nz_float*densvector.z);
-         nx = RND(nx_float*densvector.x);
+         {
+            double bins = (double)nz_float*densvector.z;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nz = (int)(bins + 0.5);
+         }
+         {
+            double bins = (double)nx_float*densvector.x;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nx = (int)(bins + 0.5);
+         }
          if (nx < 2) nx = 2;
          if (nz < 2) nz = 2;
          dx = DX/nx;
@@ -644,8 +728,22 @@ static Object MakeGrid(Object object, float *radius, Object density)
          /* down a dimension */
          ny_float = sqrt((numitems * DY)/DX);
          nx_float = (DX/DY)*ny_float;
-         ny = RND(ny_float*densvector.y);
-         nx = RND(nx_float*densvector.x);
+         {
+            double bins = (double)ny_float*densvector.y;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            ny = (int)(bins + 0.5);
+         }
+         {
+            double bins = (double)nx_float*densvector.x;
+            if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+               DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+               goto error;
+            }
+            nx = (int)(bins + 0.5);
+         }
          if (nx < 2) nx = 2;
          if (ny < 2) ny = 2;
          dx = DX/nx;
@@ -663,13 +761,34 @@ static Object MakeGrid(Object object, float *radius, Object density)
       else { /* all are non-zero */
 
       nz_float = numitems*DZ*DZ/(DX*DY);
-      nz_float = pow(nz_float, .3333);
+      nz_float = cbrt(nz_float);
       ny_float = nz_float*(DY/DZ);
       nx_float = ny_float*(DX/DY); 
 
-      nz = RND(nz_float*densvector.z);
-      ny = RND(ny_float*densvector.y);
-      nx = RND(nx_float*densvector.x);
+      {
+         double bins = (double)nz_float*densvector.z;
+         if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+            DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+            goto error;
+         }
+         nz = (int)(bins + 0.5);
+      }
+      {
+         double bins = (double)ny_float*densvector.y;
+         if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+            DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+            goto error;
+         }
+         ny = (int)(bins + 0.5);
+      }
+      {
+         double bins = (double)nx_float*densvector.x;
+         if (!(bins >= 0 && bins < INT_MAX - 0.5)) {
+            DXSetError(ERROR_DATA_INVALID, "Grid resolution out of range");
+            goto error;
+         }
+         nx = (int)(bins + 0.5);
+      }
 
       if (nx < 2) nx = 2;
       if (ny < 2) ny = 2;
