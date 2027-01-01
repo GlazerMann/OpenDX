@@ -79,7 +79,7 @@ class Box:
     self.up_v     = up_v    [:]
 
     def vector3_to_dx( v ):
-      return "[ %g %g %g ]" % tuple(v)
+      return "[ %.17g %.17g %.17g ]" % tuple(v)
 
     DXLSetValue ( self.conn, 'camera_direction',
                   vector3_to_dx( self.orient_v ) )
