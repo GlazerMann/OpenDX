@@ -2080,6 +2080,14 @@ short TetraSides = 4;
 short CubeSides  = 6;
 short QuadSides  = 4;
 
+/* Only zero, exactly one, and more than one incidence matter here. */
+static void
+CountLineEndpoint(unsigned char *count)
+{
+    if (*count < 2)
+        ++*count;
+}
+
 static Error
 MakeExternals(Pointer ptr)
 {
@@ -2160,12 +2168,15 @@ MakeExternals(Pointer ptr)
 
     if (! strcmp(str, "lines"))
     {
-	byte *visited = (byte *)DXAllocateZero(nPts*sizeof(byte));
+	unsigned char *visited = DXAllocateZero(nPts * sizeof(*visited));
 	if (! visited)
 	    return ERROR;
 	
-	for (i = 0; i < 2*nElts; i++)
-	    visited[*elts++]++;
+	for (i = 0; i < nElts; i++)
+        {
+            CountLineEndpoint(&visited[*elts++]);
+            CountLineEndpoint(&visited[*elts++]);
+        }
 
 	if (NULL == (externals = NewExternals()))
 	{
