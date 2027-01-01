@@ -32,7 +32,7 @@
  * @return the number of elements read
  */
 
-std::vector < float > DhH5readFloatVecAttribute(H5::Attribute &attribute);
+std::vector < double > DhH5readFloatVecAttribute(H5::Attribute &attribute);
 
 #define DHH5GENERAL_TOOMANY_DATASETS 6004
 #define DHH5GENERAL_NO_DATASETS 6005

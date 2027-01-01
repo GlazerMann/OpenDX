@@ -192,12 +192,12 @@ class DhH5FieldFile {
 /**
  * Stores the original 'origin' attribute
  */
-    std::vector< float > datasetOrigin;
+    std::vector< double > datasetOrigin;
 
 /**
  * Stores the original 'delta' attribute
  */
-    std::vector< float > datasetDelta;
+    std::vector< double > datasetDelta;
 
 /**
  * Stores the sizes of dimensions of the slab.
