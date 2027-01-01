@@ -350,7 +350,7 @@ _dxfLinesRR1DInterpolator_PrimitiveInterpolate(LinesRR1DInterpolator li, int *n,
             }
             else if (dataType == TYPE_BYTE)
             {
-                INTERPOLATE(byte, 0.5);
+                INTERPOLATE(dx_byte, 0.5);
             }
             else if (dataType == TYPE_UBYTE)
             {

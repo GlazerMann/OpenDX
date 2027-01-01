@@ -121,8 +121,8 @@ struct irreg_VectorPart
     float  	      	   *points;
     int			   constantData;
     float  	      	   *vectors;
-    byte		   *visited;
-    byte	      	   gridConnections;
+    unsigned char		   *visited;
+    unsigned char	      	   gridConnections;
     int		      	   nd;
     float	      	   origin[3];
     int		      	   pcounts[3];
@@ -724,7 +724,7 @@ Irreg_InitVectorPart(Field f, Irreg_VectorGrp iP)
      * elements the streamline visits.  This one will be initialized to 
      * all invalid, so we ignore the incoming.
      */
-    ip->visited = (byte *)DXAllocateZero(ip->nElements*sizeof(byte));
+    ip->visited = (unsigned char *)DXAllocateZero(ip->nElements*sizeof(unsigned char));
     if (! ip->visited) 
 	goto error;
     

@@ -108,13 +108,13 @@ _dxfConstantArray_GetArrayData(ConstantArray a)
     int size = a->array.size;
     int items = a->array.items;
     int i;
-    byte *src = NULL, *dst = NULL, *d;
+    unsigned char *src = NULL, *dst = NULL, *d;
 
     /* DXlock array */
     EXPAND_LOCK(a);
 
-    dst = (byte *)DXAllocate(size*items);
-    src = (byte *)DXAllocate(size);
+    dst = (unsigned char *)DXAllocate(size*items);
+    src = (unsigned char *)DXAllocate(size);
     if (! dst || ! src)
 	goto error;
 
@@ -158,7 +158,7 @@ IsConstantArray(Array a)
 	    case TYPE_UINT:   CONSTANT_REGULAR(uint,   cst); break;
 	    case TYPE_SHORT:  CONSTANT_REGULAR(short,  cst); break;
 	    case TYPE_USHORT: CONSTANT_REGULAR(ushort, cst); break;
-	    case TYPE_BYTE:   CONSTANT_REGULAR(byte,   cst); break;
+	    case TYPE_BYTE:   CONSTANT_REGULAR(dx_byte,   cst); break;
 	    case TYPE_UBYTE:  CONSTANT_REGULAR(ubyte,  cst); break;
 		case TYPE_HYPER: case TYPE_STRING: break;
 	}

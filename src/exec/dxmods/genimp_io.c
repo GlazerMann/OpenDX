@@ -430,7 +430,7 @@ static int FgetBinaryData(FILE *fp, void **data, int size)
 			  DREF(ubyte,data[step+j],d) = DREF(ubyte,tp,0);
 			  break;
  			case TYPE_BYTE:
-			  DREF(byte,data[step+j],d) = DREF(byte,tp,0);
+			  DREF(dx_byte,data[step+j],d) = DREF(dx_byte,tp,0);
 			  break;
 			case TYPE_SHORT:
 			  DREF(short,data[step+j],d) = DREF(short,tp,0);
@@ -687,7 +687,7 @@ static int RgetBinaryData(FILE *fp, void **data, int size)
       		      break;
 		    case TYPE_BYTE:
 		      for(i=0; i<size; i++) {
-			  DREF(byte,data[step+j],d) = DREF(byte,p, i);
+			  DREF(dx_byte,data[step+j],d) = DREF(dx_byte,p, i);
 			  d += incd;
 		      }
 		      break;
@@ -1170,7 +1170,7 @@ read_ascii(FILE *fp, Type t, void *data, int index)
 	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"byte"); 
 	    goto error;
 	}
-	DREF(byte,data,index) = (byte)i;
+	DREF(dx_byte,data,index) = (dx_byte)i;
 	break;
     case TYPE_UBYTE:
 	r = fscanf(fp,"%d",&i);
@@ -1295,7 +1295,7 @@ convert_string(char *s, Type t, void *data, int index,int *nl)
             DXSetError(ERROR_DATA_INVALID,"#10905",i,"byte");
             goto error;
         }
-        DREF(byte,data,index) = (byte)i;
+        DREF(dx_byte,data,index) = (dx_byte)i;
         break;
     case TYPE_UBYTE:
 	if (sscanf(s,"%d",&i) <= 0) {
@@ -1888,7 +1888,7 @@ locations2float(Pointer from, Type from_type, int cnt)
 	    for (i=0 ; i<cnt ; i++) f[i] = (float)DREF(ubyte,from,i);
 	    break;
 	case TYPE_BYTE:
-	    for (i=0 ; i<cnt ; i++) f[i] = (float)DREF(byte,from,i);
+	    for (i=0 ; i<cnt ; i++) f[i] = (float)DREF(dx_byte,from,i);
 	    break;
 	case TYPE_SHORT:
 	    for (i=0 ; i<cnt ; i++) f[i] = (float)DREF(short,from,i);

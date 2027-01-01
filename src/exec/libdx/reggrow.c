@@ -60,11 +60,11 @@ struct loop
 
     int      srcStart;	/* index of start in source along this dimension      */
     int      srcSkip;	/* source bump size for this dimension		      */
-    byte     *srcPtr;	/* source current pointer			      */
+    unsigned char     *srcPtr;	/* source current pointer			      */
 
     int      dstStart;	/* index of start in destination along this dimension */
     int      dstSkip;	/* destination bump size for this dimension	      */
-    byte     *dstPtr;	/* destination current pointer			      */
+    unsigned char     *dstPtr;	/* destination current pointer			      */
 
 };
 
@@ -1410,7 +1410,7 @@ ShrinkIrregularArray(Array sArray, int *offs, int *oCnts,
     int      i, j, k, itemSize, nItems;
     struct   loop loop[3];
     Array    dArray;
-    byte     *srcData, *dstData;
+    unsigned char     *srcData, *dstData;
     Type     type;
     Category cat;
     int	     rank, shape[32];
@@ -1471,8 +1471,8 @@ ShrinkIrregularArray(Array sArray, int *offs, int *oCnts,
 	
     itemSize = DXGetItemSize(sArray);
 
-    srcData = (byte *)DXGetArrayData(sArray);
-    dstData = (byte *)DXGetArrayData(dArray);
+    srcData = (unsigned char *)DXGetArrayData(sArray);
+    dstData = (unsigned char *)DXGetArrayData(dArray);
 
     /*
      * Initialize looping.  Note: dst start is always [0][0]...[0]
@@ -1923,8 +1923,8 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 
 	if (sdep != NOT_DEP && ddep != NOT_DEP) /* case 0 */
 	{
-	    byte *srcData = (byte *)DXGetArrayData(srcArray);
-	    byte *dstData = (byte *)DXGetArrayData(dstArray);
+	    unsigned char *srcData = (unsigned char *)DXGetArrayData(srcArray);
+	    unsigned char *dstData = (unsigned char *)DXGetArrayData(dstArray);
 
 	    /*
 	     * Both are dependent.  Destination array must already exist.
@@ -2009,7 +2009,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 	     * Dependent destination component must already exist.
 	     */
 	    int  *srcData = (int  *)DXGetArrayData(srcArray);
-	    byte *dstData = (byte *)DXGetArrayData(dstArray);
+	    unsigned char *dstData = (unsigned char *)DXGetArrayData(dstArray);
 	    int  nRefs;
 
 	    if ((ddep == DEP_ON_CONNECTIONS && sref != REFS_CONNECTIONS) ||
@@ -2020,7 +2020,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 	    }
 
 	    DXGetArrayInfo(srcArray, &nRefs, NULL, NULL, NULL, NULL);
-	    dstData = (byte *)DXGetArrayData(dstArray);
+	    dstData = (unsigned char *)DXGetArrayData(dstArray);
 
 	    for (j = 0; j < nRefs; j++)
 	    {
@@ -2044,7 +2044,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 	     * destination component contains references while the source
 	     * component is dependent.  Must be an invalid component.
 	     */
-	    byte *srcData;
+	    unsigned char *srcData;
 	    int  *dstData;
 	    int  nOldRefs, nNewRefs;
 
@@ -2058,7 +2058,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 	    /*
 	     * Initialize looping to count references
 	     */
-	    srcData = (byte *)DXGetArrayData(srcArray);
+	    srcData = (unsigned char *)DXGetArrayData(srcArray);
 	    for (j = 0; j < nDim; j++)
 		srcData += loop[j].srcStart * loop[j].srcSkip;
 
@@ -2074,7 +2074,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 	    nNewRefs = 0;
 	    for ( ;; )
 	    {
-		byte *ptr = loop[0].srcPtr;
+		unsigned char *ptr = loop[0].srcPtr;
 
 		for (j = 0; j < loop[0].length; j++)
 		    if (*ptr++) 
@@ -2114,7 +2114,7 @@ AddOverlapData(Field dstField, int *dstCounts, int *meshOffsets,
 
 	    for ( ;; )
 	    {
-		byte *ptr = loop[0].srcPtr;
+		unsigned char *ptr = loop[0].srcPtr;
 
 		for (j = 0; j < loop[0].length; j++)
 		    if (*ptr++) 
@@ -2598,7 +2598,7 @@ FillEmptyOverlap(Field field, int *indices, LoHi growth,
     struct loop *loop;
     Array  cArray, array;
     int    counts[3], cdep_sizes[3], pdep_sizes[3];
-    byte   *srcData, *dstData;
+    unsigned char   *srcData, *dstData;
     char   *name;
     int	   doit;
     char   **cmp;
@@ -2860,11 +2860,11 @@ FillEmptyOverlap(Field field, int *indices, LoHi growth,
 	
 	itemSize = DXGetItemSize(array);
 
-	dstData = srcData = (byte *)DXGetArrayData(array);
+	dstData = srcData = (unsigned char *)DXGetArrayData(array);
 	dstData += loop[nDim-1].dstStart * itemSize;
 
 	if (cstFill)
-	    srcData = (byte *)fill;
+	    srcData = (unsigned char *)fill;
 	else
 	    srcData += loop[nDim-1].srcStart * itemSize;
 

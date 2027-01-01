@@ -1534,7 +1534,7 @@ HistogramND(struct histinfo *hp, int empty)
                   case TYPE_UBYTE:
                     for (j=0; j<hp->dim; j++) ADDSUM(ubyte); break;
                   case TYPE_BYTE:
-                    for (j=0; j<hp->dim; j++) ADDSUM(byte); break;
+                    for (j=0; j<hp->dim; j++) ADDSUM(dx_byte); break;
                   case TYPE_USHORT:
                     for (j=0; j<hp->dim; j++) ADDSUM(ushort); break;
                   case TYPE_SHORT:
@@ -1577,7 +1577,7 @@ HistogramND(struct histinfo *hp, int empty)
 	      case TYPE_UBYTE:
 		pd->thisbin[j] = THISBIN(ubyte); break;
 	      case TYPE_BYTE:
-		pd->thisbin[j] = THISBIN(byte); break;
+		pd->thisbin[j] = THISBIN(dx_byte); break;
 	      case TYPE_USHORT:
 		pd->thisbin[j] = THISBIN(ushort); break;
 	      case TYPE_SHORT:
@@ -1628,7 +1628,7 @@ HistogramND(struct histinfo *hp, int empty)
 	  case TYPE_UBYTE:
 	    for (j=0; j<hp->dim; j++) ADDSUM(ubyte); break;
 	  case TYPE_BYTE:
-	    for (j=0; j<hp->dim; j++) ADDSUM(byte); break;
+	    for (j=0; j<hp->dim; j++) ADDSUM(dx_byte); break;
 	  case TYPE_USHORT:
 	    for (j=0; j<hp->dim; j++) ADDSUM(ushort); break;
 	  case TYPE_SHORT:
@@ -1873,7 +1873,7 @@ static Error ScalarAlloc(Pointer inval, Type t, int len, Pointer *retval)
 	memcpy(p, inval, datasize);
 	/* the sgi compiler won't let me increment a void * */
 	/* p += datasize; */
-	p = (Pointer)((byte *)p + datasize);
+	p = (Pointer)((dx_byte *)p + datasize);
     }
     
     return OK;
@@ -2274,7 +2274,7 @@ Array_Histogram1(struct histinfo *hp)
 	      case TYPE_UBYTE:
 		thisbin = THISBIN1(ubyte); break;
 	      case TYPE_BYTE:
-		thisbin = THISBIN1(byte); break;
+		thisbin = THISBIN1(dx_byte); break;
 	      case TYPE_USHORT:
 		thisbin = THISBIN1(ushort); break;
 	      case TYPE_SHORT:

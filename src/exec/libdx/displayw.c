@@ -1665,7 +1665,7 @@ _dxf_translateWindowsImage(Object image, /* object defining overall pixel grid  
         if (translation->translationType == direct)
         {
 			if (outType == OUT_BYTE)
-				LOOP(sizeof(byte), 1, 0, BYTE_SCALAR_TO_INDEX, 
+				LOOP(sizeof(unsigned char), 1, 0, BYTE_SCALAR_TO_INDEX,
 					NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE,
 					DIRECT_PIXEL_1, NO_XLATE, STORE_BYTE)
 			else 
@@ -1715,7 +1715,7 @@ _dxf_translateWindowsImage(Object image, /* object defining overall pixel grid  
 				table = translation->table;
       
 				if (outType == OUT_BYTE)
-					LOOP(sizeof(byte), 1, 1, BYTE_SCALAR_TO_INDEX,
+					LOOP(sizeof(unsigned char), 1, 1, BYTE_SCALAR_TO_INDEX,
 					  COLORMAP, NO_GAMMA, DITHER, NO_XLATE, PIXEL_1,
 					  ONE_XLATE, STORE_BYTE)
 				else 
@@ -1727,30 +1727,30 @@ _dxf_translateWindowsImage(Object image, /* object defining overall pixel grid  
 			else if (translation->translationType == rgbt)
 			{
 				if (outType == OUT_BYTE)
-					LOOP(sizeof(byte), 1, 0, BYTE_SCALAR_TO_INDEX, 
+					LOOP(sizeof(unsigned char), 1, 0, BYTE_SCALAR_TO_INDEX,
 					  COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3, 
 					  NO_XLATE, STORE_BYTE)
 				else if (outType == OUT_SHORT)
-					LOOP(sizeof(byte), 2, 0, BYTE_SCALAR_TO_INDEX, 
+					LOOP(sizeof(unsigned char), 2, 0, BYTE_SCALAR_TO_INDEX,
 					  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3, 
 					  NO_XLATE, STORE_SHORT)
 				else if (outType == OUT_3)
-					LOOP(sizeof(byte), 2, 0, BYTE_SCALAR_TO_INDEX, 
+					LOOP(sizeof(unsigned char), 2, 0, BYTE_SCALAR_TO_INDEX,
 					  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3, 
 					  NO_XLATE, STORE_SHORT)
 				else
-					LOOP(sizeof(byte), 4, 0, BYTE_SCALAR_TO_INDEX, 
+					LOOP(sizeof(unsigned char), 4, 0, BYTE_SCALAR_TO_INDEX,
 					  NO_COLORMAP, NO_GAMMA, NO_DITHER, NO_XLATE, PIXEL_3, 
 					  NO_XLATE, STORE_INT32);
 			}
 			else if (translation->translationType == rgb888)
 			{
 				if (outType == OUT_3)
-					LOOP(sizeof(byte), 3, 0, BYTE_SCALAR_TO_INDEX, 
+					LOOP(sizeof(unsigned char), 3, 0, BYTE_SCALAR_TO_INDEX,
 					  NO_COLORMAP, GAMMA_1, NO_DITHER, NO_XLATE, SHIFT_PIXEL_1, 
 					  NO_XLATE, STORE_3)
 				else if (outType == OUT_LONG)
-					LOOP(sizeof(byte), 4, 0, BYTE_SCALAR_TO_INDEX, 
+					LOOP(sizeof(unsigned char), 4, 0, BYTE_SCALAR_TO_INDEX,
 					  NO_COLORMAP, GAMMA_1, NO_DITHER, NO_XLATE, SHIFT_PIXEL_1, 
 					  NO_XLATE, STORE_INT32)
 				else

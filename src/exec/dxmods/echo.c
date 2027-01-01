@@ -179,7 +179,7 @@ static void pv(struct einfo *ep, Type t, Pointer value, int offset)
       case TYPE_UBYTE:
         sprintf(ep->mp, "%u", ((ubyte *)value)[offset]); break;
       case TYPE_BYTE:
-        sprintf(ep->mp, "%d", ((byte *)value)[offset]); break;
+        sprintf(ep->mp, "%d", ((dx_byte *)value)[offset]); break;
       case TYPE_HYPER:
       default:
 	*ep->mp = '?'; ep->mp++; break;

@@ -1010,8 +1010,8 @@ ReduceArrayReg(Array inArray, int nDimGrid,
 
 typedef struct
 {
-    byte  		*inStart;
-    byte  		*outStart;
+    unsigned char  		*inStart;
+    unsigned char  		*outStart;
     int    		inSkip;
     int    		outSkip;
     int    		increment;
@@ -1153,7 +1153,7 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
 {									\
     while(1)								\
     {									\
-	byte    *outPtr, *inPtr;					\
+	unsigned char    *outPtr, *inPtr;					\
 	float   *sumElt;						\
 	float   *lastSumElt;						\
 	type    *outElt;						\
@@ -1370,8 +1370,8 @@ ReduceSumAxis(Pointer inBuf, Pointer outBuf, int filter, int nDim, int nElts,
     l->limit     = inCounts[axis] - 1;
     l->inSkip    = inSkip[axis];
     l->outSkip   = outSkip[axis];
-    l->inStart   = (byte *)inBuf;
-    l->outStart  = (byte *)outBuf;
+    l->inStart   = (unsigned char *)inBuf;
+    l->outStart  = (unsigned char *)outBuf;
     l->increment = 0;
 
     l++;
@@ -1382,8 +1382,8 @@ ReduceSumAxis(Pointer inBuf, Pointer outBuf, int filter, int nDim, int nElts,
 	    l->limit     = inCounts[i] - 1;
 	    l->inSkip    = inSkip[i];
 	    l->outSkip   = outSkip[i];
-	    l->inStart   = (byte *)inBuf;
-	    l->outStart  = (byte *)outBuf;
+	    l->inStart   = (unsigned char *)inBuf;
+	    l->outStart  = (unsigned char *)outBuf;
 	    l->increment = 0;
 	    l++;
 	}
@@ -1467,7 +1467,7 @@ ReduceSumAxis(Pointer inBuf, Pointer outBuf, int filter, int nDim, int nElts,
     {
 	case TYPE_BYTE:
 	    round = 0.5;
-	    AXISLOOP(byte);
+	    AXISLOOP(dx_byte);
 	    break;
 
 	case TYPE_UBYTE:

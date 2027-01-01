@@ -21,6 +21,7 @@ CONFIG = """#define linux 1
 #include <stdint.h>
 typedef unsigned char ubyte;
 typedef signed char byte;
+typedef signed char dx_byte;
 typedef uint32_t uint32;
 typedef uint16_t uint16;
 typedef int32_t int32;

@@ -147,7 +147,7 @@ m_Map(Object *in, Object *out)
 	    case TYPE_UINT:   CONVERT_TYPE(uint);   break;
 	    case TYPE_SHORT:  CONVERT_TYPE(short);  break;
 	    case TYPE_USHORT: CONVERT_TYPE(ushort); break;
-	    case TYPE_BYTE:   CONVERT_TYPE(byte);   break;
+	    case TYPE_BYTE:   CONVERT_TYPE(dx_byte);   break;
 	    case TYPE_UBYTE:  CONVERT_TYPE(ubyte);  break;
 	    default:
 		DXSetError(ERROR_DATA_INVALID, "#10320", "input");

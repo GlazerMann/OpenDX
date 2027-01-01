@@ -1722,7 +1722,7 @@ static Error parse_sarray(struct finfo *f, int kind)
 		i = 0;
 		switch(type) {
 		  case TYPE_UBYTE: READORIGIN(ubyte); break;
-		  case TYPE_BYTE: READORIGIN(byte); break;
+		  case TYPE_BYTE: READORIGIN(dx_byte); break;
 		  case TYPE_USHORT: READORIGIN(ushort); break;
 		  case TYPE_SHORT: READORIGIN(short); break;
 		  case TYPE_UINT: READORIGIN(uint); break;
@@ -1761,7 +1761,7 @@ static Error parse_sarray(struct finfo *f, int kind)
 		
 		switch(type) {
 		  case TYPE_UBYTE: READDELTAS(ubyte); break;
-		  case TYPE_BYTE: READDELTAS(byte); break;
+		  case TYPE_BYTE: READDELTAS(dx_byte); break;
 		  case TYPE_USHORT: READDELTAS(ushort); break;
 		  case TYPE_SHORT: READDELTAS(short); break;
 		  case TYPE_UINT: READDELTAS(uint); break;

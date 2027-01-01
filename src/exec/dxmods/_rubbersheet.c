@@ -532,7 +532,7 @@ RS_Field_PDep_task(Field field, float scale, float offset)
 		    break;
 
 		case TYPE_BYTE:
-		    STRETCH_POSITIONS_VARYING_NORMAL(byte);
+		    STRETCH_POSITIONS_VARYING_NORMAL(dx_byte);
 		    break;
 
 		case TYPE_USHORT:
@@ -622,7 +622,7 @@ RS_Field_PDep_task(Field field, float scale, float offset)
 		    break;
 
 		case TYPE_BYTE:
-		    STRETCH_POSITIONS_CONSTANT_NORMAL(byte);
+		    STRETCH_POSITIONS_CONSTANT_NORMAL(dx_byte);
 		    break;
 
 		case TYPE_USHORT:
@@ -676,7 +676,7 @@ RS_Field_PDep_task(Field field, float scale, float offset)
 		break;
 
 	    case TYPE_BYTE:
-		STRETCH_POSITIONS_2D(byte);
+		STRETCH_POSITIONS_2D(dx_byte);
 		break;
 
 	    case TYPE_USHORT:
@@ -1002,7 +1002,7 @@ RS_Field_CDep_task(Field field, int nDepP, int dDepP, float scale, float offset)
 		break;
 
 	    case TYPE_BYTE:
-		STRETCH_CONNECTIONS_3D(byte);
+		STRETCH_CONNECTIONS_3D(dx_byte);
 		break;
 	    default:
 	        break;
@@ -1046,7 +1046,7 @@ RS_Field_CDep_task(Field field, int nDepP, int dDepP, float scale, float offset)
 		break;
 
 	    case TYPE_BYTE:
-		STRETCH_CONNECTIONS_2D(byte);
+		STRETCH_CONNECTIONS_2D(dx_byte);
 		break;
 
 	    case TYPE_UBYTE:

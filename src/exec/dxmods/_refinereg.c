@@ -309,7 +309,7 @@ RefineDepCon(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
 		case TYPE_UINT:   REDUCE_DELTAS(uint);   break;	
 		case TYPE_SHORT:  REDUCE_DELTAS(short);  break;	
 		case TYPE_USHORT: REDUCE_DELTAS(ushort); break;	
-		case TYPE_BYTE:   REDUCE_DELTAS(byte);   break;	
+		case TYPE_BYTE:   REDUCE_DELTAS(dx_byte);   break;
 		case TYPE_UBYTE:  REDUCE_DELTAS(ubyte);  break;	
 	        default: break;
 	    }
@@ -740,7 +740,7 @@ RefineDepPos(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
 		case TYPE_UINT:   REDUCE_DELTAS(uint);   break;	
 		case TYPE_SHORT:  REDUCE_DELTAS(short);  break;	
 		case TYPE_USHORT: REDUCE_DELTAS(ushort); break;	
-		case TYPE_BYTE:   REDUCE_DELTAS(byte);   break;	
+		case TYPE_BYTE:   REDUCE_DELTAS(dx_byte);   break;
 		case TYPE_UBYTE:  REDUCE_DELTAS(ubyte);  break;	
 	        default: break;
 	    }
@@ -772,7 +772,7 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
     Type     type;
     Category cat;
     int	     nInItems, nOutItems, r, s[MAXDIM];
-    byte    *dIn;
+    unsigned char    *dIn;
     float    *dOut;
     float    *src;
     float    *dst;
@@ -887,7 +887,7 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
 	    case TYPE_USHORT: COPYDATA(ushort); break;
 	    case TYPE_SHORT:  COPYDATA(short);  break;
 	    case TYPE_UBYTE:  COPYDATA(ubyte);  break;
-	    case TYPE_BYTE:   COPYDATA(byte);   break;
+	    case TYPE_BYTE:   COPYDATA(dx_byte);   break;
 	    default: break;
 	}
 
@@ -1137,7 +1137,7 @@ RefineDepPosIrreg(Array inArray, int n, int nDim, int *inCounts, int *outCounts)
 		goto error;
 	    break;
 	case TYPE_UBYTE:  COPYOUT_CONVERSION(ubyte); break;
-	case TYPE_BYTE:   COPYOUT_CONVERSION(byte); break;
+	case TYPE_BYTE:   COPYOUT_CONVERSION(dx_byte); break;
 	case TYPE_USHORT: COPYOUT_CONVERSION(ushort); break;
 	case TYPE_SHORT:  COPYOUT_CONVERSION(short); break;
 	case TYPE_INT:    COPYOUT_CONVERSION(int); break;
@@ -1166,23 +1166,23 @@ RefineDepPosIrregBoolean(Array inArray, int n,
     Type     type;
     Category cat;
     int	     nInItems, nOutItems, r, s[MAXDIM];
-    byte     *dIn;
-    byte     *dOut;
-    byte     *src;
-    byte     *dst;
+    unsigned char     *dIn;
+    unsigned char     *dOut;
+    unsigned char     *src;
+    unsigned char     *dst;
     int	     i, j, k, skip[MAXDIM], counts[MAXDIM];
     int	     level;
     int	     olim, oskp;
     int	     nBytes, nValues;
     int	     oddCount, o;
-    byte     *buffer;
+    unsigned char     *buffer;
     struct
     {
 	int    inc;
 	int    start;
 	int    limit;
 	int    skip;
-	byte  *ptr;
+	unsigned char  *ptr;
 	} outerLoop[MAXDIM], innerLoop[MAXDIM], *loop0, *loop1;
     
     buffer   = NULL;
@@ -1215,11 +1215,11 @@ RefineDepPosIrregBoolean(Array inArray, int n,
      * that affects it.  Create a local buffer (if possible) for the
      * output values.  Leave the input in global memory.
      */
-    buffer = (byte *)DXAllocateLocal(nOutItems * nValues * sizeof(byte));
+    buffer = (unsigned char *)DXAllocateLocal(nOutItems * nValues * sizeof(unsigned char));
     if (! buffer)
     {
 	DXResetError();
-	buffer = (byte *)DXAllocate(nOutItems * nValues * sizeof(byte));
+	buffer = (unsigned char *)DXAllocate(nOutItems * nValues * sizeof(unsigned char));
     }
     if (! buffer)
 	goto error;
@@ -1227,7 +1227,7 @@ RefineDepPosIrregBoolean(Array inArray, int n,
     /*
      * We will be accumulating in the buffer, so we must zero it first.
      */
-    memset(buffer, 0, nOutItems * nValues * sizeof(byte));
+    memset(buffer, 0, nOutItems * nValues * sizeof(unsigned char));
     
     dIn  = DXGetArrayData(inArray);
     dOut = buffer;

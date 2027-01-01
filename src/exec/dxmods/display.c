@@ -32,7 +32,7 @@ typedef struct _WindowsPixels {
 	int numBytes;
 	int width;
 	int height;
-	byte * pixels; } WindowsPixels;
+	unsigned char * pixels; } WindowsPixels;
 #endif
 
 #if 0

@@ -195,7 +195,7 @@ print_data_values(int numtype, int numcat, Pointer data)
 			  "(%3u,%3u,%3u,%3u)");
 	break;
       case 3:
-	PRINT_DATA_VALUES(byte, "%3d", "(%3d,%3d)",
+	PRINT_DATA_VALUES(dx_byte, "%3d", "(%3d,%3d)",
 			  "(%3d,%3d,%3d,%3d)");
 	break;
       case 4:
@@ -617,7 +617,7 @@ static void Array_Print (Array array, struct prt_info *p)
 	    break;
 
 	  case 3:   /* signed bytes */
-	    PR_TYPE(byte, ptr);
+	    PR_TYPE(dx_byte, ptr);
 	    break;
 
 	  case 4:    /* unsigned shorts */
@@ -1882,7 +1882,7 @@ static void pv(Type t, Pointer value, int offset)
       case TYPE_UBYTE:
         DXMessage("%u", ((ubyte *)value)[offset]); break;
       case TYPE_BYTE:
-        DXMessage("%d", ((byte *)value)[offset]); break;
+        DXMessage("%d", ((dx_byte *)value)[offset]); break;
       case TYPE_HYPER:
       default:
         DXMessage("?"); break;

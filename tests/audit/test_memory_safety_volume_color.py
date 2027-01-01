@@ -26,6 +26,7 @@ def run_probe(code, sources=()):
 #define HAS_M_SQRT2 1
 #define HAS_S_ISDIR 1
 #define byte signed char
+typedef signed char dx_byte;
 typedef unsigned char ubyte;
 #endif
 """)

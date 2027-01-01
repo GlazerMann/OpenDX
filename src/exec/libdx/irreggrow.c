@@ -57,7 +57,7 @@ struct overlap
     int				nElements;
     char			**names;
     Pointer			*buffers;
-    byte			*dependencies;
+    unsigned char			*dependencies;
     int 			*counts;
     Array 			*arrays;
 };
@@ -1022,7 +1022,7 @@ AddOverlap(Pointer ptr)
     Object    obj;
     char      *components[256];
     int       *map = NULL;
-    byte      *flags = NULL;
+    unsigned char      *flags = NULL;
     HashTable hash = NULL;
     Array     cArray;
 
@@ -1105,7 +1105,7 @@ AddOverlap(Pointer ptr)
 	 */
 	for (i = 0; i < overlap->nComponents; i++)
 	{
-	    byte arrayType = NO_DEP_OR_REF;
+	    unsigned char arrayType = NO_DEP_OR_REF;
 
 	    /*
 	     * Get the target component, if it exists
@@ -1449,7 +1449,7 @@ AddOverlap(Pointer ptr)
 	points = ((float *)DXGetArrayData(array)) + oPoints*nDim;
 
 	map = (int *)DXAllocate(newPoints * sizeof(int));
-	flags = (byte *)DXAllocate(newPoints);
+	flags = (unsigned char *)DXAllocate(newPoints);
 	if (! map || ! flags)
 	    goto error;
 
@@ -1796,7 +1796,7 @@ MakeOverlap(Field field, Boundary boundary, int nRings, char **components)
 
     overlap->names        = (char   **)DXAllocateZero(i * sizeof(char *));
     overlap->buffers      = (Pointer *)DXAllocateZero(i * sizeof(Pointer));
-    overlap->dependencies = (byte    *)DXAllocateZero(i * sizeof(byte));
+    overlap->dependencies = (unsigned char    *)DXAllocateZero(i * sizeof(unsigned char));
     overlap->counts       = (int     *)DXAllocateZero(i * sizeof(int));
     overlap->arrays       = (Array   *)DXAllocateZero(i * sizeof(Array));
 
@@ -2521,7 +2521,7 @@ InvalidateBoundaryDuplicates(Pointer ptr)
     Externals *externals, ei, ej;
     int       i, j, k, n;
     Field     field;
-    byte      *flags = NULL;
+    unsigned char      *flags = NULL;
     ExVert    xv;
     InvalidComponentHandle ich = NULL;
 
@@ -2547,7 +2547,7 @@ InvalidateBoundaryDuplicates(Pointer ptr)
     if (n == 0)
 	 return OK;
 
-    flags = (byte *)DXAllocateZero(n*sizeof(byte));
+    flags = (unsigned char *)DXAllocateZero(n*sizeof(unsigned char));
     if (! flags)
 	 goto error;
 

@@ -1332,6 +1332,16 @@ AH_VERBATIM([dx_byte_type], [
 typedef signed char byte;
 #endif
 #endif])
+dnl Numerical TYPE_BYTE data must not use the Windows RPC byte typedef.
+AH_VERBATIM([dx_numeric_byte_type], [
+#ifndef DX_NUMERIC_BYTE_DEFINED
+#define DX_NUMERIC_BYTE_DEFINED 1
+#include <limits.h>
+#if CHAR_BIT != 8 || SCHAR_MIN != -128 || SCHAR_MAX != 127
+#error "OpenDX requires an 8-bit signed char for TYPE_BYTE"
+#endif
+typedef signed char dx_byte;
+#endif])
 DX_CHECK_TYPE(ubyte, unsigned char)
 DX_CHECK_TYPE(short, short)
 DX_CHECK_TYPE(ushort, unsigned short)

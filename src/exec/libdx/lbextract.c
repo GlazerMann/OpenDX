@@ -164,10 +164,10 @@ from##2##to(int count, from *fp, to *tp)  	\
     return OK; 					\
 }
 
-CONVTYPE(byte, short)
-CONVTYPE(byte, int)
-CONVTYPE(byte, float)
-CONVTYPE(byte, double)
+CONVTYPE(dx_byte, short)
+CONVTYPE(dx_byte, int)
+CONVTYPE(dx_byte, float)
+CONVTYPE(dx_byte, double)
 CONVTYPE(ubyte, short )
 CONVTYPE(ubyte, ushort)
 CONVTYPE(ubyte, int)
@@ -268,14 +268,14 @@ static struct convtable typetable[NUM_TYPES][NUM_TYPES] =
  /* from BYTE */			                           /* to ... */ 
  { { CONV_EQUAL,      NULL,   	    HAS_COMMON,     TYPE_BYTE },     /* BYTE */
    { CONV_ILLEGAL,    NULL,  	     NO_COMMON,     TYPE_BYTE },     /* UBYTE */
-   { CONV_ALLOWED,    byte2short,   HAS_COMMON,     TYPE_SHORT },    /* SHORT */
+   { CONV_ALLOWED,    dx_byte2short,   HAS_COMMON,     TYPE_SHORT },    /* SHORT */
    { CONV_ILLEGAL,    NULL,  	     NO_COMMON,     TYPE_BYTE },     /* USHORT */
-   { CONV_ALLOWED,    byte2int,     HAS_COMMON,     TYPE_INT },      /* INT */
+   { CONV_ALLOWED,    dx_byte2int,     HAS_COMMON,     TYPE_INT },      /* INT */
    { CONV_ILLEGAL,    NULL,  	     NO_COMMON,     TYPE_BYTE },     /* UINT */
    { CONV_NOTIMPL,    NULL,  	    HAS_COMMON,     TYPE_HYPER },    /* HYPER */
    { CONV_NOTIMPL,    NULL,  	     NO_COMMON,     TYPE_BYTE },     /* UHYPER */
-   { CONV_ALLOWED,    byte2float,   HAS_COMMON,     TYPE_FLOAT },    /* FLOAT */
-   { CONV_ALLOWED,    byte2double,  HAS_COMMON,     TYPE_DOUBLE },   /* DOUBLE */
+   { CONV_ALLOWED,    dx_byte2float,   HAS_COMMON,     TYPE_FLOAT },    /* FLOAT */
+   { CONV_ALLOWED,    dx_byte2double,  HAS_COMMON,     TYPE_DOUBLE },   /* DOUBLE */
    { CONV_NOTIMPL,    NULL, 	    HAS_COMMON,     TYPE_XXXX },  }, /* LDOUBLE */
 
  /* from UBYTE */			                           /* to ... */ 

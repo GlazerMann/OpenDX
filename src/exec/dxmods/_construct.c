@@ -938,9 +938,9 @@ MyExtractFloatVector(Array in)
 
 	case TYPE_BYTE:
 	{
-	    byte *src;
+	    dx_byte *src;
 	    
-	    src = (byte *)DXGetArrayData(in);
+	    src = (dx_byte *)DXGetArrayData(in);
 	    if (! src)
 		goto error;
 	    
@@ -1091,9 +1091,9 @@ MyExtractFloat(Array in)
 
 	case TYPE_UBYTE:
 	{
-	    byte *src;
+	    unsigned char *src;
 	    
-	    src = (byte *)DXGetArrayData(in);
+	    src = (unsigned char *)DXGetArrayData(in);
 	    if (! src)
 		goto error;
 	    
@@ -1173,9 +1173,9 @@ MyExtractIntVector(Array in)
 
 	case TYPE_UBYTE:
 	{
-	    byte *src;
+	    unsigned char *src;
 	    
-	    src = (byte *)DXGetArrayData(in);
+	    src = (unsigned char *)DXGetArrayData(in);
 	    if (! src)
 		goto error;
 	    

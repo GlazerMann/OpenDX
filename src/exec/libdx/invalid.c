@@ -1912,7 +1912,7 @@ IUP_Field_Standard(Field field)
     if (NULL == (cArray = (Array)DXGetComponentValue(field, "connections")))
     {
 	Array invPos;
-	byte valid;
+	unsigned char valid;
 
 	valid =  DATA_INVALID;
 
@@ -2469,7 +2469,7 @@ DXCreateInvalidComponentHandle(Object o, Array iarray, char *name)
 		handle->type = IC_DEP_ARRAY;
 
 		handle->array  = (Array)DXReference((Object)iarray);
-		handle->data   = (byte *)DXGetArrayData(iarray);
+		handle->data   = (unsigned char *)DXGetArrayData(iarray);
 
 		handle->nMarkedItems = 0;
 		dPtr = (ubyte *)(handle->data);
@@ -3726,7 +3726,7 @@ GridSize(Array grid)
 	
 	case CLASS_ARRAY:
 	{
-	    byte *map = NULL;
+	    unsigned char *map = NULL;
 	    int max, i, n, *elts, *e, nElements, nVerts, r;
 	    Type t;
 	    Category c;
@@ -3747,7 +3747,7 @@ GridSize(Array grid)
 		if (*e > max)
 		    max = *e;
 
-	    map = (byte *)DXAllocateZero((max+1)*sizeof(byte));
+	    map = (unsigned char *)DXAllocateZero((max+1)*sizeof(unsigned char));
 	    if (! map)
 		return ERROR_OCCURRED;
 

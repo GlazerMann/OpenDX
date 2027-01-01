@@ -393,7 +393,7 @@ static Error pvalue(struct array_info *arinfo,struct how *h,int item,int blank,i
    int k;
    float *nextf;
    int *nexti;
-   byte *nextb;
+   dx_byte *nextb;
    short *nexts;
    uint *nextui;
    ubyte *nextub;
@@ -464,9 +464,9 @@ static Error pvalue(struct array_info *arinfo,struct how *h,int item,int blank,i
 	 }
 	 break;
       case(TYPE_BYTE):
-	 scratch = (Pointer)DXAllocate(dim * sizeof(byte));
-	 nextb = (byte *)DXAllocate(dim * sizeof(byte));
-         nextb = (byte *)DXIterateArray(arinfo->handle,item,
+	 scratch = (Pointer)DXAllocate(dim * sizeof(dx_byte));
+	 nextb = (dx_byte *)DXAllocate(dim * sizeof(dx_byte));
+         nextb = (dx_byte *)DXIterateArray(arinfo->handle,item,
 				    arinfo->last,scratch);
 	 arinfo->last = (Pointer)nextb;
 	 for (k=0; k<dim; k++) {

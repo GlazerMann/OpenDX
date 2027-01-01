@@ -1138,7 +1138,7 @@ CreateOutputReg(Field f, Array np)
 			  case TYPE_INT:    INTERPOLATE_3D(int,    0.5); break;
 			  case TYPE_UINT:   INTERPOLATE_3D(uint,   0.5); break;
 			  case TYPE_UBYTE:  INTERPOLATE_3D(ubyte,  0.5); break;
-			  case TYPE_BYTE:   INTERPOLATE_3D(byte,   0.5); break;
+			  case TYPE_BYTE:   INTERPOLATE_3D(dx_byte,   0.5); break;
 			  default: break;
 			}
 			break;
@@ -1152,7 +1152,7 @@ CreateOutputReg(Field f, Array np)
 			  case TYPE_INT:    INTERPOLATE_2D(int,    0.5); break;
 			  case TYPE_UINT:   INTERPOLATE_2D(uint,   0.5); break;
 			  case TYPE_UBYTE:  INTERPOLATE_2D(ubyte,  0.5); break;
-			  case TYPE_BYTE:   INTERPOLATE_2D(byte,   0.5); break;
+			  case TYPE_BYTE:   INTERPOLATE_2D(dx_byte,   0.5); break;
 			  default: break;
 			}
 			break;
@@ -1166,7 +1166,7 @@ CreateOutputReg(Field f, Array np)
 			  case TYPE_INT:    INTERPOLATE_1D(int,    0.5); break;
 			  case TYPE_UINT:   INTERPOLATE_1D(uint,   0.5); break;
 			  case TYPE_UBYTE:  INTERPOLATE_1D(ubyte,  0.5); break;
-			  case TYPE_BYTE:   INTERPOLATE_1D(byte,   0.5); break;
+			  case TYPE_BYTE:   INTERPOLATE_1D(dx_byte,   0.5); break;
 			  default: break;
 			}
 			break;
@@ -3125,7 +3125,7 @@ typedef struct
 struct segment
 {
     struct segment *p0, *p1;
-    byte           visited, invalid, reverse;
+    unsigned char           visited, invalid, reverse;
     int            seg;
     float	   length;
 };
@@ -4198,7 +4198,7 @@ CreateOutputIrreg(Field f, SegList *pList, SegList *iList)
 		    case TYPE_INT:    INTERPOLATE(int,    0.5); break;
 		    case TYPE_UINT:   INTERPOLATE(uint,   0.5); break;
 		    case TYPE_UBYTE:  INTERPOLATE(ubyte,  0.5); break;
-		    case TYPE_BYTE:   INTERPOLATE(byte,   0.5); break;
+		    case TYPE_BYTE:   INTERPOLATE(dx_byte,   0.5); break;
 		    default: break;
 		}
 
@@ -4383,7 +4383,7 @@ CreateOutputPolylines(Field f, SegList *pList, SegList *iList)
 		    case TYPE_INT:    INTERPOLATE_POLYLINE(int,    0.5); break;
 		    case TYPE_UINT:   INTERPOLATE_POLYLINE(uint,   0.5); break;
 		    case TYPE_UBYTE:  INTERPOLATE_POLYLINE(ubyte,  0.5); break;
-		    case TYPE_BYTE:   INTERPOLATE_POLYLINE(byte,   0.5); break;
+		    case TYPE_BYTE:   INTERPOLATE_POLYLINE(dx_byte,   0.5); break;
 		    default: break;
 		}
 

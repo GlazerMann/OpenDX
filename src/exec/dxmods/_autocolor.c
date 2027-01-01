@@ -2147,7 +2147,7 @@ Field _dxfMakeRGBColorMap(Field mapfield)
   uint *dp_ui=NULL;
   short *dp_s=NULL;
   ushort *dp_us=NULL;
-  byte *dp_b=NULL;
+  dx_byte *dp_b=NULL;
   ubyte *dp_ub=NULL;
   Type type, datatype;
   char *datadep;
@@ -2283,7 +2283,7 @@ Field _dxfMakeRGBColorMap(Field mapfield)
        if (!dp_us) goto cleanupnofield;
        break;
     case (TYPE_BYTE):
-       dp_b = (byte *)DXGetArrayData(a_data);
+       dp_b = (dx_byte *)DXGetArrayData(a_data);
        if (!dp_b) goto cleanupnofield;
        break;
     case (TYPE_UBYTE):

@@ -134,7 +134,7 @@ Error _dxfTextField(Pointer p)
    Matrix translation; 
    float *data_ptr_f=NULL;
    ubyte *data_ptr_ub=NULL;
-   byte *data_ptr_b=NULL;
+   dx_byte *data_ptr_b=NULL;
    short *data_ptr_s=NULL;
    ushort *data_ptr_us=NULL;
    double *data_ptr_d=NULL;
@@ -318,7 +318,7 @@ Error _dxfTextField(Pointer p)
      data_ptr_ub = (ubyte *)DXGetArrayData(data);
      break;
    case (TYPE_BYTE):
-     data_ptr_b = (byte *)DXGetArrayData(data);
+     data_ptr_b = (dx_byte *)DXGetArrayData(data);
      break;
    case (TYPE_USHORT):
      data_ptr_us = (ushort *)DXGetArrayData(data);
@@ -1332,7 +1332,7 @@ Error
   float *dp_old=NULL, datavalue=0, lv; 
   float datascale, range, x, posorigin[30], posdeltas[30];
   float *data_ptr_f=NULL;
-  byte *data_ptr_b=NULL;
+  dx_byte *data_ptr_b=NULL;
   ubyte *data_ptr_ub=NULL;
   short *data_ptr_s=NULL;
   ushort *data_ptr_us=NULL;
@@ -1808,7 +1808,7 @@ Error
       data_ptr_d = (double *)DXGetArrayData(data_array);
       break;
     case (TYPE_BYTE):
-      data_ptr_b = (byte *)DXGetArrayData(data_array);
+      data_ptr_b = (dx_byte *)DXGetArrayData(data_array);
       break;
     case (TYPE_UBYTE):
       data_ptr_ub = (ubyte *)DXGetArrayData(data_array);
@@ -4727,7 +4727,7 @@ static Error IndexGlyphField(Field field, Object glyphs, float scale)
   uint *data_ptr_ui=NULL;
   short *data_ptr_s=NULL;
   ushort *data_ptr_us=NULL;
-  byte *data_ptr_b=NULL;
+  dx_byte *data_ptr_b=NULL;
   ubyte *data_ptr_ub=NULL;
   char *dataattr, *normattr=NULL, *colattr=NULL, glyphelementtype[30];
   
@@ -4848,7 +4848,7 @@ static Error IndexGlyphField(Field field, Object glyphs, float scale)
     data_ptr_us = (ushort *)DXGetArrayData(data);
     break;
   case (TYPE_BYTE):
-    data_ptr_b = (byte *)DXGetArrayData(data);
+    data_ptr_b = (dx_byte *)DXGetArrayData(data);
     break;
   case (TYPE_UBYTE):
     data_ptr_ub = (ubyte *)DXGetArrayData(data);
@@ -5388,7 +5388,7 @@ Error _dxfGetFieldTensorStats(Field field, float *min, float *max)
   float *data_ptr_f=NULL;
   double *data_ptr_d=NULL;
   ubyte *data_ptr_ub=NULL;
-  byte *data_ptr_b=NULL;
+  dx_byte *data_ptr_b=NULL;
   ushort *data_ptr_us=NULL;
   uint *data_ptr_ui=NULL;
   Vector eigen_vector[3];
@@ -5434,7 +5434,7 @@ Error _dxfGetFieldTensorStats(Field field, float *min, float *max)
     data_ptr_ub = (ubyte *)DXGetArrayData(data);
     break;
   case (TYPE_BYTE):
-    data_ptr_b = (byte *)DXGetArrayData(data);
+    data_ptr_b = (dx_byte *)DXGetArrayData(data);
     break;
   case (TYPE_USHORT):
     data_ptr_us = (ushort *)DXGetArrayData(data);

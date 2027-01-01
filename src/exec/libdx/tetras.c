@@ -781,7 +781,7 @@ _dxfTetrasInterpolator_PrimitiveInterpolate(TetrasInterpolator ti, int *n,
             }
             else if (dataType == TYPE_BYTE)
             {
-                INTERPOLATE(byte, 0.5);
+                INTERPOLATE(dx_byte, 0.5);
             }
             else if (dataType == TYPE_UBYTE)
             {

@@ -3163,7 +3163,7 @@ static int
 isZero(Type t, Pointer value)
 {
     switch (t) {
-      case TYPE_BYTE:   return (byte)0     == *(byte *)value;
+      case TYPE_BYTE:   return (dx_byte)0     == *(dx_byte *)value;
       case TYPE_UBYTE:  return (ubyte)0    == *(ubyte *)value;
       case TYPE_SHORT:  return (short)0    == *(short *)value;
       case TYPE_USHORT: return (ushort)0   == *(ushort *)value;

@@ -433,7 +433,7 @@ _dxfCoalesceFieldElement (FieldInfo *src, FieldInfo *dst,
     switch (SetTodoMask (src, dst))
     {
 	/* the popular cases first */
-	case ST_B  | SC_R | DT_F | DC_R:	RR_LOOP (byte,float);	break;
+	case ST_B  | SC_R | DT_F | DC_R:	RR_LOOP (dx_byte,float);	break;
 	case ST_UB | SC_R | DT_F | DC_R:	RR_LOOP (ubyte,float);	break;
 	case ST_S  | SC_R | DT_F | DC_R:	RR_LOOP (short,float);	break;
 	case ST_US | SC_R | DT_F | DC_R:	RR_LOOP (ushort,float);	break;
@@ -441,7 +441,7 @@ _dxfCoalesceFieldElement (FieldInfo *src, FieldInfo *dst,
 	case ST_UI | SC_R | DT_F | DC_R:	RR_LOOP (uint,float);	break;
 	case ST_F  | SC_R | DT_F | DC_R:	RR_LOOP (float,float);	break;
 
-	case ST_B  | SC_R | DT_F | DC_C:	RC_LOOP (byte,float);	break;
+	case ST_B  | SC_R | DT_F | DC_C:	RC_LOOP (dx_byte,float);	break;
 	case ST_UB | SC_R | DT_F | DC_C:	RC_LOOP (ubyte,float);	break;
 	case ST_S  | SC_R | DT_F | DC_C:	RC_LOOP (short,float);	break;
 	case ST_US | SC_R | DT_F | DC_C:	RC_LOOP (ushort,float);	break;
@@ -449,7 +449,7 @@ _dxfCoalesceFieldElement (FieldInfo *src, FieldInfo *dst,
 	case ST_UI | SC_R | DT_F | DC_C:	RC_LOOP (uint,float);	break;
 	case ST_F  | SC_R | DT_F | DC_C:	RC_LOOP (float,float);	break;
 
-	case ST_B  | SC_C | DT_F | DC_C:	CC_LOOP (byte,float);	break;
+	case ST_B  | SC_C | DT_F | DC_C:	CC_LOOP (dx_byte,float);	break;
 	case ST_UB | SC_C | DT_F | DC_C:	CC_LOOP (ubyte,float);	break;
 	case ST_S  | SC_C | DT_F | DC_C:	CC_LOOP (short,float);	break;
 	case ST_US | SC_C | DT_F | DC_C:	CC_LOOP (ushort,float);	break;
@@ -459,20 +459,20 @@ _dxfCoalesceFieldElement (FieldInfo *src, FieldInfo *dst,
 
 
 	/* the less likely cases */
-	case ST_B  | SC_R | DT_B  | DC_R:	RR_LOOP (byte,byte); 	break;
-	case ST_B  | SC_R | DT_S  | DC_R:	RR_LOOP (byte,short); 	break;
-	case ST_B  | SC_R | DT_I  | DC_R:	RR_LOOP (byte,int);	break;
-	case ST_B  | SC_R | DT_D  | DC_R:	RR_LOOP (byte,double);	break;
+	case ST_B  | SC_R | DT_B  | DC_R:	RR_LOOP (dx_byte,dx_byte); 	break;
+	case ST_B  | SC_R | DT_S  | DC_R:	RR_LOOP (dx_byte,short); 	break;
+	case ST_B  | SC_R | DT_I  | DC_R:	RR_LOOP (dx_byte,int);	break;
+	case ST_B  | SC_R | DT_D  | DC_R:	RR_LOOP (dx_byte,double);	break;
 
-	case ST_B  | SC_R | DT_B  | DC_C:	RC_LOOP (byte,byte); 	break;
-	case ST_B  | SC_R | DT_S  | DC_C:	RC_LOOP (byte,short); 	break;
-	case ST_B  | SC_R | DT_I  | DC_C:	RC_LOOP (byte,int);	break;
-	case ST_B  | SC_R | DT_D  | DC_C:	RC_LOOP (byte,double);	break;
+	case ST_B  | SC_R | DT_B  | DC_C:	RC_LOOP (dx_byte,dx_byte); 	break;
+	case ST_B  | SC_R | DT_S  | DC_C:	RC_LOOP (dx_byte,short); 	break;
+	case ST_B  | SC_R | DT_I  | DC_C:	RC_LOOP (dx_byte,int);	break;
+	case ST_B  | SC_R | DT_D  | DC_C:	RC_LOOP (dx_byte,double);	break;
 
-	case ST_B  | SC_C | DT_B  | DC_C:	CC_LOOP (byte,byte); 	break;
-	case ST_B  | SC_C | DT_S  | DC_C:	CC_LOOP (byte,short); 	break;
-	case ST_B  | SC_C | DT_I  | DC_C:	CC_LOOP (byte,int);	break;
-	case ST_B  | SC_C | DT_D  | DC_C:	CC_LOOP (byte,double);	break;
+	case ST_B  | SC_C | DT_B  | DC_C:	CC_LOOP (dx_byte,dx_byte); 	break;
+	case ST_B  | SC_C | DT_S  | DC_C:	CC_LOOP (dx_byte,short); 	break;
+	case ST_B  | SC_C | DT_I  | DC_C:	CC_LOOP (dx_byte,int);	break;
+	case ST_B  | SC_C | DT_D  | DC_C:	CC_LOOP (dx_byte,double);	break;
 
 
 	case ST_UB | SC_R | DT_UB | DC_R:	RR_LOOP (ubyte,ubyte); 	break;
@@ -617,7 +617,7 @@ _dxfExtractFieldElement (FieldInfo *src, FieldInfo *dst,
     switch (SetTodoMask (src, dst))
     {
 	/* the popular cases first */
-	case ST_B  | SC_R | DT_F | DC_R:	RR_LOOP (byte,float);	break;
+	case ST_B  | SC_R | DT_F | DC_R:	RR_LOOP (dx_byte,float);	break;
 	case ST_UB | SC_R | DT_F | DC_R:	RR_LOOP (ubyte,float);	break;
 	case ST_S  | SC_R | DT_F | DC_R:	RR_LOOP (short,float);	break;
 	case ST_US | SC_R | DT_F | DC_R:	RR_LOOP (ushort,float);	break;
@@ -625,7 +625,7 @@ _dxfExtractFieldElement (FieldInfo *src, FieldInfo *dst,
 	case ST_UI | SC_R | DT_F | DC_R:	RR_LOOP (uint,float);	break;
 	case ST_F  | SC_R | DT_F | DC_R:	RR_LOOP (float,float);	break;
 
-	case ST_B  | SC_C | DT_F | DC_C:	CC_LOOP (byte,float);	break;
+	case ST_B  | SC_C | DT_F | DC_C:	CC_LOOP (dx_byte,float);	break;
 	case ST_UB | SC_C | DT_F | DC_C:	CC_LOOP (ubyte,float);	break;
 	case ST_S  | SC_C | DT_F | DC_C:	CC_LOOP (short,float);	break;
 	case ST_US | SC_C | DT_F | DC_C:	CC_LOOP (ushort,float);	break;
@@ -635,15 +635,15 @@ _dxfExtractFieldElement (FieldInfo *src, FieldInfo *dst,
 
 
 	/* the less likely cases */
-	case ST_B  | SC_R | DT_B  | DC_R:	RR_LOOP (byte,byte); 	break;
-	case ST_B  | SC_R | DT_S  | DC_R:	RR_LOOP (byte,short); 	break;
-	case ST_B  | SC_R | DT_I  | DC_R:	RR_LOOP (byte,int);	break;
-	case ST_B  | SC_R | DT_D  | DC_R:	RR_LOOP (byte,double);	break;
+	case ST_B  | SC_R | DT_B  | DC_R:	RR_LOOP (dx_byte,dx_byte); 	break;
+	case ST_B  | SC_R | DT_S  | DC_R:	RR_LOOP (dx_byte,short); 	break;
+	case ST_B  | SC_R | DT_I  | DC_R:	RR_LOOP (dx_byte,int);	break;
+	case ST_B  | SC_R | DT_D  | DC_R:	RR_LOOP (dx_byte,double);	break;
 
-	case ST_B  | SC_C | DT_B  | DC_C:	CC_LOOP (byte,byte); 	break;
-	case ST_B  | SC_C | DT_S  | DC_C:	CC_LOOP (byte,short); 	break;
-	case ST_B  | SC_C | DT_I  | DC_C:	CC_LOOP (byte,int);	break;
-	case ST_B  | SC_C | DT_D  | DC_C:	CC_LOOP (byte,double);	break;
+	case ST_B  | SC_C | DT_B  | DC_C:	CC_LOOP (dx_byte,dx_byte); 	break;
+	case ST_B  | SC_C | DT_S  | DC_C:	CC_LOOP (dx_byte,short); 	break;
+	case ST_B  | SC_C | DT_I  | DC_C:	CC_LOOP (dx_byte,int);	break;
+	case ST_B  | SC_C | DT_D  | DC_C:	CC_LOOP (dx_byte,double);	break;
 
 
 	case ST_UB | SC_R | DT_UB | DC_R:	RR_LOOP (ubyte,ubyte); 	break;

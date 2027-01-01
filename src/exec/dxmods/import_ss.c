@@ -680,7 +680,7 @@ static Error process_data(char *p,struct column_info *ds,int index,char *delimit
   char inv_string[MAX_STRING];
   int d;
   Array a,inv;
-  byte b;
+  dx_byte b;
   Type number_type;
 
   a = ds->array;

@@ -740,7 +740,7 @@ CpPartitionTemplate_Reg(Field in, CompositeField template)
 	{
 	    Object   attr;
 	    int      size, n;
-	    byte    *srcData, *dstData;
+	    unsigned char    *srcData, *dstData;
 	    int      k;
 	    int      *inStrides, *outCounts, *outStrides;
 	    Type     t;
@@ -810,8 +810,8 @@ CpPartitionTemplate_Reg(Field in, CompositeField template)
 	    if (! DXAddArrayData(dst, 0, n, NULL))
 		goto error;
 
-	    srcData = (byte *)DXGetArrayData(src);
-	    dstData = (byte *)DXGetArrayData(dst);
+	    srcData = (unsigned char *)DXGetArrayData(src);
+	    dstData = (unsigned char *)DXGetArrayData(dst);
 
 	    for (k = 0; k < ndim; k++)
 		srcData += offset[k]*inStrides[k]*size;
@@ -887,7 +887,7 @@ CpPartitionTemplate_Irreg(Field in, CompositeField template)
 	{
 	    Object   attr;
 	    int      *refs, size, n;
-	    byte    *srcData, *dstData;
+	    unsigned char    *srcData, *dstData;
 	    int      k;
 	    Type     t;
 	    Category cat;
@@ -967,8 +967,8 @@ CpPartitionTemplate_Irreg(Field in, CompositeField template)
 	    if (! DXAddArrayData(dst, 0, n, NULL))
 		goto error;
 
-	    srcData = (byte *)DXGetArrayData(src);
-	    dstData = (byte *)DXGetArrayData(dst);
+	    srcData = (unsigned char *)DXGetArrayData(src);
+	    dstData = (unsigned char *)DXGetArrayData(dst);
 
 	    for (k = 0; k < n; k++)
 	    {

@@ -1711,7 +1711,7 @@ Array _dxfResampleComponentDepPosAfterSimplification(Array array,
       switch(type)
 	{
 	case TYPE_BYTE:
-	  _dxfRESAMPLE_DEP_POS_AFTER_SIMPLIFICATION(byte); break;
+	  _dxfRESAMPLE_DEP_POS_AFTER_SIMPLIFICATION(dx_byte); break;
 
 	case TYPE_UBYTE:
 	  _dxfRESAMPLE_DEP_POS_AFTER_SIMPLIFICATION(ubyte); break;
@@ -1845,7 +1845,7 @@ Array _dxfResampleComponentDepConAfterSimplification(Array array,
       switch(type)
 	{
 	case TYPE_BYTE:
-	  _dxfRESAMPLE_DEP_CON_AFTER_SIMPLIFICATION(byte); break;
+	  _dxfRESAMPLE_DEP_CON_AFTER_SIMPLIFICATION(dx_byte); break;
       
 	case TYPE_UBYTE:
 	  _dxfRESAMPLE_DEP_CON_AFTER_SIMPLIFICATION(ubyte); break;

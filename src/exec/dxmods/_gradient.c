@@ -616,7 +616,7 @@ _dxfGradientCubesRegular(Field field, int *counts, float *deltas, int *permute)
 	    break;
 		
 	case TYPE_BYTE:
-	    REG_CUBES_GRADIENT(byte);
+	    REG_CUBES_GRADIENT(dx_byte);
 	    break;
 		
 	case TYPE_UBYTE:
@@ -785,7 +785,7 @@ _dxfGradientQuadsRegular(Field field, int *counts, float *deltas, int *permute)
 	    break;
 		
 	case TYPE_BYTE:
-	    REG_QUADS_GRADIENT(byte);
+	    REG_QUADS_GRADIENT(dx_byte);
 	    break;
 		
 	case TYPE_UBYTE:
@@ -897,7 +897,7 @@ _dxfGradientLinesRegular(Field field, int *counts, float *deltas, int *permute)
 	    break;
 		
 	case TYPE_BYTE:
-	    REG_LINES_GRADIENT(byte);
+	    REG_LINES_GRADIENT(dx_byte);
 	    break;
 		
 	case TYPE_UBYTE:
@@ -1319,7 +1319,7 @@ _dxfCubesGradient(ArrayHandle points, Pointer data,
 	case TYPE_UINT:   LOOP(uint,   8, CubeEdgeTable, cube); break;
 	case TYPE_SHORT:  LOOP(short,  8, CubeEdgeTable, cube); break;
 	case TYPE_USHORT: LOOP(ushort, 8, CubeEdgeTable, cube); break;
-	case TYPE_BYTE:   LOOP(byte,   8, CubeEdgeTable, cube); break;
+	case TYPE_BYTE:   LOOP(dx_byte,   8, CubeEdgeTable, cube); break;
 	case TYPE_UBYTE:  LOOP(ubyte,  8, CubeEdgeTable, cube); break;
         default: break;
     }
@@ -1354,7 +1354,7 @@ _dxfTetrasGradient(ArrayHandle points, Pointer data,
 	case TYPE_UINT:   LOOP(uint,   4, TetraEdgeTable, tet); break;
 	case TYPE_SHORT:  LOOP(short,  4, TetraEdgeTable, tet); break;
 	case TYPE_USHORT: LOOP(ushort, 4, TetraEdgeTable, tet); break;
-	case TYPE_BYTE:   LOOP(byte,   4, TetraEdgeTable, tet); break;
+	case TYPE_BYTE:   LOOP(dx_byte,   4, TetraEdgeTable, tet); break;
 	case TYPE_UBYTE:  LOOP(ubyte,  4, TetraEdgeTable, tet); break;
         default: break;
     }
@@ -1398,7 +1398,7 @@ _dxfTrisGradient(ArrayHandle points, Pointer data,
 	case TYPE_UINT:   GET_Zs(uint);   break;
 	case TYPE_SHORT:  GET_Zs(short);  break;
 	case TYPE_USHORT: GET_Zs(ushort); break;
-	case TYPE_BYTE:   GET_Zs(byte);   break;
+	case TYPE_BYTE:   GET_Zs(dx_byte);   break;
 	case TYPE_UBYTE:  GET_Zs(ubyte);  break;
         default: break;
     }
@@ -1512,7 +1512,7 @@ _dxfQuadsGradient(ArrayHandle points, Pointer data,
 	case TYPE_UINT:   GET_Zs(uint);   break;
 	case TYPE_SHORT:  GET_Zs(short);  break;
 	case TYPE_USHORT: GET_Zs(ushort); break;
-	case TYPE_BYTE:   GET_Zs(byte);   break;
+	case TYPE_BYTE:   GET_Zs(dx_byte);   break;
 	case TYPE_UBYTE:  GET_Zs(ubyte);  break;
         default: break;
     }

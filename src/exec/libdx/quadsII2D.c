@@ -516,7 +516,7 @@ _dxfQuadsII2DInterpolator_PrimitiveInterpolate(QuadsII2DInterpolator qi,
             }
             else if (dataType == TYPE_BYTE)
             {
-                INTERPOLATE(byte, 0.5);
+                INTERPOLATE(dx_byte, 0.5);
             }
             else if (dataType == TYPE_UBYTE)
             {
