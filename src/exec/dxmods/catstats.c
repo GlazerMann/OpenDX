@@ -444,18 +444,15 @@ int
 CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_array,
 	Array data_array, Type cat_type, Type data_type, int operation)
 {
-    float *sumsq = NULL;
+    double *means = NULL, *m2 = NULL;
     int *count = NULL;
-    float *fmin = NULL;
-    float *fmax = NULL;
     int i;
     Pointer last=NULL;
     Pointer ldat=NULL;
     uint c=0;
-    float d=0;
+    double d=0;
     double tmp;
     int knt;
-    float mean;
     ArrayHandle cat_array_handle = NULL;
     ArrayHandle data_array_handle = NULL;
 
@@ -466,27 +463,16 @@ CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_ar
 		    count[i] = 0;
 		}
 		break;
-	case STAT_MEAN:
-		count = (int *)DXAllocate(out_knt*sizeof(int));
-		for (i=0; i< out_knt; i++) {
-		    count[i] = 0;
-		    out_data[i] = 0;
-		}
-		break;
-	case STAT_SD:
-	case STAT_VAR:
-		count = (int *)DXAllocate(out_knt*sizeof(int));
-		sumsq = (float *)DXAllocate(out_knt*sizeof(float));
-		fmin = (float *)DXAllocate(out_knt*sizeof(float));
-		fmax = (float *)DXAllocate(out_knt*sizeof(float));
-		for (i=0; i< out_knt; i++) {
-		    count[i] = 0;
-		    sumsq[i] = 0;
-		    out_data[i] = 0;
-		    fmin[i] =  DXD_MAX_FLOAT;
-		    fmax[i] = -DXD_MAX_FLOAT;
-		}
-		break;
+        case STAT_MEAN:
+        case STAT_SD:
+        case STAT_VAR:
+            count = (int *)DXAllocateZero(out_knt * sizeof(int));
+            means = (double *)DXAllocateZero(out_knt * sizeof(double));
+            if (operation != STAT_MEAN)
+                m2 = (double *)DXAllocateZero(out_knt * sizeof(double));
+            if (!count || !means || (operation != STAT_MEAN && !m2))
+                goto error;
+            break;
 	case STAT_MIN:
 		for (i=0; i< out_knt; i++)
 		    out_data[i] = DXD_MAX_FLOAT;
@@ -534,14 +520,14 @@ CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_ar
 		goto error;
 
 	    switch (data_type) {
-		case TYPE_FLOAT: 	d = (float)(*((float *)ldat)); 	break;
-		case TYPE_DOUBLE: 	d = (float)(*((double *)ldat));	break;
-		case TYPE_UBYTE:	d = (float)(*((ubyte *)ldat)); 	break;
-		case TYPE_BYTE: 	d = (float)(*((dx_byte *)ldat));	break;
-		case TYPE_USHORT: 	d = (float)(*((ushort *)ldat));	break;
-		case TYPE_SHORT: 	d = (float)(*((short *)ldat)); 	break;
-		case TYPE_UINT: 	d = (float)(*((uint *)ldat)); 	break;
-		case TYPE_INT:          d = (float)(*((int *)ldat)); 	break;
+		case TYPE_FLOAT: 	d = (double)(*((float *)ldat)); 	break;
+		case TYPE_DOUBLE: 	d = (double)(*((double *)ldat));	break;
+		case TYPE_UBYTE:	d = (double)(*((ubyte *)ldat)); 	break;
+		case TYPE_BYTE: 	d = (double)(*((dx_byte *)ldat));	break;
+		case TYPE_USHORT: 	d = (double)(*((ushort *)ldat));	break;
+		case TYPE_SHORT: 	d = (double)(*((short *)ldat)); 	break;
+		case TYPE_UINT: 	d = (double)(*((uint *)ldat)); 	break;
+		case TYPE_INT:          d = (double)(*((int *)ldat)); 	break;
 	        default: break;
 	    }
 	}
@@ -552,20 +538,15 @@ CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_ar
 		case STAT_COUNT:
 			count[c]++; 
 			break;
-		case STAT_MEAN:
-			count[c]++; 
-			out_data[c] += d;
-			break;
-		case STAT_SD:
-		case STAT_VAR:
-			count[c]++;
-			out_data[c] += d;
-			sumsq[c] += d*d;
-			if (fmin[c] > d)
-			    fmin[c] = d;
-			if (fmax[c] < d)
-			    fmax[c] = d;
-			break;
+                case STAT_MEAN:
+                case STAT_SD:
+                case STAT_VAR: {
+                    double delta = d - means[c];
+                    means[c] += delta / ++count[c];
+                    if (m2)
+                        m2[c] += delta * (d - means[c]);
+                    break;
+                }
 		case STAT_MIN:
 			if (out_data[c] > d)
 			    out_data[c] = d;
@@ -593,43 +574,22 @@ CategoryStatistics_worker(float *out_data, int in_knt, int out_knt, Array cat_ar
 		    out_data[i] = (float)count[i]; 
 		DXFree(count);
 		break;
-	case STAT_MEAN:
-		for (i=0; i<out_knt; i++) {
-		    if (count[i] == 0)
-			out_data[i] = 0;
-		    else
-			out_data[i] /= (float)count[i];
-		}
-		DXFree(count);
-		break;
-	case STAT_SD:
-		for (i=0; i<out_knt; i++) {
-		    if (!(knt = count[i]) || (knt == 1) || (fmin[i] == fmax[i])) {
-			out_data[i] = 0;
-		    } else {
-			mean = out_data[i]/knt;
-			out_data[i] = sqrt( (sumsq[i] - out_data[i]*out_data[i]/knt)/(knt-1) );
-		    }
-		}
-		DXFree(fmax);
-		DXFree(fmin);
-		DXFree(sumsq);
-		DXFree(count);
-		break;
-	case STAT_VAR:
-		for (i=0; i<out_knt; i++) {
-		    if (!(knt = count[i]) || (knt == 1) || (fmin[i] == fmax[i])) {
-			out_data[i] = 0;
-		    } else {
-			mean = out_data[i]/knt;
-			out_data[i] = (sumsq[i] - out_data[i]*out_data[i]/knt)/(knt-1);
-		    }
-		}
-		DXFree(fmax);
-		DXFree(fmin);
-		DXFree(sumsq);
-		DXFree(count);
-		break;
+        case STAT_MEAN:
+        case STAT_SD:
+        case STAT_VAR:
+            for (i = 0; i < out_knt; ++i) {
+                knt = count[i];
+                if (!m2)
+                    out_data[i] = means[i];
+                else {
+                    double variance = knt > 1 ? m2[i] / (knt - 1) : 0;
+                    out_data[i] = operation == STAT_SD ? sqrt(variance) : variance;
+                }
+            }
+            DXFree(means);
+            if (m2) DXFree(m2);
+            DXFree(count);
+            break;
     }
 
    return 1;
@@ -639,12 +599,8 @@ error:
 	DXFreeArrayHandle(data_array_handle);
     if (cat_array_handle)
 	DXFreeArrayHandle(cat_array_handle);
-    if (fmax)
-	DXFree(fmax);
-    if (fmin)
-	DXFree(fmin);
-    if (sumsq)
-	DXFree(sumsq);
+    if (means) DXFree(means);
+    if (m2) DXFree(m2);
     if (count)
 	DXFree(count);
     
