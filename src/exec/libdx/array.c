@@ -779,6 +779,9 @@ DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 	    {
 		_dxfTermIndices(handle, offset, handle->indices);
 
+		if (handle->type == TYPE_BYTE || handle->type == TYPE_UBYTE)
+		    return ByteProductEntry(handle, scratch);
+
 		if (handle->nTerms == 1)
 		{
 		    memcpy(scratch, DXGetArrayEntry(handle->handles[0],
@@ -799,8 +802,6 @@ DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 			case TYPE_UINT:   MESHARRAY_ADDTERM(uint);    break;
 			case TYPE_SHORT:  MESHARRAY_ADDTERM(short);   break;
 			case TYPE_USHORT: MESHARRAY_ADDTERM(ushort);  break;
-			case TYPE_BYTE:   MESHARRAY_ADDTERM(byte);    break;
-			case TYPE_UBYTE:  MESHARRAY_ADDTERM(ubyte);   break;
 		    case TYPE_HYPER: case TYPE_STRING: break;
 		    }
 		}
