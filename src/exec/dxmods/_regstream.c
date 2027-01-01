@@ -752,8 +752,8 @@ Reg_FaceWeights(InstanceVars I, POINT_TYPE *pt)
 	    } 
 	    else if (ipoint[i] >= (ip->cnts[i]-1))
 	    {
-		iI->indices[i] = (ip->cnts[i]-1);
-		dels[i] = ip->cnts[i]-1;
+		iI->indices[i] = ip->cnts[i]-2;
+		dels[i] = 1.0;
 	    }
 	    else
 	    {
