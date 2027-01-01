@@ -1,3 +1,8 @@
+static float controlLevel(double value, double low, double high)
+{
+    return low == high ? 0.0f : (float)((value-low)/(high-low));
+}
+
 /***********************************************************************/
 /* Open Visualization Data Explorer                                    */
 /* (C) Copyright IBM Corp. 1989,1999                                   */
@@ -819,13 +824,13 @@ Error colormap_to_rgb(Object inmap,Field *color)
 	 v[i*2 +1].value = v[i*2].value;
 
       }
-      h[0].level = s[0].level = v[0].level = (pts[0]-min)/(max-min); 
+      h[0].level = s[0].level = v[0].level = controlLevel(pts[0],min,max);
       for (i=1; i<num_pts-1; i++){
-         h[i*2-1].level=s[i*2-1].level=v[i*2-1].level=(pts[i]-min)/(max-min);
-	 h[i*2].level = s[i*2].level = v[i*2].level = (pts[i]-min)/(max-min);
+         h[i*2-1].level=s[i*2-1].level=v[i*2-1].level=controlLevel(pts[i],min,max);
+	 h[i*2].level = s[i*2].level = v[i*2].level = controlLevel(pts[i],min,max);
       }
       h[num-1].level = s[num-1].level = v[num-1].level =
-		                       (pts[num_pts-1]-min)/(max-min);
+		                       controlLevel(pts[num_pts-1],min,max);
    }
    else{		/* map dep positions */ 
       for (i=0; i<num_rgb; i++){
@@ -834,7 +839,7 @@ Error colormap_to_rgb(Object inmap,Field *color)
             goto error;
       }
       for (i=0; i<num_pts; i++){
-         h[i].level = s[i].level = v[i].level = (pts[i]-min)/(max-min); 
+         h[i].level = s[i].level = v[i].level = controlLevel(pts[i],min,max);
       }
    }
 
@@ -876,7 +881,7 @@ Error hsvo_to_cp_component(Field *f,float *pts,float *data,int num,int isvec)
 	 min = pts[0];
 	 max = pts[num-1];
          for (i=0; i<num; i++){
-           hue[i].level = sat[i].level = val[i].level = (pts[i]-min)/(max-min);
+           hue[i].level = sat[i].level = val[i].level = controlLevel(pts[i],min,max);
            hue[i].value = data[i*3];
            sat[i].value = data[i*3 +1];
   	   val[i].value = data[i*3 +2];
@@ -890,7 +895,7 @@ Error hsvo_to_cp_component(Field *f,float *pts,float *data,int num,int isvec)
 	 min = pts[0];
 	 max = pts[num-1];
          for (i=0; i<num; i++){
-           op[i].level = (pts[i]-min)/(max-min);
+           op[i].level = controlLevel(pts[i],min,max);
            op[i].value = data[i];
          }
 	 break;
@@ -1045,7 +1050,7 @@ Error opacity_to_o(Object opacity,Field *out)
    max = pts[num-1];
    op = (Map *)DXAllocate(sizeof(Map)*num);
    for (i=0; i<num; i++){
-     op[i].level = (pts[i]-min)/(max-min);
+     op[i].level = controlLevel(pts[i],min,max);
      op[i].value = data[i];
    }
    if (!addarray(out,op,num,"opacity positions"))
