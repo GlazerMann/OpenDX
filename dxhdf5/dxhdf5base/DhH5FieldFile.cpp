@@ -192,6 +192,12 @@ void DhH5FieldFile::selectSlab() {
     const double origin = datasetOrigin[i] +
       datasetDelta[i] * static_cast<double>(hyperslab.getStart()[i]);
     const double delta = datasetDelta[i] * static_cast<double>(hyperslab.getStride()[i]);
+    const double limit = std::numeric_limits<float>::max();
+    if (!std::isfinite(origin) || !std::isfinite(delta) ||
+        std::fabs(origin) > limit || std::fabs(delta) > limit)
+      throw DhDXException(ERROR_DATA_INVALID, "Grid coordinates exceed the OpenDX range.");
+    if (delta != 0 && static_cast<float>(delta) == 0)
+      throw DhDXException(ERROR_DATA_INVALID, "Grid spacing underflows the OpenDX range.");
     slabOrigin[i] = static_cast<float>(origin);
     slabDelta[i] = static_cast<float>(delta);
   }
