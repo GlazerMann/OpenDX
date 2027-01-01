@@ -58,25 +58,16 @@ complexFloat
 _dxfComputeDivComplexFloat(complexFloat x, complexFloat y) 
 {
     complexFloat result;
-    float        denom;
-
-    denom = REAL(y) * REAL(y) + IMAG(y) * IMAG(y);
-    REAL(result) = REAL(x) * REAL(y) + IMAG(x) * IMAG(y);
-    IMAG(result) = IMAG(x) * REAL(y) - REAL(x) * IMAG(y);
-    REAL(result) /= denom;
-    IMAG(result) /= denom;
-
+    double a = REAL(x), b = IMAG(x), c = REAL(y), d = IMAG(y);
+    double denom = c*c + d*d;
+    REAL(result) = (a*c + b*d) / denom;
+    IMAG(result) = (b*c - a*d) / denom;
     return result;
 }
 float
 _dxfComputeAbsComplexFloat(complexFloat x)
 {
-    float result;
-
-    result = REAL(x) * REAL(x) + IMAG(x) * IMAG(x);
-    result = sqrt(result);
-
-    return result;
+    return hypot(REAL(x), IMAG(x));
 }
 float
 _dxfComputeArgComplexFloat(complexFloat x)
@@ -106,7 +97,7 @@ _dxfComputeLnComplexFloat(complexFloat x)
 {
     complexFloat result;
 
-    REAL(result) = log(_dxfComputeAbsComplexFloat(x));
+    REAL(result) = log(hypot(REAL(x), IMAG(x)));
     IMAG(result) = _dxfComputeArgComplexFloat(x);
 
     return result;
