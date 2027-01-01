@@ -21,10 +21,7 @@
 float
 _dxfvector_length_3D(Vector *v)
 {
-    float	length_squared;
-
-    length_squared = v->x * v->x + v->y * v->y + v->z * v->z;
-    return((float) sqrt((double) length_squared));
+    return hypot(hypot(v->x, v->y), v->z);
 }
 
 float
@@ -36,9 +33,7 @@ _dxfvector_length_squared_3D(Vector *v)
 Error 
 _dxfvector_normalize_3D(Vector *vi, Vector *vo)
 {
-    float	length;
-
-    length = _dxfvector_length_3D(vi);
+    double length = hypot(hypot(vi->x, vi->y), vi->z);
 
     if (length <= 0.0)
         return ERROR;
@@ -136,10 +131,7 @@ _dxfvector_zero_3D(Vector *v)
 float
 _dxfvector_length_2D(Vector *v)
 {
-    float	length_squared;
-
-    length_squared = v->x * v->x + v->y * v->y;
-    return((float) sqrt((double) length_squared));
+    return hypot(v->x, v->y);
 }
 
 float
@@ -151,9 +143,7 @@ _dxfvector_length_squared_2D(Vector *v)
 Error 
 _dxfvector_normalize_2D(Vector *vi, Vector *vo)
 {
-    float	length;
-
-    length = _dxfvector_length_2D(vi);
+    double length = hypot(vi->x, vi->y);
 
     if (length <= 0.0)
         return ERROR;
