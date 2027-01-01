@@ -189,9 +189,11 @@ void DhH5FieldFile::selectSlab() {
 
   // calculate the slab delta and origin
   for (size_t i = 0; i < datasetOrigin.size(); ++i) {
-    slabOrigin[i] = datasetOrigin[i] +
-      datasetDelta[i] * (float) hyperslab.getStart()[i];
-    slabDelta[i] =  datasetDelta[i] * (float)(hyperslab.getStride()[i]);
+    const double origin = datasetOrigin[i] +
+      datasetDelta[i] * static_cast<double>(hyperslab.getStart()[i]);
+    const double delta = datasetDelta[i] * static_cast<double>(hyperslab.getStride()[i]);
+    slabOrigin[i] = static_cast<float>(origin);
+    slabDelta[i] = static_cast<float>(delta);
   }
 
   debugObj.popPrefix();
