@@ -46,7 +46,15 @@ Caption(char **s, int n, Point p, int flag, Point ref, double align,
 	DXSetError(ERROR_BAD_PARAMETER, "#11822","up");
         return ERROR;
     }
-
+    if (x.x == 0 && x.y == 0) {
+        DXSetError(ERROR_BAD_PARAMETER, "Caption direction needs a screen projection");
+        return ERROR;
+    }
+    {
+        double r = hypot(x.x, x.y);
+        xr = x.x / r;
+        yr = x.y / r;
+    }
     /* for error recovery */
     for (i=0; i<n; i++)
 	a[i] = NULL;
@@ -94,11 +102,6 @@ Caption(char **s, int n, Point p, int flag, Point ref, double align,
     /* else		        */
     /* 	 vertical=0;            */
 
-    {
-	float r = sqrt(x.x*x.x + x.y*x.y);
-	xr = x.x / r;
-	yr = x.y / r;
-    }
 
 #define MINMAX(a,b)		\
 { float xx = (a)*xr - (b)*yr;	\
