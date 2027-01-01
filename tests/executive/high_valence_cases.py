@@ -46,3 +46,10 @@ HIGH_VALENCE_CASES = [
      {"fan.dx": fan_file(n, connection_data=True)})
     for n in COUNTS
 ]
+
+HIGH_VALENCE_CASES += [
+    (f"high-valence Gradient with {n} incident tetrahedra",
+     READ + 'g = Gradient(field); data = Extract(g); result = Select(data,{0 1});',
+     (1, 2, 3) * 2, {"fan.dx": fan_file(n)})
+    for n in COUNTS
+]
