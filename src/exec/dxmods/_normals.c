@@ -1622,11 +1622,11 @@ _dxfInside(float *center, float radius, float *pt)
 static float
 _dxfDistance(float *p, float *q)
 {
-    float a, b, c;
+    double a, b, c;
 
-    a = *p++ - *q++;
-    b = *p++ - *q++;
-    c = *p++ - *q++;
+    a = (double)*p++ - *q++;
+    b = (double)*p++ - *q++;
+    c = (double)*p++ - *q++;
 
     return sqrt(a*a + b*b + c*c);
 }
@@ -1634,15 +1634,16 @@ _dxfDistance(float *p, float *q)
 static float
 _dxfTriangleArea(float *p, float *q, float *r)
 {
-    float a, b, c, S;
-
-    a = _dxfDistance(p, q);
-    b = _dxfDistance(q, r);
-    c = _dxfDistance(r, p);
-
-    S = (a + b + c)/ 2;
-
-    return sqrt((double)S*(S-a)*(S-b)*(S-c));
+    double a[3], b[3], x, y, z;
+    int i;
+    for (i = 0; i < 3; ++i) {
+        a[i] = (double)q[i] - p[i];
+        b[i] = (double)r[i] - p[i];
+    }
+    x = a[1]*b[2] - a[2]*b[1];
+    y = a[2]*b[0] - a[0]*b[2];
+    z = a[0]*b[1] - a[1]*b[0];
+    return 0.5 * hypot(hypot(x, y), z);
 }
 	
 static float 
