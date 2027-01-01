@@ -118,13 +118,13 @@ void DhH5FieldFile::getFileAttr(){
     const htri_t exists = H5Aexists(dataset.getId(), name);
     if (exists < 0)
       throw DhDXException(ERROR_DATA_INVALID, std::string("Cannot inspect attribute ") + name);
-    std::vector<float> values;
+    std::vector<double> values;
     if (exists) {
       H5::Attribute attr = dataset.openAttribute(name);
       values = DhH5readFloatVecAttribute(attr);
       if (values.size() > static_cast<size_t>(ndims))
         throw DhDXException(ERROR_DATA_INVALID, std::string("Too many values in attribute ") + name);
-      for (float value : values)
+      for (double value : values)
         if (!std::isfinite(value))
           throw DhDXException(ERROR_DATA_INVALID, std::string("Non-finite value in attribute ") + name);
     } else {

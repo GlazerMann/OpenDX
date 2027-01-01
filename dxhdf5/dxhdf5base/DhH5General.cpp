@@ -13,10 +13,10 @@
 
 #include "DhH5General.h"
 
-std::vector<float> DhH5readFloatVecAttribute(H5::Attribute &attribute) {
+std::vector<double> DhH5readFloatVecAttribute(H5::Attribute &attribute) {
 
   // stores the value of the attribute
-  std::vector<float> buffer;
+  std::vector<double> buffer;
 
   H5::DataSpace attrSpace = attribute.getSpace();
 
@@ -34,7 +34,7 @@ std::vector<float> DhH5readFloatVecAttribute(H5::Attribute &attribute) {
   if(attrDatatype.getClass() != H5T_FLOAT)
     throw DhBasicException(DHH5GENERAL_NOTFLOAT_CLASS);
 
-  if (!buffer.empty()) attribute.read(H5::PredType::NATIVE_FLOAT, buffer.data());
+  if (!buffer.empty()) attribute.read(H5::PredType::NATIVE_DOUBLE, buffer.data());
   
   return buffer;
 }
