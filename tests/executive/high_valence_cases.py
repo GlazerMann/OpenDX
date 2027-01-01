@@ -53,3 +53,15 @@ HIGH_VALENCE_CASES += [
      (1, 2, 3) * 2, {"fan.dx": fan_file(n)})
     for n in COUNTS
 ]
+
+HIGH_VALENCE_CASES += [
+    (f"high-valence DivCurl {component} with {n} incident tetrahedra",
+     READ + 'p = Extract(field,"positions");'
+     ' v = Compute("[-$0.y,$0.x,$0.z]",p); vector = Replace(v,field);'
+     ' d,c = DivCurl(vector); data = Extract(' + output + '); result = Select(data,{0 1});',
+     expected * 2, {"fan.dx": fan_file(n)})
+    for n in COUNTS
+    for component, output, expected in (
+        ("divergence", "d", (1,)), ("curl", "c", (0, 0, 2)),
+    )
+]
