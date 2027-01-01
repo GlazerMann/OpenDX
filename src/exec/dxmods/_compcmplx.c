@@ -228,41 +228,18 @@ complexFloat
 _dxfComputeAsinComplexFloat(complexFloat x)
 {
     complexFloat result;
-    complexFloat temp;
-
-    REAL(result) = 1;
-    IMAG(result) = 0;
-    temp = _dxfComputeMulComplexFloat(x, x);
-    result = _dxfComputeSubComplexFloat(result, temp);
-    result = _dxfComputeSqrtComplexFloat(result);
-    REAL(temp) = 0;
-    IMAG(temp) = 1;
-    temp = _dxfComputeMulComplexFloat(temp, x);
-    result = _dxfComputeAddComplexFloat(temp, result);
-    result = _dxfComputeLnComplexFloat(result);
-    REAL(temp) = 0;
-    IMAG(temp) = -1;
-    result = _dxfComputeMulComplexFloat(temp, result);
-
+    double _Complex value = casin((double)REAL(x) + (double)IMAG(x) * _Complex_I);
+    REAL(result) = creal(value);
+    IMAG(result) = cimag(value);
     return result;
 }
 complexFloat
 _dxfComputeAcosComplexFloat(complexFloat x)
 {
     complexFloat result;
-    complexFloat temp;
-
-    REAL(result) = 1;
-    IMAG(result) = 0;
-    temp = _dxfComputeMulComplexFloat(x, x);
-    result = _dxfComputeSubComplexFloat(temp, result);
-    result = _dxfComputeSqrtComplexFloat(result);
-    result = _dxfComputeAddComplexFloat(x, result);
-    result = _dxfComputeLnComplexFloat(result);
-    REAL(temp) = 0;
-    IMAG(temp) = -1;
-    result = _dxfComputeMulComplexFloat(temp, result);
-
+    double _Complex value = cacos((double)REAL(x) + (double)IMAG(x) * _Complex_I);
+    REAL(result) = creal(value);
+    IMAG(result) = cimag(value);
     return result;
 }
 /* 1/2 i ln[(1+ix) / (1-ix)] */
