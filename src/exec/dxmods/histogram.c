@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <float.h>
 #include <dxconfig.h>
 
 #if defined(HAVE_STRING_H)
@@ -103,7 +104,7 @@ struct histinfo {
  */
 struct perdim {
     int *binsplus1;    /* dim */
-    float *binsize;
+    double *binsize;
     int *thisbin;
     float *dminlist;
     float *dmaxlist;
@@ -791,7 +792,7 @@ Field_Histogram(struct histinfo *hp)
 #else
     int *accum, *add;
 #endif
-    float binsize;
+    double binsize;
     float gather, median;
 
     
@@ -1051,10 +1052,10 @@ Field_Histogram(struct histinfo *hp)
      *  dividing by zero during the process 
      */
     /* XXX md */
-    if (fabs(hp->max - hp->min) < FUZZ)
+    if (hp->max == hp->min)
 	binsize = 1.0;
     else
-	binsize = (hp->max - hp->min) / hp->bins;
+	binsize = ((double)hp->max - hp->min) / hp->bins;
 
     if (binsize == 0) {
         INTERNALERROR;
@@ -1131,7 +1132,7 @@ static Error init_perdim(struct perdim **pdp, int dim)
     if (((*pdp)->binsplus1 = (int *)DXAllocate(dim * sizeof(int))) == NULL)
 	goto error;
     
-    if (((*pdp)->binsize = (float *)DXAllocate(dim * sizeof(float))) == NULL)
+    if (((*pdp)->binsize = (double *)DXAllocate(dim * sizeof(double))) == NULL)
 	goto error;
     if (((*pdp)->thisbin = (int *)DXAllocate(dim * sizeof(int))) == NULL)
 	goto error;
@@ -1377,10 +1378,14 @@ HistogramND(struct histinfo *hp, int empty)
 	pd->binsplus1[i] = hp->md_bins[i] + 1;
 	bintotal *= hp->md_bins[i];
 	
-	if (fabs(hp->md_max[i] - hp->md_min[i]) < FUZZ)
+	if (hp->md_max[i] == hp->md_min[i])
 	    pd->binsize[i] = 1.0;    /* arbitrary number */
 	else
-	    pd->binsize[i] = (hp->md_max[i] - hp->md_min[i]) / hp->md_bins[i];
+	    pd->binsize[i] = ((double)hp->md_max[i] - hp->md_min[i]) / hp->md_bins[i];
+        if (!(pd->binsize[i] <= FLT_MAX && (float)pd->binsize[i] > 0)) {
+            DXSetError(ERROR_DATA_INVALID, "Histogram bin width cannot be represented.");
+            goto error;
+        }
 	
 	for (j=0; j<hp->dim; j++) 
 	    pd->deltas[i * hp->dim + j] = (i == j) ? pd->binsize[i] : 0.0;
