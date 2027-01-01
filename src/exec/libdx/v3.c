@@ -112,7 +112,7 @@ STATIC Point3 Lerp3(double t, Point3 a, Point3 b)
 #ifdef Dot3
 STATIC float Dot3(Point3 v, Point3 w)
 {
-    return v.x*w.x + v.y*w.y + v.z*w.z;
+    return (double)v.x*w.x + (double)v.y*w.y + (double)v.z*w.z;
 }
 #endif
 
@@ -120,9 +120,9 @@ STATIC float Dot3(Point3 v, Point3 w)
 STATIC Point3 Cross3(Point3 v, Point3 w)
 {
     Point3 r;
-    r.c1 = v.c2*w.c3 - v.c3*w.c2;
-    r.c2 = v.c3*w.c1 - v.c1*w.c3;
-    r.c3 = v.c1*w.c2 - v.c2*w.c1;
+    r.c1 = (double)v.c2*w.c3 - (double)v.c3*w.c2;
+    r.c2 = (double)v.c3*w.c1 - (double)v.c1*w.c3;
+    r.c3 = (double)v.c1*w.c2 - (double)v.c2*w.c1;
     return r;
 }
 #endif
