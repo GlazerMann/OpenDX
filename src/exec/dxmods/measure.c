@@ -578,7 +578,7 @@ Lines_Length(Field field, Segments *segs, float *measure)
     ArrayHandle pHandle = NULL, cHandle = NULL;
     float       delta[9];
     int         nDim, nSegments;
-    float       length;
+    double       length;
     int 	counts[3];
     int	 	regP;
     InvalidComponentHandle ich = NULL;
@@ -638,7 +638,7 @@ Lines_Length(Field field, Segments *segs, float *measure)
 
 	length = 0;
 	for (i = 0; i < nDim; i++)
-	    length += delta[i] * delta[i];
+	    length += (double)delta[i] * delta[i];
 	length = nSegments*sqrt(length);
     }
     else
@@ -657,7 +657,7 @@ Lines_Length(Field field, Segments *segs, float *measure)
 	for (seg = 0; seg < nSegments; seg++)
 	{
 	    int i;
-	    float  seglen, a;
+	    double  seglen, a;
 	    Line    *line, lBuf;
 	    float  *fp, *fq, fpBuf[3], fqBuf[3];
 
@@ -674,7 +674,7 @@ Lines_Length(Field field, Segments *segs, float *measure)
 	    seglen = 0;
 	    for (i = 0; i < nDim; i++)
 	    {
-		a = *fp++ - *fq++;
+		a = (double)*fp++ - *fq++;
 		seglen += a*a;
 	    }
 
@@ -2683,7 +2683,7 @@ line_2d(ArrayHandle pH, ArrayHandle cH, float *m, int n)
     int   *cPtr, cBuf[2];
     float *pPtr, pBuf[2];
     float *qPtr, qBuf[2];
-    float xdiff, ydiff;
+    double xdiff, ydiff;
     int   i;
 
     for (i = 0; i < n; i++)
@@ -2692,8 +2692,8 @@ line_2d(ArrayHandle pH, ArrayHandle cH, float *m, int n)
 	pPtr = (float *)DXGetArrayEntry(pH, cPtr[0], (Pointer)pBuf);
 	qPtr = (float *)DXGetArrayEntry(pH, cPtr[1], (Pointer)qBuf);
 
-	xdiff = pPtr[0] - qPtr[0];
-	ydiff = pPtr[1] - qPtr[1];
+	xdiff = (double)pPtr[0] - qPtr[0];
+	ydiff = (double)pPtr[1] - qPtr[1];
 
 	*m++ = sqrt(xdiff*xdiff + ydiff*ydiff);
     }
@@ -2707,7 +2707,7 @@ line_3d(ArrayHandle pH, ArrayHandle cH, float *m, int n)
     int   *cPtr, cBuf[2];
     float *pPtr, pBuf[3];
     float *qPtr, qBuf[3];
-    float xdiff, ydiff, zdiff;
+    double xdiff, ydiff, zdiff;
     int   i;
 
     for (i = 0; i < n; i++)
@@ -2716,9 +2716,9 @@ line_3d(ArrayHandle pH, ArrayHandle cH, float *m, int n)
 	pPtr = (float *)DXGetArrayEntry(pH, cPtr[0], (Pointer)pBuf);
 	qPtr = (float *)DXGetArrayEntry(pH, cPtr[1], (Pointer)qBuf);
 
-	xdiff = pPtr[0] - qPtr[0];
-	ydiff = pPtr[1] - qPtr[1];
-	zdiff = pPtr[2] - qPtr[2];
+	xdiff = (double)pPtr[0] - qPtr[0];
+	ydiff = (double)pPtr[1] - qPtr[1];
+	zdiff = (double)pPtr[2] - qPtr[2];
 
 	*m++ = sqrt(xdiff*xdiff + ydiff*ydiff + zdiff*zdiff);
     }
@@ -3471,7 +3471,7 @@ Polyline_Length(Field field, Segments *segs, float *measure)
 					(e & 0x1) ? pbuf1 : pbuf0);
 	for (e++; e < lEdge; e++)
 	{
-	    float l;
+	    double l;
 
 	    p0 = p1;
 	    p1 = (float *)DXCalculateArrayEntry(phandle, edgeData[e], 
@@ -3479,7 +3479,7 @@ Polyline_Length(Field field, Segments *segs, float *measure)
 	    
 	    for (l = 0.0, i = 0; i < nDim; i++)
 	    {
-		float d = p1[i] - p0[i];
+		double d = (double)p1[i] - p0[i];
 		l += d*d;
 	    }
 
@@ -3621,7 +3621,7 @@ Polyline_Length_Elements(Field field, float *measurements)
 					(e & 0x1) ? pbuf1 : pbuf0);
 	for (e++; e < lEdge; e++)
 	{
-	    float l;
+	    double l;
 
 	    p0 = p1;
 	    p1 = (float *)DXCalculateArrayEntry(phandle, edgeData[e], 
@@ -3629,7 +3629,7 @@ Polyline_Length_Elements(Field field, float *measurements)
 	    
 	    for (l = 0.0, i = 0; i < nDim; i++)
 	    {
-		float d = p1[i] - p0[i];
+		double d = (double)p1[i] - p0[i];
 		l += d*d;
 	    }
 
