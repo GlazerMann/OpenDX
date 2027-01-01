@@ -186,16 +186,15 @@ int _dxf_cat_cmp_ ## NAME(catinfo *cp, Pointer s, Pointer t)  \
   if (i == count) return 0;      \
   return (*a < *b ? -1 : 1); }
 
-#define CMP(TYPE) CMP_NAMED(TYPE, TYPE)
+/* Keep the symbol suffix unexpanded even when a type is a config macro. */
 CMP_NAMED(dx_byte, char)
-CMP( ubyte )
-CMP( short )
-CMP( ushort )
-CMP( float )
-CMP( int )
-CMP( uint )
-CMP( double )
-#undef CMP
+CMP_NAMED(ubyte, ubyte)
+CMP_NAMED(short, short)
+CMP_NAMED(ushort, ushort)
+CMP_NAMED(float, float)
+CMP_NAMED(int, int)
+CMP_NAMED(uint, uint)
+CMP_NAMED(double, double)
 #undef CMP_NAMED
 
 int _dxf_cat_hashcmp( Key searchkey, Element element )
