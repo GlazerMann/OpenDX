@@ -119,7 +119,7 @@ complexFloat
 _dxfComputeExpComplexFloat(complexFloat x)
 {
     complexFloat result;
-    float        k;
+    double        k;
 
     k = exp(REAL(x));
 
