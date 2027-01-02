@@ -14,6 +14,8 @@
 #ifndef _Node_h
 #define _Node_h
 
+#include <string>
+
 #include <stdio.h> 
 #include <Xm/Xm.h> 
 
@@ -355,9 +357,8 @@ private:
 	return (Parameter*)outputParameters.getElement(i);
     }
 
-    virtual int strcatParameterNameLvalue(char *s,  Parameter *p, 
-				const char *prefix, int index);
-    int strcatParameterValueString(char *s,  Parameter *p, int index);
+    virtual std::string parameterNameLvalue(Parameter *p,
+                                const char *prefix, int index);
 
     //
     // Parse either on input or an output comment, setting the value of
