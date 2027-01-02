@@ -3128,8 +3128,7 @@ boolean Network::saveNetwork(const char *name, boolean force)
 
     char *fname = this->fileName;	
     char *fullName = new char[STRLEN(buf) + STRLEN(NetExtension) + 1];
-    strcpy(fullName, buf);
-    strcat(fullName, NetExtension);
+    snprintf(fullName, STRLEN(buf) + STRLEN(NetExtension) + 1, "%s%s", buf, NetExtension);
 
     //
     // Version checking will return control here after the user has responded
@@ -3159,8 +3158,8 @@ boolean Network::saveNetwork(const char *name, boolean force)
         {
             char *buf = new char [strlen("savednet ") +
                                         strlen(this->fileName) + 1];
-            strcpy(buf, "savednet ");
-            strcat(buf, this->fileName);
+            snprintf(buf, strlen("savednet ") + strlen(this->fileName) + 1,
+                     "savednet %s", this->fileName);
 
             applic->send(PacketIF::SYSTEM, buf);
         }

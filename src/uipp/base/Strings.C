@@ -124,8 +124,7 @@ char *UniqueFilename(const char *filename)
 
     if (!IsBlankString(path)) {
 	unique = new char[strlen(path) + 12];
-	strcpy(unique, path);
-	strcat(unique,"/tmpXXXXXX");
+	snprintf(unique, strlen(path) + 12, "%s/tmpXXXXXX", path);
 	delete[] path;
     } else {
 	if (path)

@@ -96,7 +96,7 @@ void SaveFileDialog::okFileWork(const char *filename)
 #endif
 
 	if (!ext || (strlen(ext) != len))
-	    strcat(file,this->forced_extension);
+	    memcpy(file + strlen(file), this->forced_extension, strlen(this->forced_extension) + 1);
     }
     
 

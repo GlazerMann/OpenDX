@@ -68,12 +68,13 @@ char *PrintProgramFileDialog::getDefaultFileName()
    const char *file = this->network->getFileName();
 
    if (file) {
-	newfile = DuplicateString(file);
+	newfile = new char[strlen(file) + sizeof(".ps")];
+        memcpy(newfile, file, strlen(file) + 1);
         char *c = strstr(newfile,".net");
         if (c) {
             strcpy(c,".ps");
         } else {
-            strcat(newfile,".ps");
+            memcpy(newfile + strlen(newfile), ".ps", sizeof(".ps"));
         }
    }
    return newfile;
