@@ -36,6 +36,7 @@
 
 #include <dx/dx.h>
 #include <stdio.h>
+#include <limits.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -883,6 +884,61 @@ denied:
 
  
 
+static int absoluteName(const char *name)
+{
+#ifdef DXD_NON_UNIX_DIR_SEPARATOR
+    return name[0] == '/' || name[0] == '\\' || (name[0] && name[1] == ':');
+#else
+    return name[0] == '/';
+#endif
+}
+
+/* Reserve the terminator before counting each component. */
+static int countPathBytes(size_t *bytes, size_t length)
+{
+    if (length > INT_MAX - *bytes)
+        return 0;
+    *bytes += length;
+    return 1;
+}
+
+static char *searchName(const char *dir, size_t len, const char *name,
+                        const char *ext)
+{
+    const char *first = dir ? dir : name;
+    int absolute = absoluteName(first);
+    const char *parts[] = { absolute ? "" : "./", dir ? dir : "",
+                            dir ? "/" : "", name, ext ? "." : "", ext ? ext : "" };
+    size_t sizes[] = { absolute ? 0 : 2, len, dir ? 1 : 0, strlen(name),
+                       ext ? 1 : 0, ext ? strlen(ext) : 0 };
+    size_t i, bytes = 1;
+    char *result, *cursor;
+
+    for (i = 0; i < sizeof(parts) / sizeof(parts[0]); ++i) {
+        if (!countPathBytes(&bytes, sizes[i])) {
+            DXSetError(ERROR_BAD_PARAMETER, "File search path too long");
+            return NULL;
+        }
+    }
+    result = (char *)DXAllocate((unsigned int)bytes);
+    if (!result)
+        return NULL;
+    cursor = result;
+    for (i = 0; i < sizeof(parts) / sizeof(parts[0]); ++i) {
+        memcpy(cursor, parts[i], sizes[i]);
+        cursor += sizes[i];
+    }
+    *cursor = 0;
+#ifdef DXD_NON_UNIX_DIR_SEPARATOR
+    if (dir) {
+        for (cursor = result; *cursor; ++cursor)
+            if (*cursor == '\\')
+                *cursor = '/';
+    }
+#endif
+    return result;
+}
+
 /* func for searching for a filename.   this routine belongs in libdx.
  * there are several duplicate routines like this in the importers.
  *
@@ -906,7 +962,7 @@ Error _dxf_fileSearch(char *inname, char **outname, char *extension,
 {
     struct stat sb;
     char *datadir = NULL, *cp;
-    int bytes = 0;
+    size_t len;
 
     *outname = NULL;
 
@@ -942,34 +998,16 @@ Error _dxf_fileSearch(char *inname, char **outname, char *extension,
 	 * want to search the current dir w/o ./ in front of the
 	 * filename.
 	 */
-	*outname = (char *)DXAllocateLocalZero(strlen(inname)+3);
-	if (!*outname) 
-	    goto error;
-
-#ifdef DXD_NON_UNIX_DIR_SEPARATOR
-	if (inname[0] != '/' && inname[0] != '\\' && inname[1] != ':') {
-	    strcpy(*outname, "./");
-	    strcat(*outname, inname);
-	} else
-	    strcpy(*outname, inname);
-#else
-	if (inname[0] != '/') {
-	    strcpy(*outname, "./");
-	    strcat(*outname, inname);
-	} else
-	    strcpy(*outname, inname);
-#endif
+        *outname = searchName(NULL, 0, inname, NULL);
+        if (!*outname)
+            goto error;
 	return OK;
     }
     
     
     /* if absolute pathname and no optional extension, it's not found.
      */
-#ifdef DXD_NON_UNIX_DIR_SEPARATOR
-    if ((inname[0] == '/' || inname[0] == '\\' || inname[1] == ':') && extension == NULL) {
-#else
-    if (inname[0] == '/' && extension == NULL) {
-#endif
+    if (absoluteName(inname) && !extension) {
 	DXSetError(ERROR_BAD_PARAMETER, "#10903", "file", inname);
 	return ERROR;
     }
@@ -977,32 +1015,9 @@ Error _dxf_fileSearch(char *inname, char **outname, char *extension,
     /* try the name as given with extension
      */
     if (extension) {
-	/* space for basename, extension and ./ in front if found.
-	 */
-	*outname = (char *)DXAllocateLocalZero(strlen(inname) +
-					       strlen(extension) + 4);
-	if (!*outname) 
-	    goto error;
-	
-	/* if not absolute pathname, start it with ./ (see comment above) */
-#ifdef DXD_NON_UNIX_DIR_SEPARATOR
-	if (inname[0] != '/' && inname[0] != '\\' && inname[1] != ':') {
-	    strcpy(*outname, "./");
-	    strcat(*outname, inname);
-	} else
-	    strcpy(*outname, inname);
-#else
-	if (inname[0] != '/') {
-	    strcpy(*outname, "./");
-	    strcat(*outname, inname);
-	} else
-	    strcpy(*outname, inname);
-#endif
-
-	/* now add .extension */
-	strcat(*outname, ".");
-	strcat(*outname, extension);
-
+        *outname = searchName(NULL, 0, inname, extension);
+        if (!*outname)
+            goto error;
 	DXDebug("L", "trying at (A1) to stat `%s'", *outname);
 	if (stat(*outname, &sb) == 0) {
 	    if (!MODE_OK(sb.st_mode)) {
@@ -1018,63 +1033,24 @@ Error _dxf_fileSearch(char *inname, char **outname, char *extension,
      * if there's no pathlist or this is an absolute pathname
      * it won't be found.
      */
-    datadir = (char *)getenv(environment);
-#ifdef DXD_NON_UNIX_DIR_SEPARATOR
-    if (!datadir || ((inname[1] == ':') || (inname[0] == '/') || (inname[0] == '\\'))) {
-#else
-    if (!datadir || (inname[0] == '/')) {
-#endif
+    DXFree((Pointer)*outname);
+    *outname = NULL;
+    datadir = environment ? getenv(environment) : NULL;
+    if (!datadir || absoluteName(inname)) {
 	DXSetError(ERROR_BAD_PARAMETER, "#12247", inname, environment);
 	return ERROR;
     }
     
-    /* bytes is the full length of the datadir var, so it has to be
-     * long enough for any individual dir in the list.
-     */
     DXDebug("L", "%s is `%s'", environment, datadir);
-    bytes = strlen(inname) + 5 + strlen(datadir) + 
-	(extension ? strlen(extension) : 0);
-    
-    *outname = (char *)DXAllocateZero(bytes);
-    if (!*outname)
-	return ERROR;
-
-    /* use each part of the pathname with the filename, and each without
-     * and with the extension if it's given.
-     */
     while (datadir) {
-	
-	/* if not absolute pathname, start it with ./ (see comment above) */
-#ifdef DXD_NON_UNIX_DIR_SEPARATOR
-	if (datadir[0] != '/' && datadir[0] != '\\' && datadir[1] != ':') {
-	    strcpy(*outname, "./");
-	    strcat(*outname, datadir);
-	} else
-	    strcpy(*outname, datadir);
-#else
-	if (datadir[0] != '/') {
-	    strcpy(*outname, "./");
-	    strcat(*outname, datadir);
-	} else
-	    strcpy(*outname, datadir);
-#endif
-	if ((cp = strchr(*outname, DX_DIR_SEPARATOR)) != NULL)
-	    *cp = '\0';
-	strcat(*outname, "/");
-	strcat(*outname, inname);
-
+        cp = strchr(datadir, DX_DIR_SEPARATOR);
+        len = cp ? (size_t)(cp - datadir) : strlen(datadir);
+        *outname = searchName(datadir, len, inname, NULL);
+        if (!*outname)
+            goto error;
 	DXDebug("L", "trying at (B) to stat `%s'", *outname);
 
-#ifdef DXD_NON_UNIX_DIR_SEPARATOR
-	
-	{
-		int i;
-		for (i = 0; i < strlen(*outname); i++)
-			if ((*outname)[i] == '\\')
-			    (*outname)[i] = '/';
-	}
 
-#endif
 
 	if (stat(*outname, &sb) == 0) {
 	    if (!MODE_OK(sb.st_mode)) {
@@ -1085,26 +1061,27 @@ Error _dxf_fileSearch(char *inname, char **outname, char *extension,
 	    return OK;
 	}
 
-	if (extension) {
-	    strcat(*outname, ".");
-	    strcat(*outname, extension);
-	    DXDebug("L", "trying at (B1) to stat `%s'", *outname);
-	    
-	    if (stat(*outname, &sb) == 0) {
-		if (!MODE_OK(sb.st_mode)) {
-		    DXSetError(ERROR_BAD_PARAMETER, MODE_ERR, *outname);
-		    goto error;
-		}
-	    
-		return OK;
-	    }
-	}
-	
-	datadir = strchr(datadir, DX_DIR_SEPARATOR);
-	if (datadir)
-	    datadir++;
+        DXFree((Pointer)*outname);
+        *outname = NULL;
+        if (extension) {
+            *outname = searchName(datadir, len, inname, extension);
+            if (!*outname)
+                goto error;
+
+            DXDebug("L", "trying at (B1) to stat `%s'", *outname);
+            if (stat(*outname, &sb) == 0) {
+                if (!MODE_OK(sb.st_mode)) {
+                    DXSetError(ERROR_BAD_PARAMETER, MODE_ERR, *outname);
+                    goto error;
+                }
+                return OK;
+            }
+            DXFree((Pointer)*outname);
+            *outname = NULL;
+        }
+        datadir = cp ? cp + 1 : NULL;
     }
-    
+
     /* if you get here, you didn't find the file.  fall thru
      *  into error section.
      */
