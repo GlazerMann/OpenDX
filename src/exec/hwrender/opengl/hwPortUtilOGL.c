@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../hwDeclarations.h"
 
 #ifndef HELPERCODE
@@ -2094,9 +2095,12 @@ WriteToFile(char *s, xfieldP xf, int type, float mat[4][4])
   float newmat[4][4];
   float *newpos;
 
-  strcpy(filename, s);
-  
-  strcat(filename, extention[type]);
+  if (type < 0 || (size_t)type >= sizeof(extention) / sizeof(extention[0]) ||
+      !dx_string_copy(filename, sizeof(filename), s) ||
+      !dx_string_append(filename, sizeof(filename), extention[type])) {
+    fprintf(stderr, "Invalid output filename or type\n");
+    exit(EXIT_FAILURE);
+  }
   
   fp = fopen(filename,"a+");
 

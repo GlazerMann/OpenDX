@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 
 /*---------------------------------------------------------------------------*\
@@ -50,9 +51,12 @@ _tryLoad(char* path, char* file, char** error)
   ENTRY(("_tryLoad(\"%s\", \"%s\", 0x%x)", path, file, error));
 
   /* Try to avoid automounter problems by stat of load file */
-  strcpy(buff,path);
-  strcat(buff,"/");
-  strcat(buff,file);
+  if (!dx_string_copy(buff, sizeof(buff), path) ||
+      !dx_string_append(buff, sizeof(buff), "/") ||
+      !dx_string_append(buff, sizeof(buff), file)) {
+      *error = "#5180";
+      return NULL;
+  }
 
   if(stat(buff,&statbuf)) {
     /* Hardware unavailable: load module '%s/%s' not found */
@@ -139,10 +143,7 @@ _dxfHWload(tdmPortHandleP  (**initPP)(Display*, char*), Display *dsp)
       if(!(*initPP =  (tdmPortHandleP  (*)(Display*, char*))
 	   _tryLoad(HWpath, "DXhwddOGL.o", &error2))) {
         if(error == error2) {
-          strcpy(buff, "DXhwdd.o or ");
-          strcat(buff,HWpath);
-          strcat(buff,"/");
-          strcat(buff,"DXhwddOGL.o");
+          snprintf(buff, sizeof(buff), "DXhwdd.o or %s/DXhwddOGL.o", HWpath);
 	  DXSetError(ERROR_BAD_PARAMETER, error, HWpath, buff);
         }
         else {

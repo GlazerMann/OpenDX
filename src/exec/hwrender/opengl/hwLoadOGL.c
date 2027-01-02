@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../hwDeclarations.h"
 
 /*---------------------------------------------------------------------------*\
@@ -76,13 +77,19 @@ _tryLoad(char* path, char* file, char** error)
   /* Try to avoid automounter problems by stat of load file */
   if (file[0] == '/')
   {
-      strcpy(buff, file);
+      if (!dx_string_copy(buff, sizeof(buff), file)) {
+          *error = "#5180";
+          return NULL;
+      }
   }
   else
   {
-      strcpy(buff,path);
-      strcat(buff,"/");
-      strcat(buff,file);
+      if (!dx_string_copy(buff, sizeof(buff), path) ||
+          !dx_string_append(buff, sizeof(buff), "/") ||
+          !dx_string_append(buff, sizeof(buff), file)) {
+          *error = "#5180";
+          return NULL;
+      }
   }
 
   if(stat(buff,&statbuf))
@@ -145,9 +152,12 @@ _tryLoad(char* path, char* file, char** error)
   ENTRY(("_tryLoad(\"%s\", \"%s\", 0x%x)",path, file, error));
 
   /* Try to avoid automounter problems by stat of load file */
-  strcpy(buff,path);
-  strcat(buff,"/");
-  strcat(buff,file);
+  if (!dx_string_copy(buff, sizeof(buff), path) ||
+      !dx_string_append(buff, sizeof(buff), "/") ||
+      !dx_string_append(buff, sizeof(buff), file)) {
+      *error = "#5180";
+      return NULL;
+  }
 
   if(stat(buff,&statbuf))
   {
@@ -197,13 +207,20 @@ _tryLoad(char* path, char* file, char** error)
   ENTRY(("_tryLoad(\"%s\", \"%s\", 0x%x)",path, file, error));
   
   /* Try to avoid automounter problems by stat of load file */
-  if (file[0] == '/' || (file[1] == ':' && file[2] == '/'))
-      strcpy(buff, file);
+  if (file[0] == '/' || (file[1] == ':' && file[2] == '/')) {
+      if (!dx_string_copy(buff, sizeof(buff), file)) {
+          *error = "#5180";
+          return NULL;
+      }
+  }
   else
   {
-      strcpy(buff,path);
-      strcat(buff,"/");
-      strcat(buff,file);
+      if (!dx_string_copy(buff, sizeof(buff), path) ||
+          !dx_string_append(buff, sizeof(buff), "/") ||
+          !dx_string_append(buff, sizeof(buff), file)) {
+          *error = "#5180";
+          return NULL;
+      }
   }
   
   for (i = 0; i < strlen(buff); i++)
