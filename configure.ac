@@ -577,8 +577,6 @@ AC_CHECK_FUNC([_XmMapKeyEvents],
 		[Define to 1 if your Motif can use _XmMapKeyEvents]))
 AC_CHECK_FUNC([HCLXmInit], AC_DEFINE(HAVE_HCLXMINIT, 1,
 	[Define to 1 if Windows has XmInit fnct]))
-AC_CHECK_FUNC([HCLXtInit], AC_DEFINE(HAVE_HCLXTINIT, 1,
-	[Define to 1 if Windows has XtInit fnct]))
 
 # Core OpenDX builds Motif and OpenGL unconditionally on these platforms.
 # Report missing prerequisites before building hundreds of objects.
@@ -1009,8 +1007,8 @@ AC_CHECK_FUNCS(getdtablesize)
 AC_LANG([C])
 
 AC_CHECK_FUNCS(getcwd gethostname gettimeofday mkdir mkfifo mktime \
-	putenv re_comp regcmp select socket strcspn strdup strerror \
-	strspn strstr strtod strtol strtoul uname trunc rint \
+	putenv re_comp regcmp select socket strdup \
+	strstr uname trunc rint \
         _Errno spawnvp _spawnvp regcomp sysmp sysconf \
         pipe _pipe _popen popen _pclose pclose random rand srandom \
 	shmat getopt srand opendir _findfirst strrstr strcasecmp \
@@ -1258,25 +1256,6 @@ AC_CHECK_LIB(nsl, inet_addr)
 AC_CHECK_LIB(gen, regex)
 AC_CHECK_LIB(regex, regcomp)
 AC_CHECK_LIB(REXP, regcomp)
-
-dnl AC_LANG([C++])
-
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-#include <unistd.h>
-]], [[
-char buf[32];
-gethostname(buf, 32);
-]])],[AC_DEFINE_UNQUOTED(REQUIRES_GETHOSTNAME_DECLARATION, 0, 
-	Define to 1 if gethostname needs declared)],[AC_DEFINE_UNQUOTED(REQUIRES_GETHOSTNAME_DECLARATION, 1)])
-
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-#include <strings.h>
-]], [[
-char buf[32];
-bzero(buf, (size_t)32);
-]])],
-  [AC_DEFINE_UNQUOTED(REQUIRES_BZERO_DECLARATION, 0, Define to 1 if bzero needs declared)],
-  [AC_DEFINE_UNQUOTED(REQUIRES_BZERO_DECLARATION, 1)])
 
 dnl The following DX_HEADER... check changes the ext to .C so must be C++
 dnl AC_LANG([C++])

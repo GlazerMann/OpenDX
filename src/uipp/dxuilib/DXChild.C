@@ -136,12 +136,6 @@ extern "C"
 }
 #endif
 
-#if 0
-#if (REQUIRES_BZERO_DECLARATION == 1)
-extern "C" void bzero(char *, int);
-#endif
-#endif
-
 
 #define verbose 0
 
