@@ -11,6 +11,7 @@
 
 #include <dxconfig.h>
 #include <limits.h>
+#include <errno.h>
 
 
 #include <string.h>
@@ -307,6 +308,17 @@ CheckInputs(void)
       }
     }
 
+  if (PARAM_SPECIFIED(PARAM_Structure)) {
+    for (f=0; f<_dxd_gi_numflds; f++) {
+      if (_dxd_gi_var[f]->datadim <= 0 ||
+          ((!PARAM_SPECIFIED(PARAM_Type) || _dxd_gi_var[f]->datatype != TYPE_STRING) &&
+           _dxd_gi_var[f]->datadim > MAX_DATA_DIM)) {
+        DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array data structure for its type");
+        goto error;
+      }
+    }
+  }
+
   /* if no dimensions then grid or points was empty */
   if (_dxd_gi_numdims == 0){
      DXSetError(ERROR_DATA_INVALID,"#10850","grid","points");
@@ -601,6 +613,24 @@ infoField(struct parse_state *ps)
         set the _dxd_gi_var[i]->datadim.
 */
 
+/* Read a nonnegative decimal count within the legacy int parameter range.
+ * The structure spelling may include its closing delimiter, so the caller
+ * supplies the required maximum and decides whether trailing text is valid. */
+static int parse_general_count(const char *text, int maximum, int allow_suffix)
+{
+  char *end;
+  long value;
+
+  if (!text || *text < '0' || *text > '9')
+    return -1;
+  errno = 0;
+  value = strtol(text, &end, 10);
+  if (errno == ERANGE || end == text || (!allow_suffix && *end) ||
+      value < 0 || value > maximum)
+    return -1;
+  return (int)value;
+}
+
 static Error
 infoStructure(struct parse_state *ps)
 {
@@ -630,7 +660,7 @@ infoStructure(struct parse_state *ps)
 	_dxd_gi_var[n]->datadim = k; 
       }
       else if (!strncmp(p,"string",6)){
-	int k = atoi(p+7);
+	int k = strlen(p) > 7 ? parse_general_count(p+7, INT_MAX - 1, 1) : -1;
 	if (k <= 0) {
 	   DXSetError(ERROR_BAD_PARAMETER,"#10122","stringlength",1);
 	   goto error;
@@ -922,7 +952,11 @@ infoLayout(struct parse_state *ps)
 	  DXSetError(ERROR_BAD_PARAMETER,"#10870","skip",n+1,"layout");
 	  goto error;
       } else
-	  _dxd_gi_var[n]->leading = atoi(p);
+	  _dxd_gi_var[n]->leading = parse_general_count(p, INT_MAX, 0);
+      if (_dxd_gi_var[n]->leading < 0) {
+        DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array leading");
+        goto error;
+      }
 
       /* 
        * Get the 'width' value 
@@ -938,7 +972,11 @@ infoLayout(struct parse_state *ps)
           DXSetError(ERROR_BAD_PARAMETER,"#10870","width",n+1,"layout");
 	  goto error;
       } else
-	  _dxd_gi_var[n]->width = atoi( p );
+	  _dxd_gi_var[n]->width = parse_general_count(p, INT_MAX, 0);
+      if (_dxd_gi_var[n]->width <= 0) {
+        DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array width");
+        goto error;
+      }
 
       ++n;
     }
@@ -1194,7 +1232,11 @@ infoBlock(struct parse_state *ps)
 	  DXSetError(ERROR_BAD_PARAMETER,"#10870","skip",n+1,"block");
 	  goto error;
       } else
-	  _dxd_gi_var[n]->leading = atoi(p);
+	  _dxd_gi_var[n]->leading = parse_general_count(p, INT_MAX, 0);
+      if (_dxd_gi_var[n]->leading < 0) {
+        DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array leading");
+        goto error;
+      }
       
       /* 
        * Get the 'elements' value 
@@ -1210,7 +1252,11 @@ infoBlock(struct parse_state *ps)
 	  DXSetError(ERROR_BAD_PARAMETER,"#10870","elements",n+1,"block"); 	
 	  goto error;
       } else
-	    _dxd_gi_var[n]->elements = atoi( p );
+	    _dxd_gi_var[n]->elements = parse_general_count(p, INT_MAX, 0);
+      if (_dxd_gi_var[n]->elements <= 0) {
+        DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array elements");
+        goto error;
+      }
 
       /* 
        * Get the 'width' value 
@@ -1226,7 +1272,11 @@ infoBlock(struct parse_state *ps)
           DXSetError(ERROR_BAD_PARAMETER,"#10870","width",n+1,"block");
 	  goto error;
       } else
-	    _dxd_gi_var[n]->width = atoi( p );
+	    _dxd_gi_var[n]->width = parse_general_count(p, INT_MAX, 0);
+      if (_dxd_gi_var[n]->width <= 0) {
+        DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array width");
+        goto error;
+      }
       ++n;
     }
 
@@ -2055,7 +2105,7 @@ readplacement(char **p,struct parse_state *ps,int which, int *max_values,
 
    fromfile = _dxd_gi_fromfile[which];
    t = fromfile->type;
-   if ((fromfile->skip = (int *)DXAllocate(MAX_POS_DIMS *sizeof(int)))== NULL)
+   if ((fromfile->skip = (int *)DXAllocate((MAX_POS_DIMS + 1) *sizeof(int)))== NULL)
       goto error;
    if ((fromfile->width = (int *)DXAllocate(MAX_POS_DIMS *sizeof(int)))== NULL)
       goto error;
@@ -2079,7 +2129,15 @@ readplacement(char **p,struct parse_state *ps,int which, int *max_values,
       goto error;
    }
    while (FileTok(ps," ,\t\n",NO_NEWLINE,p) && (*p) && isdigit(**p)){
-   fromfile->skip[n] = atoi(*p);	/* get the 'skip' value */
+   if (n >= MAX_POS_DIMS) {
+       DXSetError(ERROR_BAD_PARAMETER, "Too many General Array metadata values");
+       goto error;
+    }
+    fromfile->skip[n] = parse_general_count(*p, INT_MAX, 0);
+    if (fromfile->skip[n] < 0) {
+       DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array metadata offset");
+       goto error;
+    }
    if (!FileTok(ps,", \t\n",NO_NEWLINE,p)) {
       DXAddMessage("\n");
       DXAddMessage("#10870","width",which,statement);
@@ -2093,7 +2151,11 @@ readplacement(char **p,struct parse_state *ps,int which, int *max_values,
       DXSetError(ERROR_BAD_PARAMETER,"#10870","width",which,statement);
       goto error;
    }
-   fromfile->width[n] = atoi( *p );
+   fromfile->width[n] = parse_general_count(*p, MAX_DSTR - 1, 0);
+    if (fromfile->width[n] <= 0) {
+       DXSetError(ERROR_BAD_PARAMETER, "Invalid General Array metadata width");
+       goto error;
+    }
    n++;
    }
 
