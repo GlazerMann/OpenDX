@@ -610,14 +610,14 @@ DXFreeArrayHandle(ArrayHandle handle)
     return OK;
 }
 
-#define REGULAR_GETELEMENT(type)					\
+#define REGULAR_GETELEMENT(type, step)					\
 {									\
     type *dst = (type *)scratch;					\
     type *org = (type *)handle->origin;					\
     type *del = (type *)handle->delta;					\
     int i;								\
     for (i = 0; i < handle->nValues; i++)				\
-	*dst++ = *org++ + offset*(*del++);				\
+	*dst++ = *org++ + (step)*(*del++);				\
 }	
 
 #define BYTE_REGULAR_GETELEMENT(type)                         \
@@ -711,12 +711,12 @@ DXCalculateArrayEntry(ArrayHandle handle, int offset, Pointer scratch)
 	    case CLASS_REGULARARRAY:
 		switch(handle->type)
 		{
-		    case TYPE_DOUBLE: REGULAR_GETELEMENT(double);  break;
-		    case TYPE_FLOAT:  REGULAR_GETELEMENT(float);   break;
-		    case TYPE_INT:    REGULAR_GETELEMENT(int);     break;
-		    case TYPE_UINT:   REGULAR_GETELEMENT(uint);    break;
-		    case TYPE_SHORT:  REGULAR_GETELEMENT(short);   break;
-		    case TYPE_USHORT: REGULAR_GETELEMENT(ushort);  break;
+		    case TYPE_DOUBLE: REGULAR_GETELEMENT(double, offset);  break;
+		    case TYPE_FLOAT:  REGULAR_GETELEMENT(float, (double)offset);   break;
+		    case TYPE_INT:    REGULAR_GETELEMENT(int, offset);     break;
+		    case TYPE_UINT:   REGULAR_GETELEMENT(uint, offset);    break;
+		    case TYPE_SHORT:  REGULAR_GETELEMENT(short, offset);   break;
+		    case TYPE_USHORT: REGULAR_GETELEMENT(ushort, offset);  break;
 		    case TYPE_BYTE:   BYTE_REGULAR_GETELEMENT(signed char); break;
 		    case TYPE_UBYTE:  BYTE_REGULAR_GETELEMENT(unsigned char); break;
 		    case TYPE_HYPER: case TYPE_STRING: break;
