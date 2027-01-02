@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <dx/checkedstring.h>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -2948,7 +2950,7 @@ boolean StandIn::printPostScriptPage(FILE *f, boolean label_parameters)
 					if((cutoff>31)&&(ii>0)&&(dup_val[ii-1]!='\\')) dup_val[ii]='\0';
 				}
 			}
-			strcat(dup_val,"...");
+			dx_message_append(dup_val, sizeof(dup_val), "...");
 			// restore balanced quotes for postscript
 			// ---turns out it isn't a requirement, but it is aesthetic
 			ii=0;
@@ -2957,7 +2959,7 @@ boolean StandIn::printPostScriptPage(FILE *f, boolean label_parameters)
 				++doublequote;
 				++ii;
 			}
-			if(ii&1) strcat(dup_val,"\"");
+			if(ii&1) dx_message_append(dup_val, sizeof(dup_val), "\"");
 		    } else {
 			strcpy(dup_val,val);
 		    }	
