@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
  
 
@@ -381,7 +383,7 @@ Object _dxfget_ncdf(struct parmlist *p)
 {
     int i, j, frno;
     int startframe, endframe, deltaframe;
-    char dataset_name[512], numbuf[16];
+    char dataset_name[512];
     int overwrite = 0;
     ErrorCode firstrc = ERROR_NONE;
     char *firsterr = NULL;
@@ -467,9 +469,11 @@ Object _dxfget_ncdf(struct parmlist *p)
 	for(i=0, frno=startframe; frno<=endframe; frno+=deltaframe, i++) {
 	    char *fieldptr[2];
 	    
-	    strcpy(dataset_name, p->filename);
-	    sprintf(numbuf, ".%d", frno);
-	    strcat(dataset_name, numbuf);
+	    int written = snprintf(dataset_name, sizeof(dataset_name), "%s.%d", p->filename, frno);
+            if (written < 0 || (size_t)written >= sizeof(dataset_name)) {
+                DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+                goto cleanup;
+            }
 	    
 	    fieldptr[0] = p->fieldlist[j];
 	    fieldptr[1] = NULL;
@@ -552,7 +556,7 @@ Object _dxfget_hdf(struct parmlist *p)
     int i, j, frno;
     int startframe, endframe, deltaframe;
     int setseries = 0, numflds=0, digit=0;
-    char dataset_name[512], numbuf[16];
+    char dataset_name[512];
     char skip[16];
     Series tsg = NULL;   /* time series group */
     Group grp = NULL;    /* generic group */
@@ -632,12 +636,12 @@ Object _dxfget_hdf(struct parmlist *p)
 	/* for each frame of the series, import a field */
 	for(i=0, frno=startframe; frno<=endframe; frno+=deltaframe, i++) {
 	    
-	    strcpy(dataset_name, p->filename);
-
-	    if (setseries) {
-		sprintf(numbuf, ".%d", frno);
-		strcat(dataset_name, numbuf);
-	    }
+	    int written = setseries ? snprintf(dataset_name, sizeof(dataset_name), "%s.%d", p->filename, frno)
+                                    : snprintf(dataset_name, sizeof(dataset_name), "%s", p->filename);
+            if (written < 0 || (size_t)written >= sizeof(dataset_name)) {
+                DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+                goto cleanup;
+            }
 		
 	    f = DXImportHDF(dataset_name, skip);
             if (!f)
@@ -735,6 +739,7 @@ _dxftry_dxfile(char *inname)
     ImportStatReturn rc = IMPORT_STAT_FOUND;
     struct stat sbuf;
     char *tryname = NULL;
+    size_t capacity;
     char *datadir = NULL, *cp;
  
     /* see if the file exists with the given name, and make sure it isn't
@@ -748,13 +753,21 @@ _dxftry_dxfile(char *inname)
 #define XTRA 8   /* space for the null, the / and .dx - plus some extra */
     
     datadir = (char *)getenv("DXDATA");
-    tryname = (char *)DXAllocateLocalZero((datadir ? strlen(datadir) : 0)
-					  + strlen(inname) + XTRA);
+    if (strlen(inname) > UINT_MAX - XTRA ||
+        (datadir && strlen(datadir) > UINT_MAX - XTRA - strlen(inname))) {
+        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+        return IMPORT_STAT_ERROR;
+    }
+    capacity = (datadir ? strlen(datadir) : 0) + strlen(inname) + XTRA;
+    tryname = (char *)DXAllocateLocalZero(capacity);
     if (!tryname)
 	return IMPORT_STAT_ERROR;
     
     strcpy(tryname, inname);
-    strcat(tryname, ".dx");
+    if (!dx_string_append(tryname, capacity, ".dx")) {
+        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+        rc = IMPORT_STAT_ERROR; goto done;
+    }
     if ((stat(tryname, &sbuf) >= 0) && (!S_ISDIR(sbuf.st_mode)))
 	goto done;
     
@@ -763,12 +776,24 @@ _dxftry_dxfile(char *inname)
 	strcpy(tryname, datadir);
 	if((cp = strchr(tryname, DX_DIR_SEPARATOR)) != NULL)
 	    *cp = '\0';
-	strcat(tryname, "/");
-	strcat(tryname, inname);
+	if (!dx_string_append(tryname, capacity, "/")) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    rc = IMPORT_STAT_ERROR; goto done;
+	}
+	if (!dx_string_append(tryname, capacity, inname)) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    rc = IMPORT_STAT_ERROR; goto done;
+	}
 	if ((stat(tryname, &sbuf) >= 0) && (!S_ISDIR(sbuf.st_mode)))
 	    goto done;
 	
-	strcat(tryname, ".dx");
+	if (!dx_string_append(tryname, capacity, ".dx")) {
+
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+
+	    rc = IMPORT_STAT_ERROR; goto done;
+
+	}
 	if ((stat(tryname, &sbuf) >= 0) && (!S_ISDIR(sbuf.st_mode)))
 	    goto done;
 

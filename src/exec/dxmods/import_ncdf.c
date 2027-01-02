@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
 
 
@@ -352,7 +354,7 @@ open_netcdf_file(char *filename)
     int foundfile = 0;
     char *fname = NULL, *foundname = NULL, *cp;
     char *datadir = NULL;
-    int ll;
+    size_t ll;
 
     /* netCDF library options: on error, don't abort and don't print */
     ncopts = 0;
@@ -360,9 +362,10 @@ open_netcdf_file(char *filename)
 #define XTRA 8  /* space for trailing /, .nc, trailing 0 and some slop */
 
     datadir = (char *)getenv("DXDATA");
-    ll = strlen(filename) + XTRA;
-    if (datadir != NULL)
-    	ll += strlen(datadir);
+    if (strlen(filename) > UINT_MAX - XTRA ||
+        (datadir && strlen(datadir) > UINT_MAX - XTRA - strlen(filename)))
+        goto error;
+    ll = strlen(filename) + XTRA + (datadir ? strlen(datadir) : 0);
     fname = (char *)DXAllocateLocalZero(ll);
     if (!fname)
 	goto error;
@@ -379,7 +382,10 @@ open_netcdf_file(char *filename)
 	    
 
 	strcpy(fname, filename);
-	strcat(fname, ".nc");
+	if (!dx_string_append(fname, ll, ".nc")) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    goto error;
+	}
 	if((cdfhandle = ncopen(fname, NC_NOWRITE)) >= 0) {
 	    DXMessage("opening file '%s'", fname);
 	    goto file_ok;
@@ -400,8 +406,14 @@ open_netcdf_file(char *filename)
 	    strcpy(fname, datadir);
 	    if((cp = strchr(fname, PATH_SEP_CHAR)) != NULL)
 	       *cp = '\0';
-	    strcat(fname, "/");
-	    strcat(fname, filename);
+	    if (!dx_string_append(fname, ll, "/")) {
+	        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	        goto error;
+	    }
+	    if (!dx_string_append(fname, ll, filename)) {
+	        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	        goto error;
+	    }
 	    if((cdfhandle = ncopen(fname, NC_NOWRITE)) >= 0) {
 		DXMessage("opening file '%s'", fname);
 		goto file_ok;
@@ -414,7 +426,13 @@ open_netcdf_file(char *filename)
 		strcpy(foundname, fname);
 	    }
 
-	    strcat(fname, ".nc");
+	    if (!dx_string_append(fname, ll, ".nc")) {
+
+	        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+
+	        goto error;
+
+	    }
 	    if((cdfhandle = ncopen(fname, NC_NOWRITE)) >= 0) {
 		DXMessage("opening file '%s'", fname);
 		goto file_ok;
@@ -471,6 +489,7 @@ _dxfstat_netcdf_file(char *filename)
     int cdfhandle;
     char *fname = NULL, *cp;
     char *datadir = NULL;
+    size_t capacity;
 
     /* netCDF library options: on error, don't abort and don't print */
     ncopts = 0;
@@ -487,13 +506,19 @@ _dxfstat_netcdf_file(char *filename)
     if (!datadir)
 	goto error;
 
-    fname = (char *)DXAllocateLocalZero((datadir ? strlen(datadir) : 0) +
-					strlen(filename) + XTRA);
+    if (strlen(filename) > UINT_MAX - XTRA ||
+        strlen(datadir) > UINT_MAX - XTRA - strlen(filename))
+        goto error;
+    capacity = strlen(datadir) + strlen(filename) + XTRA;
+    fname = (char *)DXAllocateLocalZero(capacity);
     if (!fname)
 	goto error;
 
     strcpy(fname, filename);
-    strcat(fname, ".nc");
+    if (!dx_string_append(fname, capacity, ".nc")) {
+        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+        goto error;
+    }
     if((cdfhandle = ncopen(fname, NC_NOWRITE)) >= 0)
     {
 	DXFree((Pointer)fname);
@@ -505,12 +530,24 @@ _dxfstat_netcdf_file(char *filename)
 	strcpy(fname, datadir);
 	if((cp = strchr(fname, PATH_SEP_CHAR)) != NULL)
 	    *cp = '\0';
-	strcat(fname, "/");
-	strcat(fname, filename);
+	if (!dx_string_append(fname, capacity, "/")) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    goto error;
+	}
+	if (!dx_string_append(fname, capacity, filename)) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    goto error;
+	}
 	if((cdfhandle = ncopen(fname, NC_NOWRITE)) >= 0)
 	    goto file_ok;
 
-	strcat(fname, ".nc");
+	if (!dx_string_append(fname, capacity, ".nc")) {
+
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+
+	    goto error;
+
+	}
 	if((cdfhandle = ncopen(fname, NC_NOWRITE)) >= 0)
 	    goto file_ok;
 	
@@ -1083,6 +1120,29 @@ match_vp(Varinfo vp, int varid, char **s, char *stringattr)
 /* build a string which describes a field, put it into a string object
  *  and return it.
  */
+static char *query_join(const char *a, const char *b, const char *suffix)
+{
+    size_t na, nb, ns, capacity;
+    char *result;
+    if (!a || !b || !suffix)
+        return NULL;
+    na = strlen(a);
+    nb = strlen(b);
+    ns = strlen(suffix);
+    if (na >= UINT_MAX || nb >= UINT_MAX - na || ns >= UINT_MAX - na - nb) {
+        DXSetError(ERROR_BAD_PARAMETER, "netCDF description is too long");
+        return NULL;
+    }
+    capacity = na + nb + ns + 1;
+    result = (char *)DXAllocate(capacity);
+    if (!result)
+        return NULL;
+    memcpy(result, a, na);
+    memcpy(result + na, b, nb);
+    memcpy(result + na + nb, suffix, ns + 1);
+    return result;
+}
+
 static Object
 query_field(int cdfhandle, Varinfo vp)
 {
@@ -1114,14 +1174,13 @@ query_field(int cdfhandle, Varinfo vp)
 		    return NULL;
 		}
 	    }
-	    sp1 = DXAllocate(strlen(DXGetString((String)o)) + 
-			   strlen(DXGetString((String)newo)));
-	    strcpy(sp1, DXGetString((String)o));
-	    strcat(sp1, DXGetString((String)newo));
-	    strcat(sp1, ";");
+	    sp1 = query_join(DXGetString((String)o), DXGetString((String)newo), ";");
 	    DXDelete(o);
 	    DXDelete(newo);
+            if (!sp1) return NULL;
 	    o = STR(sp1);
+            DXFree(sp1);
+            if (!o) return NULL;
 	}
 	break;
 	    
@@ -1136,13 +1195,13 @@ query_field(int cdfhandle, Varinfo vp)
 		return NULL;
 	    }
 
-	    sp1 = DXAllocate(strlen(DXGetString((String)o)) + 
-			   strlen(DXGetString((String)newo)));
-	    strcpy(sp1, DXGetString((String)o));
-	    strcat(sp1, DXGetString((String)newo));
+	    sp1 = query_join(DXGetString((String)o), DXGetString((String)newo), "");
 	    DXDelete(o);
 	    DXDelete(newo);
+            if (!sp1) return NULL;
 	    o = STR(sp1);
+            DXFree(sp1);
+            if (!o) return NULL;
 	    break;
 	}
 	    
@@ -1160,14 +1219,17 @@ query_field(int cdfhandle, Varinfo vp)
 		    return NULL;
 		}
 	    }
-	    sp1 = DXAllocate(strlen(DXGetString((String)o)) + 
-			   strlen(DXGetString((String)newo)));
-	    strcpy(sp1, DXGetString((String)o));
-	    strcat(sp1, DXGetString((String)newo));
-	    sprintf(sp1+strlen(sp1), ", position %g;", nvp->position);
+	    {
+            char suffix[64];
+            snprintf(suffix, sizeof(suffix), ", position %g;", nvp->position);
+            sp1 = query_join(DXGetString((String)o), DXGetString((String)newo), suffix);
+        }
 	    DXDelete(o);
 	    DXDelete(newo);
+            if (!sp1) return NULL;
 	    o = STR(sp1);
+            DXFree(sp1);
+            if (!o) return NULL;
 	}
 	break;
 	    
@@ -1189,14 +1251,13 @@ query_field(int cdfhandle, Varinfo vp)
 		    return NULL;
 		}
 	    }
-	    sp1 = DXAllocate(strlen(DXGetString((String)o)) + 
-			   strlen(DXGetString((String)newo)));
-	    strcpy(sp1, DXGetString((String)o));
-	    strcat(sp1, DXGetString((String)newo));
-	    strcat(sp1, ";");
+	    sp1 = query_join(DXGetString((String)o), DXGetString((String)newo), ";");
 	    DXDelete(o);
 	    DXDelete(newo);
+            if (!sp1) return NULL;
 	    o = STR(sp1);
+            DXFree(sp1);
+            if (!o) return NULL;
 	}
 	break;
 	    
@@ -1225,22 +1286,20 @@ query_field(int cdfhandle, Varinfo vp)
 	
 	    
 #if REALCODE
-	sp1 = (char *)DXAllocate(strlen(vp->name) + sizeof("name:") + 2);
-	strcpy(sp1, "name:");
-	strcat(sp1, vp->name);
-	strcat(sp1, ";");
+        sp1 = query_join("name:", vp->name, ";");
 #else
-	/* misc whitespace added for testing */
-	sp1 = (char *)DXAllocate(1024);
-	strcpy(sp1, "name:");
-	strcat(sp1, vp->name);
-	strcat(sp1, ";contype:tetras;");
-	strcat(sp1, "datatype: float;\tdatacat:real;");
-	strcat(sp1, "datarank:1; datashape:3;");
-	strcat(sp1, "  datacount:37000;\n");
-	strcat(sp1, "metahistory:original data;");
-	strcat(sp1, "metadesc:3-D seismic data from mars;");
-#endif   /* !REALCODE */
+        sp1 = query_join("name:", vp->name,
+            ";contype:tetras;datatype: float;\tdatacat:real;"
+            "datarank:1; datashape:3;  datacount:37000;\n"
+            "metahistory:original data;metadesc:3-D seismic data from mars;");
+#endif
+        if (!sp1) {
+            if (cdfhandle != vp->cdfid) {
+                close_netcdf_file(vp->cdfid);
+                vp->cdfid = -1;
+            }
+            return NULL;
+        }
 	    
 	o = STR(sp1);
 	DXFree(sp1);

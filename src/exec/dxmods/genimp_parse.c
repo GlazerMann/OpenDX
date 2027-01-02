@@ -10,6 +10,7 @@
  */
 
 #include <dxconfig.h>
+#include <limits.h>
 
 
 #include <string.h>
@@ -2324,7 +2325,6 @@ Error _dxf_getline(struct parse_state *ps)
    char str[MAX_DSTR];
    char *line = ps->line;
    char *current = ps->current;
-   int n=0;
 
    /* get newline allocating space if ness */
    if ((fgets(str,MAX_DSTR,ps->fp))==NULL){
@@ -2338,9 +2338,21 @@ Error _dxf_getline(struct parse_state *ps)
         DXSetError(ERROR_DATA_INVALID,"#10898",ps->filename);
         return ERROR;
       }
-      n++;
-      line = (char *)DXReAllocate(line,(unsigned int)strlen(str)+n*MAX_DSTR);
-      strcat(line,str);
+      {
+        size_t used = strlen(line), extra = strlen(str);
+        char *grown;
+        if (used >= UINT_MAX || extra >= UINT_MAX - used) {
+            DXSetError(ERROR_BAD_PARAMETER, "input line is too long");
+            return ERROR;
+        }
+        grown = (char *)DXReAllocate(line, used + extra + 1);
+        if (!grown)
+            return ERROR;
+        line = grown;
+        ps->line = line;
+        ps->current = line;
+        memcpy(line + used, str, extra + 1);
+      }
    }
    if ( strlen(line) >= 2 && line[strlen(line)-2] == '\r') 
      line[strlen(line)-2] = '\n';

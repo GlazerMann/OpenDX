@@ -341,8 +341,8 @@ SearchStringList(char *str, char *pattern)
 	}
 	buf[patlen] = '\0';
 
-        strcpy(cpy,str);
-        strcat(cpy,":");	/* A trailing colon cleans up the algorithm */
+        memcpy(cpy, str, strlen(str));
+        memcpy(cpy + strlen(str), ":", sizeof(":"));	/* A trailing colon cleans up the algorithm */
         p1 = cpy; 
 	while (p1 && *p1) {
 	    int len;

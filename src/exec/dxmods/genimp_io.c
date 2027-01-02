@@ -10,6 +10,7 @@
  */
 
 #include <dxconfig.h>
+#include <limits.h>
 
 
 /*
@@ -1521,7 +1522,7 @@ static
 Error _dxf_getline(char **ret_str,FILE *fp)
 {
    char str[MAX_DSTR];
-   int n=0;
+
    char *line = *ret_str;
 
    /* get newline allocating space if ness */
@@ -1535,9 +1536,20 @@ Error _dxf_getline(char **ret_str,FILE *fp)
         DXSetError(ERROR_DATA_INVALID,"#10898","data file");
         return ERROR;
       }
-      n++;
-      line = (char *)DXReAllocate(line,(unsigned int)strlen(str)+n*MAX_DSTR);
-      strcat(line,str);
+      {
+        size_t used = strlen(line), extra = strlen(str);
+        char *grown;
+        if (used >= UINT_MAX || extra >= UINT_MAX - used) {
+            DXSetError(ERROR_BAD_PARAMETER, "input line is too long");
+            return ERROR;
+        }
+        grown = (char *)DXReAllocate(line, used + extra + 1);
+        if (!grown)
+            return ERROR;
+        line = grown;
+        *ret_str = line;
+        memcpy(line + used, str, extra + 1);
+      }
    }
    *ret_str = line;
    return OK;

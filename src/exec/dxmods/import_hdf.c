@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
 #if defined(HAVE_CTYPE_H)
 #include <ctype.h>
@@ -373,11 +375,17 @@ findfile(char *filename, char *pathname)
      */
     while (dir) {
 
-	strcpy(foundname, dir);
-	if ((cp = strchr(foundname, PATH_SEP_CHAR)) != NULL)
-	    *cp = '\0';
-	strcat(foundname, "/");
-	strcat(foundname, filename);
+	{
+        size_t capacity = strlen(dir) + strlen(filename) + XTRA;
+        strcpy(foundname, dir);
+        if ((cp = strchr(foundname, PATH_SEP_CHAR)) != NULL)
+            *cp = '\0';
+        if (!dx_string_append(foundname, capacity, "/") ||
+            !dx_string_append(foundname, capacity, filename)) {
+            DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+            goto error;
+        }
+      }
 	
 	/* test if HDF file */
 	if (Hishdf(foundname) != 0)
