@@ -129,7 +129,7 @@ static void fft (/*c, logn, trig, brev*/);
     register complex_t	*trig;
     register int	*brev;
 #endif
-static void fft_norm (/*c, logn*/);
+
 #if 0
     register complex_t	*c;
     register int	logn;
@@ -876,9 +876,7 @@ W5 (XFData *arg, int id)
 
 	if (logs != -1)
 	{
-	    fft (data, logs, trig, brev);
-	    if (larg.args.inverse)
-		fft_norm (data, logs);
+	    fft (data, logs, trig, brev, larg.args.inverse);
 	}
 	else
 	{
@@ -1024,12 +1022,14 @@ fft_brev (b, logn)
  */
 
 static void
-fft (c, logn, trig, brev)
+fft (c, logn, trig, brev, inverse)
     register complex_t	*c;
     register int	logn;
     register complex_t	*trig;
     register int	*brev;
+    int inverse;
 {
+    const double scale = inverse ? 0.5 : 1.0;
     register int	n, le;
     register int	i;
 
@@ -1080,7 +1080,7 @@ fft (c, logn, trig, brev)
 
 	    while (p1 < p1e)
 	    {
-		register xf_type	r1, r2, i1, i2, tr, ti;
+		register double r1, r2, i1, i2, tr, ti;
 
 		r2 = p2->r;
 		i2 = p2->i;
@@ -1089,47 +1089,18 @@ fft (c, logn, trig, brev)
 		tr = r2 * ur - i2 * ui;
 		ti = r2 * ui + i2 * ur;
 
-		p2->r = r1 - tr;
-		p2->i = i1 - ti;
+		p2->r = (r1 - tr) * scale;
+		p2->i = (i1 - ti) * scale;
 		p2   += le;
 
-		p1->r = r1 + tr;
-		p1->i = i1 + ti;
+		p1->r = (r1 + tr) * scale;
+		p1->i = (i1 + ti) * scale;
 		p1   += le;
 	    }
 	}
     }
 }
 
-
-static void
-fft_norm (c, logn)
-    register complex_t	*c;
-    register int	logn;
-{
-    register int	n;
-    register xf_type	nr;
-    register complex_t	*ce;
-
-    n  = 1 << logn;
-    nr = (xf_type) 1.0 / n;
-    ce = c + n;
-
-    while (c < ce)
-    {
-	c->r *= nr;
-	c->i *= nr;
-	c++;
-    }
-}
-
-
-/****************************************************************************/
-
-/*
- * Since there are O(n^2) sin/cos coefficients we do not precompute
- * them for use here as we did with the FFT.
- */
 
 static void
 dft (n, from, to, inv)
@@ -1140,13 +1111,13 @@ dft (n, from, to, inv)
 {
     int			u;
     int			x;
-    register xf_type	tor;
-    register xf_type	toi;
-    register xf_type	fromr;
-    register xf_type	fromi;
+    register double tor;
+    register double toi;
+    register double fromr;
+    register double fromi;
     register xf_type	cval;
     register xf_type	sval;
-    register xf_type	one_n;
+    register double one_n;
     register xf_type	twopi_n;
     register xf_type	twopiu_n;
     register double	twopiux_n;
@@ -1154,9 +1125,9 @@ dft (n, from, to, inv)
     complex_t		*tsave;
 
     fsave = from;
-    tsave = to;
 
-    one_n    = (xf_type) 1.0 / n;
+
+    one_n    = 1.0 / n;
     twopi_n  = (xf_type) -2.0 * M_PI * one_n;
     twopi_n *= (xf_type) inv ? -1.0 : 1.0;
 
@@ -1177,16 +1148,7 @@ dft (n, from, to, inv)
 	    toi      += (fromr * sval + fromi * cval); 
         }
 
-	to->r = tor;
-	to->i = toi;
-    }
-
-    if (inv)
-    {
-	for (u = 0, to = tsave; u < n; u++, to++)
-	{
-	    to->r *= one_n;
-	    to->i *= one_n;
-	}
+	to->r = inv ? tor*one_n : tor;
+        to->i = inv ? toi*one_n : toi;
     }
 }

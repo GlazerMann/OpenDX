@@ -19,10 +19,10 @@ static int Knot(int i, int knotK, int knotN)
     return i - knotK + 1;
 }
 
-static float NBlend(int i, int k, float u, int KnotK, int KnotN) 
+static double NBlend(int i, int k, double u, int KnotK, int KnotN)
 {
   int t;
-  float v;
+  double v;
 
   if (k==1) {
     v=0;
@@ -44,12 +44,12 @@ static float NBlend(int i, int k, float u, int KnotK, int KnotN)
    return v;
 }
 
-static Error BSpline(float *result, float u, int n, int k,
+static Error BSpline(float *result, double u, int n, int k,
                      float *p, int dim)
 {
   int i, knotK, knotN;
-  float b;
-  float x,y,z;
+  double b;
+  double x,y,z;
 
   knotK = k;
   knotN = n;
@@ -96,7 +96,7 @@ m_BSpline(Object *in, Object *out)
   int rank, shape[32], numitems, order, i, newnumitems, dim;
   float *p=NULL, *point=NULL;
   Array resultarray=NULL;
-  float u;
+  double u;
 
   /* in[0] should be the list of 3D points */
   if (!in[0]) {
@@ -120,6 +120,10 @@ m_BSpline(Object *in, Object *out)
     }
   }
 
+  if (numitems < 1 || newnumitems < 1) {
+    DXSetError(ERROR_DATA_INVALID, "BSpline requires control points and a positive sample count");
+    goto error;
+  }
   if (!in[2]) {
     if (numitems > 4)
        order = 4;
@@ -172,8 +176,13 @@ m_BSpline(Object *in, Object *out)
 
 
   for (i=0; i<newnumitems; i++) {
-     u = 0.99999*(numitems+1-order)*((float)i)/(float)(newnumitems-1);
-     BSpline(point, u, numitems-1, order, p, dim);
+     if (i == 0 || i == newnumitems-1) {
+       int last = i ? numitems-1 : 0;
+       for (int j=0; j<dim; ++j) point[j] = p[last*dim+j];
+     } else {
+       u = (double)(numitems-order+1)*i/(newnumitems-1);
+       BSpline(point, u, numitems-1, order, p, dim);
+     }
      if (!DXAddArrayData(resultarray, i, 1, point)) goto error;
   }
   out[0]=(Object)resultarray;

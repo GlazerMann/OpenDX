@@ -1149,16 +1149,21 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
     return outDataArray;
 }
 
+static double reduceSample(double x, double rounding)
+{
+    return rounding ? (x < 0 ? ceil(x - 0.5) : floor(x + 0.5)) : x;
+}
+
 #define AXISLOOP(type)							\
 {									\
     while(1)								\
     {									\
 	unsigned char    *outPtr, *inPtr;					\
-	float   *sumElt;						\
-	float   *lastSumElt;						\
+	double   *sumElt;						\
+	double   *lastSumElt;						\
 	type    *outElt;						\
 	type    *inElt;							\
-	float   *bufElt, *bufPtr=NULL;					\
+	double   *bufElt, *bufPtr=NULL;					\
 									\
 	outPtr = loop[0].outStart;					\
 	inPtr  = loop[0].inStart + startSkip;				\
@@ -1166,8 +1171,8 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
 	/*								\
 	 * Initialize accumulator and buffer				\
 	 */								\
-	memset(sumPtr, 0, (unsigned long)nElts*sizeof(float));		\
-	memset(buf, 0, (unsigned long)filter*nElts*sizeof(float));	\
+	memset(sumPtr, 0, (unsigned long)nElts*sizeof(double));		\
+	memset(buf, 0, (unsigned long)filter*nElts*sizeof(double));	\
 									\
 	bufI = filter;							\
 	stride = filter;						\
@@ -1179,19 +1184,19 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
 	     */								\
 	    if (++bufI >= filter)					\
 	    {								\
-		bufPtr = (float *)buf;					\
+		bufPtr = (double *)buf;					\
 		bufI = 0;						\
 	    }								\
 									\
-	    sumElt     = (float *)sumPtr;				\
-	    lastSumElt = (float *)lastSumPtr;				\
+	    sumElt     = (double *)sumPtr;				\
+	    lastSumElt = (double *)lastSumPtr;				\
 	    inElt      = (type *)inPtr;					\
 	    bufElt     = bufPtr;					\
 									\
 	    for (j = 0; j < nElts; j++)					\
 	    {								\
 		*lastSumElt  = *sumElt;					\
-		*sumElt     += (((float)*inElt) - *bufElt);		\
+		*sumElt     += (((double)*inElt) - *bufElt);		\
 		*bufElt      = *inElt;					\
 		lastSumElt++;						\
 		sumElt++;						\
@@ -1208,22 +1213,22 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
 		 * Pointers to interpolate				\
 		 */							\
 		outElt     = (type *)outPtr;				\
-		sumElt     = (float *)sumPtr;				\
-		lastSumElt = (float *)lastSumPtr;			\
+		sumElt     = (double *)sumPtr;				\
+		lastSumElt = (double *)lastSumPtr;			\
 									\
 		if (stride == 1.0)					\
 		    for (j = 0; j < nElts; j++)				\
 			*outElt++ = (type)				\
-			  (divisor * (*sumElt++) + round);		\
+			  reduceSample(divisor * (*sumElt++), round);		\
 		else if (stride == 0.0)					\
 		    for (j = 0; j < nElts; j++)				\
 			*outElt++ = (type)				\
-			  (divisor * (*lastSumElt++) + round);  	\
+			  reduceSample(divisor * (*lastSumElt++), round); 	\
 		else							\
 		    for (j = 0; j < nElts; j++)				\
 		    {							\
 			*outElt++ = (type)				\
-(divisor * (*lastSumElt + stride*(*sumElt-*lastSumElt)) + round);	\
+reduceSample(divisor * (*lastSumElt + stride*(*sumElt-*lastSumElt)), round);	\
 			lastSumElt ++;					\
 			sumElt ++;					\
 		    }							\
@@ -1270,7 +1275,7 @@ ReduceArrayIrreg(Array inDataArray, int nDim, int *filter, Shoulder *shoulders,
 	sumElt = sumPtr;						\
 	outElt = (type *)outPtr;					\
 	for (i = 0; i < nElts; i++)					\
-	    *outElt++ = (type)(divisor * *sumElt++ + round);		\
+	    *outElt++ = (type)reduceSample(divisor * *sumElt++, round);		\
 	    								\
 	if (nDim == 1)							\
 	    break;							\
@@ -1333,14 +1338,14 @@ ReduceSumAxis(Pointer inBuf, Pointer outBuf, int filter, int nDim, int nElts,
     int			i, j;
     FilterLoopCntl	loop[MAX_DIMENSION], *l;
     int		        inAxisSkip, outAxisSkip;
-    float		*buf, *sumPtr, *lastSumPtr;
+    double		*buf, *sumPtr, *lastSumPtr;
     int		   	bufI;
-    float		strideLength, stride;
+    double		strideLength, stride;
     int			left, right;
     int			incStart, incEnd, startSkip, loopLength;
     int			typeSize;
-    float		divisor = 1.0 / filter;
-    float		round;
+    double		divisor = 1.0 / filter;
+    double		round;
 
     buf = sumPtr = lastSumPtr = NULL;
 
@@ -1392,29 +1397,29 @@ ReduceSumAxis(Pointer inBuf, Pointer outBuf, int filter, int nDim, int nElts,
      * Get buffer and accumulator that will span the
      * box filter in the current filter axis.
      */
-    buf = (float *)DXAllocateLocal((unsigned long)filter*nElts*sizeof(float));
+    buf = (double *)DXAllocateLocal((unsigned long)filter*nElts*sizeof(double));
     if (! buf)
     {
 	DXResetError();
-	buf = (float *)DXAllocate((unsigned long)filter*nElts*sizeof(float));
+	buf = (double *)DXAllocate((unsigned long)filter*nElts*sizeof(double));
     }
     if (! buf)
 	goto error;
     
-    sumPtr = (float *)DXAllocateLocal(nElts*sizeof(float));
+    sumPtr = (double *)DXAllocateLocal(nElts*sizeof(double));
     if (! sumPtr)
     {
 	DXResetError();
-	sumPtr = (float *)DXAllocate(nElts*sizeof(float));
+	sumPtr = (double *)DXAllocate(nElts*sizeof(double));
     }
     if (! sumPtr)
 	goto error;
 
-    lastSumPtr = (float *)DXAllocateLocal(nElts*sizeof(float));
+    lastSumPtr = (double *)DXAllocateLocal(nElts*sizeof(double));
     if (! lastSumPtr)
     {
 	DXResetError();
-	lastSumPtr = (float *)DXAllocate(nElts*sizeof(float));
+	lastSumPtr = (double *)DXAllocate(nElts*sizeof(double));
     }
     if (! lastSumPtr)
 	goto error;

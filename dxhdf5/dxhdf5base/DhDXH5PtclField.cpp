@@ -159,7 +159,7 @@ inline bool DhDXH5PtclField::satisfies(const T *particle)
       for (i = minIndexesSize; i--;)
 	{
 	  index = minIndexes[i];
-	  if (((const T *)minValuesPtr)[index] > particle[index])
+	  if (dminValues[index] > particle[index])
 	    goto stillChance;
 	}
       
@@ -167,7 +167,7 @@ inline bool DhDXH5PtclField::satisfies(const T *particle)
       for (i = maxIndexesSize; i--;)
 	{
 	  index = maxIndexes[i];
-	  if (((const T *)maxValuesPtr)[index] < particle[index])
+	  if (dmaxValues[index] < particle[index])
 	    goto stillChance;
 	}
       
@@ -186,7 +186,7 @@ inline bool DhDXH5PtclField::satisfies(const T *particle)
   return false;
 }
 
-void DhDXH5PtclField::setXmin(int index, float value)
+void DhDXH5PtclField::setXmin(int index, double value)
 {
   limitsFlag = true;
 
@@ -198,7 +198,7 @@ void DhDXH5PtclField::setXmin(int index, float value)
   conditions.push_back(condition);
 }
 
-void DhDXH5PtclField::setXmax(int index, float value)
+void DhDXH5PtclField::setXmax(int index, double value)
 {
   limitsFlag = true;
 
@@ -210,7 +210,7 @@ void DhDXH5PtclField::setXmax(int index, float value)
   conditions.push_back(condition);
 }
 
-void DhDXH5PtclField::setUmin(int index, float value)
+void DhDXH5PtclField::setUmin(int index, double value)
 {
   limitsFlag = true;
 
@@ -222,7 +222,7 @@ void DhDXH5PtclField::setUmin(int index, float value)
   conditions.push_back(condition);
 }
 
-void DhDXH5PtclField::setUmax(int index, float value)
+void DhDXH5PtclField::setUmax(int index, double value)
 {
   limitsFlag = true;
 
@@ -282,7 +282,7 @@ void DhDXH5PtclField::convertConditions()
 	    unsigned int size = minIndexes.size();
 	    minIndexes.resize(size + 1);
 	    minIndexes[size] = index;
-	    fminValues[index] = (*i).value;
+
 	    dminValues[index] = (double)((*i).value);
 	  }
 	else
@@ -291,7 +291,7 @@ void DhDXH5PtclField::convertConditions()
 	    unsigned int size = maxIndexes.size();
 	    maxIndexes.resize(size + 1);
 	    maxIndexes[size] = index;
-	    fmaxValues[index] = (*i).value;
+
 	    dmaxValues[index] = (double)((*i).value);
 	  }
     }

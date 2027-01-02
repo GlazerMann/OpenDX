@@ -529,16 +529,16 @@ _dxfPostToPositions(Field field, char **comp)
 	    /*
 	     * Now create a local array buffer
 	     */
-	    accumulator = (unsigned char *)DXAllocateLocal((unsigned long)nPositions*vPerI*sizeof(float));
+	    accumulator = (unsigned char *)DXAllocateLocal((unsigned long)nPositions*vPerI*sizeof(double));
 	    if (! accumulator)
 	    {
 		DXResetError();
-		accumulator = (unsigned char *)DXAllocate((unsigned long)nPositions*vPerI*sizeof(float));
+		accumulator = (unsigned char *)DXAllocate((unsigned long)nPositions*vPerI*sizeof(double));
 	    }
 	    if (! accumulator)
 		goto error;
 	    
-	    memset(accumulator, 0, (unsigned long)nPositions*vPerI*sizeof(float));
+	    memset(accumulator, 0, (unsigned long)nPositions*vPerI*sizeof(double));
 	    memset(knts, 0, (size_t)nPositions * sizeof(*knts));
 
 	    nArray = DXNewArrayV(type, c, r, s);
@@ -585,7 +585,7 @@ _dxfPostToPositions(Field field, char **comp)
 		    loop[j].pPtr  = accumulator;
 		    loop[j].kPtr  = knts;
 		    loop[j].kSkip = pSkip[j];
-		    loop[j].pSkip = (unsigned long)pSkip[j]*vPerI*sizeof(float);
+		    loop[j].pSkip = (unsigned long)pSkip[j]*vPerI*sizeof(double);
 		    loop[j].cSkip = cSkip[j]*itemSize;
 		}
 
@@ -907,16 +907,16 @@ _dxfPostToConnections(Field field, char **comp)
 	    /*
 	     * Now create a local array buffer
 	     */
-	    accumulator = (unsigned char *)DXAllocateLocal((unsigned long)nConnections*vPerI*sizeof(float));
+	    accumulator = (unsigned char *)DXAllocateLocal((unsigned long)nConnections*vPerI*sizeof(double));
 	    if (! accumulator)
 	    {
 		DXResetError();
-		accumulator = (unsigned char *)DXAllocate((unsigned long)nConnections*vPerI*sizeof(float));
+		accumulator = (unsigned char *)DXAllocate((unsigned long)nConnections*vPerI*sizeof(double));
 	    }
 	    if (! accumulator)
 		goto error;
 	    
-	    memset(accumulator, 0, (unsigned long)nConnections*vPerI*sizeof(float));
+	    memset(accumulator, 0, (unsigned long)nConnections*vPerI*sizeof(double));
 	    memset(knts, 0, (size_t)nConnections * sizeof(*knts));
 
 	    nArray = DXNewArrayV(type, c, r, s);
@@ -964,7 +964,7 @@ _dxfPostToConnections(Field field, char **comp)
 		    loop[j].kPtr  = knts;
 		    loop[j].kSkip = cSkip[j];
 		    loop[j].pSkip = pSkip[j]*itemSize;
-		    loop[j].cSkip = (unsigned long)cSkip[j]*vPerI*sizeof(float);
+		    loop[j].cSkip = (unsigned long)cSkip[j]*vPerI*sizeof(double);
 		}
 
 

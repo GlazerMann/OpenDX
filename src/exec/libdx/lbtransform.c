@@ -290,10 +290,10 @@ _dxf_TransformNormals(Matrix *mp, Array points)
     
     if (DXQueryConstantArray(points, &n, &cstIn))
     {
-	float x, y, z, d;
-	x=m.A[0][0]*cstIn.x+m.A[1][0]*cstIn.y+m.A[2][0]*cstIn.z+m.b[0];
-	y=m.A[0][1]*cstIn.x+m.A[1][1]*cstIn.y+m.A[2][1]*cstIn.z+m.b[1];
-	z=m.A[0][2]*cstIn.x+m.A[1][2]*cstIn.y+m.A[2][2]*cstIn.z+m.b[2];
+	double x, y, z, d;
+	x=(double)m.A[0][0]*cstIn.x+(double)m.A[1][0]*cstIn.y+(double)m.A[2][0]*cstIn.z+m.b[0];
+	y=(double)m.A[0][1]*cstIn.x+(double)m.A[1][1]*cstIn.y+(double)m.A[2][1]*cstIn.z+m.b[1];
+	z=(double)m.A[0][2]*cstIn.x+(double)m.A[1][2]*cstIn.y+(double)m.A[2][2]*cstIn.z+m.b[2];
 	d = sqrt(x*x+y*y+z*z);
 	if (d) d = (float)1.0 / d;
 	else bad = n;
@@ -322,10 +322,10 @@ _dxf_TransformNormals(Matrix *mp, Array points)
 
 	/* transform points */
 	for (i=0; i<n; i++) {
-	    float x, y, z, d;
-	    x=m.A[0][0]*in[i].x+m.A[1][0]*in[i].y+m.A[2][0]*in[i].z+m.b[0];
-	    y=m.A[0][1]*in[i].x+m.A[1][1]*in[i].y+m.A[2][1]*in[i].z+m.b[1];
-	    z=m.A[0][2]*in[i].x+m.A[1][2]*in[i].y+m.A[2][2]*in[i].z+m.b[2];
+	    double x, y, z, d;
+	    x=(double)m.A[0][0]*in[i].x+(double)m.A[1][0]*in[i].y+(double)m.A[2][0]*in[i].z+m.b[0];
+	    y=(double)m.A[0][1]*in[i].x+(double)m.A[1][1]*in[i].y+(double)m.A[2][1]*in[i].z+m.b[1];
+	    z=(double)m.A[0][2]*in[i].x+(double)m.A[1][2]*in[i].y+(double)m.A[2][2]*in[i].z+m.b[2];
 	    d = sqrt(x*x+y*y+z*z);
 	    if (d) d = (float)1.0 / d;
 	    else bad++;
@@ -1155,7 +1155,7 @@ ApplyTransform_ConstantArray(Array array, Matrix *matrix, int norm)
 
 #define NORMALIZE_GENERICARRAY(type)					   \
 {									   \
-    float foo;								   \
+    double foo;								   \
     type *op = (type *)outPointer;		   			   \
     for (j = 0; j < count; j++, op += nDout)				   \
     {									   \

@@ -6,6 +6,7 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <limits.h>
 #include <dxconfig.h>
 
 
@@ -57,14 +58,14 @@ typedef enum
 
 typedef struct
 {
-    float		c;	/* ubyte(char) 	8-bits	unsigned	*/
-    float		s;	/* short	16-bits	signed		*/
-    float		i;	/* integer	32-bits signed		*/
-    float		f;	/* float	32-bits			*/
-    float		d;	/* double				*/
-    float		b;	/* byte		 8-bits signed		*/
-    float		us;	/* ushort	16-bits unsigned	*/
-    float		ui;	/* uint		32-bits unsigned	*/
+    double		c;	/* ubyte(char) 	8-bits	unsigned	*/
+    double		s;	/* short	16-bits	signed		*/
+    double		i;	/* integer	32-bits signed		*/
+    double		f;	/* double	32-bits			*/
+    double		d;	/* double				*/
+    double		b;	/* byte		 8-bits signed		*/
+    double		us;	/* ushort	16-bits unsigned	*/
+    double		ui;	/* uint		32-bits unsigned	*/
 } Uvalue;
 
 
@@ -234,7 +235,7 @@ static Uvalue	_minclamp	=
 {
     0.0,
     DXD_MIN_SHORT,
-    DXD_MIN_INT_AS_FLOAT,
+    INT_MIN,
     0.0,
     0.0,
     DXD_MIN_BYTE,
@@ -1966,11 +1967,11 @@ error:
     {\
 	for (j = 0; j < input.size; j++, input.src._L++, input.dst._L++)\
 	{\
-	    sum    = (float) 0.0;\
+	    sum    = (double) 0.0;\
 	    fval   = input.filter;\
 	    offset = input.offsets;\
 	    for (k = 0; k < input.fsize; k++)\
-		sum += *fval++ * (float) *(input.src._L + *offset++);\
+		sum += *fval++ * (double) *(input.src._L + *offset++);\
 	    *input.dst._L = (_TYPE) sum;\
 	}\
     }
@@ -1981,11 +1982,11 @@ error:
     {\
 	for (j = 0; j < input.size; j++, input.src._L++, input.dst._L++)\
 	{\
-	    sum    = (float) 0.0;\
+	    sum    = (double) 0.0;\
 	    fval   = input.filter;\
 	    offset = input.offsets;\
 	    for (k = 0; k < input.fsize; k++)\
-		sum += *fval++ * (float) *(input.src._L + *offset++);\
+		sum += *fval++ * (double) *(input.src._L + *offset++);\
 	    if (sum < _minclamp._L)\
 		sum = _minclamp._L;\
 	    else if (sum > _maxclamp._L)\
@@ -1999,11 +2000,11 @@ error:
 {\
     int		arg1	= (int) input.rvalue;\
     int		arg2	= arg1 == input.fsize - 1 ? arg1 : arg1 + 1;\
-    float 	delta	= input.rvalue - (float) arg1;\
-    float	ds;\
+    double 	delta	= input.rvalue - (double) arg1;\
+    double	ds;\
     for (i = from; i < to; i++)\
     {\
-	register float	sum;\
+	register double	sum;\
 	register int	change;\
 	register _TYPE	tmp;\
 	register _TYPE	*sort	= (_TYPE *) _sort;\
@@ -2026,8 +2027,8 @@ error:
 		    }\
 		}\
 	    }\
-	    ds  = (float) sort[arg2] - (float) sort[arg1];\
-	    sum = (float) sort[arg1] + delta * ds;\
+	    ds = (double) sort[arg2];\
+	    sum = delta == 0 ? sort[arg1] : (1-delta)*sort[arg1] + delta*ds;\
 	    *input.dst._L = (_TYPE) sum;\
 	}\
     }\
@@ -2078,7 +2079,7 @@ static void _Apply_Irregular (IrregularData *data)
     unsigned int	from;
     unsigned int	to;
     unsigned int	i, j, k;
-    float		sum;
+    double		sum;
     int			*offset;
     float		*fval;
     int			size;
@@ -2199,11 +2200,11 @@ static void _Apply_Irregular (IrregularData *data)
 static Error _Apply_3x3 (IrregularData *data)
 {
     IrregularData	input;
-    register float	f00, f01, f02, f10, f11, f12, f20, f21, f22;
-    register float	c00=0, c01=0, c02=0, c10=0, c11=0, c12=0, c20=0, c21=0, c22=0;
-    register float	*r0ptr,  *r1ptr,  *r2ptr,  *outptr;
-    float		*r0base, *r1base, *r2base, *outbase;
-    float		*rtmp;
+    register double	f00, f01, f02, f10, f11, f12, f20, f21, f22;
+    register double	c00=0, c01=0, c02=0, c10=0, c11=0, c12=0, c20=0, c21=0, c22=0;
+    register double	*r0ptr,  *r1ptr,  *r2ptr,  *outptr;
+    double		*r0base, *r1base, *r2base, *outbase;
+    double		*rtmp;
     register int	r, c, i;
     register int	numitems;
     int			numrows;
@@ -2214,10 +2215,10 @@ static Error _Apply_3x3 (IrregularData *data)
     Upointer		src;
     Upointer		dst;
     Steps		*dstb;
-    float		row0[MAXROWLEN];
-    float		row1[MAXROWLEN];
-    float		row2[MAXROWLEN];
-    float		rowo[MAXROWLEN];
+    double		row0[MAXROWLEN];
+    double		row1[MAXROWLEN];
+    double		row2[MAXROWLEN];
+    double		rowo[MAXROWLEN];
     int			size;
     Error		ret = ERROR;
 
@@ -2246,11 +2247,11 @@ static Error _Apply_3x3 (IrregularData *data)
     f10 = input.filter[3]; f11 = input.filter[4]; f12 = input.filter[5];
     f20 = input.filter[6]; f21 = input.filter[7]; f22 = input.filter[8];
 
-    size = nselem * sizeof (float);
-    r0base  = nselem <= MAXROWLEN ? row0 : (float *) DXAllocateLocal (size);
-    r1base  = nselem <= MAXROWLEN ? row1 : (float *) DXAllocateLocal (size);
-    r2base  = nselem <= MAXROWLEN ? row2 : (float *) DXAllocateLocal (size);
-    outbase = nselem <= MAXROWLEN ? rowo : (float *) DXAllocateLocal (size);
+    size = nselem * sizeof (double);
+    r0base  = nselem <= MAXROWLEN ? row0 : (double *) DXAllocateLocal (size);
+    r1base  = nselem <= MAXROWLEN ? row1 : (double *) DXAllocateLocal (size);
+    r2base  = nselem <= MAXROWLEN ? row2 : (double *) DXAllocateLocal (size);
+    outbase = nselem <= MAXROWLEN ? rowo : (double *) DXAllocateLocal (size);
 
     if (r0base == NULL || r1base == NULL || r2base == NULL || outbase == NULL)
 	goto cleanup;
@@ -2261,9 +2262,9 @@ static Error _Apply_3x3 (IrregularData *data)
 
 #define LOOP(_L,_TYPE)\
     for (cnt = 0, rtmp = r0base; cnt < nselem; cnt++)\
-	*rtmp++ = (float) *src._L++;\
+	*rtmp++ = (double) *src._L++;\
     for (cnt = 0, rtmp = r1base; cnt < nselem; cnt++)\
-	*rtmp++ = (float) *src._L++;
+	*rtmp++ = (double) *src._L++;
 
     switch (input.type)
     {
@@ -2287,7 +2288,7 @@ static Error _Apply_3x3 (IrregularData *data)
 
 #define LOOP(_L,_TYPE)\
     for (cnt = 0, rtmp = r2base; cnt < nselem; cnt++)\
-	*rtmp++ = (float) *src._L++;
+	*rtmp++ = (double) *src._L++;
 
 	switch (input.type)
 	{
