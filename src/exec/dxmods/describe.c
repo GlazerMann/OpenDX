@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include <stdio.h>
 #include <limits.h>
 
@@ -511,24 +512,24 @@ static void pinfo(int isitems, int items, int vitems,
 
     switch (rank) {
       case 0:
-	/* strcat(mbuf,  "scalar, "); */
+	/* scalar needs no shape prefix */
 	break;
       case 1:
 	snprintf(tbuf, sizeof(tbuf), "%d-vector, ", shape[0]);
-	strcat(mbuf, tbuf);
+	dx_message_append(mbuf, sizeof(mbuf), tbuf);
 	break;
       case 2:
 	snprintf(tbuf, sizeof(tbuf), "%d by %d matrix, ", shape[0], shape[1]);
-	strcat(mbuf, tbuf);
+	dx_message_append(mbuf, sizeof(mbuf), tbuf);
 	break;
       default:
 	snprintf(tbuf, sizeof(tbuf), "%d ", shape[0]);
-	strcat(mbuf, tbuf);
+	dx_message_append(mbuf, sizeof(mbuf), tbuf);
 	for(i=1; i < rank; i++) {
 	    snprintf(tbuf, sizeof(tbuf), "by %d ", shape[i]);
-	    strcat(mbuf, tbuf);
+	    dx_message_append(mbuf, sizeof(mbuf), tbuf);
 	}
-	strcat(mbuf,  "tensor, ");
+	dx_message_append(mbuf, sizeof(mbuf), "tensor, ");
 	break;
     }
 
@@ -536,36 +537,36 @@ static void pinfo(int isitems, int items, int vitems,
       case CATEGORY_REAL:
 	break;
       case CATEGORY_COMPLEX:
-	strcat(mbuf,  "complex, "); break;
+	dx_message_append(mbuf, sizeof(mbuf), "complex, "); break;
       case CATEGORY_QUATERNION:
-	strcat(mbuf,  "quaternion, "); break;
+	dx_message_append(mbuf, sizeof(mbuf), "quaternion, "); break;
       default:
-	strcat(mbuf,  "unrecognized, "); break;
+	dx_message_append(mbuf, sizeof(mbuf), "unrecognized, "); break;
     }
     
     switch (type) {
       case TYPE_STRING:
-	strcat(mbuf,  "string (a list of characters).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "string (a list of characters).\n"); break;
       case TYPE_SHORT:
-	strcat(mbuf,  "short integer (2-byte or int*2).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "short integer (2-byte or int*2).\n"); break;
       case TYPE_INT:
-	strcat(mbuf,  "integer (4-byte or int*4).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "integer (4-byte or int*4).\n"); break;
       case TYPE_HYPER:
-	strcat(mbuf,  "hyperlong (8-byte or int*8).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "hyperlong (8-byte or int*8).\n"); break;
       case TYPE_FLOAT:
-	strcat(mbuf,  "float (4-byte or real*4).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "float (4-byte or real*4).\n"); break;
       case TYPE_DOUBLE:
-	strcat(mbuf,  "double (8-byte or real*8).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "double (8-byte or real*8).\n"); break;
       case TYPE_UINT:
-	strcat(mbuf,  "unsigned integer (4-byte or int*4).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "unsigned integer (4-byte or int*4).\n"); break;
       case TYPE_USHORT:
-	strcat(mbuf,  "unsigned short (2-byte or int*2).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "unsigned short (2-byte or int*2).\n"); break;
       case TYPE_UBYTE:
-	strcat(mbuf,  "unsigned byte (1-byte or int*1).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "unsigned byte (1-byte or int*1).\n"); break;
       case TYPE_BYTE:
-	strcat(mbuf,  "byte (1-byte or int*1).\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "byte (1-byte or int*1).\n"); break;
       default:
-	strcat(mbuf,  "unrecognized.\n"); break;
+	dx_message_append(mbuf, sizeof(mbuf), "unrecognized.\n"); break;
     }
 
     DescribeMsg("%s", mbuf);
@@ -986,12 +987,16 @@ static Error validcount(Field f, char *component, int *icount)
 	return ERROR;
 
 #define INVLEN 10     /* strlen("invalid "); */    
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
     
     if (!(invalid = (char *)DXAllocate(strlen(dep) + INVLEN)))
 	return ERROR;
 
-    strcpy(invalid, "invalid ");
-    strcat(invalid, dep);
+    memcpy(invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
 
     /* if no invalid component, all valid */
     if (!DXGetComponentValue(f, invalid)) {
@@ -1112,12 +1117,16 @@ static Error validfield(Field f, struct info *ip, int nosee)
     }
 	
 #define INVLEN 10     /* strlen("invalid "); */    
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
     
     if (!(invalid = (char *)DXAllocate(strlen(dep) + INVLEN)))
 	return ERROR;
 
-    strcpy(invalid, "invalid ");
-    strcat(invalid, dep);
+    memcpy(invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
 
     /* if no invalid component, all valid */
     if (!DXGetComponentValue(f, invalid)) {

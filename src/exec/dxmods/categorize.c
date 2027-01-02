@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -855,8 +857,11 @@ Categorize( catinfo *cp )
     sortlist = NULL;
     DXDestroyHash( hashtable );
     hashtable = NULL;
-    strcpy( buff, cp->comp_name );
-    strcat( buff, LUT_POSTFIX );
+    if (!dx_string_copy(buff, sizeof(buff), cp->comp_name) ||
+        !dx_string_append(buff, sizeof(buff), LUT_POSTFIX)) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        goto error;
+    }
     DXSetComponentValue( ( Field ) cp->o, buff, ( Object ) cp->unique_array );
 
     /*  Don't think der should be set */
@@ -905,12 +910,16 @@ static Error HasInvalid( Field f, char *component, ICH *ih )
         return OK;
 
 #define INVLEN 10     /* strlen("invalid "); */
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
 
     if ( !( invalid = ( char * ) DXAllocate( strlen( dep ) + INVLEN ) ) )
         return ERROR;
 
-    strcpy( invalid, "invalid " );
-    strcat( invalid, dep );
+    memcpy(invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
 
     /* if no component, return NULL */
     if ( !DXGetComponentValue( f, invalid ) )

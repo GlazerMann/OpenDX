@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 
 
@@ -752,11 +753,15 @@ Error DXStatistics (Object o, char *compname,
 	}
 	
 #define STATLEN 12  /* strlen(" statistics"); */
-	statname = (char *)DXAllocateLocal (strlen(compname) + STATLEN);
+	if (strlen(compname) > UINT_MAX - STATLEN) {
+            DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+            goto error;
+        }
+        statname = (char *)DXAllocateLocal (strlen(compname) + STATLEN);
 	if (!statname)
 	    goto error;
-	strcpy (statname, compname);
-	strcat (statname, " statistics");
+	memcpy(statname, compname, strlen(compname));
+	memcpy(statname + strlen(compname), " statistics", sizeof(" statistics"));
 	
 	/* if the statistics don't already exist, compute them in parallel 
 	 */
@@ -1965,12 +1970,16 @@ static Error HasInvalid(Field f, char *component, ICH *ih)
 	return OK;
     
 #define INVLEN 10     /* strlen("invalid "); */    
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
     
     if (!(invalid = (char *)DXAllocateLocal(strlen(dep) + INVLEN)))
 	return ERROR;
 
-    strcpy(invalid, "invalid ");
-    strcat(invalid, dep);
+    memcpy(invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
 
     /* if no component, return NULL */
     if (!DXGetComponentValue(f, invalid))
@@ -2000,12 +2009,16 @@ static Error InvalidName(Field f, char *component, char **invalid)
 	return OK;
     
 #define INVLEN 10     /* strlen("invalid "); */    
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
     
     if (!(*invalid = (char *)DXAllocateLocal(strlen(dep) + INVLEN)))
 	return ERROR;
     
-    strcpy(*invalid, "invalid ");
-    strcat(*invalid, dep);
+    memcpy(*invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(*invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
     
     /* if no component, return ERROR - at the point we call this 
      *  routine, we know there are invalids.

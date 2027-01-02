@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <limits.h>
+#include <dx/checkedstring.h>
 #include <dxconfig.h>
 
 
@@ -1597,8 +1598,11 @@ static Error _Filter_Field (Field obj, Filter *filter, char *component)
 	goto cleanup;
     }
 
-    strcpy (buf, "original ");
-    strcat (buf, component);
+    if (!dx_string_copy(buf, sizeof(buf), "original ") ||
+        !dx_string_append(buf, sizeof(buf), component)) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        goto cleanup;
+    }
 
     offsets = (int *)DXAllocate(filter->count * sizeof(int));
     if (!offsets)
