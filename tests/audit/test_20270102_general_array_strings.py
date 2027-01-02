@@ -38,6 +38,8 @@ typedef enum {
     TYPE_UINT, TYPE_FLOAT, TYPE_DOUBLE, TYPE_STRING
 } Type;
 #define OK 1
+#define MAX_DSTR 256
+#define DXReAllocate realloc
 #define ERROR 0
 #define ERROR_DATA_INVALID 1
 #define ERROR_MISSING_DATA 2
@@ -61,7 +63,7 @@ static void DXSetError(int code, const char *message, ...)
 ''' + "\n".join(
     [function(io, name) for name in (
         "copy_fixed_field", "advance_fixed_offset", "copy_ascii_string",
-        "read_ascii_string", "read_ascii", "convert_string",
+        "skip_ascii", "_dxf_getline", "read_ascii_string", "read_ascii", "convert_string",
     )] + [
         function(parse, "parse_general_count"),
         function(imp, "general_field_fits"),
@@ -89,6 +91,41 @@ int main(void)
     int number = 0;
     size_t offset = 2;
     FILE *fp;
+
+    fp = stream(" a b\nc");
+    assert(skip_ascii(fp, 0) && getc(fp) == ' ');
+    assert(skip_ascii(fp, 2) && getc(fp) == '\n');
+    assert(skip_ascii(fp, 1));
+    assert(!skip_ascii(fp, 1));
+    fclose(fp);
+    fp = stream("one ");
+    assert(!skip_ascii(fp, 2));
+    fclose(fp);
+    {
+        char *line = malloc(MAX_DSTR);
+        int i;
+        assert(line);
+        fp = tmpfile();
+        assert(fp);
+        for (i = 0; i < MAX_DSTR - 2; ++i)
+            fputc('x', fp);
+        fputs("\nnext\n", fp);
+        for (i = 0; i < MAX_DSTR * 2; ++i)
+            fputc('y', fp);
+        rewind(fp);
+        assert(_dxf_getline(&line, fp) && strlen(line) == MAX_DSTR - 1);
+        assert(_dxf_getline(&line, fp) && !strcmp(line, "next\n"));
+        assert(_dxf_getline(&line, fp) && strlen(line) == 2 * MAX_DSTR);
+        assert(!_dxf_getline(&line, fp));
+        fclose(fp);
+        fp = tmpfile();
+        assert(fp);
+        fputc(0, fp);
+        rewind(fp);
+        assert(!_dxf_getline(&line, fp));
+        fclose(fp);
+        free(line);
+    }
 
     /* The fixed-width reader preserves internal spaces and ends each slot. */
     assert(convert_string(fixed, TYPE_STRING, slots, 0, &nl, 4));
