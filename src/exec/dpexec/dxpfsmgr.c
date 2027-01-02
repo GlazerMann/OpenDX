@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 
 
@@ -129,7 +130,8 @@ static Error dxdf()
 	if (rc < 0)
 	    continue;
 
-	strcat(dname, ":");
+	if (!dx_string_append(dname, sizeof(dname), ":"))
+	    continue;
 	rc = pfs_size(dname, &tsize);
 	if (rc < 0)
 	    continue;

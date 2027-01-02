@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 
 #include <dx/dx.h>
@@ -246,10 +247,10 @@ DXAddMessage(char *message, ...)
 
     /* message */
     va_start(arg,message);
-    vsprintf(buf, message, arg);
+    vsnprintf(buf, sizeof(buf), message, arg);
     va_end(arg);
-    strcat(_ErrorMessage, " / ");
-    strcat(_ErrorMessage, buf);
+    dx_message_append(_ErrorMessage, sizeof(_ErrorMessage), " / ");
+    dx_message_append(_ErrorMessage, sizeof(_ErrorMessage), buf);
 
     /* action */
     if (!state || state->error_exit)

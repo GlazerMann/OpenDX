@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 #include <string.h>
 #include <limits.h>
@@ -161,7 +162,8 @@ static Error file_init()
 	rc = pfs_drive_list(i, dname);
 	if (rc < 0)
 	    continue;
-	strcat(dname, ":");
+	if (!dx_string_append(dname, sizeof(dname), ":"))
+	    continue;
 	rc = pfs_free(dname, &size);
 	if (rc < 0)
 	    continue;

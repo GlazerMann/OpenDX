@@ -990,13 +990,12 @@ ExStartModules(Program *p)
 }
 
 static void
-ModBeginMsg(Program *p, gfunc *n, char *bell, int *len)
+ModBeginMsg(Program *p, gfunc *n, char *bell, size_t capacity, int *len)
 {
 
     if (_dxd_exShowBells)
     {
-        strcpy(bell, "begin ");
-        strcat(bell, _dxf_ExGFuncPathToString(n));
+        snprintf(bell, capacity, "begin %s", _dxf_ExGFuncPathToString(n));
         *len = strlen(bell);
         _dxf_ExSPack(PACK_INTERRUPT, p->graphId, bell, *len);
     }
@@ -1105,7 +1104,7 @@ _execGnode(Pointer ptr)
                 /* since the messages are close together but   */
                 /* the UI can do something with the messages   */
                 /* to tell that this Switch has been run.      */
-                ModBeginMsg(p, n, bell, &len);
+                ModBeginMsg(p, n, bell, sizeof(bell), &len);
 	        n->required = ALREADY_RUN;
                 ModEndMsg(p, bell, len);
 	    }
@@ -1129,7 +1128,7 @@ _execGnode(Pointer ptr)
                 /* since the messages are close together but   */
                 /* the UI can do something with the messages   */
                 /* to tell that this Route has been run.       */
-                ModBeginMsg(p, n, bell, &len);
+                ModBeginMsg(p, n, bell, sizeof(bell), &len);
 		n->required = ALREADY_RUN;
                 ModEndMsg(p, bell, len);
 	    }
@@ -1329,7 +1328,7 @@ _execGnode(Pointer ptr)
          */
       
         if (n->ftype == F_MODULE && n->func.module != NULL)
-            ModBeginMsg(p, n, bell, &len);
+            ModBeginMsg(p, n, bell, sizeof(bell), &len);
 
 	/* plan/execute the module */
 
@@ -1692,7 +1691,7 @@ ExFixConstantSwitch(Program *p)
 		    int sw, len;
 		    ProgramVariable *switchOvar;
                     char bell[512];
-                    ModBeginMsg(p, gf, bell, &len);
+                    ModBeginMsg(p, gf, bell, sizeof(bell), &len);
                     gf->flowtype |= FastSwitchFlag;
 		    if (pv->gv->obj == NULL)
 		    {
