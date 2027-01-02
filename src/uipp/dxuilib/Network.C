@@ -471,7 +471,7 @@ boolean Network::clear(boolean destroyPanelsNow)
     this->setNetworkComment(NULL);
     if (this->prefix) 
     { 
-	delete this->prefix;
+	delete[] this->prefix;
         this->prefix = NUL(char*);
     }
  
@@ -887,6 +887,15 @@ void Network::setRemapInteractorOutputMode(boolean val)
 
 }
 
+static char *makeNetworkPrefix(const char *symbol)
+{
+    std::string prefix(symbol);
+    prefix += '_';
+    char *result = new char[prefix.size() + 1];
+    memcpy(result, prefix.c_str(), prefix.size() + 1);
+    return result;
+}
+
 //
 // Get the prefix that is prepended to identifiers when communicating with 
 // the Executive.
@@ -899,9 +908,7 @@ const char *Network::getPrefix()
        ASSERT(this->name != 0);
        s = theSymbolManager->getSymbolString(this->name);
        ASSERT(s != NUL(const char*));
-       this->prefix = new char[STRLEN(s) + 2];
-       strcpy(this->prefix,s);
-       strcat(this->prefix,"_");
+       this->prefix = makeNetworkPrefix(s);
     }
     return this->prefix;
 }
@@ -1720,7 +1727,7 @@ void Network::netParseMODULEComment(const char* comment)
 
     this->name = theSymbolManager->registerSymbol(name);
     if (this->prefix)
-	delete this->prefix;
+	delete[] this->prefix;
     this->prefix = NULL;
 }
 
@@ -4992,7 +4999,7 @@ Symbol Network::setName(const char *n)
     boolean needsValues = this->name != newName && this->prefix != NULL;
     this->setDirty();
     if (this->prefix)
-	delete this->prefix;
+	delete[] this->prefix;
     this->prefix = NULL;
     this->name = newName;
     if (needsValues && theDXApplication->getPacketIF() != NULL)
