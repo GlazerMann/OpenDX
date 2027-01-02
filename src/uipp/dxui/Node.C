@@ -270,74 +270,47 @@ void Node::getVpePosition(int *x, int *y)
 //
 char *Node::inputParameterNamesString(const char *varprefix, const char *indent)
 {
-    const char *name ;
-    char  *retstr;
-    int	  i, num_params;
+    const int count = inputParameters.getSize();
+    if (!count)
+        return NULL;
 
-    name = this->getNameString();
-    ASSERT(name);
-
-    num_params = inputParameters.getSize();
-    if (num_params == 0)
-	return NULL;
-
-    //
-    // Get some buffers.
-    //
-    if (!indent)
-	indent = "";
-#if !defined(STATIC_MACROS)
-    int paramlen = 
-		(STRLEN(indent) + STRLEN(varprefix) + STRLEN(name) + 16) + 300;
-    char *buf = new char[ paramlen ]; 
-    retstr = new char[num_params * paramlen ];
-#else
-    char buf[1024];
-    retstr = new char[num_params * 1024];
-#endif
-
-    //
-    // Print them 
-    //
-    i = 1;
-    *retstr = '\0';
-    char *pstr = retstr;
-    for (i=1 ; i<=num_params ; i++, pstr+=STRLEN(pstr))  {
-	Parameter *p;
-	if ((p = this->getInputParameter(i))->isConnected())
-	{
-	    int  param;
-	    Ark  *a = p->getArk(1);
-	    ASSERT(a);
-	    Node *onode = a->getSourceNode(param);
-	    ASSERT(onode);
-	    sprintf(buf, "%s%s%s_%d_out_%d", indent,varprefix, 
-			onode->getNameString(), 
-			onode->getInstanceNumber(), param);
-	}
-	else
-	{
+    std::string list;
+    for (int i = 1; i <= count; ++i) {
+        if (i > 1)
+            list += ",\n";
+        if (indent)
+            list += indent;
+        Parameter *input = this->getInputParameter(i);
+        if (input->isConnected()) {
+            int output;
+            Ark *ark = input->getArk(1);
+            ASSERT(ark);
+            Node *source = ark->getSourceNode(output);
+            ASSERT(source);
+            list += varprefix;
+            list += source->getNameString();
+            list += "_";
+            list += std::to_string(source->getInstanceNumber());
+            list += "_out_";
+            list += std::to_string(output);
+        }
 #if defined(STATIC_MACROS)
-	    //
-	    // If this is a macro then print the input value now, otherwise
-	    // reference a global variable and print that value later.
-	    //
-	    if (this->network->isMacro())
-		sprintf(buf,"%s%s",indent,this->getInputValueString(i));
-	    else
+        else if (this->network->isMacro()) {
+            list += this->getInputValueString(i);
+        }
 #endif
-	    sprintf(buf,"%s%s%s_%d_in_%d", indent, varprefix, 
-			name, this->instanceNumber, i);
-	}
-	if (i != num_params)
-	    strcat(buf,",\n");
-        strcat(pstr,buf);
+        else {
+            list += varprefix;
+            list += this->getNameString();
+            list += "_";
+            list += std::to_string(this->instanceNumber);
+            list += "_in_";
+            list += std::to_string(i);
+        }
     }
-
-#if !defined(STATIC_MACROS)
-    delete[] buf;
-#endif
-    return retstr;
+    char *result = new char[list.size() + 1];
+    memcpy(result, list.c_str(), list.size() + 1);
+    return result;
 }
 //
 // Get the name of the input as specified in the network
