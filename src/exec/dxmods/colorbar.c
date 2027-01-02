@@ -9,6 +9,7 @@
 
 #include <dx/dx.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -32,6 +33,17 @@ static Error SimpleBar(Array *, Array *, RGBColor *);
 
 static RGBColor DEFAULTTICCOLOR = {0.3, 0.3, 0.3};
 static RGBColor DEFAULTLABELCOLOR = {1.0, 1.0, 1.0};
+
+/* Keep the existing fixed-point label, but never accept a truncated one. */
+static Error FormatConstantLabel(char *label, size_t capacity, float value)
+{
+  int n = snprintf(label, capacity, "%f", (double)value);
+  if (n < 0 || (size_t)n >= capacity) {
+    DXSetError(ERROR_BAD_PARAMETER, "ColorBar constant label is too long");
+    return ERROR;
+  }
+  return OK;
+}
 
 Error
 m_ColorBar(Object *in, Object *out)
@@ -304,7 +316,8 @@ m_ColorBar(Object *in, Object *out)
          goto error;
       att = "positions";
       curcount = 4;
-      sprintf(extralabel,"%f",minvalue); 
+      if (!FormatConstantLabel(extralabel, sizeof(extralabel), minvalue))
+        goto error;
       minvalue = 0;
       maxvalue = 1;
       doaxes = 1; 
