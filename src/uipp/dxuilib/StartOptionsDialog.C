@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -78,22 +80,26 @@ extern "C" void StartOptionsDialog_NumberTextCB(Widget w,
 
     char *s = XmTextGetString(w);
 
-    char newS[1000];
-    strncpy(newS, s, cs->startPos);
-    newS[cs->startPos] = '\0';
+    size_t length = strlen(s);
+    if (cs->startPos < 0 || cs->endPos < cs->startPos ||
+        (size_t)cs->endPos > length || cs->text->length < 0) {
+        cs->doit = False;
+        XtFree(s);
+        return;
+    }
+    std::string newS(s, (size_t)cs->startPos);
     if (cs->text->length != 0)
-	strncat(newS, cs->text->ptr, cs->text->length);
-    newS[cs->startPos + cs->text->length] = '\0';
-    strcat(newS, s+cs->endPos);
+        newS.append(cs->text->ptr, (size_t)cs->text->length);
+    newS += s + cs->endPos;
 
     // Ensure that the string an integer, possibly surrounded by white spaces.
     // Any (and all) of the fields may be empty.
-    char *p = newS;
-    while (isspace(*p))
+    const char *p = newS.c_str();
+    while (isspace((unsigned char)*p))
 	++p;
-    while (isdigit(*p))
+    while (isdigit((unsigned char)*p))
 	++p;
-    while (isspace(*p))
+    while (isspace((unsigned char)*p))
 	++p;
     cs->doit = *p == '\0'? True: False;
 

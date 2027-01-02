@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+#include <dx/checkedstring.h>
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -2511,7 +2513,7 @@ void EditorWindow::openSelectedNodesCDB()
     //
     if (selected_count > MAX_SANE_CDBS) {
 	char msg[128];
-	sprintf (msg, "Really open %d configuration dialogs?", selected_count);
+	snprintf (msg, sizeof(msg), "Really open %d configuration dialogs?", selected_count);
 	int response = theQuestionDialogManager->userQuery(this->getRootWidget(),
 	    msg, "Confirm Open CDB", "Yes", "No", NULL, 2
 	);
@@ -2558,7 +2560,7 @@ void EditorWindow::doSelectedNodesDefaultAction()
     //
     if (cdb_count > MAX_SANE_CDBS) {
 	char msg[128];
-	sprintf (msg, "Really open %d configuration dialogs?", cdb_count);
+	snprintf (msg, sizeof(msg), "Really open %d configuration dialogs?", cdb_count);
 	int response = theQuestionDialogManager->userQuery(this->getRootWidget(),
 	    msg, "Confirm Open CDB", "Yes", "No", NULL, 2
 	);
@@ -4960,19 +4962,18 @@ void EditorWindow::setSelectedNodesOutputCacheability(Cacheability c)
      //
      int num_ignored = ignored.getSize();
      if (num_ignored > 0) {
-	char *name, *p, *tools = new char[num_ignored * 64];
-	tools[0] = '\0';
-	p = tools;	
+	char *name;
+        std::string tools;
 	DictionaryIterator di(ignored);
-	for (i=0 ; (name = (char*)di.getNextDefinition()); i++, p+=STRLEN(p)) {
-	    sprintf(p,"%s  ",name);
+	for (i=0 ; (name = (char*)di.getNextDefinition()); i++) {
+            tools += name;
+            tools += "  ";
 	    if ((i != 0) && ((i & 3) == 0)) 
-		strcat(p,"\n");	// 4 tool names per line of text.
+		tools += "\n";	// 4 tool names per line of text.
 	}
 	WarningMessage("One or more of the outputs of the following tools has "
 			"a read-only cacheability setting\n"
-		"(operation ignored for those outputs):\n\n%s", tools);
-	delete tools;
+		"(operation ignored for those outputs):\n\n%s", tools.c_str());
      }
      delete snlist;
 }
@@ -5704,10 +5705,10 @@ EditorWorkSpace *ws = NULL;
 			retVal = FALSE;
 			if (report) {
 			    char msg[512];
-			    sprintf (msg, 
+			    snprintf (msg, sizeof(msg),
 				"Tool %s connects to unselected tool %s.\nSuggestion: ",
 				dest->getNameString(), source->getNameString());
-			    strcat (msg, 
+			    dx_message_append(msg, sizeof(msg),
 				"Try the \'Edit/Select Tools/Select Connected\' option");
 			    ErrorMessage("%s", msg);
 			}
@@ -5749,10 +5750,10 @@ EditorWorkSpace *ws = NULL;
 			retVal = FALSE;
 			if (report) {
 			    char msg[512];
-			    sprintf (msg, 
+			    snprintf (msg, sizeof(msg),
 				"Tool %s has a connection from unselected tool %s.\n",
 				source->getNameString(), dest->getNameString());
-			    strcat (msg, "Suggestion: "
+			    dx_message_append(msg, sizeof(msg), "Suggestion: "
 				"Try the \'Edit/Select Tools/Select Connected\' option");
 			    ErrorMessage("%s", msg);
 			}
@@ -6287,7 +6288,7 @@ char msg[128];
     // Put the file contents into the files
     //
     if ((netf = DXSecureFopen(net_file_name, "w")) == NULL) {
-	sprintf (msg, "Paste failed (fopen): %s", strerror(errno));
+	snprintf (msg, sizeof(msg), "Paste failed (fopen): %s", strerror(errno));
 	WarningMessage("%s", msg);
 	return ;
     }
@@ -6302,7 +6303,7 @@ char msg[128];
 
     if ((status == Success) && (net_buffer)) {
 	if ((netf = DXSecureFopen(cfg_file_name, "w")) == NULL) {
-	    sprintf (msg, "Paste failed (fopen): %s", strerror(errno));
+	    snprintf (msg, sizeof(msg), "Paste failed (fopen): %s", strerror(errno));
 	    WarningMessage("%s", msg);
 	    unlink (cfg_file_name);
 	    return ;
@@ -7157,8 +7158,7 @@ boolean EditorWindow::javifyNetwork()
     	if (!uiroot)
         	uiroot = "/usr/local/dx";
 	jxmacros=(char*)malloc(strlen(uiroot)+strlen(macros)+2);
-	strcpy(jxmacros,uiroot);
-	strcat(jxmacros,macros);
+	snprintf(jxmacros, strlen(uiroot)+strlen(macros)+2, "%s%s", uiroot, macros);
 	MacroDefinition::LoadMacroDirectories(jxmacros,TRUE,NULL,FALSE);
 	free(jxmacros);
     	wopt_nd = (NodeDefinition*) theNodeDefinitionDictionary->findDefinition("WebOptions");
@@ -7522,8 +7522,8 @@ void EditorWindow::setUndoActivation()
 
 	undoable = (UndoableAction*)this->undo_list.peek();
 	const char* cp = undoable->getLabel();
-	strcat (button_label, " ");
-	strcat (button_label, cp);
+	dx_message_append(button_label, sizeof(button_label), " ");
+	dx_message_append(button_label, sizeof(button_label), cp);
 	this->undoCmd->activate();
     } else {
 	this->undoCmd->deactivate();
