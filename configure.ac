@@ -412,6 +412,17 @@ else
         DIRSEP=":"
 fi
 
+AC_ARG_WITH([opengl],
+    [AS_HELP_STRING([--without-opengl], [build the X11/Motif GUI with software rendering only])],
+    [], [with_opengl=yes])
+AS_CASE([$with_opengl], [yes|no], [],
+    [AC_MSG_ERROR([--with-opengl expects yes or no])])
+# The hardware renderer requires X even when OpenGL was requested.
+AS_IF([test "$with_x" = no], [with_opengl=no])
+AM_CONDITIONAL([WITH_OPENGL], [test "$with_opengl" = yes])
+AS_IF([test "$with_opengl" = no], [
+    AC_DEFINE([DX_NO_OPENGL], [1], [Build without OpenGL hardware rendering])
+])
 AM_CONDITIONAL([WITH_X], [test "$with_x" != no])
 AS_IF([test "$with_x" = no], [
     AC_DEFINE([DX_HEADLESS], [1], [Build without X11, Motif or GLX])
@@ -545,10 +556,12 @@ PKG_CHECK_MODULES([DX_X11], [x11 xt xext xmu], [
     CPPFLAGS="$CPPFLAGS $DX_X11_CFLAGS"
     LIBS="$DX_X11_LIBS $LIBS"
 ], [:])
-PKG_CHECK_MODULES([DX_GL], [gl glu], [
-    CPPFLAGS="$CPPFLAGS $DX_GL_CFLAGS"
-    LIBS="$DX_GL_LIBS $LIBS"
-], [:])
+AS_IF([test "$with_opengl" = yes], [
+    PKG_CHECK_MODULES([DX_GL], [gl glu], [
+        CPPFLAGS="$CPPFLAGS $DX_GL_CFLAGS"
+        LIBS="$DX_GL_LIBS $LIBS"
+    ], [:])
+])
 AC_CHECK_LIB(ICE, IceConnectionNumber)
 AC_CHECK_LIB(SM, SmcSetProperties)
 AC_CHECK_LIB(xlibcon, printf)
@@ -557,9 +570,11 @@ AC_CHECK_LIB(xt, XtVaGetValues)
 AC_CHECK_LIB(xmstatxt, XtVaGetValues)
 AC_CHECK_LIB(xmstatic, XmStringFree)
 AC_CHECK_LIB(xm, XmStringFree)
-AC_CHECK_LIB(hclglx, glXGetConfig)
-AC_CHECK_LIB(hclglu, gluBuild2DMipmaps)
-AC_CHECK_LIB(glwstati, glAccum)
+AS_IF([test "$with_opengl" = yes], [
+    AC_CHECK_LIB(hclglx, glXGetConfig)
+    AC_CHECK_LIB(hclglu, gluBuild2DMipmaps)
+    AC_CHECK_LIB(glwstati, glAccum)
+])
 
 AC_CHECK_LIB(X11, XCreateGC)
 AC_CHECK_LIB(Xt, XtMalloc)
@@ -575,8 +590,10 @@ if test "$xm_libraries" != "" ; then
     LIBS="-L$xm_libraries $LIBS"
 fi
 
-AC_CHECK_LIB(GL, glXGetConfig)
-AC_CHECK_LIB(GLU, gluBuild2DMipmaps)
+AS_IF([test "$with_opengl" = yes], [
+    AC_CHECK_LIB(GL, glXGetConfig)
+    AC_CHECK_LIB(GLU, gluBuild2DMipmaps)
+])
 
 AC_CHECK_LIB(Xp, XpSetImageResolution)
 AC_CHECK_LIB(Xm, XmGetDestination)
@@ -588,18 +605,22 @@ AC_CHECK_FUNC([HCLXmInit], AC_DEFINE(HAVE_HCLXMINIT, 1,
 AC_CHECK_FUNC([HCLXtInit], AC_DEFINE(HAVE_HCLXTINIT, 1,
 	[Define to 1 if Windows has XtInit fnct]))
 
-# Core OpenDX builds Motif and OpenGL unconditionally on these platforms.
 # Report missing prerequisites before building hundreds of objects.
 AS_CASE([$ARCH], [linux|macos|freebsd], [
-    AC_CHECK_HEADERS([X11/Intrinsic.h Xm/Xm.h GL/gl.h GL/glu.h], [],
-        [AC_MSG_ERROR([missing required header; install X11, Motif, GL and GLU development headers])])
+    AC_CHECK_HEADERS([X11/Intrinsic.h Xm/Xm.h], [],
+        [AC_MSG_ERROR([missing required header; install X11 and Motif development headers])])
     AS_IF([test "$ac_cv_lib_X11_XCreateGC" != yes ||
            test "$ac_cv_lib_Xt_XtMalloc" != yes ||
            test "$ac_cv_lib_Xmu_XmuAddInitializer" != yes ||
-           test "$ac_cv_lib_Xm_XmGetDestination" != yes ||
-           test "$ac_cv_lib_GL_glXGetConfig" != yes ||
-           test "$ac_cv_lib_GLU_gluBuild2DMipmaps" != yes],
-        [AC_MSG_ERROR([X11, Xt, Xmu, Motif, GL and GLU development libraries are required; check CPPFLAGS and LDFLAGS])])
+           test "$ac_cv_lib_Xm_XmGetDestination" != yes],
+        [AC_MSG_ERROR([X11, Xt, Xmu and Motif development libraries are required; check CPPFLAGS and LDFLAGS])])
+    AS_IF([test "$with_opengl" = yes], [
+        AC_CHECK_HEADERS([GL/gl.h GL/glu.h GL/glx.h], [],
+            [AC_MSG_ERROR([install OpenGL and GLU development headers or configure --without-opengl])])
+        AS_IF([test "$ac_cv_lib_GL_glXGetConfig" != yes ||
+               test "$ac_cv_lib_GLU_gluBuild2DMipmaps" != yes],
+            [AC_MSG_ERROR([OpenGL and GLU development libraries are required; check CPPFLAGS and LDFLAGS or configure --without-opengl])])
+    ])
 ])
 
 fi
@@ -1145,8 +1166,11 @@ dnl AC_LANG([C])
 
 dnl Just need to check if we have them.
 
+AS_IF([test "$with_opengl" = yes], [
+    DX_CHECK_HEADERS(GL/gl.h GL/glx.h gl.h gl/device.h gl/gl.h xgl/xgl.h)
+])
 DX_CHECK_HEADERS( \
-  DPS/XDPSlib.h DPS/dpsXclient.h DPS/psops.h GL/gl.h GL/glx.h Mrm/MrmPublic.h \
+  DPS/XDPSlib.h DPS/dpsXclient.h DPS/psops.h Mrm/MrmPublic.h \
   X11/Composite.h X11/CompositeP.h X11/Constraint.h X11/CoreP.h X11/Intrinsic.h \
   X11/IntrinsicI.h X11/IntrinsicP.h X11/Protocols.h X11/Shell.h X11/StringDefs.h \
   X11/X.h X11/XHPlib.h X11/Xatom.h X11/Xlib.h X11/XlibXtra.h \
@@ -1160,12 +1184,11 @@ DX_CHECK_HEADERS( \
   Xm/PushBP.h Xm/RepType.h Xm/RowColumn.h Xm/Scale.h Xm/ScrollBar.h Xm/ScrolledW.h \
   Xm/ScrolledWP.h Xm/SelectioB.h Xm/SeparatoG.h Xm/SeparatoGP.h Xm/Separator.h \
   Xm/Text.h Xm/TextF.h Xm/ToggleB.h Xm/ToggleBG.h Xm/Xm.h Xm/XmP.h Xm/XmStrDefs.h \
-  gl.h gl/device.h gl/gl.h invent.h iop/afb.h iop/mov.h iop/pfs.h license.h \
+  invent.h iop/afb.h iop/mov.h iop/pfs.h license.h \
   linux/kernel.h linux/sys.h math.h mingw32/dir.h mon.h net/if_arp.h net/route.h \
   os2.h setjmp.h starbase.c.h stddef.h stdio.h synch.h sys/access.h \
   sys/ipc.h sys/m88kbcs.h sys/mman.h sys/mode.h sys/pstat.h sys/resource.h \
-  sys/svs.h sys/sysconfig.h sys/syslimits.h sys/sysmacros.h ulocks.h x11/xlibxtra.h \
-  xgl/xgl.h)
+  sys/svs.h sys/sysconfig.h sys/syslimits.h sys/sysmacros.h ulocks.h x11/xlibxtra.h)
 
 dnl Need these to define themselves in dxconfig.h
 
@@ -1392,7 +1415,7 @@ DX_NEEDS_STDCXX
 
 dnl since we statically link the hw-dependent renderer dxexec links need GL
 DX_GL_LINK_LIBS=""
-AS_IF([test "$with_x" != no], [DX_GL_LINK_LIBS="-lGL"])
+AS_IF([test "$with_opengl" = yes], [DX_GL_LINK_LIBS="-lGL"])
 
 LOCALMAKE="include local.mk"
 
@@ -1524,6 +1547,7 @@ AS_IF([test "$with_x" = no], [dx_with_gui=no])
 printf '\nBuild options (requested):\n'
 printf '  %-32s %s\n' \
     "X11 GUI:" "$dx_with_gui" \
+    "OpenGL hardware rendering:" "$with_opengl" \
     "SMP Linux:" "$with_smp_linux" \
     "Distributed DX:" "$with_ddx" \
     "New keyboard layout:" "$with_new_keylayout" \

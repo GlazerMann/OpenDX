@@ -1,5 +1,5 @@
 SUBDIRS = libdx dxmods
-if WITH_X
+if WITH_OPENGL
 SUBDIRS += hwrender
 endif
 SUBDIRS += dpexec dxexec
@@ -70,7 +70,7 @@ libDXcallm_la_LIBADD = dxmods/libDXMODS.la dxmods/libusercm.la \
 	libdx/libLIBDX.la libdx/libcallm.la \
 	dpexec/libDPEXECclm.la
 
-if WITH_X
+if WITH_OPENGL
 hw_libraries = hwrender/libHW.la hwrender/opengl/libOPENGL.la
 libDX_la_LIBADD += $(hw_libraries)
 libDXcallm_la_LIBADD += $(hw_libraries)

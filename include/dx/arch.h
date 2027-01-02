@@ -803,6 +803,8 @@ int getopt(int,char**,char*);
 
 #ifdef DX_HEADLESS
 #undef DXD_PROCESSOR_STATUS
+#endif
+#if defined(DX_HEADLESS) || defined(DX_NO_OPENGL)
 #undef DXD_CAN_HAVE_HW_RENDERING
 #endif
 

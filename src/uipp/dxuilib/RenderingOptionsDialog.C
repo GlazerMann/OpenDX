@@ -549,7 +549,11 @@ void RenderingOptionsDialog::sensitizeRenderMode(boolean flag)
     if (flag)
     {
 	this->softwareButton->activate();
+#ifndef DX_NO_OPENGL
 	this->hardwareButton->activate();
+#else
+	this->hardwareButton->deactivate();
+#endif
     }
     else
     {

@@ -303,9 +303,13 @@ boolean ImageNode::useAutoAxes()
 
 boolean ImageNode::useSoftwareRendering()
 {
+#ifdef DX_NO_OPENGL
+    return TRUE;
+#else
     Parameter *p = this->getInputParameter(RENDER_MODE);
     const char *s = p->getValueOrDefaultString();
     return EqualString(s, "0") || EqualString(s, "\"software\"");
+#endif
 }
 
     
@@ -360,6 +364,10 @@ Type ImageNode::setInputValue(int index,
 	break;
 
     case RENDER_MODE:
+#ifdef DX_NO_OPENGL
+        value = "0";
+        t = DXType::FlagType;
+#else
 	if (EqualString(value, "\"hardware\"") ||
 	    EqualString(value, "hardware"))
 	    value = "1";
@@ -375,6 +383,7 @@ Type ImageNode::setInputValue(int index,
 	}
 	if (t == DXType::StringType)
 	    t = DXType::FlagType;
+#endif
 	break;
     case BUTTON_UP_APPROX:
     case BUTTON_DOWN_APPROX:
@@ -439,6 +448,10 @@ Type ImageNode::setInputSetValue(int index,
 	break;
 
     case RENDER_MODE:
+#ifdef DX_NO_OPENGL
+        value = "0";
+        t = DXType::FlagType;
+#else
 	if (EqualString(value, "\"hardware\"") ||
 	    EqualString(value, "hardware"))
 	    value = "1";
@@ -454,6 +467,7 @@ Type ImageNode::setInputSetValue(int index,
 	}
 	if (t == DXType::StringType)
 	    t = DXType::FlagType;
+#endif
 
 	if (this->image)
 	    this->image->setSoftware(*value == '0');
@@ -701,6 +715,9 @@ void ImageNode::setBackgroundColor(const char *color, boolean send)
 
 void ImageNode::enableSoftwareRendering(boolean enable, boolean send)
 {
+#ifdef DX_NO_OPENGL
+    enable = TRUE;
+#endif
     const char *s = enable? "0": "1";
 
     if (enable)
