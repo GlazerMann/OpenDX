@@ -124,13 +124,11 @@ DXCtime(const time_t *timep, char *buf, size_t bufsize)
 /* supports full IEEE standard floating point, including under/overflow */
 #define DXD_STANDARD_IEEE 1
 
-/* supports popen() */
-#ifdef HAVE_POPEN
+/* Some callers test definedness, so leave this unset without a pair. */
+#if (defined(HAVE_POPEN) && defined(HAVE_PCLOSE)) || \
+    (defined(HAVE__POPEN) && defined(HAVE__PCLOSE))
 #define DXD_POPEN_OK 1
 #endif
-
-/* do the printf-type routines return a pointer or a count? */
-#define DXD_PRINTF_RETURNS_COUNT 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -235,12 +233,9 @@ char *strrstr(char *, char *);
 
 #endif   /* sgi */
 
-
 /* hp/700-800 series 
  */
 #ifdef hp700
-
-#define DXD_PRINTF_RETURNS_COUNT 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -267,7 +262,6 @@ char *strrstr(char *, char *);
 
 #endif  /* hp700 */
 
-
 /* ibm risc system/6000
  */
 #ifdef ibm6000
@@ -288,12 +282,6 @@ char *strrstr(char *, char *);
 
 /* do we need to keep a parent wait-process around? */
 #define DXD_EXEC_WAIT_PROCESS 1
-
-/* supports popen() */
-#define DXD_POPEN_OK 1
-
-/* do the printf-type routines return a pointer or a count? */
-#define DXD_PRINTF_RETURNS_COUNT 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -321,7 +309,6 @@ char *strrstr(char *, char *);
 
 #endif  /* ibm6000 */
 
-
 /* sun sparc II
  */
 #ifdef sun4
@@ -336,9 +323,6 @@ char *strrstr(char *, char *);
 
 /* hardware rendering is an option? */
 #define DXD_CAN_HAVE_HW_RENDERING 1
-
-/* supports popen() */
-#define DXD_POPEN_OK 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -362,7 +346,6 @@ char *strrstr(char *, char *);
 
 #endif  /* sun4 */
 
-
 /* sun sparc solaris 
  */
 #ifdef solaris
@@ -381,12 +364,8 @@ char *strrstr(char *, char *);
 /* do we need to keep a parent wait-process around? */
 #define DXD_EXEC_WAIT_PROCESS 1
 
-
 /* hardware rendering is an option? */
 #define DXD_CAN_HAVE_HW_RENDERING 1
-
-/* supports popen() */
-#define DXD_POPEN_OK 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -401,7 +380,6 @@ char *strrstr(char *, char *);
 
 /* the system routine herror() doesn't exist on this architecture */
 #define herror perror
-
 
 /* wait(int *) for solaris */
 union wait{
@@ -434,9 +412,7 @@ union wait{
 /* system includes support for the vfork() system call */
 #define DXD_HAS_VFORK 1
 
-
 #endif  /* solaris */
-
 
 /* data general AViiON
  */
@@ -449,12 +425,6 @@ union wait{
 
 /* supports full IEEE standard floating point, including under/overflow */
 #define DXD_STANDARD_IEEE 1
-
-/* supports popen() */
-#define DXD_POPEN_OK 1
-
-/* do the printf-type routines return a pointer or a count? */
-#define DXD_PRINTF_RETURNS_COUNT 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -501,15 +471,11 @@ union wait{
 #define IOCTL(fd,cmd,buf) \
 	 ioctlsocket(fd,cmd,(u_long *)buf)
 
-
 #if defined(DXD_EXEC_WAIT_PROCESS)
 #undef DXD_EXEC_WAIT_PROCESS
 #endif
 
 #define DXD_EXEC_WAIT_PROCESS 0
-
-
-#define DXD_PRINTF_RETURNS_COUNT 1
 
 /* We have to assume that DXD_WIN is for NT on Intel
    Machines, else we have to change all occurances
@@ -517,7 +483,6 @@ union wait{
 #include <sys/types.h>
 
 #define	DXD_WIN	
-#define DXD_POPEN_OK 1
 
 #if !defined(HAVE_ISNAN)
 #define isnan _isnan
@@ -548,9 +513,6 @@ union wait{
 
 #include <errno.h>
 
-/* do the printf-type routines return a pointer or a count? */
-#define DXD_PRINTF_RETURNS_COUNT 1
-
 #define DXD_HAS_GETDTABLESIZE	1
 /*    #define DXD_NEEDS_SYS_SELECT_H 1     */
 
@@ -558,9 +520,7 @@ union wait{
    in _compoper.c  */
 #define DXD_STANDARD_IEEE 1
 
-
 #define DXD_LACKS_UNIX_UID 1
-
 
 #include <string.h>
 #include <stdio.h>
@@ -618,7 +578,6 @@ int getopt(int,char**,char*);
 #define bzero(s,n)		memset((void *)(s),0,(int)(n))
 #define bcmp(s1,s2,n)	memcmp((void *)(s1),(void *)(s2),(int)(n))
 
-
 #define wait(status)  cwait(status, status, 0)        
 #if !defined(HAVE_TRUNC)
 #define trunc(value) ((double)((int)(value)))
@@ -641,15 +600,10 @@ int getopt(int,char**,char*);
 /* license manager active in this version */
 #undef DXD_LICENSED_VERSION
 
-/* supports popen() */
-#define DXD_POPEN_OK 1
-
 /* compiler apparently doesn't parse \a as alert */
 #define DXD_NO_ANSI_ALERT 1
 
 #endif   /* alphax */
-
-
 
 /* if standard IEEE floating point, these are the constants.  the
  *  pvs is slightly different in that it can't handle underflow

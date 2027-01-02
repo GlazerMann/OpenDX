@@ -131,36 +131,15 @@ DXqmessage (char *input_who, char *message, va_list args)
         if (*who == '*')
         {
             if (who[1] != '\0')
-#if DXD_PRINTF_RETURNS_COUNT
                 n = sprintf (buf, "%s:  ", who + 1);
-#else
-	    {
-                sprintf (buf, "%s:  ", who + 1);
-	        n = strlen(buf);
-	    }
-#endif
             else
                 n = 0;
         }
         else
-#if DXD_PRINTF_RETURNS_COUNT
                 n = sprintf (buf, "%2d:  %s:  ", DXProcessorId (), who);
-#else
-	    {
-                sprintf (buf, "%2d:  %s:  ", DXProcessorId (), who);
-	        n = strlen(buf);
-	    }
-#endif
     }
     else
-#if DXD_PRINTF_RETURNS_COUNT
 	n = sprintf (buf, "%2d:  ", DXProcessorId ());
-#else
-	{
-	    sprintf (buf, "%2d:  ", DXProcessorId ());
-	    n = strlen(buf);
-	}
-#endif
 
     mlen = strlen(message);
     spaceLeft = bufSize - n - 1;

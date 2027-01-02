@@ -1564,18 +1564,9 @@ static int Version (char *c, Object *in)
 	return (OK);
     }
 
-#if DXD_PRINTF_RETURNS_COUNT
     n = sprintf (buf,
 		 "Executive/UI version mismatch:  %d %d %d vs ",
 		 UI_MAJOR, UI_MINOR, UI_MICRO);
-#else
-    {
-        sprintf (buf,
-		 "Executive/UI version mismatch:  %d %d %d vs ",
-		 UI_MAJOR, UI_MINOR, UI_MICRO);
-        n = strlen(buf);
-    }
-#endif
     b = buf + n;
 
     n = sscanf (c, "%d%d%d", &m0, &m1, &m2);
