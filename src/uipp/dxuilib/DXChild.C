@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../base/defines.h"
 
 #include "DXStrings.h"
@@ -347,14 +348,23 @@ DXChild::ConnectTo(const char *host,
                 for (i = 0;
                         *path != '\0' && *path != ':';
                         ++i, ++path) {
-                    s[i] = *path;
+                    if ((size_t)i < sizeof(s)-1) s[i] = *path;
                 }
                 if (*path == ':') {
                     ++path;
                 }
+                if ((size_t)i >= sizeof(s)) {
+                    FREE(opath);
+                    ErrorMessage("Executable search path is too long");
+                    return -1;
+                }
                 s[i] = '\0';
-                strcat (s, "/");
-                strcat (s, av[0]);
+                if (!dx_string_append(s, sizeof(s), "/") ||
+                    !dx_string_append(s, sizeof(s), av[0])) {
+                    FREE(opath);
+                    ErrorMessage("Executable search path is too long");
+                    return -1;
+                }
                 if (STATFUNC(s, &sbuffer) < 0) {
                     /* if the file doesn't exist, go on */
                     if (errno == ENOENT) {
@@ -574,6 +584,17 @@ DXChild::ConnectTo(const char *host,
         HFILE        hfNew = HF_STDOUT;
 
 
+        strcpy(cmd,"CMD.EXE");
+        ptr = &cmd[strlen(cmd)+1];
+        strcpy(ptr,"");
+        for (i=0;i<ac;i++) {
+            if (i==0)
+                strcpy(ptr,"/C");
+            if (!dx_string_append(ptr, sizeof(cmd) - (size_t)(ptr-cmd) - 1, " ")) return -1;
+            if (!dx_string_append(ptr, sizeof(cmd) - (size_t)(ptr-cmd) - 1, av[i])) return -1;
+        }
+        ptr[strlen(ptr)+1]='\0';
+
         rc=DosDupHandle(HF_STDOUT, &hfSave);
         rc=DosCreatePipe(&hpR, &hpW, PipeSize);
         rc=DosDupHandle(hpW, &hfNew);
@@ -586,17 +607,6 @@ DXChild::ConnectTo(const char *host,
             fprintf (stdout, "Different user on local machine ignored\n");
 
         Envs = 0;
-
-        strcpy(cmd,"CMD.EXE");
-        ptr = &cmd[strlen(cmd)+1];
-        strcpy(ptr,"");
-        for (i=0;i<ac;i++) {
-            if (i==0)
-                strcpy(ptr,"/C");
-            strcat(ptr," ");
-            strcat(ptr,av[i]);
-        }
-        ptr[strlen(ptr)+1]='\0';
 
         rc = DosExecPgm(LoadError, sizeof(LoadError), EXEC_ASYNC, cmd, Envs,
                         (PRESULTCODES)&ReturnCodes, "CMD.EXE");
@@ -650,7 +660,7 @@ DXChild::ConnectTo(const char *host,
     if (user != NULL)
         fprintf (stdout, "Different user on local machine ignored\n");
 
-    strcpy(exename,av[0]);
+    if (!dx_string_copy(exename, sizeof(exename), av[0])) return -1;
     for (i=0;i<strlen(exename);i++)
         if (exename[i]=='/')
             exename[i]='\\';
@@ -658,23 +668,44 @@ DXChild::ConnectTo(const char *host,
     if ((strstr(exename,".bat") || strstr(exename,".BAT")) && iHostIsLocal) {
         strcpy(cmd,"command.com /C "); // FIXME Different on NT and 95?
 
-        strcat(cmd,exename);
+        if (!dx_string_append(cmd, sizeof(cmd), exename)) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
     } else {
         strcpy(cmd, "");
 
         if(! iHostIsLocal) {
-            strcat(cmd, "rsh ");
-            strcat(cmd, host);
-            strcat(cmd, " ");
+            if (!dx_string_append(cmd, sizeof(cmd), "rsh ")) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
+            if (!dx_string_append(cmd, sizeof(cmd), host)) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
+            if (!dx_string_append(cmd, sizeof(cmd), " ")) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
         }
 
-        strcat(cmd,exename);
+        if (!dx_string_append(cmd, sizeof(cmd), exename)) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
     }
 
     for (i=1;i<ac;i++) {
         if (av[i] && *av[i]) {
-            strcat(cmd, " ");
-            strcat(cmd, av[i]);
+            if (!dx_string_append(cmd, sizeof(cmd), " ")) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
+            if (!dx_string_append(cmd, sizeof(cmd), av[i])) {
+                ErrorMessage("Executive command is too long");
+                return -1;
+            }
         }
     }
 

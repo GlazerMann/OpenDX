@@ -120,9 +120,11 @@ int putenvstr(char *name, char *value, int echo)
     for(q = &name[strlen(name)-1]; *q == ' ' && q != p; q--);
 
     len = (int)(q-p)+1;
-    strncpy(s, p, len);
+    if (len <= 0 || (size_t)len > sizeof(s) - 2)
+        return 0;
+    memcpy(s, p, len);
+    s[len++] = '=';
     s[len] = '\0';
-    strcat(s, "=");
 
     /* All env params except path and MAGICK_HOME should be Unix style */
     if (strcasecmp(s, "path=") && strcasecmp(s, "magick_home="))
@@ -134,7 +136,9 @@ int putenvstr(char *name, char *value, int echo)
 	if (*p != ' ') {
 	    newlen = strlen(s);
 	    len = (int)(q-p)+1;
-	    strncat(s, p, len);
+	    if (len < 0 || (size_t)len >= sizeof(s) - (size_t)newlen)
+                return 0;
+            memcpy(s + newlen, p, len);
 	    s[len+newlen] = '\0';
 	}
     }

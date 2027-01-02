@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../base/defines.h"
 
 #include <stdio.h>
@@ -962,19 +963,10 @@ error_return:
         HFILE        herr = HF_STDERR;
         char         exename[255];
 
-        rc=DosDupHandle(hout, &hfSave1);
-        rc=DosCreatePipe(&hpR1, &hpW1, PipeSize);
-        rc=DosClose(hout);
-        rc=DosDupHandle(hpW1, &hout);
-
-        *remout = hpR1;
-
-        if (verbose) printf ("local\n");
-
-        if (user != NULL)
-            fprintf (stdout, "Different user on local machine ignored\n");
-
-        strcpy(exename,av[0]);
+        if (!dx_string_copy(exename, sizeof(exename), av[0])) {
+            snprintf(errstr, errsize, "Executive name is too long");
+            return 0;
+        }
         for (i=0;i<strlen(exename);i++)
            if (exename[i]=='/')
               exename[i]='\\';
@@ -984,7 +976,10 @@ error_return:
             strcpy(args,"CMD.EXE");
             ptr = &args[strlen(args)+1];
             strcpy(ptr,"/C ");
-            strcat(ptr,exename);
+            if (!dx_string_append(ptr, sizeof(args) - (size_t)(ptr-args) - 1, exename)) {
+                    snprintf(errstr, errsize, "Executive command is too long");
+                    return 0;
+                }
           }
          else
           {
@@ -998,12 +993,30 @@ error_return:
           {
             if (av[i] && *av[i])
               {
-                strcat(ptr, " ");
-                strcat(ptr, av[i]);
+                if (!dx_string_append(ptr, sizeof(args) - (size_t)(ptr-args) - 1, " ")) {
+                    snprintf(errstr, errsize, "Executive command is too long");
+                    return 0;
+                }
+                if (!dx_string_append(ptr, sizeof(args) - (size_t)(ptr-args) - 1, av[i])) {
+                    snprintf(errstr, errsize, "Executive command is too long");
+                    return 0;
+                }
               }
           }
         ptr[strlen(ptr)+1]='\0';
         cmd[strlen(cmd)+1]='\0';
+        rc=DosDupHandle(hout, &hfSave1);
+        rc=DosCreatePipe(&hpR1, &hpW1, PipeSize);
+        rc=DosClose(hout);
+        rc=DosDupHandle(hpW1, &hout);
+
+        *remout = hpR1;
+
+        if (verbose) printf ("local\n");
+
+        if (user != NULL)
+            fprintf (stdout, "Different user on local machine ignored\n");
+
         Envs = 0;
 
         rc = DosSetFHState(hin,  OPEN_FLAGS_NOINHERIT);
