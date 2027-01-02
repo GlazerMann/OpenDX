@@ -266,41 +266,26 @@ char *ParameterDefinition::getMDFString()
             types += " or ";
         types += typeNames[i];
     }
-    char *p;
     const char *name = this->getNameString();
-    char attributes[128];
     const char *dflt = this->getDefaultValue();
     const char *desc = this->getDescription();
 
-    *attributes = '[';
-    p = &attributes[1];
-    *p = '\0';
-    if (!this->isViewable()) {
-        sprintf(p,"visible:2 ");
-    	p += STRLEN(p);
-    } else if (this->getDefaultVisibility() == FALSE) {
-        sprintf(p,"visible:0 ");
-    	p += STRLEN(p);
-    }
+    std::string attributes;
+    if (!this->isViewable())
+        attributes += "visible:2 ";
+    else if (!this->getDefaultVisibility())
+        attributes += "visible:0 ";
+
     Cacheability c = this->getDefaultCacheability();
+    if (this->isInput() ? c != InputDerivesOutputCacheTag : c != OutputFullyCached)
+        attributes += "cache:" + std::to_string(static_cast<int>(c)) + " ";
     if (this->isInput()) {
-	if (c != InputDerivesOutputCacheTag) {
-	    sprintf(p,"cache:%d ",c);
-	    p += STRLEN(p);
-	}
-	int output = this->getRerouteOutput();
-	if (output > 0) {
-	    sprintf(p,"reroute:%d ",output-1);	// Executive uses 0 based
-	    p += STRLEN(p);
-	}
-    } else if (c != OutputFullyCached) {
-	    sprintf(p,"cache:%d ", c);
-	    p += STRLEN(p);
-    } 
-    if (STRLEN(attributes) > 1)
-	strcat(p,"]");
-    else
-	*attributes = '\0';
+        const int output = this->getRerouteOutput();
+        if (output > 0)
+            attributes += "reroute:" + std::to_string(output - 1) + " ";
+    }
+    if (!attributes.empty())
+        attributes = "[" + attributes + "]";
 
     std::string mdf = this->isInput() ? "INPUT " : "OUTPUT ";
     mdf += name;
