@@ -83,10 +83,10 @@ jobs:
           git diff --exit-code -- INSTALL
           mkdir build
           cd build
-          options=(--prefix=/usr/local --with-x --without-javadx
+          options=(--prefix=/usr/local --with-x
                    --without-hdf --without-cdf)
           if [[ "$CONFIGURATION" == image-and-data-formats ]]; then
-            options+=(--with-tiff --with-netcdf --with-magick)
+            options+=(--without-javadx --with-tiff --with-netcdf --with-magick)
           else
             # Exercise mapped sources in one full build. Keep the other at defaults.
             options+=(--without-tiff --without-netcdf --without-magick
@@ -99,6 +99,13 @@ jobs:
             if [[ -f config.log ]]; then
               tail -n 200 config.log
             fi
+            exit 1
+          fi
+          # Check both the default and the explicit opt-out, even on runners
+          # where a missing Java tool would otherwise disable JavaDX later.
+          grep -Fx "JAVABRANCH=''" config.log
+          if grep -Fq 'checking for javah' config.log; then
+            echo "Unexpected JavaDX tool detection" >&2
             exit 1
           fi
           # These probes are optional to configure; do not allow a requested

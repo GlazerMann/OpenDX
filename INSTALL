@@ -117,9 +117,13 @@ From the root of the same checkout:
     )
 
 The main sample networks and data are installed under "$DXROOT/samples".
-JavaDX samples may additionally require Java development tools and an
-OpenDX build with JavaDX support.
-JavaDX samples are disabled by default; opt in with --with-javadx.
+
+JavaDX is deprecated and disabled by default in both OpenDX and dxsamples.
+Modern browsers cannot run its applets. For a legacy installation, replace
+--without-javadx with --with-javadx in the main X11 build and install it
+before configuring dxsamples with --with-javadx. The main build requires
+a compatible JDK with javah and JNI headers. Check the configure summary
+to confirm that JavaDX was enabled.
 
 Optional: dxhdf5
 ----------------

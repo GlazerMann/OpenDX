@@ -174,9 +174,12 @@ AC_ARG_WITH(large-arenas,
               [with_large_arenas='no'])
 
 AC_ARG_WITH(javadx,
-	      [  --with-javadx           enable JAVADX (default is yes)],
+	      [AS_HELP_STRING([--with-javadx], [enable deprecated JavaDX applets (default: no)])],
 	      [with_javadx=$withval],
-	      [with_javadx='yes'])
+	      [with_javadx=no])
+AS_IF([test "$with_javadx" != no], [
+  AC_MSG_WARN([JavaDX is deprecated and may be removed in a future release. Modern browsers cannot run Java applets.])
+])
 
 AC_ARG_WITH(jni-path,
 	      [  --with-jni-path         java jni include search path (default none)],
