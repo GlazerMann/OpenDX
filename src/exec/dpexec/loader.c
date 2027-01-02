@@ -36,6 +36,7 @@
 
 #include <dx/dx.h>
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 
 #if defined(HAVE_SYS_ERRNO_H)
@@ -841,7 +842,43 @@ static struct loadtable *set_tp_entry(Ls loadstate, char *filename, Handle h,
  */
 static Error findfile(char *inname, char **outname, char *envvar)
 {
+#ifdef DX_TRUSTED_MODULE_DIR
+#if defined(intelnt) || defined(WIN32) || defined(DXD_NON_UNIX_DIR_SEPARATOR)
+#error DX_TRUSTED_MODULE_DIR requires POSIX paths and lstat
+#endif
+    /* Deployment policy: the directory and its ancestors must be managed
+     * by the administrator. Never fall back to the normal search path. */
+    static const char dir[] = DX_TRUSTED_MODULE_DIR;
+    char path[4096];
+    struct stat st;
+    size_t len = sizeof(dir) - 1;
+    int n;
+
+    (void)envvar;
+    *outname = NULL;
+    if (len < 2 || dir[0] != '/' || dir[len - 1] == '/' ||
+        !inname || !*inname || strchr(inname, '/') ||
+        !strcmp(inname, ".") || !strcmp(inname, ".."))
+        goto denied;
+    n = snprintf(path, sizeof(path), "%s/%s", dir, inname);
+    if (n < 0 || (size_t)n >= sizeof(path) ||
+        lstat(dir, &st) || !S_ISDIR(st.st_mode) ||
+        (st.st_mode & (S_IWGRP | S_IWOTH)) ||
+        lstat(path, &st) || !S_ISREG(st.st_mode) ||
+        (st.st_mode & (S_IWGRP | S_IWOTH)))
+        goto denied;
+    *outname = (char *)DXAllocate(n + 1);
+    if (!*outname)
+        return ERROR;
+    memcpy(*outname, path, n + 1);
+    return OK;
+
+denied:
+    DXSetError(ERROR_BAD_PARAMETER, "Module rejected by fixed directory policy");
+    return ERROR;
+#else
     return _dxf_fileSearch(inname, outname, NULL, envvar ? envvar : "DXMODULES");
+#endif
 }
 
  
