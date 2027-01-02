@@ -2023,6 +2023,16 @@ void Network::netParseDESCRIPTIONComment(const char* comment)
 /*                                                                           */
 /*****************************************************************************/
 
+static char *appendNetworkComment(const char *previous, const char *line)
+{
+    std::string combined(previous);
+    combined += '\n';
+    combined += line;
+    char *result = new char[combined.size() + 1];
+    memcpy(result, combined.c_str(), combined.size() + 1);
+    return result;
+}
+
 void Network::netParseCommentComment(const char* comment)
 {
 
@@ -2040,12 +2050,8 @@ void Network::netParseCommentComment(const char* comment)
     }
     else
     {
-	int newsize = 2 + STRLEN(this->comment) + STRLEN(comment) -
-		      STRLEN(" comment: ");
-	char *new_comment = new char[newsize];
-	strcpy(new_comment, this->comment);
-	strcat(new_comment, "\n");
-	strcat(new_comment, comment + STRLEN(" comment: "));
+	char *new_comment = appendNetworkComment(this->comment,
+                                                  comment + STRLEN(" comment: "));
 	delete[] this->comment;
 	this->comment = new_comment;
     }
