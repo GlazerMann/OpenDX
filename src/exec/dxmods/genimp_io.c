@@ -11,6 +11,8 @@
 
 #include <dxconfig.h>
 #include <limits.h>
+#include <errno.h>
+#include <stdlib.h>
 
 
 /*
@@ -1237,7 +1239,7 @@ static Error copy_ascii_string(char *out, size_t capacity, const char *text)
     if (n && text[n - 1] == '\n')
         --n;
     if (!n || n >= capacity) {
-        DXSetError(ERROR_DATA_INVALID, "General Array string does not fit its declared length");
+        DXSetError(ERROR_DATA_INVALID, "General Array token exceeds its destination size");
         return ERROR;
     }
     memcpy(out, text, n);
@@ -1258,7 +1260,7 @@ static Error read_ascii_string(FILE *fp, char *out, size_t capacity)
         c = getc(fp);
     } while (c != EOF && isspace((unsigned char)c));
     if (c == EOF) {
-        DXSetError(ERROR_MISSING_DATA, "Missing General Array string");
+        DXSetError(ERROR_MISSING_DATA, "Missing General Array token");
         return ERROR;
     }
 
@@ -1269,7 +1271,7 @@ static Error read_ascii_string(FILE *fp, char *out, size_t capacity)
         }
         if (n == capacity - 1) {
             out[n] = '\0';
-            DXSetError(ERROR_DATA_INVALID, "General Array string does not fit its declared length");
+            DXSetError(ERROR_DATA_INVALID, "General Array token exceeds its destination size");
             return ERROR;
         }
         out[n++] = (char)c;
@@ -1281,104 +1283,108 @@ static Error read_ascii_string(FILE *fp, char *out, size_t capacity)
         return ERROR;
     }
     if (ferror(fp)) {
-        DXSetError(ERROR_DATA_INVALID, "Error reading General Array string");
+        DXSetError(ERROR_DATA_INVALID, "Error reading General Array token");
         return ERROR;
     }
     return OK;
 }
 
-/*
- * DXRead a value of type 't' from stream fp and put it in the index'th
- * array position relative to data for the given type. 
- * 
- */
-static Error
-read_ascii(FILE *fp, Type t, void *data, int index, int slot_size)
+/* Validate the conversion and its destination range before storing. */
+static Error store_ascii_number(const char *text, Type t, void *data, int index)
 {
-    int r, i;
-    char string[80];
+    char *end;
+    long integer = 0;
+    unsigned long positive = 0;
+    float single = 0;
+    double real = 0;
+
+    while (isspace((unsigned char)*text))
+        ++text;
+    if (!*text || !data || index < 0)
+        goto invalid;
+    errno = 0;
+    switch (t) {
+    case TYPE_FLOAT:
+        single = strtof(text, &end);
+        break;
+    case TYPE_DOUBLE:
+        real = strtod(text, &end);
+        break;
+    case TYPE_UINT:
+    case TYPE_USHORT:
+    case TYPE_UBYTE:
+        if (*text == '-')
+            goto invalid;
+        positive = strtoul(text, &end, 10);
+        break;
+    case TYPE_INT:
+    case TYPE_SHORT:
+    case TYPE_BYTE:
+        integer = strtol(text, &end, 10);
+        break;
+    default:
+        goto invalid;
+    }
+    if (errno == ERANGE || end == text)
+        goto invalid;
+    while (isspace((unsigned char)*end))
+        ++end;
+    if (*end)
+        goto invalid;
 
     switch (t) {
     case TYPE_BYTE:
-	r = fscanf(fp,"%d",&i);
-	if (r != 1)
-	    break;
-	if (i<DXD_MIN_BYTE || i>DXD_MAX_BYTE) {
-	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"byte"); 
-	    goto error;
-	}
-	DREF(dx_byte,data,index) = (dx_byte)i;
-	break;
-    case TYPE_UBYTE:
-	r = fscanf(fp,"%d",&i);
-	if (r != 1)
-	    break;
-	if (i<0 || i>DXD_MAX_UBYTE) {
-	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"ubyte"); 
-	    goto error;
-	}
-	DREF(ubyte,data,index) = (ubyte)i;
-	break;
+        if (integer < DXD_MIN_BYTE || integer > DXD_MAX_BYTE) goto invalid;
+        DREF(dx_byte, data, index) = (dx_byte)integer;
+        break;
     case TYPE_SHORT:
-	r = fscanf(fp,"%d",&i);
-	if (r != 1)
-	    break;
-	if (i<DXD_MIN_SHORT || i>DXD_MAX_SHORT) {
-	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"short");
-	    goto error;
-	}
-	DREF(short,data,index) = (short)i;
-	break;
-    case TYPE_USHORT:
-	r = fscanf(fp,"%d",&i);
-	if (r != 1)
-	    break;
-	if (i<0 || i>DXD_MAX_USHORT) {
-	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"ushort");
-	    goto error;
-	}
-	DREF(unsigned short,data,index) = (unsigned short)i;
-	break;
+        if (integer < DXD_MIN_SHORT || integer > DXD_MAX_SHORT) goto invalid;
+        DREF(short, data, index) = (short)integer;
+        break;
     case TYPE_INT:
-	r = fscanf(fp,"%d",&DREF(int,data,index));
-	break;
+        if (integer < INT_MIN || integer > INT_MAX) goto invalid;
+        DREF(int, data, index) = (int)integer;
+        break;
+    case TYPE_UBYTE:
+        if (positive > DXD_MAX_UBYTE) goto invalid;
+        DREF(ubyte, data, index) = (ubyte)positive;
+        break;
+    case TYPE_USHORT:
+        if (positive > DXD_MAX_USHORT) goto invalid;
+        DREF(unsigned short, data, index) = (unsigned short)positive;
+        break;
     case TYPE_UINT:
-  	r = fscanf(fp,"%u",&DREF(unsigned int,data,index));
-	break;
+        if (positive > UINT_MAX) goto invalid;
+        DREF(unsigned int, data, index) = (unsigned int)positive;
+        break;
     case TYPE_FLOAT:
-	r = fscanf(fp,"%f",&DREF(float,data,index));
-	break;
+        DREF(float, data, index) = single;
+        break;
     case TYPE_DOUBLE:
-	r = fscanf(fp,"%lf",&DREF(double,data,index));
-	break;
-    case TYPE_STRING:
-        if (!data || index < 0 || slot_size <= 0) {
-            DXSetError(ERROR_DATA_INVALID, "Invalid string slot in General Array data");
-            goto error;
-        }
-        return read_ascii_string(fp, &DREF(char,data,index), (size_t)slot_size);
+        DREF(double, data, index) = real;
+        break;
     default:
-	DXErrorGoto(ERROR_INTERNAL, 
-		"Type not implemented for ascii files");
+        goto invalid;
     }
-
-    if (r == 0){
-        if (fscanf(fp,"%70s",string) == 1)
-            DXSetError(ERROR_DATA_INVALID, "#10906",string);
-        else
-            DXSetError(ERROR_DATA_INVALID, "Invalid ASCII value");
-        goto error;
-    }
-
-    if (r == EOF){
-	DXSetError(ERROR_MISSING_DATA, "#10898",_dxd_gi_filename);
-        goto error;
-    }
-
     return OK;
-error:
+invalid:
+    DXSetError(ERROR_DATA_INVALID, "Invalid or out-of-range General Array number");
     return ERROR;
+}
 
+static Error read_ascii(FILE *fp, Type t, void *data, int index, int slot_size)
+{
+    char token[MAX_DSTR];
+    if (t == TYPE_STRING) {
+        if (!data || index < 0 || slot_size <= 0) {
+            DXSetError(ERROR_DATA_INVALID, "Invalid General Array string slot");
+            return ERROR;
+        }
+        return read_ascii_string(fp, &DREF(char, data, index), (size_t)slot_size);
+    }
+    if (!read_ascii_string(fp, token, sizeof(token)))
+        return ERROR;
+    return store_ascii_number(token, t, data, index);
 }
 
 /* Leave the last separator for the record/header reader. */
@@ -1420,100 +1426,18 @@ missing:
 static Error
 convert_string(char *s, Type t, void *data, int index,int *nl, int slot_size)
 {
-    int i;
-    float f;
-    double d;
-
-    /* if newline return nl=1 */
-    if (s[0]=='\n') {*nl=1; return OK;}
- 
-    switch (t) {
-    case TYPE_BYTE:
-        if (sscanf(s,"%d",&i) <= 0) {
-                DXSetError(ERROR_DATA_INVALID,"#10907","byte",s);
-                goto error;
-        }
-        if (i<DXD_MIN_BYTE || i>DXD_MAX_BYTE) {
-            DXSetError(ERROR_DATA_INVALID,"#10905",i,"byte");
-            goto error;
-        }
-        DREF(dx_byte,data,index) = (dx_byte)i;
-        break;
-    case TYPE_UBYTE:
-	if (sscanf(s,"%d",&i) <= 0) {
-		DXSetError(ERROR_DATA_INVALID,"#10907","ubyte",s);
-		goto error;
-	}
-	if (i<0 || i>DXD_MAX_UBYTE) {
-	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"ubyte");
-	    goto error;
-	}
-	DREF(ubyte,data,index) = (ubyte)i;
-	break;
-    case TYPE_SHORT:
-        if (sscanf(s,"%d",&i) <= 0) {
-                DXSetError(ERROR_DATA_INVALID,"#10907","short",s);
-                goto error;
-        }
-        if (i<DXD_MIN_SHORT || i>DXD_MAX_SHORT) {
-            DXSetError(ERROR_DATA_INVALID,"#10905",i,"short");
-            goto error;
-        }
-        DREF(short,data,index) = (short)i;
-        break;
-    case TYPE_USHORT:
-	if (sscanf(s,"%d",&i) <= 0) {
-		DXSetError(ERROR_DATA_INVALID,"#10907","ushort",s);
-		goto error;
-	}
-	if (i<0 || i>DXD_MAX_USHORT) {
-	    DXSetError(ERROR_DATA_INVALID,"#10905",i,"ushort");
-	    goto error;
-	}
-	DREF(unsigned short,data,index) = (unsigned short)i;
-	break;
-    case TYPE_INT:
-	if (sscanf(s,"%d",&i) <= 0) {
-		DXSetError(ERROR_DATA_INVALID,"#10907","int",s);
-		goto error;
-	}
-	DREF(int,data,index) = i; 
-	break;
-    case TYPE_UINT:
-	if (sscanf(s,"%u",&i) <= 0) {
-		DXSetError(ERROR_DATA_INVALID,"#10907","uint",s);
-		goto error;
-	}
-	DREF(unsigned int,data,index) = i; 
-	break;
-    case TYPE_FLOAT:
-	if (sscanf(s,"%f",&f) <= 0) {
-		DXSetError(ERROR_DATA_INVALID,"#10907","float",s);
-		goto error;
-	}
-	DREF(float,data,index) = f; 
-	break;
-    case TYPE_DOUBLE:
-	if (sscanf(s,"%lf",&d) <= 0) {
-		DXSetError(ERROR_DATA_INVALID,"#10907","double",s);
-		goto error;
-	}
-	DREF(double,data,index) = d; 
-	break;
-    case TYPE_STRING:
-        if (!data || index < 0 || slot_size <= 0) {
-            DXSetError(ERROR_DATA_INVALID, "Invalid string slot in General Array data");
-            goto error;
-        }
-        return copy_ascii_string(&DREF(char,data,index), (size_t)slot_size, s);
-    default:
-	DXErrorGoto(ERROR_INTERNAL, "Unexpected type for ascii files");
+    if (s[0] == '\n') {
+        *nl = 1;
+        return OK;
     }
-
-    return OK;
-error:
-    return ERROR;
-
+    if (t == TYPE_STRING) {
+        if (!data || index < 0 || slot_size <= 0) {
+            DXSetError(ERROR_DATA_INVALID, "Invalid General Array string slot");
+            return ERROR;
+        }
+        return copy_ascii_string(&DREF(char, data, index), (size_t)slot_size, s);
+    }
+    return store_ascii_number(s, t, data, index);
 }
 
 /*
@@ -1831,11 +1755,13 @@ extract_fromline(char str[MAX_DSTR],int which)
                       DXSetError(ERROR_DATA_INVALID, "Too many values in General Array metadata");
                       goto error;
                   }
-                  if (strlen(str + k) >= sizeof(r)) {
+                  size_t token_size = strcspn(str + k, " \t\r\n");
+                  if (token_size >= sizeof(r)) {
                       DXSetError(ERROR_DATA_INVALID, "General Array metadata value is too long");
                       goto error;
                   }
-                  memcpy(r, str + k, strlen(str + k) + 1);
+                  memcpy(r, str + k, token_size);
+                  r[token_size] = '\0';
 	          if (!convert_string(r,t,_dxd_gi_fromfile[i]->data,index,&nl,0))
 	             goto error;
 	          if (nl){
