@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -336,41 +338,34 @@ char *NodeDefinition::getMDFHeaderString()
 //
 char *NodeDefinition::getMDFParametersString(boolean inputs)
 {
-#define CHUNK 256
-    char *params = NULL; 
-    int currend = 0, maxlen = 0;
+    std::string result;
     ListIterator li;
-    ParameterDefinition *pd;
-
     if (inputs)
-	li.setList(this->inputDefs);	
+        li.setList(this->inputDefs);
     else
-	li.setList(this->outputDefs);	
-
-    while ( (pd = (ParameterDefinition*)li.getNext()) ) {
-	char *line = pd->getMDFString();
-	int linelen = STRLEN(line) + 1;
-	if (linelen + currend > maxlen) {
-	    maxlen = ( CHUNK > linelen ? CHUNK : linelen) + currend;
-	    params = (char*)REALLOC(params, maxlen * sizeof(char));
-	    if (currend == 0)	// The first time
-		*params = '\0';
-	}
-	strcat(&params[currend], line);
-	currend += linelen - 1;
-	delete[] line;
-    } 
-
-    if (inputs && this->isInputRepeatable()) {
-	if (maxlen - currend < 32)
-	    params = (char*)REALLOC(params, (32 + currend) * sizeof(char));
-	sprintf(&params[currend],"REPEAT %d\n",this->getInputRepeatCount());
-    } else if (!inputs && this->isOutputRepeatable()) {
-	if (maxlen - currend < 32)
-	    params = (char*)REALLOC(params, (32 + currend) * sizeof(char));
-	sprintf(&params[currend],"REPEAT %d\n",this->getOutputRepeatCount());
+        li.setList(this->outputDefs);
+    ParameterDefinition *pd;
+    while ((pd = (ParameterDefinition *)li.getNext())) {
+        char *line = pd->getMDFString();
+        if (line) {
+            result += line;
+            delete[] line;
+        }
     }
-
+    if (inputs && this->isInputRepeatable()) {
+        result += "REPEAT ";
+        result += std::to_string(this->getInputRepeatCount());
+        result += '\n';
+    } else if (!inputs && this->isOutputRepeatable()) {
+        result += "REPEAT ";
+        result += std::to_string(this->getOutputRepeatCount());
+        result += '\n';
+    }
+    if (result.empty())
+        return NULL;
+    char *params = (char *)MALLOC(result.size() + 1);
+    if (params)
+        memcpy(params, result.c_str(), result.size() + 1);
     return params;
 }
 #define MDF_SWITCH		0x01

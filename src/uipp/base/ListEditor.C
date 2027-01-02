@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -79,43 +81,22 @@ ListEditor::~ListEditor()
 #define CHUNKSIZE 64 
 char *ListEditor::buildDXList()
 {
-    int i, count = this->getListItemCount();
-    char *list;
-
-
-    if (count > 0) {
-        int maxsize = CHUNKSIZE, size = 6;
-	list = (char*)MALLOC(CHUNKSIZE*sizeof(char));
-	strcpy(list,"{ ");
-  	char *p = list;
-	for (i=1 ; i<=count ; p+=STRLEN(p), i++) {
-	    char *s = this->getListItem(i);
-	    size += STRLEN(s);
-	    if (size >= maxsize) {
-		maxsize = size + CHUNKSIZE;
-		list = (char*)REALLOC((void*)list, 
-				      maxsize * sizeof(char));
-		p = list;
-	    }
-	    if (s) {
-		strcat(p,s);
-		XtFree(s);
-	    }
-	    if (i == count) 
-	       strcat(p," ");
-	    else
-	       strcat(p,", ");
-	    size += 2;
-	}
-	if (size >= maxsize) {
-	    maxsize = size + 4;
-	    list = (char*)REALLOC((void*)list, 
-				      maxsize * sizeof(char));
-	}
-        strcat(list,"}");
-    } else {
-	list = NULL; 
+    int count = this->getListItemCount();
+    if (count <= 0)
+        return NULL;
+    std::string result = "{ ";
+    for (int i = 1; i <= count; ++i) {
+        char *item = this->getListItem(i);
+        if (item) {
+            result += item;
+            XtFree(item);
+        }
+        result += i == count ? " " : ", ";
     }
+    result += "}";
+    char *list = (char *)MALLOC(result.size() + 1);
+    if (list)
+        memcpy(list, result.c_str(), result.size() + 1);
     return list;
 }
 

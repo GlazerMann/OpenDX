@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <string>
+#include <dx/checkedstring.h>
 #include <memory>
 #include <vector>
 #include <new>
@@ -1077,11 +1078,11 @@ boolean strip_all_zeros)
     // if the value is an integer value). 
     //
     if (!strchr(buf,'.') && !strchr(buf,'e')) {
-	strcat(buf,".0");
+	dx_string_append(buf, 64, ".0");
 	if (decimals > 1) {
 	    int i;
-	    for (i=1 ; i<decimals ; i++)
-		strcat(buf,"0");
+	    for (i=1; i<decimals && dx_string_append(buf, 64, "0"); ++i)
+                ;
 	}
     } 
  
@@ -1339,8 +1340,8 @@ char *DXValue::AppendListItem(const char *list, const char *item)
 	    nlist = NULL; 
 	} else {
 	    *c = '\0';	
-	    strcat(c-1, item);
-	    strcat(c, " }");
+	    memcpy(c, item, strlen(item));
+            memcpy(c + strlen(item), " }", sizeof(" }"));
 	}
     }
 
@@ -1489,18 +1490,9 @@ boolean DXValue::ClampVSIValue(const char *val, Type valtype,
 
     if (valtype & DXType::ListType) {
 	int index = -1;
-	char *clamped = NULL;
-	char *p=NULL;
-	int maxlen = 0, clampedlen = 0;
-	if (clampedval) {
-	    maxlen = STRLEN(val) + 16;	
-	    clamped = new char[maxlen];
-	    strcpy(clamped,"{");
-	    clampedlen = 1;
-	    p = clamped;
-	}
+        std::string clamped = "{";
 	while (DXValue::NextListItem(val,&index,valtype,itembuf,1024)) {
-	    char *newval, *s;
+	    char *newval = NULL, *s;
 	    if (ClampVSIValue(itembuf,itemtype,mins,maxs,&newval)) {
 	        ASSERT(newval);
 	        s = newval;
@@ -1508,48 +1500,20 @@ boolean DXValue::ClampVSIValue(const char *val, Type valtype,
 	    } else {
 	       s = itembuf;
 	    }
-	    if (clamped) {
-		int newchars = STRLEN(s) + 2;	
-		if (clampedlen + newchars >= maxlen )  {
-		    if (newchars < clampedlen)
-			maxlen = 2 * clampedlen; 
-		    else
-			maxlen = clampedlen + newchars;  
-		    char *grown = new char[maxlen];
-		    strcpy(grown, clamped);
-		    delete[] clamped;
-		    clamped = grown;
-		    p = clamped;
-		    clampedlen = 0;	// Set correctly below.
-		}
-		strcat(p, " ");
-		strcat(p, s);
-		int l = STRLEN(p);
-		p += l; 
-		clampedlen += l;
-	    }
+            if (clampedval) {
+                clamped += ' ';
+                clamped += s;
+            }
 	    if (newval)
 		delete[] newval;
 	}
-	if (reset) {
-	    if (clamped) {
-		if (maxlen - clampedlen <= 1)
-		{
-		    maxlen += 2;
-		    char *grown = new char[maxlen];
-		    strcpy(grown, clamped);
-		    delete[] clamped;
-		    p = clamped = grown;
-		}
-		strcat(p,"}");
-	    }
-	} else {
-	    if (clamped)
-		delete[] clamped;
-	    clamped = NULL;
-	}
-	if (clampedval)
-	    *clampedval = clamped;
+        if (clampedval) {
+            if (reset) {
+                clamped += '}';
+                *clampedval = DuplicateString(clamped.c_str());
+            } else
+                *clampedval = NULL;
+        }
     } else {
 
 	int i, ncomp;
@@ -1561,9 +1525,8 @@ boolean DXValue::ClampVSIValue(const char *val, Type valtype,
 	else
 	    ncomp = 1;
 
-	itembuf[0] = '\0';
-	if (isvector)
-	   strcat(itembuf,"[");
+	std::string formatted;
+        if (isvector) formatted += '[';
 
 	for (i=0 ; i<ncomp ; i++) {
 	    double val;
@@ -1584,18 +1547,19 @@ boolean DXValue::ClampVSIValue(const char *val, Type valtype,
 		reset = TRUE;
 	    }
 	    if (isinteger) {
-		sprintf(valbuf,"%d ", (int)(val));
+		snprintf(valbuf, sizeof(valbuf), "%d", (int)(val));
 	    } else {
 		DXValue::FormatDouble(val,valbuf);
-		strcat(valbuf," ");
+
 	    }
-	    strcat(itembuf, valbuf);
+	    formatted += valbuf;
+            formatted += ' ';
 	}
 	if (clampedval) {
 	    if (reset) {
 		if (isvector)
-               	    strcat(itembuf,"]");
-		*clampedval = DuplicateString(itembuf);
+                    formatted += ']';
+		*clampedval = DuplicateString(formatted.c_str());
 	    } else 
 		*clampedval = NULL;
         }
@@ -1878,7 +1842,7 @@ double DXValue::getVectorComponentValue(int component)
 char *DXValue::InsertListItem(const char *list, const char *item,
 				Type listtype, int position)
 {
-   char *p, *value = NULL, *newlist, *buf;
+   char *value = NULL, *newlist, *buf;
    int i, idx;
    boolean premature_end;
    int listlen = STRLEN(list);
@@ -1892,8 +1856,8 @@ char *DXValue::InsertListItem(const char *list, const char *item,
 	return newlist;
    }
    
-   buf = new char[(listlen > itemlen ? listlen : itemlen)];
-   newlist= new char [listlen + itemlen + 32];
+   buf = new char[(listlen > itemlen ? listlen : itemlen) + 1];
+   std::string inserted = "{";
 
    //
    // Skip over the first list delimiter.
@@ -1904,33 +1868,32 @@ char *DXValue::InsertListItem(const char *list, const char *item,
    //
    // Skip over the first 'position-1' items.
    //
-   strcpy(newlist,"{"); 
-   p = newlist;
+
    premature_end = FALSE;
-   for (i=1, p+=STRLEN(p); i<position ; i++, p += STRLEN(p)) {
+   for (i=1; i<position; i++) {
         value = DXValue::NextListItem(list, &idx, listtype, buf);    
         if (!value) {
    	    premature_end = FALSE;
             break;
 	}
-	strcat(p," ");	
-	strcat(p,buf);	
+	inserted += " ";
+	inserted += buf;
    }
    //
    // Insert the new item. 
    //
-   strcat(p," ");
-   strcat(p,item);
+   inserted += " ";
+   inserted += item;
 
    //
    // Tack on the rest of the list. 
    //
    if (premature_end)
-   	strcat(p,"}");
+        inserted += "}";
    else
-	strcat(p,&list[idx]);
+	inserted += &list[idx];
 
-   delete buf;
-   return newlist;
+   delete[] buf;
+   return DuplicateString(inserted.c_str());
 }
 #endif // 00	Not needed yet
