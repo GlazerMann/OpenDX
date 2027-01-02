@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -405,19 +407,12 @@ void ParameterCDB::changeInput(int index)
     if (types != NULL && types[0] != NULL)
     {
 	int i = 0;
-	int len = STRLEN(types[i]) + 1;
-	for (++i; types[i] != NULL; ++i)
-	    len += 4 + STRLEN(types[i]);
-	char *s = new char[len];
-	i = 0;
-	strcpy(s, types[i]);
-	for (++i; types[i] != NULL; ++i)
-	{
-	    strcat(s, " or ");
-	    strcat(s, types[i]);
-	}
-	XmTextSetString(this->type, s);
-	delete s;
+	std::string s = types[0];
+        for (i = 1; types[i] != NULL; ++i) {
+            s += " or ";
+            s += types[i];
+        }
+        XmTextSetString(this->type, const_cast<char *>(s.c_str()));
     }
     else
 	XmTextSetString(this->type, "");
@@ -467,19 +462,12 @@ void ParameterCDB::changeOutput(int index)
     if (types != NULL && types[0] != NULL)
     {
 	int i = 0;
-	int len = STRLEN(types[i]) + 1;
-	for (++i; types[i] != NULL; ++i)
-	    len += 4 + STRLEN(types[i]);
-	char *s = new char[len];
-	i = 0;
-	strcpy(s, types[i]);
-	for (++i; types[i] != NULL; ++i)
-	{
-	    strcat(s, " or ");
-	    strcat(s, types[i]);
-	}
-	XmTextSetString(this->type, s);
-	delete s;
+	std::string s = types[0];
+        for (i = 1; types[i] != NULL; ++i) {
+            s += " or ";
+            s += types[i];
+        }
+        XmTextSetString(this->type, const_cast<char *>(s.c_str()));
     }
     else
 	XmTextSetString(this->type, "");
@@ -746,12 +734,10 @@ boolean ParameterCDB::applyValues()
 		pd->setDescriptiveValue(value);
 	    else
 	    {
-		char *newValue = new char[STRLEN(value)+3];
-		strcpy(newValue, "(");
-		strcat(newValue, value);
-		strcat(newValue, ")");
-		pd->setDescriptiveValue(newValue);
-		delete newValue;
+		std::string newValue = "(";
+                newValue += value;
+                newValue += ")";
+                pd->setDescriptiveValue(newValue.c_str());
 	    }
 	    n->getNetwork()->setDirty();
 	}

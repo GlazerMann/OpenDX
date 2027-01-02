@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -332,39 +334,36 @@ boolean SelectionAttrDialog::storeAttributes()
     SelectionInstance *si = (SelectionInstance*)this->interactorInstance;
  
     count = this->getListItemCount();
-    char *vallist = new char[count * 128 + 6];
-    char *strlist = new char[count * 256 + 6];
+    std::string vallist, strlist;
 
     if (count > 0) {
-	strcpy(vallist,"{ ");
-	strcpy(strlist,"{ ");
+	vallist = "{ ";
+	strlist = "{ ";
 
 	for (i=1 ; i<=count ; i++) {
 	    text = this->getListItem(i);
 	    ParseListItem(text, value, label);
-	    strcat(vallist,value); 
-	    strcat(strlist,"\""); strcat(strlist,label); strcat(strlist,"\""); 
+	    vallist += value;
+	    strlist += "\""; strlist += label; strlist += "\"";
 	    if (i < count) {
-	       strcat(strlist,", ");
-	       strcat(vallist,", ");
+	       strlist += ", ";
+	       vallist += ", ";
 	    } else {
-	       strcat(strlist," ");
-	       strcat(vallist," ");
+	       strlist += " ";
+	       vallist += " ";
 	    }
 	    XtFree(text);
 	}
-	strcat(vallist,"}");
-	strcat(strlist,"}");
+	vallist += "}";
+	strlist += "}";
     } else {
-	strcpy(vallist,"NULL");
-	strcpy(strlist,"NULL");
+	vallist = "NULL";
+	strlist = "NULL";
     }
 
     SelectionNode *snode = (SelectionNode*)si->getNode();
-    snode->installNewOptions(vallist, strlist, TRUE);
+    snode->installNewOptions(vallist.c_str(), strlist.c_str(), TRUE);
 
-    delete vallist;
-    delete strlist;
 
     return TRUE;
 }

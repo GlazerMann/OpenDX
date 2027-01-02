@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -471,12 +473,10 @@ char *ScalarListInteractor::buildDXList()
     if (count > 0 ) {
 	ScalarNode *node = (ScalarNode*)this->interactorInstance->getNode();
 	boolean ints = node->isIntegerTypeComponent();
-        list = new char[(unsigned long)n_tuples * count * (1 + 4 + 16)  * sizeof(char)];
-	strcpy(list,"{ ");
- 	char *p = list;
-	for (i=0 ; i<count ; p+=STRLEN(p), i++) {
+        std::string result = "{ ";
+	for (i=0 ; i<count ; i++) {
 	    if (node->isVectorType()) 
-		strcat(p, "[");
+		result += "[";
 
 	    for (j=0 ; j<n_tuples ; j++) {
                 char s[128];
@@ -485,17 +485,18 @@ char *ScalarListInteractor::buildDXList()
                     DXValue::FormatDouble((double)tmp, s, 0);
                 } else
 		    DXValue::FormatDouble((double)vectors[i][j], s);
-		strcat(p,s);
-		if (n_tuples > 1) strcat(p," ");
+		result += s;
+		if (n_tuples > 1) result += " ";
 	    } 
 	    if (node->isVectorType()) 
-		strcat(p, "]");
+		result += "]";
 	    if (i == (count-1))
-	       strcat(p," ");
+	       result += " ";
 	    else
-	       strcat(p,", ");
+	       result += ", ";
 	}
-	strcat(p,"}");
+	result += "}";
+        list = DuplicateString(result.c_str());
     } else {
 	list = DuplicateString("NULL");
     }
