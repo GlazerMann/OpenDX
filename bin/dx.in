@@ -388,44 +388,26 @@ case $thissys in
     ;;
 
   SunOS*)
-    # the version comes out as A.B.C - we want just A
-    osver=`echo $thisver | sed -e '/.\..\../s/\..$//'`
-    minorver=`echo $osver | sed -e 's/^.\.//'`
-    majorver=$osver:r
-    if test $majorver -ge 5 ; then
-      exarch=solaris
-      uiarch=solaris
-      if test "$LD_LIBRARY_PATH" ; then
-        LD_LIBRARY_PATH=$LD_LIBRARY_PATH":/usr/openwin/lib:/opt/SUNWits/Graphics-sw/xgl-3.0/lib:/usr/ucblib:/usr/local/lib"
-      else
-        LD_LIBRARY_PATH="/usr/openwin/lib:/opt/SUNWits/Graphics-sw/xgl-3.0/lib:/usr/ucblib:/usr/local/lib"
-	  fi
-      #
-      # in Solaris 8 and higher, the inclusion of /usr/ucblib causes problems
-      # with dx launching the exec programatically (probably similar to
-      # the problem in SunOS4 below.
-      #
-      if test $minorver -ge 8 ; then
-         LD_LIBRARY_PATH=`echo "$LD_LIBRARY_PATH" | sed -e 's?/usr/ucblib??g' -e 's?:[:]*?:?g'`
-      fi
-	  export LD_LIBRARY_PATH
+    case "$thisver" in
+      4|4.*) echo "SunOS 4 is no longer supported" >&2; exit 1 ;;
+    esac
+    minorver=${thisver#*.}
+    minorver=${minorver%%.*}
+    exarch=solaris
+    uiarch=solaris
+    if test "$LD_LIBRARY_PATH" ; then
+      LD_LIBRARY_PATH=$LD_LIBRARY_PATH":/usr/openwin/lib:/opt/SUNWits/Graphics-sw/xgl-3.0/lib:/usr/ucblib:/usr/local/lib"
     else
-      exarch=sun4
-      uiarch=sun4
-      remote=/usr/ucb/rsh
-
-      #
-      # This is to work around a problem on SunOS4, in which a reference 
-      # to a directory that is included by default causes
-      # 'dlopen:stub interception failed' messages to appear when attempting
-      # hw rendering.
-      #
-      if test "$LD_LIBRARY_PATH" ; then
-        LD_LIBRARY_PATH=`echo "$LD_LIBRARY_PATH" | sed -e 's?/usr/ucblib??g' -e 's?/usr/lib??g' -e 's?:[:]*?:?g'`
-        export LD_LIBRARY_PATH
-      fi
-
+      LD_LIBRARY_PATH="/usr/openwin/lib:/opt/SUNWits/Graphics-sw/xgl-3.0/lib:/usr/ucblib:/usr/local/lib"
     fi
+    #
+    # in Solaris 8 and higher, the inclusion of /usr/ucblib causes problems
+    # with dx launching the exec programatically.
+    #
+    if test $minorver -ge 8 ; then
+       LD_LIBRARY_PATH=`echo "$LD_LIBRARY_PATH" | sed -e 's?/usr/ucblib??g' -e 's?:[:]*?:?g'`
+    fi
+    export LD_LIBRARY_PATH
 
     # make sure we don't use openwin files
     unset XFILESEARCHPATH
@@ -442,12 +424,9 @@ case $thissys in
 
     ;;
 
-  dgux)
-    exarch=aviion
-    uiarch=aviion
-
-    remote=/usr/bin/remsh
-
+  dgux*|DGUX*)
+    echo "DG/UX is no longer supported" >&2
+    exit 1
     ;;
 
   OSF1*)
@@ -1568,10 +1547,6 @@ fi
 # Set some special motif bindings for the various user interfaces
 #
 case $uiarch in
-  aviion)
-	motifcmd="-xrm"
-    motifbind="\"*defaultVirtualBindings: osfDelete : <Key>Delete \n osfBackSpace: <Key>BackSpace \n osfLeft : <Key>Left \n osfRight : <Key>Right \n osfUp : <Key>Up \n osfDown : <Key>Down \n osfPageUp : <Key>Prior \n osfPageDown : <Key>Next \n osfInsert : <Key>Insert\""
-    ;;
   alphax)
 	XNLSPATH=$dxroot/lib_alphax/nls
 	export XNLSPATH
@@ -1822,7 +1797,7 @@ case $uiarch in
       echo "WARNING!  This machine appears to NOT be a model 7xx/8xx"
       echo "Continuing, but unexpected errors may result."
     fi ;;
-  sun4|solaris|aviion|alphax|linux|freebsd|macos|cygwin)
+  solaris|alphax|linux|freebsd|macos|cygwin)
     ;;
   *)
     echo "DX user interface does not run on this architecture"

@@ -196,9 +196,6 @@ const char *const GARMainWindow::DefaultResources[] =
     "*rightOffset:                                10",
     "*XmToggleButton.shadowThickness:             0",
     "*radiobox.shadowThickness:                   0",
-#ifdef aviion
-    "*om.labelString:                             ",
-#endif
     //"*modify_tb.labelString:             	       none",
 
     "*fileMenu.labelString:                       File",

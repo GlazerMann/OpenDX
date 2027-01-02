@@ -208,11 +208,7 @@ do {									\
 /*
 // What type does malloc return
 */
-#ifdef sun4
-# define MALLOC_RETURNS malloc_t
-#else
 # define MALLOC_RETURNS void*
-#endif
 
 #define MALLOC(n)    ((void*)malloc(n))
 #define CALLOC(n,s)  ((void*)calloc((n),(s)))

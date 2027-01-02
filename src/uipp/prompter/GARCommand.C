@@ -49,9 +49,6 @@ boolean GARCommand::doIt(CommandInterface *)
     unsigned long mode;
     int dirty;
     std::stringstream tmpstr;
-#ifdef aviion
-    std::stringstream tmpstr2;
-#endif
 
     switch (this->option)
     {
@@ -84,23 +81,15 @@ boolean GARCommand::doIt(CommandInterface *)
                 dirty = theGARApplication->isDirty();
 		if(!gmw->validateGAR(False)) return False;
 		gmw->saveGAR(&tmpstr);
-#ifdef aviion
-		gmw->saveGAR(&tmpstr2);
-#endif
 		mode = gmw->getMode(&tmpstr);
 		if(mode & GMW_FULL)
 		{
 		    WarningMessage("Sorry, the prompter can't be simplified");
 		    break;
 		}
-// All these ifdefs because the aviion C++ libs don't seem to have seekg
-#ifdef aviion
-		theGARApplication->changeMode(mode, &tmpstr2);
-#else
 		tmpstr.clear();
 		tmpstr.seekg(0, std::ios::beg);
 		theGARApplication->changeMode(mode, &tmpstr);
-#endif
                 if (dirty) theGARApplication->setDirty();
 	    break;
 
