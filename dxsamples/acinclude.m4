@@ -53,6 +53,9 @@ AC_DEFUN([DX_GET_ARCH], [
   AS_IF([test -z "$DXARCH" || test ! -r "$DXINST/lib_$DXARCH/arch.mak"], [
     AC_MSG_ERROR([missing installed arch.mak for $DXARCH under $DXINST])
   ])
+  case "$DXARCH" in
+    sun4|aviion) AC_MSG_ERROR([unsupported legacy architecture: $DXARCH]) ;;
+  esac
   AC_MSG_RESULT([$DXARCH])
 ])
 
@@ -71,11 +74,6 @@ AC_DEFUN([DX_ARCH_SPECIFIC],
 		DXEXEC_IMP='-e DXEntry -bI:$(BASE)/lib/dxexec.exp'
 		C_LDARGS=
 	    fi
-	    ;;
-	sun4)
-	    DXEXEC_EXP=
-	    DXEXEC_IMP=
-	    C_LDARGS='-K pic -Xa'
 	    ;;
 	solaris)
 	    DXEXEC_EXP=
@@ -113,9 +111,6 @@ AC_DEFUN([DX_ARCH_SPECIFIC],
 	    ;;
 	pvs)
 	    echo pvs no longer supported
-	    ;;
-	aviion)
-	    echo aviion no longer supported
 	    ;;
 	freebsd)
 	    DXEXEC_EXP='-Wl,-export-dynamic'

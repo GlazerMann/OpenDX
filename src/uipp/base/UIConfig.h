@@ -19,21 +19,6 @@
 #define __CONFIG_H__
 
 /*
-// ANSI sprint() returns an int, the number of characters placed in 
-// output string.  Some other sprintf()'s return the input string.
-*/
-#ifdef sun4
-# define NON_ANSI_SPRINTF
-#endif
-
-/*
-// If this system doesn't implement strerror
-*/
-#ifdef sun4
-# define NEEDS_STRERROR
-#endif
-
-/*
 // If this system hasn't implemented strrstr 
 */
 #ifndef hp700
@@ -44,11 +29,7 @@
 /*
 // What type does malloc return
 */
-#ifdef sun4
-# define MALLOC_RETURNS malloc_t
-#else
 # define MALLOC_RETURNS void*
-#endif
 
 /*
 // If int abs(int) is defined in math.h, and this causes problems vis a vis
@@ -58,12 +39,6 @@
 # define ABS_IN_MATH_H
 #endif
 
-/*
-// if there is no gethostname declaration, define this.
-// ibm6000 because of AIX4.1 header files problems. Remove this when fixed.
-*/
-#if defined(alphax) || defined(aviion) || defined(solaris) || defined(ibm6000) || defined(sun4) || defined(os2)
-#endif
 /*
 // define CFRONT_3_0_INLINE if you cannot have functional code after a
 // return statement in an inline function.  Most DX headers don't do this
@@ -77,7 +52,7 @@
 // Define this if the system has an herror function to print errors of 
 // gethostbyname, etc.
 */
-#if !defined(sun4) && !defined(hp700) && !defined(solaris) && !defined(alphax)
+#if !defined(hp700) && !defined(solaris) && !defined(alphax)
 # define HAS_HERROR
 #endif
 
@@ -88,15 +63,15 @@
 */
 #if defined(sgi)
 # define EXECVE_2ND_TYPE char **
-#elif defined(hp700) || defined(aviion) || defined(ibm6000) || defined(solaris) || defined(alphax) || defined(linux) || defined(freebsd)
+#elif defined(hp700) || defined(ibm6000) || defined(solaris) || defined(alphax) || defined(linux) || defined(freebsd)
 # define EXECVE_2ND_TYPE char * const*
 #else
 # define EXECVE_2ND_TYPE const char **
 #endif
 
-#if defined(sun4) || defined(sgi)
+#if defined(sgi)
 # define EXECVE_3RD_TYPE char **
-#elif defined(hp700) || defined(aviion) || defined(ibm6000) || defined(solaris) || defined(alphax) || defined(linux) || defined(freebsd)
+#elif defined(hp700) || defined(ibm6000) || defined(solaris) || defined(alphax) || defined(linux) || defined(freebsd)
 # define EXECVE_3RD_TYPE char * const*
 #else
 # define EXECVE_3RD_TYPE const char **
@@ -134,7 +109,7 @@
 // Define SIGNAL_RETURN_TYPE to be the type returned by the signal() routine.
 //
 */
-#if defined(sun4) || defined(solaris)
+#if defined(solaris)
 # define SIGNAL_RETURN_TYPE SIG_PF
 #elif defined(sgi)
   typedef void (*DX_SIG_VAL)(int, ...);
@@ -147,25 +122,25 @@
 /*
 // Define NO_CC_TEMPLATES if the C++ compiler cannot handle 3.0 templates.
 */
-#if defined(intelnt) || defined(aviion) || defined(solaris) || defined(WIN32)
+#if defined(intelnt) || defined(solaris) || defined(WIN32)
 #define NO_CC_TEMPLATES
 #endif
 
 /*
 // Define DUMMY_FOR_LIST_WIDGET if the list widgets need dummy code to resize.
 */
-#if defined(aviion) || defined(hp700) || defined(sun4) || defined(sgi) || defined(alphax)
+#if defined(hp700) || defined(sgi) || defined(alphax)
 #define DUMMY_FOR_LIST_WIDGET
 #endif
 
 /*
  * Enables development kit stuff that is not in the mainline product (yet?).
  * For example, VPE->File->Save as C Code option.
- * The hp and aviion can't handle aggregate initialization of arrays, and 
+ * The HP compiler cannot handle aggregate initialization of arrays, and
  * since this is only used for debuggable (unreleased) code, we can just 
- * not support this feature on the HP and DG.
+ * not support this feature on HP.
  */
-#if defined(DEBUG) && !defined(hp700) && !defined(aviion) && !defined(intelnt) && !defined(OS2) && !defined(WIN32)
+#if defined(DEBUG) && !defined(hp700) && !defined(intelnt) && !defined(OS2) && !defined(WIN32)
 # define DXUI_DEVKIT
 #endif
 
@@ -199,10 +174,6 @@
 # define DXD_ARCHNAME "solaris"
 # define DXD_HAS_CRYPT 1
 #endif
-#ifdef sun4
-# define DXD_ARCHNAME "sun4"
-# define DXD_HAS_CRYPT 1
-#endif
 #ifdef sgi
 # define DXD_HAS_CRYPT 1
 # define DXD_ARCHNAME "sgi"
@@ -210,10 +181,6 @@
 #ifdef hp700
 # define DXD_HAS_CRYPT 1
 # define DXD_ARCHNAME "hp700"
-#endif
-#ifdef aviion 
-# define DXD_HAS_CRYPT 1
-# define DXD_ARCHNAME "aviion"
 #endif
 #ifdef os2
 # define DXD_DO_NOT_REQ_SYS_PARAM_H

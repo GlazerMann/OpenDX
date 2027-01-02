@@ -309,43 +309,6 @@ char *strrstr(char *, char *);
 
 #endif  /* ibm6000 */
 
-/* sun sparc II
- */
-#ifdef sun4
-
-#include <sys/types.h>
-
-/* license manager active in this version */
-#undef DXD_LICENSED_VERSION
-
-/* supports full IEEE standard floating point, including under/overflow */
-#define DXD_STANDARD_IEEE 1
-
-/* hardware rendering is an option? */
-#define DXD_CAN_HAVE_HW_RENDERING 1
-
-/* socket-specific ifdefs */
-#define DXD_SOCKET_UNIXDOMAIN_OK 1
-#define DXD_HAS_GETDTABLESIZE    1
-#define DXD_HAS_GETHOSTBYNAME    1
-
-/* can you use rlimit to stop the exec from creating a huge core file? */
-#define DXD_HAS_RLIMIT 1
-
-/* Does the X server behave correctly for a move of a XGL window */
-#define DXD_HW_XSERVER_MOVE_OK 1
-
-/* can use the crypt system call for data encryption */
-#define DXD_HAS_CRYPT  1
-
-/* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
-#define DXD_HAS_UNIX_SYS_INCLUDES 1
-
-/* system includes support for the vfork() system call */
-#define DXD_HAS_VFORK 1
-
-#endif  /* sun4 */
-
 /* sun sparc solaris 
  */
 #ifdef solaris
@@ -413,40 +376,6 @@ union wait{
 #define DXD_HAS_VFORK 1
 
 #endif  /* solaris */
-
-/* data general AViiON
- */
-#ifdef aviion
-
-#include <sys/types.h>
-
-/* license manager active in this version */
-#undef DXD_LICENSED_VERSION
-
-/* supports full IEEE standard floating point, including under/overflow */
-#define DXD_STANDARD_IEEE 1
-
-/* socket-specific ifdefs */
-#define DXD_SOCKET_UNIXDOMAIN_OK 1
-#define DXD_HAS_GETDTABLESIZE    1
-#define DXD_HAS_GETHOSTBYNAME    1
-
-/* can you use rlimit to stop the exec from creating a huge core file? */
-#define DXD_HAS_RLIMIT 1
-
-/* can use the crypt system call for data encryption */
-#define DXD_HAS_CRYPT  1
-
-/* the system routine herror() doesn't exist on this architecture */
-#define herror perror
-
-/* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
-#define DXD_HAS_UNIX_SYS_INCLUDES 1
-
-/* system includes support for the vfork() system call */
-#define DXD_HAS_VFORK 1
-
-#endif  /* aviion */
 
 #if defined(intelnt) || defined(WIN32)
 

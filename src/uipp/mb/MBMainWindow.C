@@ -137,9 +137,6 @@ const char *const MBMainWindow::DefaultResources[] =
     "*leftOffset:                                 10",
     "*rightOffset:                                10",
     "*XmToggleButton.shadowThickness:             0",
-#ifdef aviion
-    "*om.labelString:                             ",
-#endif
     "*fileMenu.labelString:                       File",
     "*fileMenu.mnemonic:                          F",
 

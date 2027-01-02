@@ -90,6 +90,12 @@ AC_DEFUN([DX_ARCHITECTURE],
             esac
         fi
     ])
+    case "$host_os" in
+        sunos4*|dgux*) AC_MSG_ERROR([SunOS 4 and DG/UX are no longer supported]) ;;
+    esac
+    case "$ac_cv_dx_arch" in
+        sun4|aviion) AC_MSG_ERROR([unsupported legacy architecture: $ac_cv_dx_arch]) ;;
+    esac
     ARCH=$ac_cv_dx_arch
     AC_MSG_RESULT($ARCH)
     AC_SUBST(ARCH)
