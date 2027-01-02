@@ -32,6 +32,8 @@
  */
 
 #include <string.h>
+#include <ctype.h>
+#include <stdio.h>
 #include "genimp.h"
 
 static int  FgetAsciiData(FILE *, void **, int);
@@ -43,8 +45,10 @@ static int  VgetBinaryData(FILE *, void **, int);
 static int  RVgetAsciiData(FILE *, void **, int);
 static int  RVgetBinaryData(FILE *, void **, int);
 
-static Error convert_string(char *s, Type t, void *data, int index, int *nl);
-static Error read_ascii(FILE *fp, Type t, void *data, int index);
+static Error convert_string(char *s, Type t, void *data, int index, int *nl, int slot_size);
+static Error read_ascii(FILE *fp, Type t, void *data, int index, int slot_size);
+static Error copy_fixed_field(char *out, size_t capacity, const char *line, size_t offset, int width);
+static Error advance_fixed_offset(size_t *offset, int count, int width);
 static Error skip_header(FILE *fp,struct header *); 
 static Error skip_bdata(FILE *fp, int toskip);
 static Error skip_ascii(FILE *fp, int num);
@@ -252,9 +256,10 @@ int _dxf_gi_importDatafile(void **data,FILE **fp)
 
 static int FgetAsciiData(FILE *fp, void **data, int size)
 {
-  int cnt, f, k, comp, d, dim, width;
-  int step, s,nl=0,maxseries,sersize=0;
-  char *str, r[MAX_DSTR], *op;
+  int cnt, f, comp, d, dim, width;
+  int step, s,nl=0,maxseries;
+  size_t k;
+  char *str = NULL, r[MAX_DSTR], *op;
   Type t;
 
   size = _dxfnumGridPoints(0);
@@ -263,14 +268,6 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
   for (s=_dxd_gi_series-1; s>=0; s--)
      if (_dxd_gi_whichser[s] == ON) break;
   maxseries = s+1;
-  /* how many numbers per series */
-  for (f=0; f<_dxd_gi_numflds; f++){
-     if (_dxd_gi_var[f]->datatype==TYPE_STRING) dim=1;
-     else dim = _dxd_gi_var[f]->datadim;
-     sersize += dim;
-  }
-  sersize = size * sersize;
-
   if ( _dxd_gi_asciiformat == FREE )
     {
       for (s=step= 0; s<maxseries; s++, step += _dxd_gi_numflds)
@@ -286,11 +283,11 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
 		      for (comp = 0; comp < dim; comp++) 
 			{
 			  d = (cnt*dim) + comp;
-			  if (!read_ascii(fp,t,data[step+f],d)) {
+			  if (!read_ascii(fp,t,data[step+f],d,_dxd_gi_var[f]->datadim)) {
 			    op = "Reading";
 			    goto parse_error;
 			  }
-			  if (t==TYPE_STRING) comp=dim;
+			  if (t==TYPE_STRING) break;
 			}
 		    }
 		  else
@@ -301,7 +298,7 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
 			    op = "Skipping";
 			    goto parse_error;
 			  }
-			  if (t==TYPE_STRING) comp=dim;
+			  if (t==TYPE_STRING) break;
 			}
 		    }
 		}  
@@ -316,6 +313,7 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
     {
       op = "Reading";
       str = (char *)DXAllocate(MAX_DSTR);
+      if (!str) goto error;
       for (s=comp=f=step=0; s < maxseries; s++, step += _dxd_gi_numflds)
 	{
 	  for (cnt=0; cnt < size; cnt++)
@@ -331,7 +329,8 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
 	      k = 0;
 	      for (f=0; f < _dxd_gi_numflds; f++)
 		{
-		  k += _dxd_gi_var[f]->leading;
+		  if (!advance_fixed_offset(&k, _dxd_gi_var[f]->leading, 1))
+                    goto parse_error;
 	  	  t = _dxd_gi_var[f]->datatype;
     	  	  dim = _dxd_gi_var[f]->datadim;
 	  	  width = _dxd_gi_var[f]->width;
@@ -340,18 +339,20 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
 		      for (comp = 0; comp < dim; comp++)
 			{
 			  d = (cnt*dim) + comp;
-			  strncpy(r, &str[k], width);
-			  r[width] = '\0';
-			  if (!convert_string(r,t,data[step+f],d,&nl))
+			  if (!copy_fixed_field(r, sizeof(r), str, k, width))
+			    goto parse_error;
+			  if (!convert_string(r,t,data[step+f],d,&nl,_dxd_gi_var[f]->datadim))
 				goto parse_error;
-			  k += width;
-			  if (t==TYPE_STRING) comp=dim;
+			  if (!advance_fixed_offset(&k, 1, width))
+			    goto parse_error;
+			  if (t==TYPE_STRING) break;
 			} 
 		    }
 		  else
 		    {
 		      if (t==TYPE_STRING) dim=1;   
-		      k += dim*width;
+		      if (!advance_fixed_offset(&k, dim, width))
+                        goto parse_error;
 		    }
 		}
 		}
@@ -362,6 +363,7 @@ static int FgetAsciiData(FILE *fp, void **data, int size)
            }
 	}
         DXFree(str);
+        str = NULL;
     }
   else 
     {
@@ -374,6 +376,7 @@ parse_error:
   add_parse_message(op, s,f,cnt,comp);
 
 error:
+  if (str) DXFree(str);
   return ERROR;
 }
 
@@ -491,9 +494,10 @@ parse_error:
 
 static int RgetAsciiData(FILE *fp, void **data, int size)
 {
-  int cnt=0, f, comp, d, dim, ll=0, kk, elements,leading,width;
+  int cnt=0, f, comp, d, dim, ll=0, elements,leading,width;
+  size_t kk;
   int step, s, nl=0,maxseries;
-  char *str, r[MAX_DSTR], *op;
+  char *str = NULL, r[MAX_DSTR], *op;
   Type t;
   struct header rec_sep;
 
@@ -518,11 +522,11 @@ static int RgetAsciiData(FILE *fp, void **data, int size)
 		      d = comp;
 		      for (cnt = 0; cnt < size; cnt++) 
 			{
-			  if (!read_ascii(fp,t,data[step+f],d))  {
+			  if (!read_ascii(fp,t,data[step+f],d,_dxd_gi_var[f]->datadim))  {
 		            op = "Reading";
 			    goto parse_error;
 			  }
-			  d += dim;
+			  if (cnt + 1 < size) d += dim;
 			}
 	                if (t == TYPE_STRING) dim=1;
                       /* skip according to record separator */
@@ -558,6 +562,7 @@ static int RgetAsciiData(FILE *fp, void **data, int size)
     {
       op = "Reading";
       str = (char *)DXAllocate(MAX_DSTR);
+      if (!str) goto error;
       for (s=step= 0; s < maxseries; s++, step += _dxd_gi_numflds)
 	{
 	  for (f = 0; f < _dxd_gi_numflds; f++)
@@ -568,24 +573,28 @@ static int RgetAsciiData(FILE *fp, void **data, int size)
 	      elements = _dxd_gi_var[f]->elements;
 	      leading = _dxd_gi_var[f]->leading;
 	      width = _dxd_gi_var[f]->width;
+              if (elements <= 0 || leading < 0 || width <= 0 || (size_t)width >= sizeof(r)) {
+                  DXSetError(ERROR_DATA_INVALID, "Invalid General Array fixed-width block");
+                  goto error;
+              }
 	      for (comp = 0; comp < dim; comp++) 
 		{
 		  d = comp;
-		  for (cnt=0; cnt<size; cnt+=elements) 
+		  for (cnt=0; cnt<size; cnt+=(elements < size-cnt ? elements : size-cnt))
 		    {
 		      if (!(skip_numchar(fp, leading, &str))) 
 			goto parse_error;
 		      kk = 0;
-		      for( ll=0; ll<elements; ll++)
+		      for( ll=0; ll<elements && ll<size-cnt; ll++)
 			{
 			  if (cnt+ll < size)
 			    {
-			      strncpy(r, &str[kk], width);
-			      r[width] = '\0';
+			      if (!copy_fixed_field(r, sizeof(r), str, kk, width))
+			        goto parse_error;
 			      if (_dxd_gi_whichflds[f] == ON && 
 				  _dxd_gi_whichser[s] == ON)
 				{
-				  if (!convert_string(r,t,data[step+f],d,&nl))
+				  if (!convert_string(r,t,data[step+f],d,&nl,_dxd_gi_var[f]->datadim))
 				    goto parse_error;
  				  if (nl==1){
 	                            if (!(skip_numchar(fp, leading, &str)))
@@ -595,8 +604,9 @@ static int RgetAsciiData(FILE *fp, void **data, int size)
 				    ll--;
  				  }
 				  else{
-				     kk+=width;
-				     d+=dim;
+				     if (!advance_fixed_offset(&kk, 1, width))
+				       goto parse_error;
+				     if (cnt + ll + 1 < size) d+=dim;
 				  }
 				}
 			      else
@@ -608,8 +618,9 @@ static int RgetAsciiData(FILE *fp, void **data, int size)
 				      goto parse_error;
 			         }
 			         else{
-				   d+=dim;
-			           kk+=width;
+				   if (cnt + ll + 1 < size) d+=dim;
+			           if (!advance_fixed_offset(&kk, 1, width))
+			             goto parse_error;
 				 }
 				}
 			    }
@@ -629,12 +640,14 @@ static int RgetAsciiData(FILE *fp, void **data, int size)
           }
         } 
         DXFree(str);
+        str = NULL;
     }
   return OK;
   
 parse_error:
   add_parse_message(op,s,f,cnt+ll,comp);
  error:
+  if (str) DXFree(str);
   return ERROR;
 }
 
@@ -766,9 +779,10 @@ error:
 
 static int VgetAsciiData(FILE *fp, void **data, int size)
 {
-  int s, f, l=0, ll, kk, dim, elements, leading, width;
+  int s, f, l=0, ll, dim, elements, leading, width;
+  size_t kk;
   int step, dim_mul_size,nl=0; 
-  char *str, r[MAX_DSTR], *op;
+  char *str = NULL, r[MAX_DSTR], *op;
   Type t;
   struct header rec_sep;
   int offset = 1, d;
@@ -791,7 +805,7 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
 		{
 		  step = s*_dxd_gi_numflds;
 		  for (l = 0, d = 0; l < dim*size; l++) {
-		    if (!read_ascii(fp,t,data[step+f],d)) {
+		    if (!read_ascii(fp,t,data[step+f],d,_dxd_gi_var[f]->datadim)) {
       			op = "Reading";
 		        goto parse_error;
 		    }
@@ -821,6 +835,7 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
     {
       op = "Reading";
       str = (char *)DXAllocate(MAX_DSTR);
+      if (!str) goto error;
       for (f = 0; f < _dxd_gi_numflds; f++)
 	{
 	  size = _dxfnumGridPoints(f);
@@ -829,6 +844,10 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
 	  elements = _dxd_gi_var[f]->elements;
 	  leading = _dxd_gi_var[f]->leading;
 	  width = _dxd_gi_var[f]->width;
+              if (elements <= 0 || leading < 0 || width <= 0 || (size_t)width >= sizeof(r)) {
+                  DXSetError(ERROR_DATA_INVALID, "Invalid General Array fixed-width block");
+                  goto error;
+              }
 	  offset = 1;
 	  if (t == TYPE_STRING) {
 	     offset = dim;
@@ -838,20 +857,20 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
 	  for (s = 0; s < _dxd_gi_series; s++)
 	    {
 	      step = s*_dxd_gi_numflds;
-	      for (l = 0, d = 0; l < dim_mul_size; l+=elements) 
+	      for (l = 0, d = 0; l < dim_mul_size; l+=(elements < dim_mul_size-l ? elements : dim_mul_size-l))
 		{
 		  if (!(skip_numchar(fp, leading, &str)))
 		    goto parse_error;
 		  kk = 0;
-		  for( ll=0; ll<elements; ll++)
+		  for( ll=0; ll<elements && ll<dim_mul_size-l; ll++)
 		    {
 		      if ( l+ll < dim_mul_size )
 			{
+			  if (!copy_fixed_field(r, sizeof(r), str, kk, width))
+			    goto parse_error;
 			  if (_dxd_gi_whichflds[f] == ON && _dxd_gi_whichser[s] == ON)
 			    {
-			      strncpy(r, &str[kk], width);
-			      r[width] = '\0';
-			      if (!convert_string(r,t,data[step+f],d,&nl))
+			      if (!convert_string(r,t,data[step+f],d,&nl,_dxd_gi_var[f]->datadim))
 				goto parse_error;
 			      if (nl==1){
 				nl=0;
@@ -862,7 +881,8 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
 			      }
 			      else{
 				d += offset;
-				kk+=width;
+				if (!advance_fixed_offset(&kk, 1, width))
+				  goto parse_error;
 			      }
 			    }
 			  else
@@ -875,7 +895,8 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
 			      }
 			      else{
 				 d += offset;
-			         kk += width;
+			         if (!advance_fixed_offset(&kk, 1, width))
+			           goto parse_error;
 			      }
 			    }
 			}
@@ -893,12 +914,14 @@ static int VgetAsciiData(FILE *fp, void **data, int size)
                     }
 	}
         DXFree(str);
+        str = NULL;
     }
   return OK;
   
 parse_error:
   add_parse_message(op,s,f,l/dim,l%dim);
  error:
+  if (str) DXFree(str);
   return ERROR;
 }
 
@@ -957,9 +980,10 @@ error:
 
 static int RVgetAsciiData(FILE *fp, void **data, int size)
 {
-  int f, cnt=0, ll=0, kk, dim,elements,leading,width;
+  int f, cnt=0, ll=0, dim,elements,leading,width;
+  size_t kk;
   int step=0, s=0, dim_mul_size,nl=0,maxseries;
-  char *str, r[MAX_DSTR], *op;
+  char *str = NULL, r[MAX_DSTR], *op;
   Type t;
   struct header rec_sep;
   int d, offset = 1;
@@ -987,7 +1011,7 @@ static int RVgetAsciiData(FILE *fp, void **data, int size)
 		{
 		  for (cnt = 0, d = 0; cnt < dim*size; cnt++) 
 		    {
-		      if (!read_ascii(fp,t,data[step+f],d)) {
+		      if (!read_ascii(fp,t,data[step+f],d,_dxd_gi_var[f]->datadim)) {
 			op = "Reading";
 			goto parse_error;
 		      }
@@ -1017,6 +1041,7 @@ static int RVgetAsciiData(FILE *fp, void **data, int size)
     {
       op = "Reading";
       str = (char *)DXAllocate(MAX_DSTR);
+      if (!str) goto error;
       for (s=step = 0; s < maxseries; s++, step += _dxd_gi_numflds)
 	{
 	  for (f = 0; f < _dxd_gi_numflds; f++)
@@ -1027,26 +1052,30 @@ static int RVgetAsciiData(FILE *fp, void **data, int size)
 	      elements = _dxd_gi_var[f]->elements;
 	      leading = _dxd_gi_var[f]->leading;
 	      width = _dxd_gi_var[f]->width;
+              if (elements <= 0 || leading < 0 || width <= 0 || (size_t)width >= sizeof(r)) {
+                  DXSetError(ERROR_DATA_INVALID, "Invalid General Array fixed-width block");
+                  goto error;
+              }
 	      offset = 1;
 	      if (t == TYPE_STRING) {
 		 offset = dim;
 		 dim=1;
 	      }
 	      dim_mul_size = dim*size;
-	      for (cnt = 0, d = 0; cnt < dim_mul_size; cnt+=elements) 
+	      for (cnt = 0, d = 0; cnt < dim_mul_size; cnt+=(elements < dim_mul_size-cnt ? elements : dim_mul_size-cnt))
 		{
 		  if (!(skip_numchar(fp, leading, &str)))
 		    goto parse_error;
 		  kk = 0;
-		  for( ll=0; ll<elements; ll++)
+		  for( ll=0; ll<elements && ll<dim_mul_size-cnt; ll++)
 		    {
 		      if ( cnt+ll < dim_mul_size )
 			{
-			  strncpy(r, &str[kk], width);
-			  r[width] = '\0';
+			  if (!copy_fixed_field(r, sizeof(r), str, kk, width))
+			    goto parse_error;
 			  if (_dxd_gi_whichflds[f] == ON && _dxd_gi_whichser[s]==ON)
 			    {
-			      if (!convert_string(r,t,data[step+f],d,&nl))
+			      if (!convert_string(r,t,data[step+f],d,&nl,_dxd_gi_var[f]->datadim))
 				goto parse_error;
 			      if (nl==1){
 			        ll--;
@@ -1057,7 +1086,8 @@ static int RVgetAsciiData(FILE *fp, void **data, int size)
 			      }
 			      else{
 				 d += offset;
-			         kk+=width;
+			         if (!advance_fixed_offset(&kk, 1, width))
+			           goto parse_error;
 			      }
 			    }
 			  else
@@ -1070,7 +1100,8 @@ static int RVgetAsciiData(FILE *fp, void **data, int size)
 			      }
 			      else{
 				 d += offset;
-			         kk+=width;
+			         if (!advance_fixed_offset(&kk, 1, width))
+			           goto parse_error;
 			      }
 			    }
 			}
@@ -1088,12 +1119,14 @@ static int RVgetAsciiData(FILE *fp, void **data, int size)
            }
 	}
         DXFree(str);
+        str = NULL;
     }
   return OK;
   
 parse_error:
   add_parse_message(op, s,f,(cnt+ll)/dim,(cnt+ll)%dim);
 error:
+  if (str) DXFree(str);
   return ERROR;
 }
 
@@ -1151,13 +1184,97 @@ static int RVgetBinaryData(FILE *fp, void **data, int size)
   return ERROR;
 }
 
+/* Extract one fixed-width field without overrunning the temporary buffer.
+ * A short final field is still NUL-terminated, as with the old strncpy. */
+static Error copy_fixed_field(char *out, size_t capacity, const char *line,
+                              size_t offset, int width)
+{
+    size_t length = strlen(line), n;
+    if (width <= 0 || (size_t)width >= capacity || offset > length) {
+        DXSetError(ERROR_DATA_INVALID, "Invalid General Array field width or offset");
+        return ERROR;
+    }
+    n = length - offset;
+    if (n > (size_t)width)
+        n = (size_t)width;
+    memcpy(out, line + offset, n);
+    out[n] = '\0';
+    return OK;
+}
+
+/* Fixed-width input offsets can include skipped fields and leading padding. */
+static Error advance_fixed_offset(size_t *offset, int count, int width)
+{
+    if (count < 0 || width <= 0 ||
+        (size_t)count > ((size_t)-1 - *offset) / (size_t)width) {
+        DXSetError(ERROR_DATA_INVALID, "Invalid General Array field offset");
+        return ERROR;
+    }
+    *offset += (size_t)count * (size_t)width;
+    return OK;
+}
+
+/* The slot size includes its terminating NUL. Reject oversized strings rather
+ * than silently truncating them or allowing one slot to overwrite the next. */
+static Error copy_ascii_string(char *out, size_t capacity, const char *text)
+{
+    size_t n = strlen(text);
+    if (n && text[n - 1] == '\n')
+        --n;
+    if (!n || n >= capacity) {
+        DXSetError(ERROR_DATA_INVALID, "General Array string does not fit its declared length");
+        return ERROR;
+    }
+    memcpy(out, text, n);
+    out[n] = '\0';
+    return OK;
+}
+
+static Error read_ascii_string(FILE *fp, char *out, size_t capacity)
+{
+    size_t n = 0;
+    int c;
+
+    if (!capacity) {
+        DXSetError(ERROR_DATA_INVALID, "Invalid string slot in General Array data");
+        return ERROR;
+    }
+    do {
+        c = getc(fp);
+    } while (c != EOF && isspace((unsigned char)c));
+    if (c == EOF) {
+        DXSetError(ERROR_MISSING_DATA, "Missing General Array string");
+        return ERROR;
+    }
+
+    while (c != EOF && !isspace((unsigned char)c)) {
+        if (n == capacity - 1) {
+            out[n] = '\0';
+            DXSetError(ERROR_DATA_INVALID, "General Array string does not fit its declared length");
+            return ERROR;
+        }
+        out[n++] = (char)c;
+        c = getc(fp);
+    }
+    out[n] = '\0';
+    if (c != EOF && ungetc(c, fp) == EOF) {
+        DXSetError(ERROR_DATA_INVALID, "Cannot preserve General Array field separator");
+        return ERROR;
+    }
+    if (ferror(fp)) {
+        DXSetError(ERROR_DATA_INVALID, "Error reading General Array string");
+        return ERROR;
+    }
+    return OK;
+}
+
 /*
  * DXRead a value of type 't' from stream fp and put it in the index'th
  * array position relative to data for the given type. 
  * 
  */
 static Error
-read_ascii(FILE *fp, Type t, void *data, int index)
+read_ascii(FILE *fp, Type t, void *data, int index, int slot_size)
 {
     int r, i;
     char string[80];
@@ -1216,8 +1333,11 @@ read_ascii(FILE *fp, Type t, void *data, int index)
 	r = fscanf(fp,"%lf",&DREF(double,data,index));
 	break;
     case TYPE_STRING:
-	r = fscanf(fp,"%s",&DREF(char,data,index));
-	break;
+        if (!data || index < 0 || slot_size <= 0) {
+            DXSetError(ERROR_DATA_INVALID, "Invalid string slot in General Array data");
+            goto error;
+        }
+        return read_ascii_string(fp, &DREF(char,data,index), (size_t)slot_size);
     default:
 	DXErrorGoto(ERROR_INTERNAL, 
 		"Type not implemented for ascii files");
@@ -1276,12 +1396,11 @@ skip_ascii(FILE *fp, int num)
  * given type. 
  */
 static Error
-convert_string(char *s, Type t, void *data, int index,int *nl)
+convert_string(char *s, Type t, void *data, int index,int *nl, int slot_size)
 {
     int i;
     float f;
     double d;
-	char format[5];
 
     /* if newline return nl=1 */
     if (s[0]=='\n') {*nl=1; return OK;}
@@ -1360,16 +1479,11 @@ convert_string(char *s, Type t, void *data, int index,int *nl)
 	DREF(double,data,index) = d; 
 	break;
     case TYPE_STRING:
-	i = strlen(s)+1;
-	if (s[i-2] == '\n') 
-	   s[i-2] = '\0';
-	i = strlen(s) + 1;
-	sprintf(format,"%%%dc",i);
-	if (sscanf(s,format,&DREF(char,data,index)) <=0){
-		DXSetError(ERROR_DATA_INVALID,"#10907","string",s);
-		goto error;
-	}
-	break;
+        if (!data || index < 0 || slot_size <= 0) {
+            DXSetError(ERROR_DATA_INVALID, "Invalid string slot in General Array data");
+            goto error;
+        }
+        return copy_ascii_string(&DREF(char,data,index), (size_t)slot_size, s);
     default:
 	DXErrorGoto(ERROR_INTERNAL, "Unexpected type for ascii files");
     }
@@ -1650,7 +1764,8 @@ error:
 static Error
 extract_fromline(char str[MAX_DSTR],int which)
 {
-   int i,j,k,index,width,nl=0;
+   int i,j,index,width,nl=0;
+    size_t k;
    Type t;
    char r[MAX_DSTR];
 
@@ -1659,12 +1774,13 @@ extract_fromline(char str[MAX_DSTR],int which)
          j=0;
          k=0;
 	 index=0;
-         while (_dxd_gi_fromfile[i]->skip[j] >= 0){
-            k += _dxd_gi_fromfile[i]->skip[j];
+         while (j < MAX_POS_DIMS && _dxd_gi_fromfile[i]->skip[j] >= 0){
+            if (!advance_fixed_offset(&k, _dxd_gi_fromfile[i]->skip[j], 1))
+               goto error;
             width = _dxd_gi_fromfile[i]->width[j];
-            strncpy(r, &str[k], width);
-            r[width] = '\0';
-	    if (!convert_string(r,t,_dxd_gi_fromfile[i]->data,index,&nl))
+            if (!copy_fixed_field(r, sizeof(r), str, k, width))
+               goto error;
+	    if (!convert_string(r,t,_dxd_gi_fromfile[i]->data,index,&nl,0))
 	       goto error;
 	    if (nl){
 	       DXSetError(ERROR_DATA_INVALID,"error reading values");
@@ -1672,7 +1788,8 @@ extract_fromline(char str[MAX_DSTR],int which)
 	    }
             index++;
 	    j++;
-	    k += width;
+	    if (!advance_fixed_offset(&k, 1, width))
+               goto error;
          }
 	 if (j==0){	/* not skip info read all values on this line */
 	    index=0;
@@ -1680,9 +1797,17 @@ extract_fromline(char str[MAX_DSTR],int which)
 	       while(str[k]==' ' || str[k]=='\t')	/* skip whitespace */
 	          k++;
 	       if (k>=strlen(str)) break; 
-	       if (isdigit(str[k]) || str[k]=='-' || str[k]=='.'){
-	          strcpy(r,&str[k]);
-	          if (!convert_string(r,t,_dxd_gi_fromfile[i]->data,index,&nl))
+	       if (isdigit((unsigned char)str[k]) || str[k]=='-' || str[k]=='.'){
+                  if (index >= MAX_POS_DIMS) {
+                      DXSetError(ERROR_DATA_INVALID, "Too many values in General Array metadata");
+                      goto error;
+                  }
+                  if (strlen(str + k) >= sizeof(r)) {
+                      DXSetError(ERROR_DATA_INVALID, "General Array metadata value is too long");
+                      goto error;
+                  }
+                  memcpy(r, str + k, strlen(str + k) + 1);
+	          if (!convert_string(r,t,_dxd_gi_fromfile[i]->data,index,&nl,0))
 	             goto error;
 	          if (nl){
 	             DXSetError(ERROR_DATA_INVALID,"error reading values");
@@ -1690,7 +1815,7 @@ extract_fromline(char str[MAX_DSTR],int which)
 	          }
 	          _dxd_gi_fromfile[i]->skip[index] = 0;  /*set skip to indicate number*/
 	          index++;
-	          while(str[k]!=' ' && str[k]!='\t') /* skip number */
+	          while(str[k] && str[k]!=' ' && str[k]!='\t') /* skip number */
 	             k++;
 	       }
 	       else

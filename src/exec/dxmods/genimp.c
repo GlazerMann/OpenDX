@@ -13,6 +13,7 @@
 
 
 #include <string.h>
+#include <limits.h>
 #include  "genimp.h"
 
 
@@ -301,6 +302,13 @@ genimpcleanup(void)
 
 }
 
+/* Field readers use int indices and byte counts. */
+static int general_field_fits(int size, int dim, int bytes)
+{
+    return size >= 0 && dim > 0 && bytes > 0 &&
+           size <= INT_MAX / dim && size * dim <= INT_MAX / bytes;
+}
+
 /*
  * Generates a Field, Series, Field Group or Series  Group as defined
  * in the text file and the input parameters to Import().
@@ -331,12 +339,48 @@ import_Group(FILE **datafp)
   int f, i, j, d, size, member, imported_members, imported_fields;
   int delete_pos = 0, delete_con = 0,loconly = 0;
   int s;
-  void **XF;
+  void **XF = NULL;
   int dimsize[MAX_POS_DIMS];
+  int grid_size = 1, fields;
 
   /*size = _dxfnumGridPoints();*/ 
 
-  if (!(XF = (void**)DXAllocateLocalZero((unsigned long)_dxd_gi_series*_dxd_gi_numflds*sizeof(void*))))
+  /* Readers index field slots using int arithmetic. Check their dimensions
+   * before allocating buffers so a wrapped allocation cannot be smaller
+   * than the reader's declared string or numeric slot layout. */
+  if (_dxd_gi_numdims <= 0 || _dxd_gi_numdims > MAX_POS_DIMS) {
+      DXSetError(ERROR_DATA_INVALID, "Invalid General Array grid dimensionality");
+      goto error;
+  }
+  for (i = 0; i < _dxd_gi_numdims; ++i) {
+      int extent = _dxd_gi_dimsize[i];
+      if (extent <= 0 || grid_size > INT_MAX / extent) {
+          DXSetError(ERROR_DATA_INVALID, "General Array grid is too large");
+          goto error;
+      }
+      grid_size *= extent;
+  }
+  if (_dxd_gi_series <= 0 || _dxd_gi_numflds <= 0 ||
+      _dxd_gi_series > INT_MAX / _dxd_gi_numflds) {
+      DXSetError(ERROR_DATA_INVALID, "Too many General Array fields");
+      goto error;
+  }
+  fields = _dxd_gi_series * _dxd_gi_numflds;
+  if ((size_t)fields > UINT_MAX / sizeof(void *)) {
+      DXSetError(ERROR_DATA_INVALID, "Too many General Array fields");
+      goto error;
+  }
+  for (j = 0; j < _dxd_gi_numflds; ++j) {
+      int dim = _dxd_gi_var[j]->datadim;
+      int bytes = _dxd_gi_var[j]->databytes;
+      size = _dxfnumGridPoints(j);
+      if (!general_field_fits(size, dim, bytes)) {
+          DXSetError(ERROR_DATA_INVALID, "General Array field data is too large");
+          goto error;
+      }
+  }
+  XF = (void **)DXAllocateLocalZero((size_t)fields * sizeof(void *));
+  if (!XF)
       goto error;
 
   for (d = i = 0; i < _dxd_gi_series; i++)
