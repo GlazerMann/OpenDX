@@ -5,6 +5,8 @@
 /* This code licensed under the                                        */
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
+#include <limits.h>
+#include <dx/checkedstring.h>
 #include <dxconfig.h>
 #include <string>
 #include "../base/defines.h"
@@ -1175,7 +1177,10 @@ PacketIF::packetReceive(boolean readSocket)
 		// the job done.
 		//
 		ASSERT(!this->deferPacketHandling);
-		strcpy(buffer,this->line);
+		if (!dx_string_copy(buffer, sizeof(buffer), this->line)) {
+                    this->error = TRUE;
+                    return;
+                }
 		buflen = STRLEN(buffer);
 		this->line[0]     = NUL(char);
 		this->line_length = 0;
@@ -1206,12 +1211,20 @@ PacketIF::packetReceive(boolean readSocket)
 		* Append the retrieved line (fragment) to contents of current line
 		* (which may be empty or filled with a partial line).
 		*/
-		this->line_length += length;
-		while (this->line_length > this->alloc_line_length)
-			this->line = (char *)REALLOC(this->line,
-			this->alloc_line_length += 1000);
-
-		strcat(this->line, string);
+		if (length > INT_MAX - this->line_length - 1) {
+                    this->error = TRUE;
+                    return;
+                }
+                int needed = this->line_length + length + 1;
+                if (needed > this->alloc_line_length) {
+                    int capacity = needed <= INT_MAX - 1000 ? needed + 1000 : needed;
+                    char *grown = (char *)REALLOC(this->line, capacity);
+                    if (!grown) { this->error = TRUE; return; }
+                    this->line = grown;
+                    this->alloc_line_length = capacity;
+                }
+                memcpy(this->line + this->line_length, string, length + 1);
+                this->line_length += length;
 
 
 		/*
@@ -1245,12 +1258,15 @@ PacketIF::packetReceive(boolean readSocket)
 	//
 	if (i != buflen) {
 		ASSERT(this->isPacketHandlingStalled());
-		int leftover = buflen-i+1;
+		int leftover = buflen-i;
 		ASSERT(leftover > 0);
 		ASSERT(this->line_length == 0);
-		while (leftover > this->alloc_line_length)
-			this->line = (char *)REALLOC(this->line,
-			this->alloc_line_length += leftover+1);
+		if (leftover + 1 > this->alloc_line_length) {
+                    char *grown = (char *)REALLOC(this->line, leftover + 1);
+                    if (!grown) { this->error = TRUE; return; }
+                    this->line = grown;
+                    this->alloc_line_length = leftover + 1;
+                }
 		memcpy((void*)this->line, (void*)(buffer+i), leftover);
 		this->line_length = leftover;
 		this->line[leftover] = 0;
