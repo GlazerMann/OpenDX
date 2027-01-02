@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 
 #include <dx/dx.h>
@@ -248,12 +249,13 @@ ExConnectTo(char *host, char *user, char *cwd, int ac, char *av[], char *ep[],
                 }
 	        while (*path) {
 		    for (i = 0; *path != '\0' && *path != ':'; ++i, ++path) 
-		        s[i] = *path;
+		        if ((size_t)i < sizeof(s)-1) s[i] = *path;
 	 	    if (*path == ':') 
 		        ++path;
+		    if ((size_t)i >= sizeof(s)) goto error_return;
 		    s[i] = '\0';
-		    strcat (s, "/");
-		    strcat (s, av[0]);
+                if (!dx_string_append(s, sizeof(s), "/") ||
+                    !dx_string_append(s, sizeof(s), av[0])) goto error_return;
 		    if (stat (s, &sbuffer) < 0) {
 		        /* if the file doesn't exist, go on */
 		        if (errno == ENOENT) 
@@ -407,12 +409,12 @@ ExConnectTo(char *host, char *user, char *cwd, int ac, char *av[], char *ep[],
 #if DXD_HAS_LIBIOP
     {
     char cmdpvs[1000];
-    strcpy(cmdpvs, fargv[0]);
+    if (!dx_string_copy(cmdpvs, sizeof(cmdpvs), fargv[0])) goto error_return;
     for(i = 1; i < findx-1; i++) {
-        strcat(cmdpvs, " ");
-        strcat(cmdpvs, fargv[i]);
+        if (!dx_string_append(cmdpvs, sizeof(cmdpvs), " ")) goto error_return;
+        if (!dx_string_append(cmdpvs, sizeof(cmdpvs), fargv[i])) goto error_return;
     }
-    strcat(cmdpvs, "&");
+    if (!dx_string_append(cmdpvs, sizeof(cmdpvs), "&")) goto error_return;
     ExDebug("*2", "cmd to run %s", cmdpvs);
     system(cmdpvs);
     return(1);

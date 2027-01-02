@@ -15,6 +15,17 @@ int main(){fprintf(stderr, "misc/dx is only needed on Windows (non-cygwin) based
 #else /* Windows system compile application */
 
 #include "utils.h"
+#include <dx/checkedstring.h>
+#include <stdlib.h>
+
+static void append_option_or_exit(char *dst, size_t capacity, const char *src)
+{
+    if (!dx_string_append(dst, capacity, src)) {
+        fprintf(stderr, "OpenDX launcher argument or path is too long\n");
+        exit(EXIT_FAILURE);
+    }
+}
+#define DX_APPEND_OPTION(dst, src) append_option_or_exit((dst), sizeof(dst), (src))
 
 #define USE_REGISTRY 1
 
@@ -436,40 +447,40 @@ int initrun()
 
 #if defined(cygwin)
     if (dxdata && *dxdata)
-	strcat(dxdata, ":");
-    strcat(dxdata, dxroot);
+	DX_APPEND_OPTION(dxdata, ":");
+    DX_APPEND_OPTION(dxdata, dxroot);
     if(dxroot[strlen(dxroot)-1] !='/')
-	strcat(dxdata, "/");
-    strcat(dxdata,"samples/data");
+	DX_APPEND_OPTION(dxdata, "/");
+    DX_APPEND_OPTION(dxdata,"samples/data");
 #else
     if (dxdata && *dxdata)
-	strcat(dxdata, ";");
-    strcat(dxdata, dxroot);
+	DX_APPEND_OPTION(dxdata, ";");
+    DX_APPEND_OPTION(dxdata, dxroot);
     if(dxroot[strlen(dxroot)-1] !='\\')
-	strcat(dxdata, "\\");
-    strcat(dxdata,"samples\\data");
+	DX_APPEND_OPTION(dxdata, "\\");
+    DX_APPEND_OPTION(dxdata,"samples\\data");
 #endif
 
 /* Append the default dxroot/samples/macros to current macros if it doesn't exist */
 
 #if defined(cygwin)
     if(dxmacros && *dxmacros)
-	strcat(dxmacros, ":");
-    strcat(dxmacros, dxroot);
+	DX_APPEND_OPTION(dxmacros, ":");
+    DX_APPEND_OPTION(dxmacros, dxroot);
     if(dxroot[strlen(dxroot)-1] !='/')
-	strcat(dxmacros, "/");
-    strcat(dxmacros,"samples/macros");
+	DX_APPEND_OPTION(dxmacros, "/");
+    DX_APPEND_OPTION(dxmacros,"samples/macros");
 #else
    {
         namestr buf;
         strcpy(buf, dxroot);
         if(dxroot[strlen(dxroot)-1] !='\\')
-	    strcat(buf, "\\");
-        strcat(buf,"samples\\macros");
+	    DX_APPEND_OPTION(buf, "\\");
+        DX_APPEND_OPTION(buf,"samples\\macros");
         if(strstr(dxmacros, buf) == 0) {
 	    if(dxmacros && *dxmacros)
-                strcat(dxmacros, ";");
-            strcat(dxmacros, buf);
+                DX_APPEND_OPTION(dxmacros, ";");
+            DX_APPEND_OPTION(dxmacros, buf);
         }
     }
 #endif
@@ -516,8 +527,8 @@ void configure()
 				ConvertShortPathName(exceeddir);
 			if(exceeddir[strlen(exceeddir)-1] == '\\') 
 				exceeddir[strlen(exceeddir)-1] = '\0';
-			strcat(path, ";"); 
-			strcat(path, exceeddir);
+			DX_APPEND_OPTION(path, ";");
+			DX_APPEND_OPTION(path, exceeddir);
 			setenvpair("Path", path);
 			result = _spawnlp(_P_NOWAIT, "Exceed", "Exceed", NULL);
 			if(result == -1)
@@ -533,8 +544,8 @@ void configure()
 				ConvertShortPathName(starnetdir);
 			if(starnetdir[strlen(starnetdir)-1] == '\\') 
 				starnetdir[strlen(starnetdir)-1] = '\0';
-			strcat(path,";"); 
-			strcat(path, starnetdir);
+			DX_APPEND_OPTION(path,";");
+			DX_APPEND_OPTION(path, starnetdir);
 			setenvpair("Path", path);
 			result = _spawnlp(_P_NOWAIT, "xwin32", "xwin32", NULL);
 			if(result == -1)
@@ -547,8 +558,8 @@ void configure()
 				ConvertShortPathName(winaxedir);
 			if(winaxedir[strlen(winaxedir)-1] == '\\') 
 				winaxedir[strlen(winaxedir)-1] = '\0';
-			strcat(path,";"); 
-			strcat(path, winaxedir);
+			DX_APPEND_OPTION(path,";");
+			DX_APPEND_OPTION(path, winaxedir);
 			setenvpair("Path", path);
 			result = _spawnlp(_P_NOWAIT, "xserver", "xserver", NULL);
 			if(result == -1)
@@ -564,21 +575,21 @@ void configure()
 			ConvertShortPathName(exceeddir);
 		if(exceeddir[strlen(exceeddir)-1] == '\\') 
 			exceeddir[strlen(exceeddir)-1] = '\0';
-		strcat(path, ";"); 
-		strcat(path, exceeddir);
+		DX_APPEND_OPTION(path, ";");
+		DX_APPEND_OPTION(path, exceeddir);
 	}
 
 	sprintf(temp, "%s\\bin_%s", dxroot, DXD_ARCHNAME);
 	if(needShortPath)
 		ConvertShortPathName(temp);
-	strcat(path, ";"); 
-	strcat(path, temp);
+	DX_APPEND_OPTION(path, ";");
+	DX_APPEND_OPTION(path, temp);
 
 	u2d(magickhome);
 	if(needShortPath)
 		ConvertShortPathName(magickhome);
-	strcat(path, ";"); 
-	strcat(path, magickhome);
+	DX_APPEND_OPTION(path, ";");
+	DX_APPEND_OPTION(path, magickhome);
 
 	setenvpair("Path", path);
 
@@ -647,26 +658,26 @@ void dxjsconfig() {
     /* Add dxroot\bin */
     sprintf(temp, "%s\\bin", dxroot);
     ConvertShortPathName(temp);
-    strcat(path, ";"); strcat(path, temp);
+    DX_APPEND_OPTION(path, ";"); DX_APPEND_OPTION(path, temp);
 
     /* Add dxroot\bin_arch */
     sprintf(temp, "%s\\bin_%s", dxroot, DXD_ARCHNAME);
     ConvertShortPathName(temp);
-    strcat(path, ";"); strcat(path, temp);
+    DX_APPEND_OPTION(path, ";"); DX_APPEND_OPTION(path, temp);
 
     /* Add dxroot\lib_arch */
     sprintf(temp, "%s\\lib_%s", dxroot, DXD_ARCHNAME);
     ConvertShortPathName(temp);
-    strcat(path, ";"); strcat(path, temp);
+    DX_APPEND_OPTION(path, ";"); DX_APPEND_OPTION(path, temp);
 
     /* Add jdxsrvPath\lib_arch */
     sprintf(temp, "%s\\lib_%s", jdxsrvPath, DXD_ARCHNAME);
     ConvertShortPathName(temp);
-    strcat(path, ";"); strcat(path, temp);
+    DX_APPEND_OPTION(path, ";"); DX_APPEND_OPTION(path, temp);
 
     u2d(magickhome);
     ConvertShortPathName(magickhome);
-    strcat(path, ";"); strcat(path, magickhome);
+    DX_APPEND_OPTION(path, ";"); DX_APPEND_OPTION(path, magickhome);
 
     setenvpair("Path", path);
 
@@ -679,10 +690,10 @@ void dxjsconfig() {
     sprintf(temp, "%s\\dxmacros", jdxsrvPath);
     ConvertShortPathName(temp);
     if(*dxmacros)
-    	strcat(dxmacros, ";"); strcat(dxmacros, temp);
+        DX_APPEND_OPTION(dxmacros, ";"); DX_APPEND_OPTION(dxmacros, temp);
     sprintf(temp, "%s\\usermacros", jdxsrvPath);
     ConvertShortPathName(temp);
-    strcat(dxmacros, ";"); strcat(dxmacros, temp);
+    DX_APPEND_OPTION(dxmacros, ";"); DX_APPEND_OPTION(dxmacros, temp);
     setenvpair("DXMACROS",	dxmacros);
 
     strcpy(dxinclude, dxmacros);
@@ -691,7 +702,7 @@ void dxjsconfig() {
     sprintf(temp, "%s\\userdata", jdxsrvPath);
     ConvertShortPathName(temp);
     if(*dxdata)
-    	strcat(dxdata, ";"); strcat(dxdata, temp);
+        DX_APPEND_OPTION(dxdata, ";"); DX_APPEND_OPTION(dxdata, temp);
     setenvpair("DXDATA",	dxdata);
 
     setenvpair("DXMODULES",	dxmodules);
@@ -790,8 +801,8 @@ int buildcmd()
 		}
 		else if (prompter) {
 			if (*FileName) {
-				strcat(prompterflags, " -file ");
-				strcat(prompterflags, FileName);
+				DX_APPEND_OPTION(prompterflags, " -file ");
+				DX_APPEND_OPTION(prompterflags, FileName);
 			}
 			sprintf(cmd, "%s%sbin_%s%sprompter%s %s", dxuiroot, DIRSEP, uiarch, DIRSEP, EXE_EXT, prompterflags);
 			u2d(cmd);
@@ -823,29 +834,29 @@ int buildcmd()
 			uimode, uidebug, uimem, uilog, uicache,
 			uiread, uitrace, uitime, uihilite, uimdf, xparms,
 			uirestrict);
-			strcat(uiflags, tmp);
+			DX_APPEND_OPTION(uiflags, tmp);
 			if (portset) {
-				strcat(uiflags, " -port ");
-				strcat(uiflags, port);
+				DX_APPEND_OPTION(uiflags, " -port ");
+				DX_APPEND_OPTION(uiflags, port);
 			}
 			if (*FileName) {
-				strcat(uiflags, " -program ");
-				strcat(uiflags, FileName);
+				DX_APPEND_OPTION(uiflags, " -program ");
+				DX_APPEND_OPTION(uiflags, FileName);
 			}
 			if (uionly)
-				strcat(uiflags, " -uionly");
+				DX_APPEND_OPTION(uiflags, " -uionly");
 			if (wizard)
-				strcat(uiflags, " -wizard");
+				DX_APPEND_OPTION(uiflags, " -wizard");
 #ifndef DXD_WIN 
 			if (*cdto) {
-				strcat(uiflags, " -directory ");
-				strcat(uiflags, cdto);
+				DX_APPEND_OPTION(uiflags, " -directory ");
+				DX_APPEND_OPTION(uiflags, cdto);
 			}
 #endif
 			if (strcmp(dxexec, dxexecdef)) {
-				strcat(uiflags, " -exec ");
+				DX_APPEND_OPTION(uiflags, " -exec ");
 				d2u(dxexec);
-				strcat(uiflags, dxexec);
+				DX_APPEND_OPTION(uiflags, dxexec);
 			}
 
 			sprintf(cmd, "%s %s", dxui, uiflags);
@@ -964,8 +975,8 @@ int getparms(int argc, char **argv)
 	    readpipe = 1;
 	else
 	{
-	    strcat(argstr, parm[n]);
-	    strcat(argstr, " ");
+	    DX_APPEND_OPTION(argstr, parm[n]);
+	    DX_APPEND_OPTION(argstr, " ");
 	    n++;
 	}
     }
@@ -1074,8 +1085,8 @@ int fillparms(char *s, int *n)
     strcpy(val, s);
 
 #define add(val)		\
-    strcat(val, " ");		\
-    strcat(val, s);
+    DX_APPEND_OPTION(val, " ");		\
+    DX_APPEND_OPTION(val, s);
 
 #define add2(val1, val2)	\
     add(val1)			\
@@ -1083,7 +1094,7 @@ int fillparms(char *s, int *n)
 
 #define argadd(what, val)		\
     is(what)				\
-	strcat(val, " -" #what);	\
+	DX_APPEND_OPTION(val, " -" #what);	\
     next
 
 #define eq(val)			\
@@ -1111,7 +1122,7 @@ int fillparms(char *s, int *n)
     is(val)								\
 	strcpy(msgstr, "ignoring option -" #val  " and its value, ");	\
 	advance;							\
-	strcat(msgstr, s);						\
+	DX_APPEND_OPTION(msgstr, s);						\
 	printf("%s\n", msgstr);						\
     next
 
@@ -1172,7 +1183,7 @@ int parseparms()
 	is(memory)
 	    check("-memory: missing parameter, must give number of Megabytes");
 	    strcpy(exmem, " -M");
-	    strcat(exmem, s);
+	    DX_APPEND_OPTION(exmem, s);
 	    strcpy(uimem, "-memory");
 	    add(uimem);
 	next
@@ -1340,7 +1351,7 @@ int parseparms()
 
 	is(cfg)
 	    check("-cfg: missing configuration file");
-	    strcat(uiflags, "-cfg");
+	    DX_APPEND_OPTION(uiflags, "-cfg");
 	    add(uiflags);
 	next
 
@@ -1377,9 +1388,9 @@ int parseparms()
 	is(mdf)
 	    check("-mdf: missing filename");
 	    set(dxmdf);
-	    strcat(exmdf, " -F");
+	    DX_APPEND_OPTION(exmdf, " -F");
 	    add(exmdf);
-	    strcat(uimdf, " -mdf");
+	    DX_APPEND_OPTION(uimdf, " -mdf");
 	    add(uimdf);
 	next
 
@@ -1391,7 +1402,7 @@ int parseparms()
 
 	is(uimdf)
 	    check("-uimdf: missing filename");
-	    strcat(uimdf, " -uimdf");
+	    DX_APPEND_OPTION(uimdf, " -uimdf");
 	    add(uimdf);
 	next
 
@@ -1544,7 +1555,7 @@ int parseparms()
 
 	startswith(-)
 	    strcpy(errmsg, "Unrecognized parameter: ");
-	    strcat(errmsg, s);
+	    DX_APPEND_OPTION(errmsg, s);
 	    goto error;
 	next
 
