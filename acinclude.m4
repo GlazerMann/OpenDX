@@ -1,17 +1,4 @@
 dnl
-dnl  For intel link, list X libs
-dnl  ------------------------------------------------------------
-AC_DEFUN([DX_XLIBS],
-[
-AC_SUBST(DX_XLIBS_LIST)
-if test "$ARCH" = "intelnt" ; then
-      DX_XLIBS_LIST="hclglx.lib xm.lib xt.lib xlibcon.lib xlib.lib"
-else
-      DX_XLIBS_LIST=""
-fi
-])
-
-dnl
 dnl  Check the headers for the DX build. This is similar to AC_CHECK_HEADER, but
 dnl  avoids putting every header in the dxconfig.h file.
 dnl  -------------------------------------------------------------
@@ -518,37 +505,6 @@ done
 echo the third arg to getsockname is pointer to $socket_argtype
 rm socketHdrs.h
 AC_LANG_POP([])
-])
-
-
-dnl
-dnl  More information for setting up CYGWIN
-dnl  -------------------------------------------------------------
-AC_DEFUN([DX_CYGWIN_MOUNTS],
-[
-changequote(<<,>>)dnl
-AC_MSG_CHECKING(if intelnt on cygwin, check for mounts)
-    mnts="none"
-    if test "$ARCH" = "intelnt" ; then
-	    tt=`uname -s  | tr A-Z a-z | sed "s/^.*cygwin.*$/yes/"`
-	    if test "$tt" = "yes" ; then
-	    	    AC_MSG_RESULT(yes)
-		    AC_MSG_CHECKING(mounted disks)
-		    mnts="`mount | sed '1d' | grep "^[^cC]:" | sed "s?\(.:\)[ ]*\([^ ][^ ]*\).*?-mount:\2=\1?"`"
-		    if test ! -z "$mnts" ; then
-			    CFLAGS="$CFLAGS $mnts"
-			    CPPFLAGS="$CPPFLAGS $mnts"
-			    CXXFLAGS="$CXXFLAGS $mnts"
-		    else
-			    mnts="none"
-		    fi
-		    AC_MSG_RESULT($mnts)
-	    fi
-	    AC_MSG_RESULT(no)
-    else
-	    AC_MSG_RESULT(no)
-    fi
-changequote([,])dnl
 ])
 
 
@@ -1125,40 +1081,3 @@ dnl don't require SHARED_LINK to be set going in, but if set, it overrides any s
 		DX_RTL_DXENTRY="-eDXEntry"
         fi
 ])
-
-#
-# autoconf macro to remove duplicated elements in a list, but to leave
-# in place only the *last* occurence of each duplicate element.
-# Intended for use with lists of -l args, and the like.
-#
-# usage: AC_UTILS_UNIQUIFY([list],[shell-var-to-set-to-uniquified-list])
-
-AC_DEFUN([AC_UTILS_UNIQUIFY],
-[
-ac_u_bar=""
-for arg in $1 ; do
-changequote(<<,>>)dnl
-	x=`echo $arg | tr -dc '[:alnum:]'`
-changequote([,])dnl
-	eval test x\${ac_u_$x} = x;
-	if test $? = 0 ; then
-		eval ac_u_$x=1
-		export eval ac_u_$x
-	else
-		eval ac_u_$x=\`expr \${ac_u_$x} + 1\`
-		export eval ac_u_$x
-	fi
-done
-
-for arg in $1 ; do
-changequote(<<,>>)dnl
-	x=`echo $arg | tr -dc '[:alnum:]'`
-changequote([,])dnl
-	eval ac_u_${x}=\`expr \${ac_u_$x} - 1\`
-	eval test \$ac_u_${x} = 0;
-	if test $? = 0 ; then
-		ac_u_bar="$ac_u_bar $arg"
-	fi
-done
-$2="$ac_u_bar"
-])      

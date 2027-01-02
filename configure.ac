@@ -108,13 +108,6 @@ AC_ARG_ENABLE(new-keylayout,
 	      [with_new_keylayout='no'])
 
 
-dnl Since building the libs for all the formats and DX stuff takes so long
-dnl this allows you to disable it while developing/extending dx.
-AC_ARG_ENABLE(buildlibdx,
-	      [  --enable-buildlibdx     enable building libDX.a (default is yes)],
-	      [with_buildlibdx=$enableval],
-	      [with_buildlibdx='yes'])
-
 dnl This allows you to disable installing the dx html documentation.
 AC_ARG_ENABLE(installhtml,
 	      [  --enable-installhtml    enable install of html docs (default is yes)],
@@ -519,7 +512,6 @@ fi
 
 dnl AC_LANG([C])
 
-dnl DX_CYGWIN_MOUNTS
 DX_SET_RTL_FLAGS
 AC_CHECK_LIB(pthread, pthread_getspecific)
 
@@ -666,8 +658,6 @@ dnl A couple libs for cygwin
 AC_CHECK_LIB(REXP, regcomp)
 DX_CHECK_TGMATH
 
-dnl If buildlibdx off then pass this down to the Makefile
-AM_CONDITIONAL(WITH_BUILDLIBDX, test $with_buildlibdx = 'yes') 
 dnl If install html off then pass this to its Makefile
 AM_CONDITIONAL(WITH_INSTALLHTML, test $with_installhtml = 'yes') 
 
@@ -1527,7 +1517,6 @@ printf '  %-32s %s\n' \
     "SMP Linux:" "$with_smp_linux" \
     "Distributed DX:" "$with_ddx" \
     "New keyboard layout:" "$with_new_keylayout" \
-    "Build libDX:" "$with_buildlibdx" \
     "Install HTML documentation:" "$with_installhtml" \
     "Large file support:" "${enable_largefile:-yes}" \
     "Large arenas:" "$with_large_arenas" \
