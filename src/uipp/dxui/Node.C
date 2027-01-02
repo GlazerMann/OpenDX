@@ -8,7 +8,6 @@
 
 #include <string>
 #include <memory>
-#include <vector>
 
 #include <dxconfig.h>
 #include "../base/defines.h"
@@ -360,49 +359,33 @@ char *Node::getNetworkIONameString( int index, boolean input, char *buffer)
 //
 char *Node::outputParameterNamesString(const char *varprefix)
 {
-    if (this->getOutputCount() == 0)
-	return NULL;
+    const int num_params = this->getOutputCount();
+    if (num_params == 0)
+        return NULL;
 
-    const char *name ;
-    char  *buf, *retstr, *newprefix;
-    int	  i, paramlen, num_params;
-
-    name = this->getNameString();
+    const char *name = this->getNameString();
     ASSERT(name);
+    std::string prefix = varprefix;
+    prefix += name;
+    prefix += "_";
+    prefix += std::to_string(this->instanceNumber);
+    prefix += "_out_";
 
-    /*io = "out";*/
-    num_params = outputParameters.getSize();
-
-    //
-    // Get some buffers.
-    //
-    paramlen = (STRLEN(varprefix) + STRLEN(name) + 16) + 300 + 10;
-    buf = new char[ paramlen ]; 
-    newprefix = new char[paramlen + STRLEN(varprefix)];
-    retstr = new char[num_params * paramlen ];
-    sprintf(newprefix,"%s%s_%d_out_",varprefix,name,this->instanceNumber);
-
-    //
-    // Print the node name
-    //
-    i = 1;
-    *retstr = '\0';
-    char *pstr = retstr;
-    for (i=1 ; i<=num_params ; i++, pstr+=STRLEN(pstr))  {
-	Parameter *p = this->getOutputParameter(i);
-	ASSERT(p);
-	if (this->getNodeCacheability() == p->getCacheability())
-	    sprintf(buf,"%s%d%s", newprefix, i, (i==num_params ? "" : ",\n"));
-	else
-	    sprintf(buf,"%s%d[cache: %d]%s",
-		    newprefix, i, p->getCacheability(), 
-		    (i==num_params ? "" : ",\n"));
-	strcat(pstr,buf);
+    std::string result;
+    for (int i = 1; i <= num_params; ++i) {
+        Parameter *p = this->getOutputParameter(i);
+        ASSERT(p);
+        if (i > 1)
+            result += ",\n";
+        result += prefix;
+        result += std::to_string(i);
+        if (this->getNodeCacheability() != p->getCacheability()) {
+            result += "[cache: ";
+            result += std::to_string(p->getCacheability());
+            result += "]";
+        }
     }
-
-    delete[] buf;
-    delete[] newprefix;
-    return retstr;
+    return DuplicateString(result.c_str());
 }
 
 
@@ -833,72 +816,22 @@ void Node::execModuleMessageHandler(int id, const char *line)
 }
 
 
-#if 0
 //////////////////////////////////////////////////////////////////////////////
 //
-// Get name of a parameter and its value 
-// The format of the string is 'Parameter name = value;'.
-// index is 1 based.
-// It returns the string representing the assignment. 
-// The returned string must be deleted by the caller.
+// Return the lvalue name of a parameter (index is 1 based).
+// Subclasses may add attributes to the name.
 //
-int Node::getParameterNameEqualsValue(Parameter *p, 
-					const char *prefix, int index)
+std::string Node::parameterNameLvalue(Parameter *p, const char *prefix, int index)
 {
-    const char *pval;
-    char *p, *retstr, pname[512];
-
-    pname[0] = '\0';
-    this->strcatParameterNameLvalue(pname, p, prefix, index);
-    strcat(s, " = ");
-    if (p->isInput())
-	pval = this->getInputValueString(index);
-    else
-	pval = this->getOutputValueString(index);
-
-    retstr = new char[STRLEN(pname) + STRLEN(pval) + 2];
-
-    p = retstr;
-    strcpy(retstr,pname);
-    p += STRLEN(retstr);
-    strcat(p,v);
-    p += STRLEN(p);
-    strcat(p,";");
-
-    return retstr;
+    std::string name = prefix;
+    name += this->getNameString();
+    name += "_";
+    name += std::to_string(this->getInstanceNumber());
+    name += p->isInput() ? "_in_" : "_out_";
+    name += std::to_string(index);
+    return name;
 }
-#endif
 
-//////////////////////////////////////////////////////////////////////////////
-//
-// Concatenate the name of a parameter but not its value to the given string. 
-// index is 1 based.  it returns the ammount of stuff added to s
-//
-int Node::strcatParameterNameLvalue(char *s, Parameter *p, 
-	const char *prefix, int index)
-{
-
-    const char *ioname;
-
-    if (p->isInput())
-	ioname = "in";
-    else
-	ioname = "out";
-
-    ASSERT(s);
-    s += STRLEN(s);
-    return SPRINTF(s,"%s%s_%d_%s_%d",
-		prefix, this->getNameString(),this->getInstanceNumber(), 
-		ioname, index);
-}
-int Node::strcatParameterValueString(char *s, Parameter *p, int index)
-{
-    const char *v = p->getValueString();
-
-    if (s)
-	strcat(s, v);
-    return STRLEN(v);
-}
 ///////////////////////////////////////////////////////////////////////////////
 //
 // Print the value of the index'th parameter if it contains a value
@@ -916,17 +849,14 @@ char *Node::ioValueString(List *io, int index, const char *prefix)
     p = (Parameter*)io->getElement(index);
     ASSERT(p);
 
-    if (p->isNeededValue()) {		
-	const char *pval;
-	std::vector<char> pname(STRLEN(prefix) + STRLEN(this->getNameString()) + 64, 0);
+    if (p->isNeededValue()) {
+        std::string assignment = this->parameterNameLvalue(p, prefix, index);
+        const char *pval;
+        if (p->isInput())
+            pval = this->getInputValueString(index);
+        else
+            pval = this->getOutputValueString(index);
 
-	this->strcatParameterNameLvalue(pname.data(), p, prefix, index);
-	if (p->isInput())
-	    pval = this->getInputValueString(index);
-	else
-	    pval = this->getOutputValueString(index);
-
-        std::string assignment(pname.data());
         assignment += " = ";
         if (pval)
             assignment += pval;
@@ -946,75 +876,32 @@ char *Node::ioValueString(List *io, int index, const char *prefix)
 //
 char *Node::valuesString(const char *prefix)
 {
-     
-    char  *s=NUL(char*), *buf;
-    int   size, cnt, i;
-    boolean first = TRUE;;
+    std::string result;
 
 #if defined(STATIC_MACROS)
-    // 
-    // Macros do not use global variables as inputs so we do not 
-    // need to send the input value assignments.
-    // 
-    if (!this->network->isMacro())  {
+    // Macro inputs are passed in the argument list, not as global variables.
+    if (!this->network->isMacro()) {
 #endif
-    //
-    // Print the input values
-    //
-    cnt = this->getInputCount();
-    for (i=1 ; i<=cnt ; i++) {
-	if ( (buf = this->inputValueString(i,prefix)) )
-	{
-	    if (s) 
-		first = FALSE;
-	    size = STRLEN(buf) + STRLEN(s) + 2;
-	    char *grown = new char[size];
-	    if (s)
-		strcpy(grown, s);
-	    else
-		grown[0] = '\0';
-	    delete[] s;
-	    s = grown;
-	    if (first) 
-		s = strcpy(s, buf);
-	    else
-		s = strcat(s,buf);
-	    strcat(s,"\n"); 
-	    delete[] buf;
-	}
-    }
+        for (int i = 1; i <= this->getInputCount(); ++i) {
+            std::unique_ptr<char[]> value(this->inputValueString(i, prefix));
+            if (value) {
+                result += value.get();
+                result += '\n';
+            }
+        }
 #if defined(STATIC_MACROS)
     }
 #endif
 
-    //
-    // Print the output values
-    //
-    cnt = this->getOutputCount();
-    for (i=1 ; i<=cnt ; i++) {
-	if ( (buf = this->outputValueString(i,prefix)) )
-	{
-	    if (s) 
-		first = FALSE;
-	    size = STRLEN(buf) + STRLEN(s) + 2;
-	    char *grown = new char[size];
-	    if (s)
-		strcpy(grown, s);
-	    else
-		grown[0] = '\0';
-	    delete[] s;
-	    s = grown;
-	    if (first) 
-		s = strcpy(s, buf);
-	    else
-		s = strcat(s,buf);
-	    strcat(s,"\n"); 
-	    delete[] buf;
-	}
+    for (int i = 1; i <= this->getOutputCount(); ++i) {
+        std::unique_ptr<char[]> value(this->outputValueString(i, prefix));
+        if (value) {
+            result += value.get();
+            result += '\n';
+        }
     }
 
-    return s;
-
+    return result.empty() ? NULL : DuplicateString(result.c_str());
 }
 
 boolean Node::printValues(FILE *f, const char *prefix, PrintType dest)
@@ -1043,119 +930,57 @@ boolean Node::printValues(FILE *f, const char *prefix, PrintType dest)
 // Send all values that are in one expression.
 boolean Node::sendValues(boolean ignoreDirty)
 {
-    DXPacketIF *pif  = theDXApplication->getPacketIF();
+    DXPacketIF *pif = theDXApplication->getPacketIF();
 
     if (!pif)
-	return TRUE;
+        return TRUE;
 
     const char *prefix = this->network->getPrefix();
-    int i, cnt;
-    char *names=NULL;
-    char *values=NULL;
-    int nameLen = 0;
-    int valueLen = 0;
+    std::string names;
+    std::string values;
 
-    //
-    // Print the dirty inputs
-    //
-    cnt = this->getInputCount();
+    // Preserve the order of input and output assignments and the virtual
+    // lvalue formatting used by ResetNode.
+    auto appendValue = [&](int index, Parameter *p) {
+        this->prepareToSendValue(index, p);
+        if (!names.empty()) {
+            names += ", ";
+            values += ", ";
+        }
+        names += this->parameterNameLvalue(p, prefix, index);
+        const char *value = p->getValueString();
+        if (value)
+            values += value;
+        p->clearDirty();
+    };
+
+    int cnt = this->getInputCount();
     ListIterator li(this->inputParameters);
     Parameter *p;
 #if defined(STATIC_MACROS)
-    // 
-    // Macros do not use global variables as inputs so we do not 
-    // need to send the input value assignments.
-    // 
-    if (!this->network->isMacro())  {
+    // Macro inputs are passed in the argument list, not as global variables.
+    if (!this->network->isMacro()) {
 #endif
-		for (i=1 ; i<=cnt && NULL != (p = (Parameter *)li.getNext()); i++)
-		{
-			if (p->isNeededValue(ignoreDirty))
-			{
-				//
-				// Do any work that is necessary before sending the value .
-				//
-				this->prepareToSendValue(i, p);
-				if (nameLen == 0)
-				{
-					names = (char *)MALLOC(100);
-					*names = '\0';
-					nameLen = this->strcatParameterNameLvalue(names, p, prefix, i);
-
-					int l = this->strcatParameterValueString(NULL, p, i);
-					values = (char *)MALLOC(l+10);
-					*values = '\0';
-					valueLen = this->strcatParameterValueString(values, p, i);
-				}
-				else
-				{
-					names = (char *)REALLOC((void*)names, nameLen + 100 + 2);
-					strcat(names, ", ");
-					nameLen += 2 + this->strcatParameterNameLvalue(names, p, prefix, i);
-
-					int l = this->strcatParameterValueString(NULL, p, i);
-					values = (char *)REALLOC((void*)values, valueLen + l+10);
-					strcat(values, ", ");
-					valueLen += 2 + this->strcatParameterValueString(values, p, i);
-				}
-				p->clearDirty();
-			}
-		}
+        for (int i = 1; i <= cnt && NULL != (p = (Parameter *)li.getNext()); ++i) {
+            if (p->isNeededValue(ignoreDirty))
+                appendValue(i, p);
+        }
 #if defined(STATIC_MACROS)
     }
 #endif
 
-    //
-    // Print the outputs that have values
-    //
     cnt = this->getOutputCount();
     li.setList(this->outputParameters);
-    for (i=1 ; i<=cnt && NULL != (p = (Parameter *)li.getNext()); i++)
-    {
-	if (p->isNeededValue(ignoreDirty))
-	{
-	    //
-	    // Do any work that is necessary before sending the value .
-	    //
-	    this->prepareToSendValue(i, p);
-
-	    if (nameLen == 0)
-	    {
-		names = (char *)MALLOC(100);
-		*names = '\0';
-		nameLen = this->strcatParameterNameLvalue(names, p, prefix, i);
-
-		int l = this->strcatParameterValueString(NULL, p, i);
-		values = (char *)MALLOC(l+10);
-		*values = '\0';
-		valueLen = this->strcatParameterValueString(values, p, i);
-	    }
-	    else
-	    {
-		names = (char *)REALLOC((void*)names, nameLen + 100 + 2);
-		strcat(names, ", ");
-		nameLen += 2 + this->strcatParameterNameLvalue(names, p, prefix, i);
-
-		int l = this->strcatParameterValueString(NULL, p, i);
-		values = (char *)REALLOC((void*)values, valueLen + l+10);
-		strcat(values, ", ");
-		valueLen += 2 + this->strcatParameterValueString(values, p, i);
-	    }
-	    p->clearDirty();
-	}
+    for (int i = 1; i <= cnt && NULL != (p = (Parameter *)li.getNext()); ++i) {
+        if (p->isNeededValue(ignoreDirty))
+            appendValue(i, p);
     }
 
-    if (nameLen > 0)
-    {
-	char *s = new char[nameLen + 3 + valueLen + 2];
-	strcpy(s, names);
-	strcat(s, " = ");
-	strcat(s, values);
-	strcat(s, ";");
-	pif->send(DXPacketIF::FOREGROUND, s);
-	delete[] s;
-	FREE((void*)names);
-	FREE((void*)values);
+    if (!names.empty()) {
+        names += " = ";
+        names += values;
+        names += ";";
+        pif->send(DXPacketIF::FOREGROUND, names.c_str());
     }
 
     return TRUE;

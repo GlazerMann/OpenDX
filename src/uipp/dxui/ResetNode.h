@@ -70,8 +70,8 @@ class ResetNode : public ToggleNode
     // output is currently set.  So, we first call the super class method and
     // then if this is the #1 output an it is set, then we append the attribute.
     //
-    virtual int strcatParameterNameLvalue(char *s,  Parameter *p,
-                                const char *prefix, int index);
+    virtual std::string parameterNameLvalue(Parameter *p,
+                                const char *prefix, int index) override;
 
     //
     // Define the token that we install in the message handler to receive 

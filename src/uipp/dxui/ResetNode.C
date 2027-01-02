@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <memory>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -87,21 +89,18 @@ boolean ResetNode::expectingModuleMessage()
 // output is currently set.  So, we first call the super class method and
 // then if this is the #1 output an it is set, then we append the attribute. 
 //
-int ResetNode::strcatParameterNameLvalue(char *s,  Parameter *p,
-                                const char *prefix, int index)
+std::string ResetNode::parameterNameLvalue(Parameter *p,
+                                        const char *prefix, int index)
 {
-    int cnt = ToggleNode::strcatParameterNameLvalue(s,p,prefix,index);
-
-    if ((index == 1) && !p->isInput() && this->isSet()) {
-	char *reset = this->getResetValue();
-	char *p = s;
-	p += STRLEN(s);
-	sprintf(p,"[oneshot:%s]",reset);
-	cnt += STRLEN(p);
-	delete reset;
+    std::string name = ToggleNode::parameterNameLvalue(p, prefix, index);
+    if (index == 1 && !p->isInput() && this->isSet()) {
+        std::unique_ptr<char[]> reset(this->getResetValue());
+        name += "[oneshot:";
+        if (reset)
+            name += reset.get();
+        name += "]";
     }
-
-    return cnt;
+    return name;
 }
 
 //

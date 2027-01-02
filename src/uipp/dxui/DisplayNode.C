@@ -424,26 +424,18 @@ void    DisplayNode::openImageWindow(boolean manage)
 char *DisplayNode::inputValueString(int i, const char *prefix)
 {
     if (i != 3 || this->userSpecifiedWhere)
-	return this->Node::inputValueString(i, prefix);
-    else
-    {
-	char *retbuf, buf1[256], buf2[256];
-	Parameter *p = this->getInputParameter(i);
+        return this->Node::inputValueString(i, prefix);
 
-	buf1[0] = '\0';
-	this->strcatParameterNameLvalue(buf1, p, prefix, i);
-	strcat(buf1, " = ");
-	const char *cp = this->getTitle();
-	if (cp)
-	    sprintf(buf2, "\"X%d,,%s\";", this->getDepth(), cp);
-	else
-	    sprintf(buf2, "\"X%d,,\";", this->getDepth());
-	retbuf = new char[strlen(buf1) + strlen(buf2) + 2];
-	strcpy(retbuf, buf1);
-	strcat(retbuf, buf2);
-
-	return retbuf;
-    }
+    Parameter *p = this->getInputParameter(i);
+    std::string assignment = this->parameterNameLvalue(p, prefix, i);
+    assignment += " = \"X";
+    assignment += std::to_string(this->getDepth());
+    assignment += ",,";
+    const char *title = this->getTitle();
+    if (title)
+        assignment += title;
+    assignment += "\";";
+    return DuplicateString(assignment.c_str());
 }
 
 boolean DisplayNode::printIOComment(FILE *f, boolean input, int index, 
