@@ -12,6 +12,7 @@ noinst_LTLIBRARIES = libLIBDX.la libcallm.la libmem.la
 #dxlib_LIBRARIES = libDXlite.a 
 
 noinst_HEADERS = \
+        alloclimit.h \
 	binSort.h triangles.h internals.h diskio.h zclip.h edf.h render.h \
 	qsort.c displayutil.h displayx.h displayw.h plock.h lbmsgs.h
 
