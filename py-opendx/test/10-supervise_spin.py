@@ -71,7 +71,7 @@ class Box:
     #   macro you invoke (exDXLExecuteOnceNamed).
     exDXLBeginMacroDefinition( conn, 'macro SHOWBOX()' )
     DXLSend( conn, ('camera = AutoCamera( box2, resolution=%d, ' +
-                    'aspect = %f, direction = look_to_v, ' +
+                    'aspect = %.17g, direction = look_to_v, ' +
                     'up = up_v );') %
                    ( width, float( height ) / width ) )
 
@@ -99,8 +99,8 @@ class Box:
 
   def Display( self ):
 
-    DXLSend( self.conn, 'look_to_v = [%f,%f,%f];' % tuple(self.orient_v) )
-    DXLSend( self.conn, 'up_v      = [%f,%f,%f];' % tuple(self.up_v    ) )
+    DXLSend( self.conn, 'look_to_v = [%.17g,%.17g,%.17g];' % tuple(self.orient_v) )
+    DXLSend( self.conn, 'up_v      = [%.17g,%.17g,%.17g];' % tuple(self.up_v    ) )
 
     # NOTE:  We don't call DXLExecuteOnce.  It tries to execute a
     #   "main()" macro, and if it doesn't find one, it calls an error
