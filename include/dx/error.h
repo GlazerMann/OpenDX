@@ -73,7 +73,13 @@ typedef void *Pointer;
 #define NULL 0
 #endif
 
-Error DXSetError(ErrorCode e, char *message, ...);
+#if defined(__GNUC__) || defined(__clang__)
+#define DX_DIAGNOSTIC_FORMAT(i, j) __attribute__((__format__(__printf__, i, j)))
+#else
+#define DX_DIAGNOSTIC_FORMAT(i, j)
+#endif
+
+Error DXSetError(ErrorCode e, char *message, ...) DX_DIAGNOSTIC_FORMAT(2, 3);
 #define DXErrorReturn(e,s)       do { DXSetError((e),(s)); return ERROR; } while (0)
 #define DXErrorGoto(e,s)         do { DXSetError((e),(s)); goto error; } while (0)
 #define DXErrorGoto2(e,s1,s2)    do { DXSetError((e),(s1),(s2)); goto error; } while (0)
@@ -107,7 +113,7 @@ the cause of the error.  Always returns {\tt ERROR}.  See the Usage
 Notes below.
 **/
 
-Error DXAddMessage(char *message, ...);
+Error DXAddMessage(char *message, ...) DX_DIAGNOSTIC_FORMAT(1, 2);
 #define DXMessageReturn(s) do { DXAddMessage((s)); return ERROR; } while (0)
 #define DXMessageGoto(s)   do { DXAddMessage((s)); goto error; } while (0)
 /**
@@ -143,7 +149,7 @@ that subsequent queries of the error state do not return an incorrect
 indication.
 **/
 
-void DXWarning(char *message, ...);
+void DXWarning(char *message, ...) DX_DIAGNOSTIC_FORMAT(1, 2);
 /**
 \index{DXWarning}
 Presents a warning message to the user.  The message string should not
@@ -154,8 +160,8 @@ and appending a newline.  The {\tt message} may be a {\tt printf()} format
 string, in which case additional arguments may be needed.
 **/
 
-void DXMessage(char *message, ...);
-void DXUIMessage(char *who, char *message, ...);
+void DXMessage(char *message, ...) DX_DIAGNOSTIC_FORMAT(1, 2);
+void DXUIMessage(char *who, char *message, ...) DX_DIAGNOSTIC_FORMAT(2, 3);
 /**
 \index{DXMessage}\index{DXUIMessage}
 Presents an informative message to the user.  The message string should not
@@ -190,7 +196,9 @@ file is substituted for the number.  setting enable to 0 disables this
 feature.  it is on by default.
 **/
 
-void DXDebug(char *classes, char *message, ...);
+void DXDebug(char *classes, char *message, ...) DX_DIAGNOSTIC_FORMAT(2, 3);
+
+#undef DX_DIAGNOSTIC_FORMAT
 void DXEnableDebug(char *classes, int enable);
 int DXQueryDebug(char *classes);
 /**
