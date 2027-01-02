@@ -154,7 +154,7 @@ UserDoubleClick(tdmInteractor I, int x, int y, tdmInteractorReturn *R)
 static void 
 UserStartStrokeP(tdmInteractor I, int x, int y, int btn, int s)
 {
-    float dx, dy, dz;
+    double dx, dy, dz;
     DEFDATA(I,tdmUserInteractorData);
     DEFGLOBALDATA(UDATA(I));
     UserInteractor *imode = ((UserInteractor *)_dxd_UserInteractors) + PDATA(mode);
@@ -191,9 +191,9 @@ UserStartStrokeP(tdmInteractor I, int x, int y, int btn, int s)
 
     imode->EventHandler(PDATA(userData), (DXEvent *)&mouse);
 
-    dx = CDATA(to)[0] - CDATA(from)[0];
-    dy = CDATA(to)[1] - CDATA(from)[1];
-    dz = CDATA(to)[2] - CDATA(from)[2];
+    dx = (double)CDATA(to)[0] - CDATA(from)[0];
+    dy = (double)CDATA(to)[1] - CDATA(from)[1];
+    dz = (double)CDATA(to)[2] - CDATA(from)[2];
     CDATA(vdist) = sqrt(dx*dx + dy*dy + dz*dz);
 
     EXIT((""));
@@ -294,7 +294,7 @@ UserEndStrokeP(tdmInteractor I, tdmInteractorReturnP R)
     DEFGLOBALDATA(UDATA(I));
     float to[3], from[3], up[3];
     float fov, width;
-    float dx, dy, dz;
+    double dx, dy, dz;
     int   p;
     dxObject newObject;
     UserInteractor *imode = ((UserInteractor *)_dxd_UserInteractors) + PDATA(mode);
@@ -327,9 +327,9 @@ UserEndStrokeP(tdmInteractor I, tdmInteractorReturnP R)
 	changed 	  = 1;
     }
 
-    dx = to[0] - from[0];
-    dy = to[1] - from[1];
-    dz = to[2] - from[2];
+    dx = (double)to[0] - from[0];
+    dy = (double)to[1] - from[1];
+    dz = (double)to[2] - from[2];
     CDATA(vdist) = sqrt(dx*dx + dy*dy + dz*dz);
 
     _dxf_computeMatrix(CDATA(to), CDATA(from), CDATA(up),
@@ -477,7 +477,8 @@ UserKeyStruck(tdmInteractor I, int x, int y, char c, int s)
 void
 _dxf_computeMatrix(float *to, float *from, float *up, float width, MATRIX *m)
 {
-    float a, v[3], xaxis[3], yaxis[3], zaxis[3], r[4][4];
+    double a, v[3];
+    float xaxis[3], yaxis[3], zaxis[3], r[4][4];
     float t[4][4];
 
 
@@ -486,9 +487,9 @@ _dxf_computeMatrix(float *to, float *from, float *up, float width, MATRIX *m)
     t[2][0] =      0.0; t[2][1] =      0.0; t[2][2] =      1.0; t[2][3] =      0.0;
     t[3][0] = -from[0]; t[3][1] = -from[1]; t[3][2] = -from[2]; t[3][3] =      1.0;
 
-    v[0] = from[0] - to[0];
-    v[1] = from[1] - to[1];
-    v[2] = from[2] - to[2];
+    v[0] = (double)from[0] - to[0];
+    v[1] = (double)from[1] - to[1];
+    v[2] = (double)from[2] - to[2];
 
     a = sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
     
@@ -496,9 +497,9 @@ _dxf_computeMatrix(float *to, float *from, float *up, float width, MATRIX *m)
     zaxis[1] = v[1] / a;
     zaxis[2] = v[2] / a;
 
-    v[0] = up[1]*zaxis[2] - up[2]*zaxis[1];
-    v[1] = up[2]*zaxis[0] - up[0]*zaxis[2];
-    v[2] = up[0]*zaxis[1] - up[1]*zaxis[0];
+    v[0] = (double)up[1]*zaxis[2] - (double)up[2]*zaxis[1];
+    v[1] = (double)up[2]*zaxis[0] - (double)up[0]*zaxis[2];
+    v[2] = (double)up[0]*zaxis[1] - (double)up[1]*zaxis[0];
 
     a = sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
 

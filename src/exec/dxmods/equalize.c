@@ -821,19 +821,17 @@ if (val > minv && val < maxv)\
 \
     if (norm <= maxnorm)\
     {\
-	for (bin = lbin = 0, hbin = nbin - 1; lbin < hbin; )\
-	{\
-	    bin = (lbin + hbin) >> 1;\
-	    if (norm < ocpd[bin])\
-	    {\
-		hbin = bin;\
-		continue;\
-	    }\
-	    if (norm <= ocpd[bin] + odpd[bin])\
-		break;\
-	    lbin = bin + 1;\
-	}\
-	bdist = (norm - ocpd[bin]) * obase[bin];\
+	lbin = 0;\
+        hbin = nbin - 1;\
+        while (lbin < hbin) {\
+            bin = lbin + (hbin - lbin) / 2;\
+            if (norm > ocpd[bin] + odpd[bin])\
+                lbin = bin + 1;\
+            else\
+                hbin = bin;\
+        }\
+        bin = lbin;\
+        bdist = (norm - ocpd[bin]) * obase[bin];\
 	norm  = ((float) bin + bdist) * odeltab;\
     }\
 \

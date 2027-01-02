@@ -56,6 +56,23 @@ void r_ImportHDF5Species()
 	      1, O1_NAME);
 }
 
+class ParticleLimit {
+  std::string name;
+  double value = 0;
+  bool missing;
+public:
+  ParticleLimit(const char *label, int index, Object *in)
+    : name(label), missing(!in[index]) {
+    if (!missing && !DXExtractParameter(in[index], TYPE_DOUBLE, 0, 1, (Pointer)&value))
+      throw DhDXException(ERROR_BAD_PARAMETER, name + " must be a real scalar.");
+  }
+  bool isNull() const { return missing; }
+  double getValue() const { return value; }
+  std::string print() const {
+    return name + "=" + (missing ? "(null)" : DhToString(value));
+  }
+};
+
 // the main function of the module
 extern "C" Error m_ImportHDF5Species (Object *in, Object *out)
 {
@@ -72,19 +89,19 @@ extern "C" Error m_ImportHDF5Species (Object *in, Object *out)
       DhDXStringInput fileName(I1_NAME, 0, in);
       DhDXStringInput datasetName(I2_NAME, 1, in);
 
-      DhDXFloatInput x0min(I3_NAME, 2, in);
-      DhDXFloatInput x0max(I4_NAME, 3, in);
-      DhDXFloatInput x1min(I5_NAME, 4, in);
-      DhDXFloatInput x1max(I6_NAME, 5, in);
-      DhDXFloatInput x2min(I7_NAME, 6, in);
-      DhDXFloatInput x2max(I8_NAME, 7, in);
+      ParticleLimit x0min(I3_NAME, 2, in);
+      ParticleLimit x0max(I4_NAME, 3, in);
+      ParticleLimit x1min(I5_NAME, 4, in);
+      ParticleLimit x1max(I6_NAME, 5, in);
+      ParticleLimit x2min(I7_NAME, 6, in);
+      ParticleLimit x2max(I8_NAME, 7, in);
 
-      DhDXFloatInput u0min(I9_NAME, 8, in);
-      DhDXFloatInput u0max(I10_NAME, 9, in);
-      DhDXFloatInput u1min(I11_NAME, 10, in);
-      DhDXFloatInput u1max(I12_NAME, 11, in);
-      DhDXFloatInput u2min(I13_NAME, 12, in);
-      DhDXFloatInput u2max(I14_NAME, 13, in);
+      ParticleLimit u0min(I9_NAME, 8, in);
+      ParticleLimit u0max(I10_NAME, 9, in);
+      ParticleLimit u1min(I11_NAME, 10, in);
+      ParticleLimit u1max(I12_NAME, 11, in);
+      ParticleLimit u2min(I13_NAME, 12, in);
+      ParticleLimit u2max(I14_NAME, 13, in);
 
       DhDXIntInput stride(I15_NAME, 14, in);
       DhDXIntInput random(I16_NAME, 15, in);

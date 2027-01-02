@@ -96,14 +96,22 @@ static Error GetParameters(Object, Object, Object, Object, Object,
         }                                           \
         else {                                      \
         /* raw numbers */                           \
-        /*XXX neg numbers? invalid data */          \
-           cumvalue = 0;                            \
-           for (i=0; i<numitems; i++) {             \
-              cumvalue += dataptr[i];               \
-           }                                        \
-           for (i=0; i<numitems; i++) {             \
-              percentarray[i] = (dataptr[i]/cumvalue)*360; \
-           }                                        \
+           double largest = 0, total = 0; \
+           for (i=0; i<numitems; ++i) { \
+               double weight = dataptr[i]; \
+               if (!isfinite(weight) || weight < 0) { \
+                   DXSetError(ERROR_DATA_INVALID, "Invalid pie weight"); \
+                   goto error; \
+               } \
+               if (weight > largest) largest = weight; \
+           } \
+           if (largest == 0) { \
+               DXSetError(ERROR_DATA_INVALID, "Pie weights sum to zero"); \
+               goto error; \
+           } \
+           for (i=0; i<numitems; ++i) total += dataptr[i]/largest; \
+           for (i=0; i<numitems; ++i) \
+               percentarray[i] = (dataptr[i]/largest)/total * 360; \
         }                                           \
 }
  
@@ -366,7 +374,7 @@ static Error MakePie(Object In_percents, Object In_colors, int percentflag,
   Array edgesconnections=NULL, edgesdata=NULL;
   Array wedgescolors=NULL, edgescolors=NULL;
   Triangle tri;
-  float *percentarray=NULL, cumvalue;
+  float *percentarray=NULL;
   Point2D pt2D, labelpos;
   char *stringlabel=NULL, *nthstring, *tmpstring;
   ModuleInput input[20];

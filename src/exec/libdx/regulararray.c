@@ -156,7 +156,7 @@ _dxfRegularArray_GetArrayData(RegularArray a)
     } else if (a->array.type==TYPE_INT) {
 	EXPAND(int, origin[j] + (int)(i*delta[j]));
     } else if (a->array.type==TYPE_FLOAT) {
-	EXPAND(float, origin[j] + (float)(i*delta[j]));
+	EXPAND(float, origin[j] + (double)i*delta[j]);
     } else if (a->array.type==TYPE_DOUBLE) {
 	EXPAND(double, origin[j] + (double)(i*delta[j]));
     } else

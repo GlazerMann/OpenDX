@@ -550,8 +550,9 @@ _dxfCubesIIInterpolator_PrimitiveInterpolate(CubesIIInterpolator ci,
 									    \
     for (i = 0; i < ci->nElements; i++)					    \
     {									    \
-	*r++ = round + (bary[0] * (*d0++)) + (bary[1] * (*d1++)) +	    \
-		   (bary[2] * (*d2++)) + (bary[3] * (*d3++));		    \
+	{ double sample = (bary[0] * ((double)*d0++)) + (bary[1] * ((double)*d1++)) +	    \
+		   (bary[2] * ((double)*d2++)) + (bary[3] * ((double)*d3++)); \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }		    \
     }									    \
 									    \
     v = (Pointer)r;							    \

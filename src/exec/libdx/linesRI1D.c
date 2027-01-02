@@ -538,7 +538,8 @@ _dxfLinesRI1DInterpolator_PrimitiveInterpolate(LinesRI1DInterpolator li,
     d1 = (type *)DXGetArrayEntry(li->dHandle, i1,			       \
 					(Pointer)(dbuf+itemSize));	       \
     for (i = 0; i < li->nElements; i++)					       \
-	*r++ = (*d0++ * linesCoord.p) + (*d1++ * linesCoord.q) + round;	       \
+	{ double sample = ((double)*d0++ * linesCoord.p) + ((double)*d1++ * linesCoord.q) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }	       \
 									       \
     v = (Pointer)r;							       \
 }

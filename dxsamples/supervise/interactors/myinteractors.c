@@ -319,8 +319,8 @@ RotateEndStroke(void *data, DXMouseEvent *event)
     if (a != 0)
     {
 	float ov[3], nv[3], rot[4][4];
-	float rt[3], up[3];
-	float stroke[3], axis[3], d;
+	double rt[3], up[3];
+	double stroke[3], axis[3], d;
 
 	ov[0] = rdata->from[0] - rdata->to[0];
         ov[1] = rdata->from[1] - rdata->to[1];
@@ -331,6 +331,7 @@ RotateEndStroke(void *data, DXMouseEvent *event)
 	rt[2] = ov[0]*rdata->up[1] - ov[1]*rdata->up[0];
 
 	d = sqrt(rt[0]*rt[0] + rt[1]*rt[1] + rt[2]*rt[2]);
+        if (!(d > 0)) return;
 	rt[0] /= d;
 	rt[1] /= d;
 	rt[2] /= d;
@@ -338,7 +339,8 @@ RotateEndStroke(void *data, DXMouseEvent *event)
 	up[0] = rt[1]*ov[2] - rt[2]*ov[1];
 	up[1] = rt[2]*ov[0] - rt[0]*ov[2];
 	up[2] = rt[0]*ov[1] - rt[1]*ov[0];
-	d = sqrt(up[0]*up[0] + up[1]*up[1] + up[2]*up[2]);
+	d = sqrt((double)up[0]*up[0] + (double)up[1]*up[1] + (double)up[2]*up[2]);
+        if (!(d > 0)) return;
 	rdata->up[0] = up[0] /= d;
 	rdata->up[1] = up[1] /= d;
 	rdata->up[2] = up[2] /= d;
@@ -354,6 +356,7 @@ RotateEndStroke(void *data, DXMouseEvent *event)
 	axis[1] = ov[2]*stroke[0] - ov[0]*stroke[2];
 	axis[2] = ov[0]*stroke[1] - ov[1]*stroke[0];
 	d = sqrt(axis[0]*axis[0] + axis[1]*axis[1] + axis[2]*axis[2]);
+        if (!(d > 0)) return;
 	axis[0] /= d;
 	axis[1] /= d;
 	axis[2] /= d;
@@ -467,10 +470,10 @@ PanSetCamera(void *data, float to[3], float from[3], float up[3],
 		    int proj, float fov, float width)
 {
     int i;
-    float dx = to[0] - from[0];
-    float dy = to[1] - from[1];
-    float dz = to[2] - from[2];
-    float vd = sqrt(dx*dx + dy*dy + dz*dz);
+    double dx = (double)to[0] - from[0];
+    double dy = (double)to[1] - from[1];
+    double dz = (double)to[2] - from[2];
+    double vd = sqrt(dx*dx + dy*dy + dz*dz);
     PanData pdata = (PanData)data;
 
     /*
@@ -617,7 +620,7 @@ PanEndStroke(void *data, DXMouseEvent *event)
     if (event->x != pdata->buttonPositions[b].x ||
 	event->y != pdata->buttonPositions[b].y)
     {
-	float a, u[3], r[3], v[3];
+	double a, u[3], r[3], v[3];
 	float dx, dy;
 
 	dx = event->x - pdata->buttonPositions[b].x;
@@ -626,23 +629,25 @@ PanEndStroke(void *data, DXMouseEvent *event)
 	dx = -dx;
 	dy = -dy;
 
-	a = sqrt(pdata->up[0]*pdata->up[0] +
-		 pdata->up[1]*pdata->up[1] +
-		 pdata->up[2]*pdata->up[2]);
+	a = sqrt((double)pdata->up[0]*pdata->up[0] +
+		 (double)pdata->up[1]*pdata->up[1] +
+		 (double)pdata->up[2]*pdata->up[2]);
+        if (!(a > 0)) return;
 	    
 	u[0] = pdata->up[0]/a;
 	u[1] = pdata->up[1]/a;
 	u[2] = pdata->up[2]/a;
 
-	v[0] = pdata->from[0] - pdata->to[0];
-	v[1] = pdata->from[1] - pdata->to[1];
-	v[2] = pdata->from[2] - pdata->to[2];
+	v[0] = (double)pdata->from[0] - pdata->to[0];
+	v[1] = (double)pdata->from[1] - pdata->to[1];
+	v[2] = (double)pdata->from[2] - pdata->to[2];
 
 	r[0] = v[2]*pdata->up[1] - v[1]*pdata->up[2];
 	r[1] = v[0]*pdata->up[2] - v[2]*pdata->up[0];
 	r[2] = v[1]*pdata->up[0] - v[0]*pdata->up[1];
 
 	a = sqrt(r[0]*r[0] + r[1]*r[1]+ r[2]*r[2]);
+        if (!(a > 0)) return;
 	r[0] /= a;
 	r[1] /= a;
 	r[2] /= a;
@@ -744,10 +749,10 @@ ZoomSetCamera(void *data, float to[3], float from[3], float up[3],
 		    int proj, float fov, float width)
 {
     int i;
-    float dx = to[0] - from[0];
-    float dy = to[1] - from[1];
-    float dz = to[2] - from[2];
-    float vd = sqrt(dx*dx + dy*dy + dz*dz);
+    double dx = (double)to[0] - from[0];
+    double dy = (double)to[1] - from[1];
+    double dz = (double)to[2] - from[2];
+    double vd = sqrt(dx*dx + dy*dy + dz*dz);
     ZoomData zdata = (ZoomData)data;
 
     /*
