@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -463,10 +465,9 @@ void DXExecCtl::enableExecOnChange()
     // 
     // Now cause the first execution. 
     // 
-    char s[100];
-    strcpy(s, theDXApplication->network->getNameString());
-    strcat(s, "();\n");
-    p->send(DXPacketIF::FOREGROUND, s, DXExecCtl::ExecComplete, NULL);
+    std::string s = theDXApplication->network->getNameString();
+    s += "();\n";
+    p->send(DXPacketIF::FOREGROUND, s.c_str(), DXExecCtl::ExecComplete, NULL);
 }
 //
 // Go out of execution on change mode without terminating the current
@@ -561,10 +562,9 @@ void DXExecCtl::resumeExecOnChange()
     //
     p->sendImmediate("sync");
 
-    char s[100];
-    strcpy(s, theDXApplication->network->getNameString());
-    strcat(s, "();\n");
-    p->send(DXPacketIF::BACKGROUND, s);
+    std::string s = theDXApplication->network->getNameString();
+    s += "();\n";
+    p->send(DXPacketIF::BACKGROUND, s.c_str());
     theDXApplication->notifyClients(DXApplication::MsgStandBy);
 }
 void DXExecCtl::executeOnce()
@@ -580,10 +580,9 @@ void DXExecCtl::executeOnce()
 
     this->beginSingleExecution(TRUE);
 
-    char s[100];
-    strcpy(s, theDXApplication->network->getNameString());
-    strcat(s, "();\n");
-    p->send(DXPacketIF::FOREGROUND, s, DXExecCtl::ExecComplete, NULL);
+    std::string s = theDXApplication->network->getNameString();
+    s += "();\n";
+    p->send(DXPacketIF::FOREGROUND, s.c_str(), DXExecCtl::ExecComplete, NULL);
 
 }
 void DXExecCtl::terminateExecution()

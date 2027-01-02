@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include <stdint.h>
 #include <string>
 #include "../base/defines.h"
@@ -3927,7 +3928,6 @@ void DXApplication::postProcessGroupAssignDialog()
 //
 void DXApplication::sendNewMDFToServer(Dictionary *newdefs, Dictionary *current)
 {
-    char *buf = NULL;
     boolean sent_stuff = FALSE;
     DXPacketIF *pif = this->getPacketIF();
 
@@ -3939,7 +3939,6 @@ void DXApplication::sendNewMDFToServer(Dictionary *newdefs, Dictionary *current)
     DictionaryIterator di(*newdefs);
     while ( (nd = (NodeDefinition*)di.getNextDefinition()) ) {
 	char *mdf;
-	int  buflen = 0;
 	boolean outboard = nd->isOutboard();
   	boolean dynamic = nd->isDynamicallyLoaded();
 	// The following requires that the exec sees the -mdf options that
@@ -3969,46 +3968,20 @@ void DXApplication::sendNewMDFToServer(Dictionary *newdefs, Dictionary *current)
 	//
 	if (send && (mdf = nd->getMDFString())) {
 
-	    int mdflen = STRLEN(mdf) + 128;	// 64 for "Executive(..."
-	    if (buflen <= mdflen) {
-		buf = (char*)REALLOC(buf, mdflen + 1);
-		buflen = mdflen + 1;
-	    }
-	    // 
-	    //  Copy mdf into buf, expanding newlines in to "\n" and
-	    //  " into \"
-	    // 
-	    strcpy(buf,"Executive(\"mdf string\",\"");
-	    char *p = buf, *m = mdf;
-	    p += STRLEN(buf);
-	    while (*m) {
-		if (*m == '\n') {
-		    *p = '\\'; 
-		    p++;
-		    *p = 'n';
-		} else if (*m == '"') {
-		    *p = '\\'; 
-		    p++;
-		    *p = '"';
-		} else {
-		    *p = *m;
-		}
-		p++;
-		m++;
-	    }
-	    *p = '\0';
-	    strcat(p,"\");\n");
-	    pif->send(DXPacketIF::FOREGROUND, buf); 
+            std::string command = "Executive(\"mdf string\",\"";
+            for (const char *m = mdf; *m; ++m) {
+                if (*m == '\n')
+                    command += "\\n";
+                else if (*m == '"')
+                    command += "\\\"";
+                else
+                    command += *m;
+            }
+            command += "\");\n";
+            pif->send(DXPacketIF::FOREGROUND, command.c_str());
 	    delete mdf;
 	    sent_stuff = TRUE;
     	}
-    }
-
-    if (buf) {
-	// 
-	//  Delete the buffer 
-	//
-	delete buf;
     }
 
     const char *file;
@@ -4704,21 +4677,25 @@ extern "C" void ShutdownTimeout(XtPointer clientData, XtIntervalId *id)
 			    basename = new char[32]; 
 			    sprintf(basename,"network_%d",++cnt);
 			}
-			sprintf(buf,"%s/%s",dirs[i],basename);
-			strcat(msg,"\t");
-			strcat(msg,buf);
+			if (snprintf(buf, sizeof(buf), "%s/%s", dirs[i], basename) >= (int)sizeof(buf)) {
+                            delete[] basename;
+                            write_error = TRUE;
+                            break;
+                        }
+			dx_message_append(msg, 4096,"\t");
+			dx_message_append(msg, 4096,buf);
 			if (!n->saveNetwork(buf, TRUE)) {
-			    strcat(msg," (error while writing)");
+			    dx_message_append(msg, 4096," (error while writing)");
 			    write_error = TRUE;
 			}
-			strcat(msg,"\n");
+			dx_message_append(msg, 4096,"\n");
 			delete basename;
 		    }
 		}
 	    }
-	    sprintf(buf,"\n%s will now terminate.",
+	    snprintf(buf, sizeof(buf), "\n%s will now terminate.",
 				theApplication->getInformalName());
-	    strcat(msg, buf);
+	    dx_message_append(msg, 4096, buf);
 	    
 	    theWarningDialogManager->modalPost(
 			theDXApplication->getAnchor()->getRootWidget(),
@@ -4972,21 +4949,29 @@ char buf[1024];
 		    sprintf(basename,"network_%d",++cnt);
 		}
 	#ifdef DXD_WIN
-		sprintf(buf,"%s\\%s",dirs[i],basename);
+		if (snprintf(buf, sizeof(buf), "%s\\%s", dirs[i], basename) >= (int)sizeof(buf)) {
+                            delete[] basename;
+                            write_error = TRUE;
+                            break;
+                        }
 	#else
-		sprintf(buf,"%s/%s",dirs[i],basename);
+		if (snprintf(buf, sizeof(buf), "%s/%s", dirs[i], basename) >= (int)sizeof(buf)) {
+                            delete[] basename;
+                            write_error = TRUE;
+                            break;
+                        }
 	#endif
 		if (!introMsgUsed) {
 		   strcpy (msg, introMsg);
 		   introMsgUsed = True;
 		}
-		strcat(msg,"\t");
-		strcat(msg,buf);
+		dx_message_append(msg, 4096,"\t");
+		dx_message_append(msg, 4096,buf);
 		if (!n->saveNetwork(buf, TRUE)) {
-		    strcat(msg," (error while writing)");
+		    dx_message_append(msg, 4096," (error while writing)");
 		    write_error = TRUE;
 		}
-		strcat(msg,"\n");
+		dx_message_append(msg, 4096,"\n");
 		delete basename;
 	    }
 	    n = (Network*)li.getNext();
