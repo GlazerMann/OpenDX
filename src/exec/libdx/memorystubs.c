@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <dx/dx.h>
+#include "alloclimit.h"
 #if defined(HAVE_UNISTD_H)
 #include <unistd.h>
 #endif
@@ -90,6 +91,8 @@ Pointer
 DXAllocate(unsigned int n)
 {
     Pointer p;
+    if (!dx_block_allowed(n))
+        return NULL;
     if (n==0)
 	n++;
     p = (Pointer)sh_malloc(n);
@@ -101,13 +104,9 @@ DXAllocate(unsigned int n)
 Pointer
 DXAllocateZero(unsigned int n)
 {
-    Pointer p;
-    if (n==0)
-	n++;
-    p = (Pointer)sh_malloc(n);
-    if (!p)
-	DXSetError(ERROR_NO_MEMORY, "#13000");
-    memset(p, '\0', n);
+    Pointer p = DXAllocate(n);
+    if (p)
+        memset(p, 0, n ? n : 1);
     return p;
 }
 
@@ -119,6 +118,8 @@ Pointer
 DXAllocateLocal(unsigned int n)
 {
     Pointer p;
+    if (!dx_block_allowed(n))
+        return NULL;
     if (n==0)
 	n++;
     p = (Pointer)malloc(n);
@@ -130,13 +131,9 @@ DXAllocateLocal(unsigned int n)
 Pointer
 DXAllocateLocalZero(unsigned int n)
 {
-    Pointer p;
-    if (n==0)
-	n++;
-    p = (Pointer)malloc(n);
-    if (!p)
-	DXSetError(ERROR_NO_MEMORY, "#13000");
-    memset(p, '\0', n);
+    Pointer p = DXAllocateLocal(n);
+    if (p)
+        memset(p, 0, n ? n : 1);
     return p;
 }
 
@@ -144,6 +141,8 @@ Pointer
 DXReAllocate(Pointer x, unsigned int n)
 {
     Pointer p;
+    if (!dx_block_allowed(n))
+        return NULL;
     if (n==0)
 	n++;
     if (x == NULL) {
