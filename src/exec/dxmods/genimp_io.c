@@ -1248,6 +1248,10 @@ static Error read_ascii_string(FILE *fp, char *out, size_t capacity)
     }
 
     while (c != EOF && !isspace((unsigned char)c)) {
+        if (!c) {
+            DXSetError(ERROR_DATA_INVALID, "Embedded NUL in ASCII string");
+            return ERROR;
+        }
         if (n == capacity - 1) {
             out[n] = '\0';
             DXSetError(ERROR_DATA_INVALID, "General Array string does not fit its declared length");
@@ -1362,32 +1366,35 @@ error:
 
 }
 
-/* skip n numbers */
-static Error
-skip_ascii(FILE *fp, int num)
+/* Leave the last separator for the record/header reader. */
+static Error skip_ascii(FILE *fp, int num)
 {
-   int c,prev,curr,found;
-
-   c = getc(fp);
-   if (c == ' ' || c == '\n' || c == '\t'){
-      prev = 0;
-      found = 0;
-   }
-   else {
-      prev = 1;
-      found = 1;
-   }
-   while (1) {
-      c = getc(fp);
-      if (c == ' ' || c == '\n' || c == '\t') curr = 0;
-      else curr = 1;
-      if (prev != curr) found++;
-      if (found == 2*num) break;
-      prev=curr;
-   }
-   /* put back last whitespace */
-   ungetc(c,fp);
-   return OK;
+    int c;
+    if (num < 0) {
+        DXSetError(ERROR_DATA_INVALID, "Negative ASCII field count");
+        return ERROR;
+    }
+    while (num > 0) {
+        do {
+            c = getc(fp);
+        } while (c != EOF && isspace((unsigned char)c));
+        if (c == EOF)
+            goto missing;
+        do {
+            c = getc(fp);
+        } while (c != EOF && !isspace((unsigned char)c));
+        --num;
+        if (c == EOF) {
+            if (num || ferror(fp))
+                goto missing;
+        } else if (!num && ungetc(c, fp) == EOF) {
+            goto missing;
+        }
+    }
+    return OK;
+missing:
+    DXSetError(ERROR_MISSING_DATA, "Incomplete skipped ASCII field");
+    return ERROR;
 }
 
 /*
@@ -1632,41 +1639,43 @@ skip_numchar(FILE *fp, int num_char, char **ret_str)
 
 /* getline allocating space as you go 
  */
-static
-Error _dxf_getline(char **ret_str,FILE *fp)
+/* The caller supplies an initial MAX_DSTR allocation. Keep the caller's
+ * pointer current even when a later read or resize fails. */
+static Error _dxf_getline(char **ret_str, FILE *fp)
 {
-   char str[MAX_DSTR];
+    size_t used = 0, capacity = MAX_DSTR;
+    int c;
+    char *line = *ret_str;
 
-   char *line = *ret_str;
-
-   /* get newline allocating space if ness */
-   if ((fgets(str,MAX_DSTR,fp))==NULL){
-     DXSetError(ERROR_DATA_INVALID,"#10898",_dxd_gi_filename);
-     return ERROR;
-   }
-   strcpy(line,str);
-   while ((int)strlen(str)>MAX_DSTR-2){
-      if ((fgets(str,MAX_DSTR,fp))==NULL){
-        DXSetError(ERROR_DATA_INVALID,"#10898","data file");
-        return ERROR;
-      }
-      {
-        size_t used = strlen(line), extra = strlen(str);
-        char *grown;
-        if (used >= UINT_MAX || extra >= UINT_MAX - used) {
-            DXSetError(ERROR_BAD_PARAMETER, "input line is too long");
+    while ((c = getc(fp)) != EOF) {
+        if (!c) {
+            DXSetError(ERROR_DATA_INVALID, "Embedded NUL in ASCII input");
             return ERROR;
         }
-        grown = (char *)DXReAllocate(line, used + extra + 1);
-        if (!grown)
-            return ERROR;
-        line = grown;
-        *ret_str = line;
-        memcpy(line + used, str, extra + 1);
-      }
-   }
-   *ret_str = line;
-   return OK;
+        if (used == capacity - 1) {
+            char *grown;
+            size_t next;
+            if (capacity == UINT_MAX) {
+                DXSetError(ERROR_DATA_INVALID, "Input line is too long");
+                return ERROR;
+            }
+            next = capacity > UINT_MAX / 2 ? UINT_MAX : capacity * 2;
+            grown = (char *)DXReAllocate(line, (unsigned int)next);
+            if (!grown)
+                return ERROR;
+            *ret_str = line = grown;
+            capacity = next;
+        }
+        line[used++] = (char)c;
+        if (c == '\n')
+            break;
+    }
+    if (!used || ferror(fp)) {
+        DXSetError(ERROR_MISSING_DATA, "Incomplete ASCII input line");
+        return ERROR;
+    }
+    line[used] = '\0';
+    return OK;
 }
 
 /* search for header info (keeping track of lines and bytes read)
