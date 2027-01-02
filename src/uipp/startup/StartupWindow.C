@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include "../base/UIFileText.h"
 #include <dxconfig.h>
 #include "../base/defines.h"
@@ -683,10 +685,11 @@ boolean StartupWindow::startEmptyVPE()
 
 boolean StartupWindow::startTutorial()
 {
-    char *url = new char[strlen(theIBMApplication->getUIRoot()) + 35];
-    strcpy(url, "file://");
-    strcat(url, theIBMApplication->getUIRoot());
-    strcat(url, "/html/pages/qikgu011.htm");
+    std::string urlText = "file://";
+    urlText += theIBMApplication->getUIRoot();
+    urlText += "/html/pages/qikgu011.htm";
+    char *url = new char[urlText.size() + 1];
+    memcpy(url, urlText.c_str(), urlText.size() + 1);
     if(!_dxf_StartWebBrowserWithURL(url)) {
 #ifndef DXD_WIN
 		if (StartupWindow::TutorConn) {

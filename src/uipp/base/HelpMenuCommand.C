@@ -6,6 +6,8 @@
 /*    "IBM PUBLIC LICENSE - Open Visualization Data Explorer"          */
 /***********************************************************************/
 
+#include <string>
+
 #include <dxconfig.h>
 #include "../base/defines.h"
 
@@ -59,13 +61,14 @@ boolean HelpMenuCommand::doIt(CommandInterface *ci)
 
     case HelpMenuCommand::TechSupport:
 	{
-	char *url = new char[strlen(theIBMApplication->getUIRoot()) + 35];
-	strcpy(url, "file://");
-	strcat(url, theIBMApplication->getUIRoot());
-	strcat(url, "/html/pages/qikgu033.htm");
+	std::string urlText = "file://";
+    urlText += theIBMApplication->getUIRoot();
+    urlText += "/html/pages/qikgu033.htm";
+    char *url = new char[urlText.size() + 1];
+    memcpy(url, urlText.c_str(), urlText.size() + 1);
 	if(!_dxf_StartWebBrowserWithURL(url))
 	    InfoMessage(theIBMApplication->getTechSupportString());
-	delete url;
+	delete[] url;
 	}
 	ret = TRUE;
 

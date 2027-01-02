@@ -204,10 +204,11 @@ boolean SaveImageDialog::okCallback(Dialog *dialog)
 	full_filename = new char[strlen(fname) + strlen(ext) + 1];
 	if (fname[0] == '"') strcpy (full_filename, &fname[1]);
 	else strcpy (full_filename, fname);
-	int quote_spot = strlen(full_filename) - 1;
-	if (full_filename[quote_spot] == '"')  full_filename[quote_spot] = '\0';
+	size_t length = strlen(full_filename);
+        if (length && full_filename[length - 1] == '"')
+            full_filename[length - 1] = '\0';
 	if (!strstr (full_filename, ext))
-	    strcat (full_filename, ext);
+	    memcpy(full_filename + strlen(full_filename), ext, strlen(ext) + 1);
 
 	struct STATSTRUCT buffer;
 	if (STATFUNC(full_filename, &buffer) == 0) {

@@ -60,10 +60,11 @@ char *SaveAsCCodeDialog::getDefaultFileName()
 {
    const char *netname = this->network->getFileName();
    if (netname) {
-	char *p, *cname = DuplicateString(netname);
+	char *p, *cname = new char[strlen(netname) + sizeof(".c")];
+        memcpy(cname, netname, strlen(netname) + 1);
  	p = (char*)strrstr(cname,".net");
 	if (p) *p = '\0';
-	strcat(cname,".c");
+	memcpy(cname + strlen(cname), ".c", sizeof(".c"));
 	return cname; 
    } else
 	return NULL;

@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../base/defines.h"
 
 
@@ -439,11 +440,11 @@ extern "C" char *KillRelPaths(char *p)
 extern "C" void NonUnixQualifySearchProc(Widget w, XtPointer *in_data, XtPointer *out_data)
 {
   Widget u;
-  char *s1,*s2,*s3,*s4;
+  char *s1 = NULL, *s2 = NULL;
   char dir[_MAX_PATH];
-  char mask[_MAX_PATH];
+  char mask[_MAX_PATH] = "";
   char value[_MAX_PATH];
-  char buff[_MAX_PATH];
+  char buff[_MAX_PATH] = "/";
   char filter[_MAX_PATH];
   ULONG PathLength;
   char *ptr;
@@ -477,62 +478,60 @@ extern "C" void NonUnixQualifySearchProc(Widget w, XtPointer *in_data, XtPointer
 #ifdef  DXD_WIN
 	_getdcwd(0, mask, PathLength - 1);
 #endif
-	if (mask[strlen(mask)-1] != '\\')
-	    strcat(mask, "\\");
-	strcpy(filter, GetNullStr(cbs->mask));
-	strcat(mask, filter);
+	if (!*mask || mask[strlen(mask)-1] != '\\')
+	    if (!dx_string_append(mask, sizeof(mask), "\\")) goto path_error;
+	if (!dx_string_copy(filter, sizeof(filter), GetNullStr(cbs->mask))) goto path_error;
+	if (!dx_string_append(mask, sizeof(mask), filter)) goto path_error;
     }
    else 
-	strcpy(mask, s1);
+	if (!dx_string_copy(mask, sizeof(mask), s1)) goto path_error;
 
-  XtFree(s1);
+  XtFree(s1); s1 = NULL;
   DOS2UNIXPATH(mask);
   if (*mask != '/' && !strchr(mask,':'))   /* put leading /       */
     {
       PathLength=sizeof(buff);
-      strcat(buff,mask);
-      strcpy(mask,buff);
+      if (!dx_string_append(buff, sizeof(buff), mask)) goto path_error;
+      if (!dx_string_copy(mask, sizeof(mask), buff)) goto path_error;
     }
-  strcpy(dir,mask);                        /* get dir from mask    */
+  if (!dx_string_copy(dir, sizeof(dir), mask)) goto path_error;                        /* get dir from mask    */
 
   ptr=strrchr(dir,'/');
   if(!ptr) ptr = strrchr(dir, ':');
 
   if (ptr)
     {
-      strcpy(filter,&ptr[1]);              /* get filter from filter text */
+      if (!dx_string_copy(filter, sizeof(filter), &ptr[1])) goto path_error;              /* get filter from filter text */
       ptr[1]='\0';
     }
    else
     {
-      strcpy(filter,"*");
-      strcat(dir,"/");
+      if (!dx_string_copy(filter, sizeof(filter), "*")) goto path_error;
+      if (!dx_string_append(dir, sizeof(dir), "/")) goto path_error;
     }
 
   if (!cbs->event && cbs->dir)       /* clicked on dir selection */
     {
       XmStringGetLtoR(cbs->dir, XmFONTLIST_DEFAULT_TAG, &s1);
-      strcpy(mask,s1);
-      XtFree(s1);
+      if (!dx_string_copy(mask, sizeof(mask), s1)) goto path_error;
+      XtFree(s1); s1 = NULL;
       DOS2UNIXPATH(mask);
-      strcat(mask,"/");
+      if (!dx_string_append(mask, sizeof(mask), "/")) goto path_error;
       if (*mask != '/' && !strchr(mask,':'))
         {
-          strcpy(buff,"/");
-          strcat(buff,mask);
-          strcpy(mask,buff);
+          if (!dx_string_copy(buff, sizeof(buff), "/")) goto path_error;
+          if (!dx_string_append(buff, sizeof(buff), mask)) goto path_error;
+          if (!dx_string_copy(mask, sizeof(mask), buff)) goto path_error;
         }
-      strcpy(dir,mask);
-      strcat(mask, filter);
+      if (!dx_string_copy(dir, sizeof(dir), mask)) goto path_error;
+      if (!dx_string_append(mask, sizeof(mask), filter)) goto path_error;
     }
 
   u = XmFileSelectionBoxGetChild(w, XmDIALOG_TEXT);
   s2 = XmTextGetString(u);
-  if (!s2 || !strlen(s2))
-    strcpy(value,mask);
-   else
-    strcpy(value,s2);
-  XtFree(s2);
+  if (!dx_string_copy(value, sizeof(value), s2 && *s2 ? s2 : mask))
+    goto path_error;
+  XtFree(s2); s2 = NULL;
 
   KillRelPaths(mask);
   KillRelPaths(dir);
@@ -548,7 +547,19 @@ extern "C" void NonUnixQualifySearchProc(Widget w, XtPointer *in_data, XtPointer
   cbs2->dir_length = XmStringLength(cbs2->dir);
   cbs2->pattern = XmStringCreateLocalized(filter);
   cbs2->pattern_length = XmStringLength(cbs2->pattern);
+  return;
 
+path_error:
+  if (s1) XtFree(s1);
+  if (s2) XtFree(s2);
+  XtWarning("File selection path is too long");
+  cbs2->reason = cbs->reason;
+  cbs2->event = cbs->event;
+  cbs2->value = XmStringCreateLocalized("");
+  cbs2->mask = XmStringCreateLocalized("");
+  cbs2->dir = XmStringCreateLocalized("");
+  cbs2->pattern = XmStringCreateLocalized("");
+  cbs2->length = cbs2->mask_length = cbs2->dir_length = cbs2->pattern_length = 0;
 }
 
 #ifdef DXD_WIN
@@ -582,8 +593,13 @@ extern "C" static int GetSortedList(char *mask, char *dir, char **list, int max,
 	list[k] = (char *)malloc(_MAX_PATH * sizeof(char));
 	p = list[k++];
 
-	strcpy(p, dir);
-	strcat(p, DirHandle.name);
+	if (!p || !dx_string_copy(p, _MAX_PATH, dir) ||
+            !dx_string_append(p, _MAX_PATH, DirHandle.name)) {
+            free(p);
+            --k;
+            rc = _findnext(HFile, &DirHandle);
+            continue;
+        }
 
 	DOS2UNIXPATH(p);
 
@@ -634,8 +650,12 @@ extern "C" void NonUnixSearchProc(Widget w, XtPointer search_data)
   while(!rc && i<MAX_DIR_LIST){
     /* DosQueryPathInfo(Findbuffer.achName, FIL_QUERYFULLNAME,
       fullname, sizeof(fullname)); */
-    strcpy(fullname,dir);
-    strcat(fullname,FindBuffer.achName);
+    if (!dx_string_copy(fullname, sizeof(fullname), dir) ||
+        !dx_string_append(fullname, sizeof(fullname), FindBuffer.achName)) {
+        FindCount = 1;
+        rc = DosFindNext(DirHandle, &FindBuffer, sizeof(FindBuffer), &FindCount);
+        continue;
+    }
 
     DOS2UNIXPATH(fullname);
     names[i++] = XmStringCreateLocalized(fullname);
@@ -696,16 +716,24 @@ extern "C" void NonUnixDirSearchProc(Widget w, XtPointer search_data)
     return;
 
   UNIX2DOSPATH(dir);
-  strcpy(dirmask, dir);
-  strcat(dirmask, "*");
+  if (!dx_string_copy(dirmask, sizeof(dirmask), dir) ||
+      !dx_string_append(dirmask, sizeof(dirmask), "*")) {
+      XtFree(dir);
+      XtWarning("Directory path is too long");
+      return;
+  }
 
 #ifdef  os2
   rc = DosFindFirst(dirmask, &DirHandle, MUST_HAVE_DIRECTORY | FILE_READONLY, (PVOID) &FindBuffer,
          sizeof(FindBuffer), &FindCount, FIL_STANDARD);
 
   while(!rc && i<MAX_DIR_LIST){
-    strcpy(fullname,dir);
-    strcat(fullname,FindBuffer.achName);
+    if (!dx_string_copy(fullname, sizeof(fullname), dir) ||
+        !dx_string_append(fullname, sizeof(fullname), FindBuffer.achName)) {
+        FindCount = 1;
+        rc = DosFindNext(DirHandle, &FindBuffer, sizeof(FindBuffer), &FindCount);
+        continue;
+    }
 
     DOS2UNIXPATH(fullname);
     names[i++] = XmStringCreateLocalized(fullname);

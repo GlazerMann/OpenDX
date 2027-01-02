@@ -477,10 +477,11 @@ const char *IBMApplication::getStartTutorialCommandString()
 //
 boolean IBMApplication::startTutorial()
 {
-    char *url = new char[strlen(getUIRoot()) + 35];
-    strcpy(url, "file://");
-    strcat(url, getUIRoot());
-    strcat(url, "/html/pages/qikgu011.htm");
+    std::string urlText = "file://";
+    urlText += getUIRoot();
+    urlText += "/html/pages/qikgu011.htm";
+    char *url = new char[urlText.size() + 1];
+    memcpy(url, urlText.c_str(), urlText.size() + 1);
     if(!_dxf_StartWebBrowserWithURL(url))
 	system("dx -tutor");
     delete[] url;
