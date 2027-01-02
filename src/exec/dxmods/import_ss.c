@@ -11,6 +11,7 @@
 /*		-create invalid data component for missing data	*/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 
 #include <stdio.h>
@@ -125,8 +126,8 @@ Error m_ImportSpreadsheet(Object *in, Object *out)
   else
   {
     if (DXExtractString(in[1],&string) && strlen(string) == 1){
-	 strcpy(fs.delimiter, string);
-	 strcat(fs.delimiter,"\n\r");
+	 fs.delimiter[0] = string[0];
+	 memcpy(fs.delimiter + 1, "\n\r", sizeof("\n\r"));
     }
     else
     {
@@ -1301,7 +1302,7 @@ static
 Error _dxf_getline(struct parse_state *ps)
 {
   char str[MAX_DSTR];
-  int n=0;
+
   char *line = ps->line;
   char *current = ps->current;
   int slop = 24;
@@ -1318,9 +1319,21 @@ Error _dxf_getline(struct parse_state *ps)
       DXSetError(ERROR_DATA_INVALID,"error reading data file");
       return ERROR;
     }
-    n++;
-    line = (char *)DXReAllocate(line,(unsigned int)strlen(str)+n*MAX_DSTR+slop);
-    strcat(line,str);
+    {
+        size_t used = strlen(line), extra = strlen(str);
+        char *grown;
+        if (used > UINT_MAX - (size_t)slop || extra >= UINT_MAX - (size_t)slop - used) {
+            DXSetError(ERROR_BAD_PARAMETER, "input line is too long");
+            return ERROR;
+        }
+        grown = (char *)DXReAllocate(line, used + extra + 1 + slop);
+        if (!grown)
+            return ERROR;
+        line = grown;
+        ps->line = line;
+        ps->current = line;
+        memcpy(line + used, str, extra + 1);
+      }
   }
   current = line;
   ps->current = current;

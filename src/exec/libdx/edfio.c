@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
  
 #include <dx/dx.h>
@@ -632,13 +634,19 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
      *  get enough space the first time so we can construct any variation
      *  without having to reallocate.
      */
-    bytes = strlen(inname) + XXTRA;
-    if (auxname)
-	bytes += strlen(auxname);
+    if (strlen(inname) > UINT_MAX - XXTRA || strlen(ext) > UINT_MAX - XXTRA - strlen(inname))
+        goto name_too_long;
+    bytes = strlen(inname) + strlen(ext) + XXTRA;
+    if (auxname) {
+        if (strlen(auxname) > UINT_MAX - bytes) goto name_too_long;
+        bytes += strlen(auxname);
+    }
 
     datadir = (char *)getenv("DXDATA");
-    if (datadir)
-	bytes += strlen(datadir);
+    if (datadir) {
+        if (strlen(datadir) > UINT_MAX - bytes) goto name_too_long;
+        bytes += strlen(datadir);
+    }
 
     *outname = (char *)DXAllocateLocalZero(bytes);
     if (!*outname)
@@ -647,7 +655,10 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
     /* name as given, with extension appended to the end
      */
     strcpy(*outname, inname);
-    strcat(*outname, ext);
+    if (!dx_string_append(*outname, bytes, ext)) {
+        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+        goto error;
+    }
     DXDebug("F", "trying at (2) to open `%s'", *outname);
     if ((fd=fopen(*outname, "r"))!=NULL) {
 	if (is_dir(fd, *outname) != OK)
@@ -689,7 +700,10 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
 	    /* try basename + file */
 	    strcpy(*outname, auxname);
 	    (*outname)[basename-auxname+1] = '\0';
-	    strcat(*outname, inname);
+	    if (!dx_string_append(*outname, bytes, inname)) {
+	        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	        goto error;
+	    }
 	    DXDebug("F", "trying at (3) to open `%s'", *outname);
 	    if ((fd=fopen(*outname, "r"))!=NULL) {
 		if (is_dir(fd, *outname) != OK)
@@ -700,7 +714,10 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
 	    }
 	    
 	    /* basename + file + extension */
-	    strcat(*outname, ext);
+	    if (!dx_string_append(*outname, bytes, ext)) {
+	        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	        goto error;
+	    }
 	    DXDebug("F", "trying at (4) to open `%s'", *outname);
 	    if ((fd=fopen(*outname, "r"))!=NULL) {
 		if (is_dir(fd, *outname) != OK)
@@ -721,8 +738,14 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
 	strcpy(*outname, datadir);
 	if ((cp = strchr(*outname, DX_DIR_SEPARATOR)) != NULL)
 	    *cp = '\0';
-	strcat(*outname, "/");
-	strcat(*outname, inname);
+	if (!dx_string_append(*outname, bytes, "/")) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    goto error;
+	}
+	if (!dx_string_append(*outname, bytes, inname)) {
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+	    goto error;
+	}
 	DXDebug("F", "trying at (5) to open `%s'", *outname);
 	if ((fd=fopen(*outname, "r"))!=NULL) {
 	    if (is_dir(fd, *outname) != OK)
@@ -732,7 +755,13 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
 	    return fd;
 	}
 	
-	strcat(*outname, ext);
+	if (!dx_string_append(*outname, bytes, ext)) {
+
+	    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+
+	    goto error;
+
+	}
 	DXDebug("F", "trying at (6) to open `%s'", *outname);
 	if ((fd=fopen(*outname, "r"))!=NULL) {
 	    if (is_dir(fd, *outname) != OK)
@@ -751,7 +780,9 @@ static FILE *open_dxfile(char *inname, char *auxname, char **outname,
      *  into error section.
      */
     DXSetError(ERROR_BAD_PARAMETER, "#12240", inname);
-    
+    goto error;
+name_too_long:
+    DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
   error:
     if (*outname) {
 	DXFree((Pointer)*outname);

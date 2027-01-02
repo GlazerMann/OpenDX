@@ -296,15 +296,24 @@ parse_args(int argc, char *argv[])
 	  s--;
 	}
 	if (s != &argv[i][0]) s++;
-	strncpy(out_filename, s, 22);
-	strcat(out_filename, ".dx");
+	if (strlen(s) > sizeof(out_filename) - sizeof(".dx")) {
+            fprintf(stderr, "Output filename is too long\n");
+            if (fpin) fclose(fpin);
+            exit(EXIT_FAILURE);
+        }
+        snprintf(out_filename, sizeof(out_filename), "%s.dx", s);
 	if (!fpin) {
 	  fprintf(stderr, "Cant open file %s\n",argv[i]);
 	  exit(0);
 	}
 	got_input=TRUE;
       } else if (!got_output) {
-	strcpy(out_filename, argv[i]);
+	if (strlen(argv[i]) >= sizeof(out_filename)) {
+            fprintf(stderr, "Output filename is too long\n");
+            if (fpin) fclose(fpin);
+            exit(EXIT_FAILURE);
+        }
+        strcpy(out_filename, argv[i]);
 	got_output=TRUE;
       } else {
 	usage(argv[0]);

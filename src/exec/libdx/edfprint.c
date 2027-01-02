@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 
 #include <dx/dx.h>
@@ -148,6 +149,10 @@ Object DXExportDX(Object o, char *filename, char *format)
 	return NULL;
     }
 
+    if (strlen(filename) > UINT_MAX - 20) {
+        DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+        return NULL;
+    }
     fname = (char *)DXAllocateLocal(strlen(filename) + 20);
     if (!fname)
 	return NULL;
@@ -179,9 +184,9 @@ Object DXExportDX(Object o, char *filename, char *format)
 	if ((cp = strrchr(fname, '/')) == NULL)
 	    cp = fname;
 	if ((cp2 = strrchr(cp, '.')) == NULL || cp2 < cp)
-	    strcat(fname, ".dx");
+	    memcpy(fname + strlen(fname), ".dx", strlen(".dx") + 1);
 	else if (strcmp(cp2, ".dx"))
-	    strcat(fname, ".dx");
+	    memcpy(fname + strlen(fname), ".dx", strlen(".dx") + 1);
 	
 	p.fp = DXSecureFopen(fname, "w+");
 	if (!p.fp) {
@@ -331,12 +336,12 @@ Object DXExportDX(Object o, char *filename, char *format)
 	if ((cp = strrchr(fname2, '/')) == NULL)
 	    cp = fname2;
 	if ((cp2 = strrchr(cp, '.')) == NULL || cp2 < cp) {
-	    strcat(fname2, ep);
+	    memcpy(fname2 + strlen(fname2), ep, strlen(ep) + 1);
 	} else {
 	    if (!strcmp(cp2, ".dx"))
 		strcpy(cp2, ep);
 	    else
-		strcat(fname2, ep);
+		memcpy(fname2 + strlen(fname2), ep, strlen(ep) + 1);
 	}
 	/* hack for single files - add a proc id */
 	if (p.dformat & D_ONE)

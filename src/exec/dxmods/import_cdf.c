@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
 
 /****************************************************************************
@@ -897,11 +899,17 @@ openCDF(char *filename, Infocdf *cdfp, int fill)
 
   while (datadir) 
     {
-      strcpy(outname, datadir);
-      if((cp = strchr(outname, PATH_SEP_CHAR)) != NULL)
-	*cp = '\0';
-      strcat(outname, "/");
-      strcat(outname, filename);
+      {
+        size_t capacity = strlen(datadir) + strlen(filename) + XTRA;
+        strcpy(outname, datadir);
+        if ((cp = strchr(outname, PATH_SEP_CHAR)) != NULL)
+            *cp = '\0';
+        if (!dx_string_append(outname, capacity, "/") ||
+            !dx_string_append(outname, capacity, filename)) {
+            DXSetError(ERROR_BAD_PARAMETER, "filename is too long");
+            goto error;
+        }
+      }
       status = CDFopen(outname, &id);
       if (status >= CDF_OK)
 	goto inquire;
