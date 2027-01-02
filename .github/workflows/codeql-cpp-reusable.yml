@@ -23,6 +23,10 @@ on:
         description: Build without the X11 GUI and hardware renderer
         default: false
         type: boolean
+      compact_build:
+        description: Minimize optional native code for resource-intensive queries
+        default: false
+        type: boolean
       debug:
         description: Retain CodeQL debugging artifacts for an isolated query
         default: false
@@ -47,11 +51,16 @@ jobs:
         env:
           FILENAME_PATTERN: ${{ inputs.filename_pattern }}
           QUERY_ID: ${{ inputs.query_id }}
+          COMPACT_BUILD: ${{ inputs.compact_build }}
         run: |
           set -euo pipefail
           if [[ -z "$FILENAME_PATTERN" && -z "$QUERY_ID" ]] ||
              [[ -n "$FILENAME_PATTERN" && -n "$QUERY_ID" ]]; then
             echo "Specify exactly one of filename_pattern or query_id." >&2
+            exit 1
+          fi
+          if [[ "$COMPACT_BUILD" == true && -z "$QUERY_ID" ]]; then
+            echo "The compact profile is reserved for isolated queries." >&2
             exit 1
           fi
 
@@ -95,6 +104,7 @@ jobs:
         env:
           DX_DEFER_SMOKE: "1"
           DX_HEADLESS: ${{ inputs.headless && '1' || '0' }}
+          DX_CODEQL_COMPACT: ${{ inputs.compact_build && '1' || '0' }}
         run: |
           set -euo pipefail
           bash scripts/ci-linux.sh
@@ -102,7 +112,9 @@ jobs:
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
-          category: ${{ inputs.category }}
+          # Keep results from the reduced feature set separate from those
+          # produced by full builds.
+          category: ${{ inputs.compact_build && format('{0}/build:compact', inputs.category) || inputs.category }}
           # Each shard gets its own free runner. Limit evaluation concurrency
           # but let CodeQL detect available RAM rather than capping it at 6 GiB.
           threads: 1
