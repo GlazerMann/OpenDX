@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 #if sgi
 #include <limits.h>
@@ -179,8 +180,9 @@ m_Display(Object *in, Object *out)
     {
         if (arg1)
         {
-            strcat(type, ",");
-            strcat(type, arg1);
+            if (!dx_string_append(type, sizeof(type), ",") ||
+                !dx_string_append(type, sizeof(type), arg1))
+                DXErrorGoto(ERROR_BAD_PARAMETER, "display type is too long");
         }
     }
 

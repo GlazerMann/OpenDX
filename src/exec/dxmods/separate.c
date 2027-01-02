@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -34,13 +35,17 @@ Error _dxfinteract_float(char *id, Object idobj, float *min, float *max,
    for (i=0; i<MAXPRINT; i++)
      iprint[i]=0;
 
+   if (!id || strlen(id) > UINT_MAX - 32) {
+       DXSetError(ERROR_BAD_PARAMETER, "cache label is too long");
+       goto error;
+   }
    cache_label = (char *)DXAllocate(strlen(id) + 32);
    if (! cache_label)
        goto error;
 
    /*  set cache entry for min,max,inc,decimal */
-   strcpy(cache_label,id);
-   strcat(cache_label,"_array");
+   memcpy(cache_label, id, strlen(id));
+   memcpy(cache_label + strlen(id), "_array", sizeof("_array"));
 
    temp = (Array)DXGetCacheEntry(cache_label,pos,1,idobj,0);
    if (!temp)
@@ -89,8 +94,8 @@ Error _dxfinteract_float(char *id, Object idobj, float *min, float *max,
    }
 
    /* set cache for label */
-   strcpy(cache_label,id);
-   strcat(cache_label,"_label");
+   memcpy(cache_label, id, strlen(id));
+   memcpy(cache_label + strlen(id), "_label", sizeof("_label"));
     
    p = (Private)DXGetCacheEntry(cache_label,0,1,idobj,0);
    if (!p){
@@ -269,12 +274,16 @@ int _dxfcheck_obj_cache(Object obj,char *id,int key,Object idobj)
    int remap=0;
    char *cache_label = NULL;
 
+   if (!id || strlen(id) > UINT_MAX - 32) {
+       DXSetError(ERROR_BAD_PARAMETER, "cache label is too long");
+       goto error;
+   }
    cache_label = (char *)DXAllocate(strlen(id) + 32);
    if (! cache_label)
        goto error;
 
-   strcpy(cache_label,id);
-   strcat(cache_label,"_object");
+   memcpy(cache_label, id, strlen(id));
+   memcpy(cache_label + strlen(id), "_object", sizeof("_object"));
 
    temp_obj = DXGetCacheEntry(cache_label,key,1,idobj,0);
    if (!temp_obj){

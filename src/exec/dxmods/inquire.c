@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 #if defined(HAVE_STRING_H)
 #include <string.h>
@@ -1503,12 +1504,16 @@ static Object qvalid(Object o, char *type)
 	return packint(icount);
     
 #define INVLEN 10     /* strlen("invalid "); */    
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
     
     if (!(invalid = (char *)DXAllocate(strlen(dep) + INVLEN)))
 	return ERROR;
 
-    strcpy(invalid, "invalid ");
-    strcat(invalid, dep);
+    memcpy(invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
 
     /* if no invalid component, all valid */
     if (!DXGetComponentValue((Field)o, invalid)) {

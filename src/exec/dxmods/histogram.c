@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <float.h>
+#include <limits.h>
 #include <dxconfig.h>
 
 #if defined(HAVE_STRING_H)
@@ -1708,12 +1709,16 @@ static Error HasInvalid(Field f, char *component, ICH *ih)
 	return OK;
     
 #define INVLEN 10     /* strlen("invalid "); */    
+    if (!dep || strlen(dep) > UINT_MAX - INVLEN) {
+        DXSetError(ERROR_BAD_PARAMETER, "component name is too long");
+        return ERROR;
+    }
     
     if (!(invalid = (char *)DXAllocate(strlen(dep) + INVLEN)))
 	return ERROR;
 
-    strcpy(invalid, "invalid ");
-    strcat(invalid, dep);
+    memcpy(invalid, "invalid ", sizeof("invalid ") - 1);
+    memcpy(invalid + sizeof("invalid ") - 1, dep, strlen(dep) + 1);
 
     /* if no component, return NULL */
     if (!DXGetComponentValue(f, invalid))

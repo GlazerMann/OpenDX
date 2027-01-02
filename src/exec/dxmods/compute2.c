@@ -7,6 +7,8 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
+#include <dx/checkedstring.h>
 
 
 /***
@@ -63,29 +65,32 @@ m_Compute2(Object *in, Object *out)
     int                 i,cnt,n;
     char                s[NAME_SIZE];
     char                *expression;
-    int                 exp_size;
+    size_t              exp_size;
     char                *name;
     char                default_name[4];
 
 #define DEFAULT_NAMES "abcdefghijklmnopqrstuvwxyz"
 #define DELTA_SIZE 512
-#define ADD_STRING(p, s, sz)	 		    \
-	if ((s) && strlen(s)) {			    \
-	    if (!(p)) {				    \
-		p = DXAllocate(DELTA_SIZE);	    \
-		if (!(p))			    \
-		    goto error;			    \
-		sz = DELTA_SIZE;		    \
-		*p = '\0';			    \
-	    }					    \
-	    while (strlen(p)+strlen(s)+1 > sz) {    \
-		sz += DELTA_SIZE;		    \
-		p = DXReAllocate(p, sz);	    \
-		if (!(p))			    \
-		    goto error;			    \
-	    }					    \
-	    strcat(p,s);			    \
-	}
+#define ADD_STRING(p, s, sz) do { \
+    if ((s) && *(s)) { \
+        size_t used = (p) ? strlen(p) : 0; \
+        size_t extra = strlen(s); \
+        if (used >= UINT_MAX || extra >= UINT_MAX - used) { \
+            DXSetError(ERROR_BAD_PARAMETER, "expression is too long"); \
+            goto error; \
+        } \
+        size_t needed = used + extra + 1; \
+        if (needed > (sz)) { \
+            size_t capacity = needed <= UINT_MAX - DELTA_SIZE ? needed + DELTA_SIZE : needed; \
+            char *grown = (char *)((p) ? DXReAllocate(p, capacity) : DXAllocate(capacity)); \
+            if (!grown) goto error; \
+            (p) = grown; \
+            (sz) = capacity; \
+            if (!used) (p)[0] = '\0'; \
+        } \
+        if (!dx_string_append(p, sz, s)) goto error; \
+    } \
+} while (0)
 
     _dxfComputeInitInputs(_dxdcomputeInput);
 

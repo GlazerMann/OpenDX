@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <limits.h>
 
 
 #include <dx/dx.h>
@@ -80,6 +81,10 @@ static Error parseit(char *inputstring, char *control, Object *out)
 
     /* each individual format spec can't be longer than the whole
      * control with appended %n */
+    if (strlen(control) > UINT_MAX - 3) {
+        DXSetError(ERROR_BAD_PARAMETER, "format string is too long");
+        goto error;
+    }
     tempcontrol = DXAllocate(strlen(control) + 3);
     if (!tempcontrol)
 	goto error;
@@ -122,7 +127,7 @@ static Error parseit(char *inputstring, char *control, Object *out)
 	    /* add a format which returns the number of chars consumed 
 	     *  from the input string.
 	     */
-	    strcat(tcp, "%n");
+	    memcpy(tcp, "%n", sizeof("%n"));
 	    bcount = 0;
 	    if ((sscanf(icp, tempcontrol, &bcount) != 0) || (bcount <= 0)) {
 		DXSetError(ERROR_BAD_PARAMETER,
@@ -170,7 +175,7 @@ static Error parseit(char *inputstring, char *control, Object *out)
 	/* add a format which returns how many chars we consumed from
 	 *  the string.
 	 */
-	strcat(tcp, "%n");
+	memcpy(tcp, "%n", sizeof("%n"));
 	bcount = 0;
 	if ((sscanf(icp, tempcontrol, tempspace, &bcount) != 1) || (bcount <= 0)) {
 	    DXSetError(ERROR_BAD_PARAMETER,
