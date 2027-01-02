@@ -61,12 +61,6 @@ DXCtime(const time_t *timep, char *buf, size_t bufsize)
 #define M_SQRT2    1.4142135623730951455E0  /*Hex  2^ 0 * 1.6A09E667F3BCD */
 #endif
 
-#if defined(HAVE_REGCMP) || defined(RE_COMP)
-#undef DXD_LACKS_ANY_REGCMP
-#else
-#define DXD_LACKS_ANY_REGCMP
-#endif
-
 #ifdef HAS_SYS_TYPES_H
 #include <sys/types.h>
 #endif
@@ -157,20 +151,10 @@ DXCtime(const time_t *timep, char *buf, size_t bufsize)
 /* is GL texture mapping supported? */
 #define DXD_HW_TEXTURE_MAPPING 1
 
-/* is special HW gamma compensation necessary? */
-#define DXD_HW_SPECIAL_GAMMA_COMPENSATION 1
-
 /* API (eg. GL) keeps its own copy of the object */
 #define DXD_HW_API_DISPLAY_LIST_MEMORY 1
 
-/* supports xwindows status display? */
-#define DXD_EXEC_STATUS_DISPLAY 1
-
 #define DXD_HAS_UNIX_SYS_INCLUDES 1
-
-#ifdef HAVE_UNISTD
-#define DXD_HAS_UNISTD_H 1
-#endif
 
 /* default values for gamma correction */
 #define DXD_GAMMA_8BIT	2.0
@@ -183,8 +167,6 @@ DXCtime(const time_t *timep, char *buf, size_t bufsize)
 /* cannot load runtime-loadable modules after forking */
 #define DXD_NO_MP_RUNTIME 1
 
-#define F_CHAR_READY(fp) ((fp)->_cnt > 0)
-
 #define IOCTL ioctl
 
 #if !defined(HAVE_STRRSTR)
@@ -194,33 +176,11 @@ extern "C"
 char *strrstr(char *, char *);
 #endif
 
-#ifdef linux
-
-#undef F_CHAR_READY
-#define F_CHAR_READY(fp) ((fp)->_IO_read_ptr < (fp)->_IO_read_end)
-
-#endif
-
-/* 
- * FreeBSD (and probably NetBSD and OpenBSD)
- */
-#if defined(freebsd)
-
-#undef F_CHAR_READY
-#define F_CHAR_READY(fp) ((fp)->_r > 0 || (fp)->_ub._base)
-
-#endif
-
 #ifdef cygwin
 
 #ifdef ERROR_DATA_INVALID
 #undef ERROR_DATA_INVALID
 #endif 
-
-#define DXD_SYSERRLIST_DECL 1
-
-#undef F_CHAR_READY
-#define F_CHAR_READY(fp) ((fp)->_r > 0 || (fp)->_ub._base)
 
 #endif
 
@@ -256,9 +216,6 @@ char *strrstr(char *, char *);
 /* is GL texture mapping supported? */
 #define DXD_HW_TEXTURE_MAPPING 1
 
-/* is special HW gamma compensation necessary? */
-#define DXD_HW_SPECIAL_GAMMA_COMPENSATION 1
-
 /* API (eg. GL) keeps its own copy of the object */
 #define DXD_HW_API_DISPLAY_LIST_MEMORY 1
 
@@ -283,8 +240,6 @@ char *strrstr(char *, char *);
  */
 #ifdef hp700
 
-/* do you need to declare the system error list explicitly? */
-#define DXD_SYSERRLIST_DECL 1
 #define DXD_PRINTF_RETURNS_COUNT 1
 
 /* socket-specific ifdefs */
@@ -295,22 +250,17 @@ char *strrstr(char *, char *);
 #define DXD_HW_REPARENT_OFFSET_X -2
 #define DXD_HW_REPARENT_OFFSET_Y -3
 
-/* Does this hardware support alpha transparency per connection? position?*/
-#define DXD_HW_ALPHA_CNTNS 1
+/* Does this hardware support alpha transparency per position?*/
 #define DXD_HW_ALPHA_POSNS 0
 
 /* Does the X server behave correctly for a move of a Starbase window */
 #define DXD_HW_XSERVER_MOVE_OK 1
-
-/* select expects int pointers for params */
-#define DXD_SELECTPTR_DEFINED  1
 
 /* can use the crypt system call for data encryption */
 #define DXD_HAS_CRYPT  1
 
 /* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
 #define DXD_HAS_UNIX_SYS_INCLUDES 1
-#define DXD_HAS_UNISTD_H 1
 
 /* system includes support for the vfork() system call */
 #define DXD_HAS_VFORK 1
@@ -339,14 +289,8 @@ char *strrstr(char *, char *);
 /* do we need to keep a parent wait-process around? */
 #define DXD_EXEC_WAIT_PROCESS 1
 
-/* does this system support _system_configuration.ncpus */
-#define DXD_HAS_SYSCONFIG 1
-
 /* supports popen() */
 #define DXD_POPEN_OK 1
-
-/* do you need to declare the system error list explicitly? */
-#define DXD_SYSERRLIST_DECL 1
 
 /* do the printf-type routines return a pointer or a count? */
 #define DXD_PRINTF_RETURNS_COUNT 1
@@ -356,9 +300,6 @@ char *strrstr(char *, char *);
 #define DXD_NEEDS_SYS_SELECT_H   1
 #define DXD_HAS_GETDTABLESIZE    1
 #define DXD_HAS_GETHOSTBYNAME    1
-
-/* is the SigDanger signal defined? (indicates running low on page space) */
-#define DXD_HAS_SIGDANGER 1
 
 /* can you use rlimit to stop the exec from creating a huge core file? */
 #define DXD_HAS_RLIMIT 1
@@ -377,7 +318,6 @@ char *strrstr(char *, char *);
 
 /* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
 #define DXD_HAS_UNIX_SYS_INCLUDES 1
-#define DXD_HAS_UNISTD_H 1
 
 #endif  /* ibm6000 */
 
@@ -400,9 +340,6 @@ char *strrstr(char *, char *);
 /* supports popen() */
 #define DXD_POPEN_OK 1
 
-/* do you need to declare the system error list explicitly? */
-#define DXD_SYSERRLIST_DECL 1
-
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
 #define DXD_HAS_GETDTABLESIZE    1
@@ -410,9 +347,6 @@ char *strrstr(char *, char *);
 
 /* can you use rlimit to stop the exec from creating a huge core file? */
 #define DXD_HAS_RLIMIT 1
-
-/* is hardware sensitive to vertex orientation of 1st triangle in strip? */
-#define DXD_HW_TMESH_ORIENT_SENSITIVE 1
 
 /* Does the X server behave correctly for a move of a XGL window */
 #define DXD_HW_XSERVER_MOVE_OK 1
@@ -422,7 +356,6 @@ char *strrstr(char *, char *);
 
 /* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
 #define DXD_HAS_UNIX_SYS_INCLUDES 1
-#define DXD_HAS_UNISTD_H 1
 
 /* system includes support for the vfork() system call */
 #define DXD_HAS_VFORK 1
@@ -449,17 +382,11 @@ char *strrstr(char *, char *);
 #define DXD_EXEC_WAIT_PROCESS 1
 
 
-/* does this system support sysconf(3)? */
-#define DXD_HAS_SYSCONF 1
-
 /* hardware rendering is an option? */
 #define DXD_CAN_HAVE_HW_RENDERING 1
 
 /* supports popen() */
 #define DXD_POPEN_OK 1
-
-/* do you need to declare the system error list explicitly? */
-#define DXD_SYSERRLIST_DECL 1
 
 /* socket-specific ifdefs */
 #define DXD_SOCKET_UNIXDOMAIN_OK 1
@@ -468,9 +395,6 @@ char *strrstr(char *, char *);
 
 /* can you use rlimit to stop the exec from creating a huge core file? */
 #define DXD_HAS_RLIMIT 1
-
-/* is hardware sensitive to vertex orientation of 1st triangle in strip? */
-#define DXD_HW_TMESH_ORIENT_SENSITIVE 1
 
 /* can use the crypt system call for data encryption */
 #define DXD_HAS_CRYPT  1
@@ -503,7 +427,6 @@ union wait{
 
 /* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
 #define DXD_HAS_UNIX_SYS_INCLUDES 1
-#define DXD_HAS_UNISTD_H 1
 
 /* cannot load runtime-loadable modules after forking */
 #define DXD_NO_MP_RUNTIME 1
@@ -530,9 +453,6 @@ union wait{
 /* supports popen() */
 #define DXD_POPEN_OK 1
 
-/* do you need to declare the system error list explicitly? */
-#define DXD_SYSERRLIST_DECL 1
-
 /* do the printf-type routines return a pointer or a count? */
 #define DXD_PRINTF_RETURNS_COUNT 1
 
@@ -552,7 +472,6 @@ union wait{
 
 /* system includes are in /usr/include/sys and /usr/include/unistd.h exists */
 #define DXD_HAS_UNIX_SYS_INCLUDES 1
-#define DXD_HAS_UNISTD_H 1
 
 /* system includes support for the vfork() system call */
 #define DXD_HAS_VFORK 1
@@ -590,9 +509,7 @@ union wait{
 #define DXD_EXEC_WAIT_PROCESS 0
 
 
-#define DXD_SYSERRLIST_DECL 1
 #define DXD_PRINTF_RETURNS_COUNT 1
-#define DXD_SOCKET_WINSOCKETS_OK 1
 
 /* We have to assume that DXD_WIN is for NT on Intel
    Machines, else we have to change all occurances
@@ -620,7 +537,6 @@ union wait{
 #define MAXPATHLEN           255
 #endif
 
-#define DXD_SOCKET_WINSOCKETS_OK 1
 #define socklen_t int 
 
 /* to port directories on PC enviroments     */
@@ -632,14 +548,8 @@ union wait{
 
 #include <errno.h>
 
-/* do you need to declare the system error list explicitly? */
-
-#define DXD_SYSERRLIST_DECL 1
-
 /* do the printf-type routines return a pointer or a count? */
 #define DXD_PRINTF_RETURNS_COUNT 1
-
-#define DXD_SELECTPTR_DEFINED 1
 
 #define DXD_HAS_GETDTABLESIZE	1
 /*    #define DXD_NEEDS_SYS_SELECT_H 1     */
@@ -737,8 +647,6 @@ int getopt(int,char**,char*);
 /* compiler apparently doesn't parse \a as alert */
 #define DXD_NO_ANSI_ALERT 1
 
-#define DXD_FIXEDSIZES 1 
-
 #endif   /* alphax */
 
 
@@ -790,12 +698,6 @@ int getopt(int,char**,char*);
 #define DXD_HW_XSERVER_MOVE_OK 0
 #endif
 
-/* fixed type sizes */
-#ifndef DXD_FIXEDSIZES
-#define DXD_FIXEDSIZES 1 
-#endif
-
-#define CHAR_READY(fp) F_CHAR_READY(fp)
 #ifdef GETC
 #undef GETC
 #endif
