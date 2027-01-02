@@ -11,6 +11,7 @@ fjdasjfasjhsjasf
 #endif
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 
 #include <DXStrings.h>
@@ -195,7 +196,11 @@ void UIGetLicense(const char *root,
 
     sprintf(envbuf,"_DX_%d=",getpid());
     sprintf(c_buf,"%x",ctime);
-    strcat(envbuf,c_buf+4);
+    if (!dx_string_append(envbuf, sizeof(envbuf), c_buf+4)) {
+        close(child_in[0]); close(child_in[1]);
+        close(child_out[0]); close(child_out[1]);
+        return;
+    }
     putenv(DuplicateString(envbuf));
 
 
@@ -567,8 +572,8 @@ static int  checkexp(const char *root)
 	    if (ioctl(s,SIOCRPHYSADDR,&devea) >= 0)  {
 		strcpy(host,"");
 		for (i = 2; i < 6; i++){
-		    sprintf(buf,"%x", devea.default_pa[i] );
-		    strcat(host,buf);
+		    snprintf(buf, sizeof(buf), "%x", (unsigned int)(unsigned char)devea.default_pa[i]);
+		    memcpy(host + strlen(host), buf, strlen(buf) + 1);
 		}
 		break;
 	    } 
@@ -716,17 +721,17 @@ static int getregval(char *name, char *value)
     rc = RegOpenKeyEx(HKEY_LOCAL_MACHINE, (LPCTSTR) key, 0,
 	KEY_QUERY_VALUE, &hkey[k++]);
 
-    strcat(key, "\\OpenDX");
+    strcpy(key, "SOFTWARE\\OpenDX");
     rc = RegOpenKeyEx(HKEY_LOCAL_MACHINE, (LPCTSTR) key, 0,
 	KEY_QUERY_VALUE, &hkey[k++]);
     iferror("Error opening key");
 
-    strcat(key, "\\Open Visualization Data Explorer");
+    strcpy(key, "SOFTWARE\\OpenDX\\Open Visualization Data Explorer");
     rc = RegOpenKeyEx(HKEY_LOCAL_MACHINE, (LPCTSTR) key, 0,
 	KEY_QUERY_VALUE, &hkey[k++]);
     iferror("Error opening key");
 
-    strcat(key, "\\CurrentVersion");
+    strcpy(key, "SOFTWARE\\OpenDX\\Open Visualization Data Explorer\\CurrentVersion");
     rc = RegOpenKeyEx(HKEY_LOCAL_MACHINE, (LPCTSTR) key, 0,
 	KEY_QUERY_VALUE, &hkey[k++]);
     iferror("Error opening key");

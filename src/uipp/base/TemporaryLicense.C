@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../base/defines.h"
 
 
@@ -329,8 +330,8 @@ void TemporaryLicense::initialize()
 		    if (ioctl(s,SIOCRPHYSADDR,&devea) >= 0)  {
 			strcpy(host,"");
 			for (i = 2; i < 6; i++){
-			    sprintf(buf,"%x", devea.default_pa[i] );
-			    strcat(host,buf);
+			    snprintf(buf, sizeof(buf), "%x", (unsigned int)(unsigned char)devea.default_pa[i]);
+		    memcpy(host + strlen(host), buf, strlen(buf) + 1);
 			}
 			found = 1;
 			break;
