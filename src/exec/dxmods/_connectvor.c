@@ -35,7 +35,7 @@ typedef struct
 
 static int CheckThem(Triangle *, Triangle *, int);
 static int InTheSet(int, Triangle *, int, int);
-static float GetAngle(float *, int, int, int);
+static double GetAngle(float *, int, int, int);
 static int Not(Triangle, int, int);
 static int NeighborEdge(int, int, int, Triangle *, Triangle *);
 static Error FlipEm(int, edge *, Triangle *, Triangle *, float *);
@@ -46,17 +46,9 @@ static Error DoTheFlip(int, int, int, int, int, int, Triangle *,
 /* returns the handedness of a triangle */
 static int Handedness(float *pos_ptr, int i, int index1, int index2)
 {
-  Vector v1, v2, v3, v4, v5;
-  float c;
-  
-  v1 = DXVec(pos_ptr[2*i], pos_ptr[2*i+1], 0.0);
-  v2 = DXVec(pos_ptr[2*index1], pos_ptr[2*index1+1], 0.0);
-  v3 = DXVec(pos_ptr[2*index2], pos_ptr[2*index2+1], 0.0);
-  v4 = DXSub(v2, v1);
-  v5 = DXSub(v3, v1);
-  /* since I only care about the z component, I won't bother with
-   * the true cross product */
-  c = v4.x*v5.y - v4.y*v5.x;
+  double x = pos_ptr[2*i], y = pos_ptr[2*i+1];
+  double c = (pos_ptr[2*index1]-x)*(pos_ptr[2*index2+1]-y)
+           - (pos_ptr[2*index1+1]-y)*(pos_ptr[2*index2]-x);
   if (c < 0) 
     return -1;
   else if (c > 0)
@@ -435,7 +427,7 @@ static Error ConnectVoronoiField(Field ino, Vector normal)
     /* construct the triangle which bounds the points */
     deltax = (maxx-minx);
     deltay = (maxy-miny);
-    offset = sqrt(deltax*deltay/2.0);
+    offset = sqrt((double)deltax*deltay/2.0);
  
     pos_ptr[0] = minx-offset;
     pos_ptr[1] = miny;
@@ -473,7 +465,7 @@ static Error ConnectVoronoiField(Field ino, Vector normal)
     /* construct the triangle which bounds the points */
     deltax = (maxx-minx);
     deltay = (maxy-miny);
-    offset = sqrt(deltax*deltay/2.0);
+    offset = sqrt((double)deltax*deltay/2.0);
   
     pos_ptr[0] = minx-offset;
     pos_ptr[1] = miny;
@@ -1412,7 +1404,7 @@ static Error FlipEm(int numsuspect, edge *edges, Triangle *trianglelist,
   int A, B, C, D;
   edge *suspectedges;
   Triangle vertices1, vertices2;
-  float angle1, angle2;
+  double angle1, angle2;
 
  
   suspectedges = DXAllocate(2*sizeof(edge));
@@ -1587,36 +1579,12 @@ static int NeighborEdge(int whichtri, int vert1, int vert2,
   return 0;
 }
 
-static float GetAngle(float *pos_ptr, int A, int B, int C)
+static double GetAngle(float *pos_ptr, int A, int B, int C)
 {
-  Point2D a, b, c;
-  float angle, dotprod, mag;
-  double factor;
-  
-  a.x = pos_ptr[2*A];
-  a.y = pos_ptr[2*A+1];
-  
-  b.x = pos_ptr[2*B];
-  b.y = pos_ptr[2*B+1];
-  
-  c.x = pos_ptr[2*C];
-  c.y = pos_ptr[2*C+1];
-  
-  dotprod = (a.x - b.x)*(c.x - b.x) + (a.y - b.y)*(c.y - b.y);
-  mag = sqrt((a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y)) * 
-    sqrt((c.x-b.x)*(c.x-b.x) + (c.y-b.y)*(c.y-b.y));
-
-  factor = dotprod/mag;
-  if ((factor >= .99999)) {
-     angle = 0.0;
-  }
-  else if ((factor <= -.99999)) {
-     angle = 3.1415926;
-  }
-  else {
-     angle = acos(factor);
-  }
-  return angle;
+  double x = pos_ptr[2*B], y = pos_ptr[2*B+1];
+  double ax = pos_ptr[2*A]-x, ay = pos_ptr[2*A+1]-y;
+  double cx = pos_ptr[2*C]-x, cy = pos_ptr[2*C+1]-y;
+  return atan2(fabs(ax*cy-ay*cx), ax*cx+ay*cy);
 }
 
 static int Not(Triangle tri, int i, int j) 
