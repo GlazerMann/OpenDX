@@ -60,23 +60,23 @@ typedef struct EQData
     char	*itf;			/* input  named function	*/
     char	*otf;			/* output named function	*/
     Pointer	base;			/* handle to allocated space	*/
-    float	*idpd;			/* input  delta prob. dist.	*/
-    float	*icpd;			/* input  cumm. prob. dist.	*/
-    float	*odpd;			/* input  delta prob. dist.	*/
-    float	*ocpd;			/* input  cumm. prob. dist.	*/
+    double	*idpd;			/* input  delta prob. dist.	*/
+    double	*icpd;			/* input  cumm. prob. dist.	*/
+    double	*odpd;			/* input  delta prob. dist.	*/
+    double	*ocpd;			/* input  cumm. prob. dist.	*/
 } EQData;
 
 Error DXAddLikeTasks(PFE, Pointer, int, double, int); /* from libdx/task.c */
 
-static Error ComputeCPD (int nbin, float *del, float *cum, int invert);
+static Error ComputeCPD (int nbin, double *del, double *cum, int invert);
 static Error Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst);
 static Error EqualizeObject (EQData *eq);
 static Error EqualizeField  (EQData *eq);
 static Error EqualizeGroup  (EQData *eq);
-static Error FuncDistribution (char *f,  int nbin, float *pd);
-static Error HistDistribution (Object o, int nbin, float *pd);
+static Error FuncDistribution (char *f,  int nbin, double *pd);
+static Error HistDistribution (Object o, int nbin, double *pd);
 static int   IsAHistogram (Object obj);
-static void  Resample (int srcn, int *src, int dstn, float *dst);
+static void  Resample (int srcn, int *src, int dstn, double *dst);
 static Error ResolveTransferFunctions (EQData *eq);
 static Error SimpleArgs (Object *in, EQData *eq);
 static Error TransferFunctions (Object *in, EQData *eq);
@@ -503,10 +503,10 @@ ResolveTransferFunctions (EQData *eq)
     int		size;
     Pointer	base	= NULL;
     int		output;
-    float	*idpd	= NULL;		/* input  delta prob. dist.	*/
-    float	*icpd	= NULL;		/* input  cumm. prob. dist.	*/
-    float	*odpd	= NULL;		/* output delta prob. dist.	*/
-    float	*ocpd	= NULL;		/* output cumm. prob. dist.	*/
+    double	*idpd	= NULL;		/* input  delta prob. dist.	*/
+    double	*icpd	= NULL;		/* input  cumm. prob. dist.	*/
+    double	*odpd	= NULL;		/* output delta prob. dist.	*/
+    double	*ocpd	= NULL;		/* output cumm. prob. dist.	*/
 
     if (eq->resolved != NULL)
 	return (OK);
@@ -554,13 +554,13 @@ ResolveTransferFunctions (EQData *eq)
 
     output = eq->oto || eq->otf;
     size   = output ? 4 : 2;
-    size  *= sizeof (float);
+    size  *= sizeof (double);
     size  *= nbin;
     base   = DXAllocate (size);
     if (! base)
 	goto cleanup;
     
-    eq->idpd = idpd = (float *) base;
+    eq->idpd = idpd = (double *) base;
     eq->icpd = icpd = idpd + nbin;
     if (output)
     {
@@ -603,7 +603,7 @@ cleanup:
 
 
 static Error
-HistDistribution (Object o, int nbin, float *pd)
+HistDistribution (Object o, int nbin, double *pd)
 {
     Field	f;
     Error	ret	= ERROR;
@@ -647,7 +647,7 @@ HistDistribution (Object o, int nbin, float *pd)
 
     if (items == nbin) {
 	for (i=0; i<items; i++)
-	    *pd++ = (float)(*data++);
+	    *pd++ = (double)(*data++);
     } else
 	Resample (items, data, nbin, pd);
     
@@ -660,7 +660,7 @@ cleanup:
 
 
 static void
-Resample (int srcn, int *src, int dstn, float *dst)
+Resample (int srcn, int *src, int dstn, double *dst)
 {
     int		u;
     int		x;
@@ -691,7 +691,7 @@ Resample (int srcn, int *src, int dstn, float *dst)
 	else
 	{
 	    acc += intensity * outseg;
-	    dst[x] = (float) (acc * sizfac);
+	    dst[x] = (double) (acc * sizfac);
 	    acc = 0.0;
 	    inseg -= outseg;
 	    outseg = insfac;
@@ -702,7 +702,7 @@ Resample (int srcn, int *src, int dstn, float *dst)
 
 
 static Error
-FuncDistribution (char *f, int nbin, float *pd)
+FuncDistribution (char *f, int nbin, double *pd)
 {
     char	buf[4096];
 
@@ -713,13 +713,13 @@ FuncDistribution (char *f, int nbin, float *pd)
 
 
 static Error
-ComputeCPD (int nbin, float *del, float *cum, int invert)
+ComputeCPD (int nbin, double *del, double *cum, int invert)
 {
     Error	ret	= ERROR;
-    float	val;
-    float	*src;
-    float	*dst;
-    float	sum;
+    double	val;
+    double	*src;
+    double	*dst;
+    double	sum;
     int		i;
 
     /*
@@ -730,7 +730,7 @@ ComputeCPD (int nbin, float *del, float *cum, int invert)
     for (i = 0, src = del; i < nbin; i++)
     {
 	val  = *src++;
-	if (val < (float) 0.0)
+	if (val < (double) 0.0)
 	{
 	    DXSetError (ERROR_BAD_PARAMETER, "#10532", 
 		        invert ? "ohist" : "ihist");
@@ -743,11 +743,11 @@ ComputeCPD (int nbin, float *del, float *cum, int invert)
      * If they want an flat (null) histogram then so be it.
      */
 
-    if (sum == (float) 0.0)
+    if (sum == (double) 0.0)
     {
 	sum = 1.0;
     }
-    sum = (float) 1.0 / sum;
+    sum = (double) 1.0 / sum;
     for (i = 0, src = del; i < nbin; i++)
 	*src++ *= sum;
 
@@ -755,7 +755,7 @@ ComputeCPD (int nbin, float *del, float *cum, int invert)
      * Compute the normalized cummulative probability distribution.
      */
     
-    sum = (float) 0.0;
+    sum = (double) 0.0;
     for (i = 0, src = del, dst = cum; i < nbin; i++)
     {
 	*dst++ = sum;
@@ -773,6 +773,7 @@ cleanup:
 if (val > minv && val < maxv)\
 {\
     bin   = (int) ((val - minv) * ideltab);\
+    if (bin >= nbin) bin = nbin - 1;\
     bdist = (val - ibase[bin]) * ideltab;\
     norm  = icpd[bin] + idpd[bin] * bdist;\
     val   = minv + norm * deltav;\
@@ -784,7 +785,7 @@ if (val > minv && val < maxv)\
     register _type	*d = (_type *) dst;\
     for (i = 0; i < n; i++)\
     {\
-	val = (float) *s++;\
+	val = (double) *s++;\
 	IVAL ();\
 	*d++ = val;\
     }\
@@ -797,7 +798,7 @@ if (val > minv && val < maxv)\
     _type		lookup[_n];\
     for (i = 0; i < _n; i++)\
     {\
-	val = (float) i + _d;\
+	val = (double) i + _d;\
 	IVAL ();\
 	lookup[i] = (_type) val;\
     }\
@@ -816,6 +817,7 @@ if (val > minv && val < maxv)\
 if (val > minv && val < maxv)\
 {\
     bin   = (int) ((val - minv) * ideltab);\
+    if (bin >= nbin) bin = nbin - 1;\
     bdist = (val - ibase[bin]) * ideltab;\
     norm  = icpd[bin] + idpd[bin] * bdist;\
 \
@@ -832,7 +834,7 @@ if (val > minv && val < maxv)\
         }\
         bin = lbin;\
         bdist = (norm - ocpd[bin]) * obase[bin];\
-	norm  = ((float) bin + bdist) * odeltab;\
+	norm  = ((double) bin + bdist) * odeltab;\
     }\
 \
     val   = minv + norm * deltav;\
@@ -844,7 +846,7 @@ if (val > minv && val < maxv)\
     register _type	*d = (_type *) dst;\
     for (i = 0; i < n; i++)\
     {\
-	val = (float) *s++;\
+	val = (double) *s++;\
 	IOVAL ();\
 	*d++ = val;\
     }\
@@ -857,7 +859,7 @@ if (val > minv && val < maxv)\
     _type		lookup[_n];\
     for (i = 0; i < _n; i++)\
     {\
-	val = (float) i + _d;\
+	val = (double) i + _d;\
 	IOVAL ();\
 	lookup[i] = (_type) val;\
     }\
@@ -873,27 +875,27 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
     register int	i;
     int			output	= eq->oto || eq->otf;
     register int	nbin	= eq->nbin;
-    register float	minv	= eq->minv;
-    register float	maxv	= eq->maxv;
-    register float	val;
+    register double	minv	= eq->minv;
+    register double	maxv	= eq->maxv;
+    register double	val;
     register int	bin;
-    register float	bdist;
-    register float	norm;
-    register float	deltav	= maxv - minv;
-    register float	deltab	= deltav / nbin;
-    register float	ideltab;
-    register float	odeltab	= (float) 1.0 / nbin;
-    float		*base	= NULL;
-    register float	*ibase;
-    register float	*obase;
-    register float	*idpd;
-    register float	*icpd;
-    register float	*odpd;
-    register float	*ocpd;
-    float		*fp;
+    register double	bdist;
+    register double	norm;
+    register double	deltav	= maxv - minv;
+    register double	deltab	= deltav / nbin;
+    register double	ideltab;
+    register double	odeltab	= (double) 1.0 / nbin;
+    double		*base	= NULL;
+    register double	*ibase;
+    register double	*obase;
+    register double	*idpd;
+    register double	*icpd;
+    register double	*odpd;
+    register double	*ocpd;
+    double		*fp;
     int			size;
 
-    if (deltab == (float) 0.0)
+    if (deltab == (double) 0.0)
     {
 	size = n * DXTypeSize (type);
 	memcpy (dst, src, size);
@@ -901,7 +903,7 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
 	goto cleanup;
     }
 
-    ideltab = (float) 1.0 / deltab;
+    ideltab = (double) 1.0 / deltab;
 
     /*
      * If we are on the PVS, or any other NUMA architecture for that matter,
@@ -915,8 +917,8 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
 #if DXD_HAS_LOCAL_MEMORY
     size  = nbin;
     size *= output ? 6 : 3;
-    size *= sizeof (float);
-    base  = (float  *) DXAllocateLocal (size);
+    size *= sizeof (double);
+    base  = (double  *) DXAllocateLocal (size);
 
     if (base)
     {
@@ -927,7 +929,7 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
 	odpd  = obase + nbin;
 	ocpd  = odpd  + nbin;
 
-	size = nbin * sizeof (float);
+	size = nbin * sizeof (double);
 	memcpy (idpd, eq->idpd, size);
 	memcpy (icpd, eq->icpd, size);
 	if (output)
@@ -942,8 +944,8 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
 	DXResetError ();
 	size  = nbin;
 	size *= output ? 2 : 1;
-	size *= sizeof (float);
-	base = (float *) DXAllocate (size);
+	size *= sizeof (double);
+	base = (double *) DXAllocate (size);
 	if (! base)
 	    goto cleanup;
 	
@@ -979,12 +981,12 @@ Equalize (EQData *eq, Type type, int n, Pointer src, Pointer dst)
     else
     {
 	register int	lbin, hbin;
-	register float	maxnorm		= ocpd[nbin - 1] + odpd[nbin - 1];
+	register double	maxnorm		= ocpd[nbin - 1] + odpd[nbin - 1];
 
 	for (i = 0, fp = obase; i < nbin; i++)
 	{
-	    *fp++ = odpd[i] == (float) 0.0
-		    ? (float) 0.0 : (float) 1.0 / odpd[i];
+	    *fp++ = odpd[i] == (double) 0.0
+		    ? (double) 0.0 : (double) 1.0 / odpd[i];
 	}
 
 	switch (type)
