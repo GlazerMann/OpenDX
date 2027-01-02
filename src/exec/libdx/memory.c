@@ -18,6 +18,7 @@
 
 #define NO_STD_H
 #include <dx/dx.h>
+#include "alloclimit.h"
 #if defined(HAVE_UNISTD_H)
 #include <unistd.h>
 #endif
@@ -213,9 +214,6 @@ struct block {
 
 #define G   16			/* free list granularity parameter */
 #define NL  (32*G)		/* number of lists based on that parameter */
-
-/* Default max size for a single DXAllocateLocal* / local realloc via system malloc */
-#define DEFAULT_LOCAL_ALLOC_LIMIT  (512UL * 1024UL * 1024UL)
 
 static ulong maxFreedBlock = 0;/* size of largest freed block */
 
@@ -971,38 +969,6 @@ extern Pointer _dxfgetmem(Pointer base, ulong n); /*   expand shared segment */
 extern Pointer _dxfgetbrk(Pointer base, ulong n); /*   use sbrk to get mem   */
 
 extern int _dxfinmem(Pointer x);        /* returns true if mem in arena      */
-
-/*
- * Limit for a single allocation/reallocation that goes through system malloc
- * (the usual DXAllocateLocal path on Linux/macOS/FreeBSD/etc.).
- * 0 means "no limit".
- * Override with environment variable DX_LOCAL_ALLOC_LIMIT (bytes).
- */
-static ulong local_alloc_limit = DEFAULT_LOCAL_ALLOC_LIMIT;
-static int local_alloc_limit_inited = 0;
-
-static void
-init_local_alloc_limit(void)
-{
-    char *s;
-
-    if (local_alloc_limit_inited)
-	return;
-    local_alloc_limit_inited = 1;
-
-    s = getenv("DX_LOCAL_ALLOC_LIMIT");
-    if (s && *s) {
-	/* strtoul accepts decimal; 0 disables the limit */
-	local_alloc_limit = strtoul(s, NULL, 0);
-    }
-}
-
-static int
-local_alloc_too_large(unsigned int n)
-{
-    init_local_alloc_limit();
-    return (local_alloc_limit != 0 && (ulong)n > local_alloc_limit);
-}
 
 static int threshhold = 1 K;		/* default small vs large threshhold */
 static ulong small_size = 0;		/* 0 means compute at run time */
@@ -1800,17 +1766,30 @@ extern int free(char *x);
 #if MALLOC_LOCAL
 char *malloc(unsigned int n)
 {
+    if (n > dx_block_limit())
+        return NULL;
     if (!local && !DXinitdx())
 	return NULL;
     return amalloc(local, n);
 }
-char *realloc(char *x, unsigned int n)	{return arealloc(local, x, n);}
+char *realloc(char *x, unsigned int n)
+{
+    if (n > dx_block_limit())
+        return NULL;
+    return arealloc(local, x, n);
+}
 int free(char *x)			{return afree(local, x);}
 #endif
 
 #if MALLOC_GLOBAL
-char *malloc(unsigned int n)		{return DXAllocate(n);}
-char *realloc(char *x, unsigned int n)	{return DXReAllocate(x, n);}
+char *malloc(unsigned int n)
+{
+    return n > dx_block_limit() ? NULL : DXAllocate(n);
+}
+char *realloc(char *x, unsigned int n)
+{
+    return n > dx_block_limit() ? NULL : DXReAllocate(x, n);
+}
 int free(char *x)			{return DXFree(x);}
 #endif
 
@@ -2163,6 +2142,9 @@ DXAllocate(unsigned int n)
 {
     Pointer x;
 
+    if (!dx_block_allowed(n))
+        return NULL;
+
     if (!small && !DXinitdx())
 	return NULL;
     if (trace && !DXTraceAlloc(trace))
@@ -2220,13 +2202,9 @@ DXAllocateLocalOnly(unsigned int n)
 {
     Pointer x;
 
-    if (local_alloc_too_large(n)) {
-	DXSetError(ERROR_NO_MEMORY,
-		   "block of %u bytes is too large for local allocation "
-		   "(limit %lu; set DX_LOCAL_ALLOC_LIMIT to change)",
-		   n, (unsigned long)local_alloc_limit);
-	return NULL;
-    }
+    if (!dx_block_allowed(n))
+        return NULL;
+
 
     if (!small && !DXinitdx())
 	return NULL;
@@ -2280,6 +2258,9 @@ DXAllocateLocal(unsigned int n)
 {
     Pointer x;
 
+    if (!dx_block_allowed(n))
+        return NULL;
+
     x = DXAllocateLocalOnly(n);
     if (!x) {
 	DXResetError();
@@ -2312,6 +2293,9 @@ DXReAllocate(Pointer x, unsigned int n)
     Pointer y;
     Scavenger s;
 
+    if (!dx_block_allowed(n))
+        return NULL;
+
     if (FOUND(x))
 	DXFoundAlloc();
     if (!x)
@@ -2338,13 +2322,6 @@ DXReAllocate(Pointer x, unsigned int n)
 	    s = _dxfscavenge;
 
 	} else { /* assume local */
-	    if (local_alloc_too_large(n)) {
-		DXSetError(ERROR_NO_MEMORY,
-			   "block of %u bytes is too large for local reallocation "
-			   "(limit %lu; set DX_LOCAL_ALLOC_LIMIT to change)",
-			   n, (unsigned long)local_alloc_limit);
-		return NULL;
-	    }
 	    if ((y=realloc(x, n?n:1))!=NULL)
 		break;
 #if !MALLOC_LOCAL && !MALLOC_GLOBAL
