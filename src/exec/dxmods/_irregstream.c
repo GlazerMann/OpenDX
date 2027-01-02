@@ -1512,8 +1512,8 @@ Tris_Weights(InstanceVars I, POINT_TYPE *pt)
     int   e, t;
     float *p, *q, *r;
     float pbuf[3], qbuf[3], rbuf[3];
-    float x, y, x0, y0, x1, y1, x2, y2;
-    float A, aInv, nA;
+    double x, y, x0, y0, x1, y1, x2, y2;
+    double A, aInv, nA;
     float *w    = iI->w;
     int   i, *elt, *tri, ebuf[8];
 
@@ -1540,15 +1540,12 @@ Tris_Weights(InstanceVars I, POINT_TYPE *pt)
     x1 = q[0]; y1 = q[1];
     x2 = r[0]; y2 = r[1];
 
-    A  = (x0*y1 + x1*y2 + x2*y0 - y0*x1 - y1*x2 - y2*x0) * 0.5;
-    if (A == 0)
-	return 0;
-    
+    A = (x1-x0)*(y2-y0) - (y1-y0)*(x2-x0);
+    if (A == 0) return 0;
     aInv = 1.0 / A;
-
-    w[0] = 0.5 * (x *y1 + x1*y2 + x2*y  - y *x1 - y1*x2 - y2*x ) * aInv;
-    w[1] = 0.5 * (x0*y  + x *y2 + x2*y0 - y0*x  - y *x2 - y2*x0) * aInv;
-    w[2] = 0.5 * (x0*y1 + x1*y  + x *y0 - y0*x1 - y1*x  - y *x0) * aInv;
+    w[0] = ((x1-x)*(y2-y) - (y1-y)*(x2-x)) * aInv;
+    w[1] = ((x-x0)*(y2-y0) - (y-y0)*(x2-x0)) * aInv;
+    w[2] = ((x1-x0)*(y-y0) - (y1-y0)*(x-x0)) * aInv;
 
     nA = 0;
     for (i = 0; i < 3; i++)
