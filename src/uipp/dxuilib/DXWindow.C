@@ -9,16 +9,7 @@
 #include <dxconfig.h>
 #include "../base/defines.h"
 
-#if defined(HAVE_IOSTREAM)
-#  include <iostream>
-#else 
-#  if defined(HAVE_IOSTREAM_H)
-#  include <iostream.h>
-#  endif
-#  if defined(HAVE_STREAM_H)
-#  include <stream.h>
-#  endif
-#endif
+#include <iostream>
 
 #include <Xm/RowColumn.h>
 #include <Xm/CascadeB.h>

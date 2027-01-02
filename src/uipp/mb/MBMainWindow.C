@@ -13,11 +13,7 @@
 
 #include <ctype.h>
 
-#if defined(HAVE_FSTREAM)
 #include <fstream>
-#elif defined(HAVE_FSTREAM_H)
-#include <fstream.h>
-#endif
 
 //#include <X11/IntrinsicP.h>
 //#include <X11/CoreP.h>

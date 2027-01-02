@@ -14,13 +14,7 @@
 
 #include <ctype.h>
 
-#if defined(HAVE_FSTREAM)
 #include <fstream>
-#elif defined (HAVE_FSTREAM_H)
-#include <fstream.h>
-#else
-#error "no fstream and no fstream.h"
-#endif
 
 #include <Xm/Xm.h>
 #include <Xm/CascadeB.h>
