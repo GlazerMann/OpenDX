@@ -1111,13 +1111,13 @@ dft (n, from, to, inv)
 {
     int			u;
     int			x;
-    register xf_type	tor;
-    register xf_type	toi;
-    register xf_type	fromr;
-    register xf_type	fromi;
+    register double tor;
+    register double toi;
+    register double fromr;
+    register double fromi;
     register xf_type	cval;
     register xf_type	sval;
-    register xf_type	one_n;
+    register double one_n;
     register xf_type	twopi_n;
     register xf_type	twopiu_n;
     register double	twopiux_n;
@@ -1125,9 +1125,9 @@ dft (n, from, to, inv)
     complex_t		*tsave;
 
     fsave = from;
-    tsave = to;
 
-    one_n    = (xf_type) 1.0 / n;
+
+    one_n    = 1.0 / n;
     twopi_n  = (xf_type) -2.0 * M_PI * one_n;
     twopi_n *= (xf_type) inv ? -1.0 : 1.0;
 
@@ -1148,16 +1148,7 @@ dft (n, from, to, inv)
 	    toi      += (fromr * sval + fromi * cval); 
         }
 
-	to->r = tor;
-	to->i = toi;
-    }
-
-    if (inv)
-    {
-	for (u = 0, to = tsave; u < n; u++, to++)
-	{
-	    to->r *= one_n;
-	    to->i *= one_n;
-	}
+	to->r = inv ? tor*one_n : tor;
+        to->i = inv ? toi*one_n : toi;
     }
 }
