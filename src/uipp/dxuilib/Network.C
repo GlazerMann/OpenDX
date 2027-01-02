@@ -3638,6 +3638,28 @@ boolean Network::printNetwork(FILE *f, PrintType dest)
     return TRUE;  	
 }
 
+static bool emitMacroLine(FILE *file, PacketIFCallback echo, void *data,
+                          std::string line)
+{
+    line += '\n';
+    if (fputs(line.c_str(), file) < 0)
+        return false;
+    if (echo)
+        (*echo)(data, &line[0]);
+    return true;
+}
+
+static std::string macroTypes(const char *const *names)
+{
+    std::string types;
+    for (size_t i = 0; names && names[i]; ++i) {
+        if (i)
+            types += " or ";
+        types += names[i];
+    }
+    return types;
+}
+
 boolean Network::printHeader(FILE *f,
 			     PrintType dest,
 			     PacketIFCallback echoCallback,
@@ -3731,17 +3753,7 @@ boolean Network::printHeader(FILE *f,
 				{
 					const char * const *strings = pd->getTypeStrings();
 					const char *visattr;
-					int length = 0;
-					int j;
-					for (j = 0; strings[j] != NULL; ++j)
-						length += STRLEN(strings[j]) + 5;
-					char *types = new char[length];
-					strcpy(types, strings[0]);
-					for (j = 1; strings[j] != NULL; ++j)
-					{
-						strcat(types, " or ");
-						strcat(types, strings[j]);
-					}
+					const std::string types = macroTypes(strings);
 
 					const char *dflt = pd->getDefaultValue();
 					if (pd->isRequired())
@@ -3757,34 +3769,28 @@ boolean Network::printHeader(FILE *f,
 						else
 							visattr="[visible:0]";
 					}
-					SPRINTF(s, "// INPUT %s%s; %s; %s; %s\n",
-						pd->getNameString(),
-						visattr,
-						types,
-						dflt? dflt: "(no default)",
-						pd->getDescription() ? pd->getDescription() : " ");
-					delete types;
-					if (fputs(s, f) < 0) return FALSE;
-					if (echoCallback)
-						(*echoCallback)(echoClientData, s);
+					std::string line("// INPUT ");
+					line += pd->getNameString();
+					line += visattr;
+					line += "; ";
+					line += types;
+					line += "; ";
+					line += dflt ? dflt : "(no default)";
+					line += "; ";
+					line += pd->getDescription() ? pd->getDescription() : " ";
+					if (!emitMacroLine(f, echoCallback, echoClientData, line))
+					    return FALSE;
 
 					// If the input parameter has option values...
 					const char *const *options = pd->getValueOptions();
 					if (options && options[0]) {
-						int option_count = 0;
-						while (options[option_count]) option_count++;
-						strcpy (s, "// OPTIONS");
-						int slen = strlen(s);
-						int one_less = option_count - 1;
-						for (int i=0; i<one_less; i++) {
-							SPRINTF (&s[slen], " %s ;", options[i]);
-							slen+= strlen(options[i]) + 3;
-							option_count++;
+						std::string optionLine("// OPTIONS");
+						for (size_t k = 0; options[k]; ++k) {
+							optionLine += k ? " ; " : " ";
+							optionLine += options[k];
 						}
-						SPRINTF (&s[slen], " %s\n", options[one_less]);
-						if (fputs(s, f) < 0) return FALSE;
-						if (echoCallback)
-							(*echoCallback)(echoClientData, s);
+						if (!emitMacroLine(f, echoCallback, echoClientData, optionLine))
+						    return FALSE;
 					}
 				}
 			}
@@ -3794,17 +3800,7 @@ boolean Network::printHeader(FILE *f,
 				{
 					const char * const *strings = pd->getTypeStrings();
 					const char *visattr;
-					int length = 0;
-					int j;
-					for (j = 0; strings[j] != NULL; ++j)
-						length += STRLEN(strings[j]) + 5;
-					char *types = new char[length];
-					strcpy(types, strings[0]);
-					for (j = 1; strings[j] != NULL; ++j)
-					{
-						strcat(types, " or ");
-						strcat(types, strings[j]);
-					}
+					const std::string types = macroTypes(strings);
 
 					if (!pd->isViewable()) {
 						visattr="[visible:2]";
@@ -3814,16 +3810,16 @@ boolean Network::printHeader(FILE *f,
 						else
 							visattr="[visible:0]";
 					}
-					SPRINTF(s, "// OUTPUT %s%s; %s; %s\n",
-						pd->getNameString(),
-						visattr,
-						types,
-						pd->getDescription() ? pd->getDescription() : " ");
-					delete types;
-				}
-				if (fputs(s, f) < 0) return FALSE;
-				if (echoCallback)
-					(*echoCallback)(echoClientData, s);
+					std::string line("// OUTPUT ");
+					line += pd->getNameString();
+					line += visattr;
+					line += "; ";
+					line += types;
+					line += "; ";
+					line += pd->getDescription() ? pd->getDescription() : " ";
+					if (!emitMacroLine(f, echoCallback, echoClientData, line))
+					    return FALSE;
+					}
 			}
 			SPRINTF(s, "// End MDF\n");
 			if (fputs(s, f) < 0) return FALSE;
