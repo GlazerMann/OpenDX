@@ -63,6 +63,7 @@ static void DXSetError(int code, const char *message, ...)
 ''' + "\n".join(
     [function(io, name) for name in (
         "copy_fixed_field", "advance_fixed_offset", "copy_ascii_string",
+        "binary_length", "doread", "skip_bdata",
         "skip_ascii", "_dxf_getline", "read_ascii_string", "read_ascii", "convert_string",
     )] + [
         function(parse, "parse_general_count"),
@@ -91,6 +92,26 @@ int main(void)
     int number = 0;
     size_t offset = 2;
     FILE *fp;
+
+    {
+        int bytes = 0;
+        char buf[5] = {0, 0, 0, 0, 'G'};
+        assert(binary_length(2, 2, 1, &bytes) && bytes == 4);
+        assert(!binary_length(INT_MAX, 1, 1, &bytes) && bytes == 4);
+        assert(!binary_length(INT_MAX, 2, 4, &bytes));
+        assert(!binary_length(1, 0, 4, &bytes));
+        fp = stream("abcd12");
+        assert(!doread(buf, 4, 5, fp));
+        assert(doread(buf, 4, 4, fp) && !memcmp(buf, "abcd", 4));
+        assert(buf[4] == 'G');
+        assert(!skip_bdata(fp, -1));
+        assert(skip_bdata(fp, 2));
+        assert(!skip_bdata(fp, 1));
+        fclose(fp);
+        fp = stream("abc");
+        assert(!doread(buf, 4, 4, fp) && buf[4] == 'G');
+        fclose(fp);
+    }
 
     fp = stream(" a b\nc");
     assert(skip_ascii(fp, 0) && getc(fp) == ' ');
