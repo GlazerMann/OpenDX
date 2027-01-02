@@ -14,11 +14,7 @@
 #ifndef _GARMainWindow_h
 #define _GARMainWindow_h
 
-#if defined(HAVE_FSTREAM)
 #include <fstream>
-#elif defined(HAVE_FSTREAM_H)
-#include <fstream.h>
-#endif
 
 #include <Xm/Xm.h>
 

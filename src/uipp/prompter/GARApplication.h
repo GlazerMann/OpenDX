@@ -12,19 +12,7 @@
 #ifndef _GARApplication_h
 #define _GARApplication_h
 
-#if defined(HAVE_SSTREAM)
 #include <sstream>
-#elif defined(HAVE_STRSTREAM_H)
-#include <strstream.h>
-#elif defined(HAVE_STRSTREA_H)
-#include <strstrea.h>
-#endif
-
-#if 0
-#if defined(cygwin)
-#include <g++/iostream.h>
-#endif
-#endif
 
 #include <Xm/Xm.h>
 

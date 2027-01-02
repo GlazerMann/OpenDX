@@ -14,16 +14,7 @@
 // putenv should come from stdlib.h
 // extern "C" int putenv(char*);
 
-#if defined(HAVE_IOSTREAM)
-#  include <iostream>
-#else
-#  if defined(HAVE_IOSTREAM_H)
-#  include <iostream.h>
-#  endif
-#  if defined(HAVE_STREAM_H)
-#  include <stream.h>
-#  endif
-#endif
+#include <iostream>
 
 #if defined(HAVE_IO_H)
 #include <io.h>

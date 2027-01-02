@@ -1004,12 +1004,6 @@ fi
 fi
 
 AC_LANG([C++])
-AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[int a = true;]])],
-  [AC_DEFINE(CXX_HAS_TRUE, 1, [Define to 1 if c++ compiler defines true])],
-  [AC_DEFINE(CXX_HAS_TRUE, 0)])
-AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[int a = false;]])],
-  [AC_DEFINE(CXX_HAS_FALSE, 1, [Define to 1 if c++ compiler defines false])],
-  [AC_DEFINE(CXX_HAS_FALSE, 0)])
 AC_CHECK_FUNCS(getdtablesize)
 
 AC_LANG([C])
@@ -1249,10 +1243,7 @@ AC_LANG([C++])
 
 dnl Need these to define themselves for C++
 
-AC_CHECK_HEADERS(CC/libc.h direct.h dirent.h iostream iostream.h regex.h)
-AC_CHECK_HEADERS(stream stream.h)
-AC_CHECK_HEADERS(sstream strstream.h strstrea.h sysent.h)
-AC_CHECK_HEADERS(fstream fstream.h)
+AC_CHECK_HEADERS(CC/libc.h direct.h dirent.h regex.h sysent.h)
 AC_CHECK_HEADERS([regexp.h], [], [], 
 [  #define INIT      const char *sp = "";
    #define GETC()    (*sp++)
@@ -1267,8 +1258,6 @@ AC_CHECK_LIB(nsl, inet_addr)
 AC_CHECK_LIB(gen, regex)
 AC_CHECK_LIB(regex, regcomp)
 AC_CHECK_LIB(REXP, regcomp)
-
-DX_STREAM_O2
 
 dnl AC_LANG([C++])
 

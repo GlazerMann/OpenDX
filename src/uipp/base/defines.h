@@ -53,18 +53,7 @@
 
 #if defined(__cplusplus) || defined(c_plusplus)
 
-#if defined(HAVE_IOSTREAM)
 #include <iostream>
-#elif defined(HAVE_IOSTREAM_H)
-#include <iostream.h>
-#if defined(HAVE_STREAM_H)
-#include <stream.h>
-#endif /*HAVE_STREAM_H */
-#else /* !HAVE_IOSTREAM && !HAVE_IOSTREAM_H */
-#error "no iostream and no iostream.h"
-#endif /* !HAVE_IOSTREAM && !HAVE_IOSTREAM_H */
-
-
 #endif
 
 #if defined(intelnt) || defined(WIN32)
@@ -245,14 +234,6 @@ do {									\
 #ifndef XMSTATIC
 #define XMSTATIC 1
 #endif
-#endif
-
-#if !CXX_HAS_FALSE
-boolean false = (boolean)0;
-#endif
-
-#if !CXX_HAS_TRUE
-boolean true = (boolean)1;
 #endif
 
 #endif

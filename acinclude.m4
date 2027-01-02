@@ -147,32 +147,6 @@ AC_DEFUN([DX_ARCH_SPECIFIC],
 
 
 dnl
-dnl  It is possible that the optimizer can cause problems with fstream.
-dnl  Check for this problem.
-dnl  -------------------------------------------------------------
-AC_DEFUN([DX_STREAM_O2],
-[
-    AC_MSG_CHECKING(whether -O2 interferes with fstream in C++)
-    AC_LANG_PUSH([C++])
-    AC_LINK_IFELSE([AC_LANG_PROGRAM([[
- #include <stdio.h>
- #include <stdarg.h>
-#if HAVE_FSTREAM
- #include <fstream>
-#elif HAVE_FSTREAM_H
- #include <fstream.h>
-#endif
-using namespace std;
- ]], [[
- ifstream *i = new ifstream("foo");
- ]])],[AC_MSG_RESULT(no)
- ],[CXXFLAGS=`echo $CXXFLAGS | sed "s/-O2//"`
- AC_MSG_RESULT(yes)
-    ])
- AC_LANG_POP([])
-])
-
-dnl
 dnl  See if the lexer produces a file with yylineno defined or if
 dnl  yylineno should be defined.
 dnl  -------------------------------------------------------------
@@ -532,21 +506,13 @@ AC_DEFUN([DX_NEEDS_STDCXX],
     [
 	AC_LANG_PUSH([C++])
 	AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-		#ifdef HAVE_IOSTREAM
 		#include <iostream>
-		#elif HAVE_IOSTREAM_H
-		#include <iostream.h>
-		#endif
 	    ]], [[
 		std::cout << "foo";
 	    ]])],[ac_cv_requires_lstdcxx="no"],[
 		LIBS="$LIBS -lstdc++"
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[
-			#ifdef HAVE_IOSTREAM
 			#include <iostream>
-			#elif HAVE_IOSTREAM_H
-			#include <iostream.h>
-			#endif
 		    ]],
 		    [[
 			std::cout << "foo";

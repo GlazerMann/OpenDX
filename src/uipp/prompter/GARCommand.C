@@ -13,13 +13,7 @@
 
 #include <Xm/Xm.h>
 
-#if defined(HAVE_SSTREAM)
 #include <sstream>
-#elif defined(HAVE_STRSTREAM_H)
-#include <strstream.h>
-#elif defined(HAVE_STRSTREA_H)
-#include <strstrea.h>
-#endif
 
 #include "NoUndoCommand.h"
 #include "GARApplication.h"
@@ -54,17 +48,9 @@ boolean GARCommand::doIt(CommandInterface *)
     char	  *fname;
     unsigned long mode;
     int dirty;
-#if defined(HAVE_SSTREAM)
     std::stringstream tmpstr;
-#else
-    strstream tmpstr;
-#endif
 #ifdef aviion
-#if defined(HAVE_SSTREAM)
     std::stringstream tmpstr2;
-#else
-    strstream tmpstr2;
-#endif
 #endif
 
     switch (this->option)
