@@ -1771,9 +1771,7 @@ double min, max;
   if ( (fp = fopen(filename, "r")) == NULL)
     {
     message = XtMalloc(strlen(filename) + 64);
-    strcpy(message, "Cannot open color map file \"");
-    strcat(message, filename);
-    strcat(message, "\".");
+    snprintf(message, strlen(filename) + 64, "Cannot open color map file \"%s\".", filename);
     XtWarning(message);
     XtFree(message);
 
@@ -1902,10 +1900,7 @@ double min, max;
   if (fclose(fp) != 0)
       {
       message = XtMalloc(strlen(filename) + 64);
-      strcpy(message,
-	     "Cannot close color map file \"");
-      strcat(message, filename);
-      strcat(message, "\".");
+      snprintf(message, strlen(filename) + 64, "Cannot close color map file \"%s\".", filename);
       XtWarning(message);
       XtFree(message);
 
@@ -1917,9 +1912,7 @@ double min, max;
 read_error:
   fclose(fp);
   message = XtMalloc(strlen(filename) + 64);
-  strcpy(message, "Error occurred while reading color map file \"");
-  strcat(message, filename);
-  strcat(message, "\".");
+  snprintf(message, strlen(filename) + 64, "Error occurred while reading color map file \"%s\".", filename);
   XtWarning(message);
   XtFree(message);
   LoadHardCodeDefaults(cmew, init);

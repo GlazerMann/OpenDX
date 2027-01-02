@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include "../base/defines.h"
 
 
@@ -1125,12 +1126,21 @@ static void BtnRelease (Widget w, XEvent* event, String* params, Cardinal* numPa
 	    if (wp->selected)
 	      {
 		foundSomething = textIsSelected = TRUE;
-		strcat(mondoBuffer, wp->chars);
-		if (cw->multiText.smartSpacing) strcat(mondoBuffer, space);
+		if (!dx_string_append(mondoBuffer, sizeof(mondoBuffer), wp->chars)) {
+                    XtWarning("Selected text is too long");
+                    return;
+                }
+		if (cw->multiText.smartSpacing && !dx_string_append(mondoBuffer, sizeof(mondoBuffer), space)) {
+                    XtWarning("Selected text is too long");
+                    return;
+                }
 	      }
 	    else
 	      foundSomething = FALSE;
-	  if (foundSomething) strcat(mondoBuffer, cr);
+	  if (foundSomething && !dx_string_append(mondoBuffer, sizeof(mondoBuffer), cr)) {
+              XtWarning("Selected text is too long");
+              return;
+          }
 	}
 
       /* Check if the selection callback exists. */

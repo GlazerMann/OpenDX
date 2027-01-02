@@ -1260,8 +1260,7 @@ Arg	wargs[100];
 Arg	wargs2[100];
 
     s = XtMalloc(STRLEN(name) + 3);     /* Name + NULL + "SW" */
-    strcpy(s, name);
-    strcat(s, "SW");
+    snprintf(s, STRLEN(name) + 3, "%sSW", name);
 
     i = 0;
     for(n = 0; n < argCount; n++)
