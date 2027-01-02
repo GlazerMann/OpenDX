@@ -755,12 +755,12 @@ void GARChooserWindow::setFileSearchDir(const char *value)
 /* Convert to Unix if DOS */
     for(int i=0; i<strlen(dirspec); i++)
         if(dirspec[i] == '/') dirspec[i] = '\\';
-    strcat(dirspec, "\\*");
+    memcpy(dirspec + strlen(dirspec), "\\*", strlen("\\*") + 1);
 #else
-    strcat(dirspec, "/*");
+    memcpy(dirspec + strlen(dirspec), "/*", strlen("/*") + 1);
 #endif
     if (extlen) 
-	strcat(dirspec, ext);
+	memcpy(dirspec + strlen(dirspec), ext, strlen(ext) + 1);
     XmString xmstr = XmStringCreateLtoR (dirspec, "bold");
 #ifdef DXD_WIN
     Widget filt = XmFileSelectionBoxGetChild(fsb, XmDIALOG_FILTER_TEXT);
