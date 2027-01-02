@@ -28,6 +28,7 @@
 #endif
 
 #include <stdio.h>
+#include <string>
 
 #define Ark Ark
 #include <dx/arch.h>
@@ -558,6 +559,33 @@ error:
     return FALSE;
 }
 
+#if defined(HAVE__FINDFIRST)
+static std::string macroSearchPattern(const std::string &directory)
+{
+    std::string pattern(directory);
+    if (!pattern.empty() && pattern.find_last_of("/\\:") != pattern.size() - 1)
+        pattern += '/';
+    return pattern + "*.net";
+}
+#endif
+
+static void reportMacroError(std::string *errors, const char *reason,
+                             const char *path, int errorNumber)
+{
+    const char *detail = strerror(errorNumber);
+    if (!errors) {
+        ErrorMessage("%s %s: %s", reason, path, detail);
+        return;
+    }
+    if (!errors->empty())
+        *errors += '\n';
+    *errors += reason;
+    *errors += ' ';
+    *errors += path;
+    *errors += ": ";
+    *errors += detail;
+}
+
 //
 // Load all .net files in the given directory that are macros.
 // If replace is TRUE, then replace any current definitions with the
@@ -571,6 +599,7 @@ boolean MacroDefinition::LoadMacroDirectories(const char *path,
 					boolean replace, char **errmsg,
 					boolean asSystemMacro)
 {
+   std::string errors;
    boolean wasEncoded;
    boolean return_code = TRUE;
 
@@ -615,24 +644,8 @@ boolean MacroDefinition::LoadMacroDirectories(const char *path,
 #endif
 
 	{
- 	    char *errtxt = "Failed opening directory %s: %s";
-	    if (errmsg) {
-		int size = STRLEN(errtxt) + STRLEN(nsptr) + 256;
-		char *p;
-		if (!*errmsg) {
-		    *errmsg = (char*)MALLOC(size);
-		    p = *errmsg;
-		} else {
-		    int errmsg_size = STRLEN(*errmsg);
-		    *errmsg = (char*)REALLOC(*errmsg,errmsg_size + size + 2);
-		    p = *errmsg + errmsg_size; 
-		    *p = '\n';
-		    p++;
-		}
-		sprintf(p,errtxt,nsptr, strerror(errno));
-	    } else {
-		ErrorMessage(errtxt, nsptr, strerror(errno));
-	    }
+            reportMacroError(errmsg ? &errors : NULL, "Failed opening directory",
+                             nsptr, errno);
 	    return_code = FALSE;
 	}
 	else
@@ -683,60 +696,33 @@ boolean MacroDefinition::LoadMacroDirectories(const char *path,
 
 #elif defined(HAVE__FINDFIRST)
 
-	    char *srch_string2 = new char[STRLEN(nsptr) + 10];  
-	    strcpy(srch_string2,nsptr);                        
-	    if (strlen(srch_string2)>0) {
-		char c = srch_string2[strlen(srch_string2)-1];
-		if (c != '/' && c != '\\' && c != ':')
-		    strcat(srch_string2, "/");                   
-	    }
-	    strcat(srch_string2, "*.net");
-
+            const std::string pattern = macroSearchPattern(nsptr);
             struct _finddata_t entry;
-            long handle = _findfirst(srch_string2,&entry);
+            long handle = _findfirst(pattern.c_str(), &entry);
             int exists = (handle == -1L) ? -1: 0;
 	    while (exists == 0)
 #endif       
 	    {
-		    char path[1000];
-		    strcpy(path, nsptr);
-		    strcat(path, "/");
-
+                    std::string filename(nsptr);
+                    filename += '/';
 #if defined(HAVE__FINDFIRST)
-                    strcat(path, entry.name);
+                    filename += entry.name;
 #else
-                    strcat(path, entry->d_name);
+                    filename += entry->d_name;
 #endif
-
-		    char *ignore = NULL;
-		    FILE *f = Network::OpenNetworkFILE(path, &wasEncoded, &ignore); 
-		    if (ignore) delete[] ignore;
-		    if (f == NULL)
-		    {
-			char *errtxt = "Failed to load macro file %s: %s";
-			if (errmsg) {
-			    int size = STRLEN(errtxt) + STRLEN(path) + 256;
-			    char *p;
-			    if (!*errmsg) {
-				*errmsg = (char*)MALLOC(size);
-				p = *errmsg;
-			    } else {
-				int errmsg_size = STRLEN(*errmsg);
-				*errmsg = (char*)REALLOC(*errmsg,
-							errmsg_size + size + 2);
-				p = *errmsg + errmsg_size; 
-				*p = '\n';
-				p++;
-			    }
-			    sprintf(p,errtxt,path, strerror(errno));
-			} else {
-			    ErrorMessage(errtxt, path, strerror(errno));
-	    		}
+                    char *ignore = NULL;
+                    FILE *f = Network::OpenNetworkFILE(filename.c_str(), &wasEncoded, &ignore);
+                    const int openError = errno;
+                    delete[] ignore;
+                    if (f == NULL)
+                    {
+                        reportMacroError(errmsg ? &errors : NULL, "Failed to load macro file",
+                                         filename.c_str(), openError);
 			return_code = FALSE;
 		    }
 		    else
 		    {
-			MacroDefinition::LoadMacroFile(f, path, 
+			MacroDefinition::LoadMacroFile(f, filename.c_str(),
 					replace, NULL, asSystemMacro);
 			Network::CloseNetworkFILE(f, wasEncoded);
 		    }
@@ -744,7 +730,6 @@ boolean MacroDefinition::LoadMacroDirectories(const char *path,
                     exists=_findnext(handle,&entry);
 	    }
             _findclose(handle);
-	    delete[] srch_string2;
 #elif defined(HAVE_REGCOMP) && defined(HAVE_REGEX_H)
 		}
 	    }
@@ -771,6 +756,11 @@ boolean MacroDefinition::LoadMacroDirectories(const char *path,
 	}
     }
 
+    if (errmsg && !errors.empty()) {
+        *errmsg = (char *)MALLOC(errors.size() + 1);
+        if (*errmsg)
+            memcpy(*errmsg, errors.c_str(), errors.size() + 1);
+    }
     delete[] originalString;
     return return_code;
 }
