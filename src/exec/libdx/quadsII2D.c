@@ -472,11 +472,11 @@ _dxfQuadsII2DInterpolator_PrimitiveInterpolate(QuadsII2DInterpolator qi,
 		    args.quad[3], (Pointer)(dbuf+3*itemSize));	\
 								\
     for (i = 0; i < qi->nElements; i++)				\
-	*r++ = (*d0++ * quadCoord.p) + 				\
-		    (*d1++ * quadCoord.q) + 			\
-			    (*d2++ * quadCoord.r) +		\
-				(*d3++ * quadCoord.s) +		\
-				    round;			\
+	{ double sample = ((double)*d0++ * quadCoord.p) +				\
+		    ((double)*d1++ * quadCoord.q) +			\
+			    ((double)*d2++ * quadCoord.r) +		\
+				((double)*d3++ * quadCoord.s) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }			\
     								\
     v = (Pointer)r;						\
 }

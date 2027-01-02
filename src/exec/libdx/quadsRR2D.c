@@ -390,9 +390,9 @@ _dxfQuadsRR2DInterpolator_PrimitiveInterpolate(QuadsRR2DInterpolator qi,
     r = (type *)v;						\
 								\
     for (i = 0; i < qi->nElements; i++)				\
-	*r++ = weight00*(*v00++) + weight01*(*v01++) +		\
-	       weight10*(*v10++) + weight11*(*v11++) +		\
-	       round;						\
+	{ double sample = weight00*((double)*v00++) + weight01*((double)*v01++) +		\
+	       weight10*((double)*v10++) + weight11*((double)*v11++) ; \
+            *r++ = (type)(round ? (sample < 0 ? ceil(sample - 0.5) : floor(sample + 0.5)) : sample); }						\
     								\
     v = (Pointer)r;						\
 }
