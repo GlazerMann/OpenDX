@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 
 
 /* this has to be before the ifdef, because it defines DXD_LICENSED_VERSION 
@@ -188,7 +189,7 @@ Error ExGetLicense(lictype ltype, int forceNetLS)
     
     sprintf(envbuf,"_DX_%d=", getpid());
     sprintf(c_buf,"%x", timenow);
-    strcat(envbuf, c_buf+4);
+    if (!dx_string_append(envbuf, sizeof(envbuf), c_buf+4)) return ERROR;
     putenv(envbuf);
    
 #if DXD_HAS_VFORK
@@ -233,7 +234,7 @@ Error ExGetLicense(lictype ltype, int forceNetLS)
 	    default:    sprintf(arg1,"%d",ltype); break;
 	}
 	if (forceNetLS)
-	    strcat(arg1,"only");
+	    memcpy(arg1 + strlen(arg1), "only", sizeof("only"));
 
 	sprintf(arg3,"%d.%d.%d", DXD_VERSION, DXD_RELEASE, DXD_MODIFICATION);
 	execlp(remname, "dxshadow", arg1 , "-version", arg3 ,NULL);
@@ -465,10 +466,10 @@ static Error checkexp(char *root, lictype ltype)
     if (!trial_file_exists) {
         if (ltype == MPLIC) {
 	  char buf[1024];
-	  sprintf(buf,"Found Data Explorer trial password in %s.\n",
+	  snprintf(buf, sizeof(buf), "Found Data Explorer trial password in %s.\n",
 							key_location);
 	  if (!suppresslicmsg)
-	      strcat(messagebuf,buf);
+	      dx_message_append(messagebuf, sizeof(messagebuf), buf);
 	  trial_file_exists = TRUE;
 	} else {
 	    if (!suppresslicmsg)
@@ -479,7 +480,7 @@ static Error checkexp(char *root, lictype ltype)
     
     if (strlen(key) != 26) {
         if (ltype == MPLIC) 
-	  strcat(messagebuf,"You are running an expired Trial version of Data Explorer.\n");
+	  dx_message_append(messagebuf, sizeof(messagebuf), "You are running an expired Trial version of Data Explorer.\n");
 	else
 	  DXMessage("You are running an expired Trial version of Data Explorer.");
 
@@ -499,12 +500,12 @@ static Error checkexp(char *root, lictype ltype)
     	if (cryptTime[0] != 'A' ||
 	    cryptTime[10] != '9' ||
 	    cryptTime[12] != 'D') {
-	    strcat(messagebuf,"You are running an Expired trial version of Data Explorer.\n");
+	    dx_message_append(messagebuf, sizeof(messagebuf), "You are running an Expired trial version of Data Explorer.\n");
 	    return ERROR;
     	}
     	if (cryptTime[1] != 'm' ||
 	    cryptTime[11] != 'l' ) { 
-	    strcat(messagebuf,"Single processor trial key found, MP will not be enabled.\n");
+	    dx_message_append(messagebuf, sizeof(messagebuf), "Single processor trial key found, MP will not be enabled.\n");
 	    return ERROR;
 	}
     }
@@ -523,8 +524,7 @@ static Error checkexp(char *root, lictype ltype)
     }
     if (!host_match) {
         if (ltype == MPLIC)
-	  strcat(messagebuf,
-		"you are running a trial version of Data Explorer"
+	  dx_message_append(messagebuf, sizeof(messagebuf), "you are running a trial version of Data Explorer"
 		" on an unlicensed host\n");
 	else
 	  DXMessage("You are running a trial version of Data Explorer"
@@ -543,8 +543,7 @@ static Error checkexp(char *root, lictype ltype)
     
     if (timenow > timeOut) {
         if (ltype == MPLIC) { 
-	  strcat(messagebuf,
-	    "You are running an expired trial version of Data Explorer.\n");
+	  dx_message_append(messagebuf, sizeof(messagebuf), "You are running an expired trial version of Data Explorer.\n");
 	} else {
 	  DXMessage("You are running an expired trial version of Data "
 			"Explorer.");
@@ -663,8 +662,8 @@ static Error system_hostname(char *host)
 	    if (ioctl(s,SIOCRPHYSADDR,&devea) >= 0)  {
 		strcpy(host,"");
 		for (i = 2; i < 6; i++){
-		    sprintf(buf,"%x", devea.default_pa[i] );
-		    strcat(host,buf);
+		    snprintf(buf, sizeof(buf), "%x", (unsigned int)(unsigned char)devea.default_pa[i]);
+		    memcpy(host + strlen(host), buf, strlen(buf) + 1);
 		}
 		break;
 	    } 
