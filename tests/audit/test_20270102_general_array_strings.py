@@ -52,7 +52,6 @@ typedef enum {
 #define DXD_MAX_USHORT USHRT_MAX
 #define DREF(TYPE, PTR, INDEX) (((TYPE *)(PTR))[INDEX])
 #define DXErrorGoto(code, ...) do { DXSetError(code, __VA_ARGS__); goto error; } while (0)
-static const char *_dxd_gi_filename = "test";
 static int reported;
 static void DXSetError(int code, const char *message, ...)
 {
@@ -64,7 +63,8 @@ static void DXSetError(int code, const char *message, ...)
     [function(io, name) for name in (
         "copy_fixed_field", "advance_fixed_offset", "copy_ascii_string",
         "binary_length", "doread", "skip_bdata",
-        "skip_ascii", "_dxf_getline", "read_ascii_string", "read_ascii", "convert_string",
+        "skip_ascii", "_dxf_getline", "read_ascii_string", "store_ascii_number",
+        "read_ascii", "convert_string",
     )] + [
         function(parse, "parse_general_count"),
         function(imp, "general_field_fits"),
@@ -177,6 +177,22 @@ int main(void)
     fp = stream("12");
     assert(read_ascii(fp, TYPE_INT, &number, 0, 0) && number == 12);
     fclose(fp);
+
+    {
+        unsigned int u = 0;
+        float f = 1.0f;
+        char text[64];
+        snprintf(text, sizeof(text), "%u", UINT_MAX);
+        assert(store_ascii_number(text, TYPE_UINT, &u, 0) && u == UINT_MAX);
+        assert(!store_ascii_number("-1", TYPE_UINT, &u, 0) && u == UINT_MAX);
+        assert(!store_ascii_number("1e9999", TYPE_FLOAT, &f, 0) && f == 1.0f);
+        assert(store_ascii_number(" -2.5 ", TYPE_FLOAT, &f, 0) && f == -2.5f);
+        assert(!store_ascii_number("12x", TYPE_INT, &number, 0));
+        assert(number == 12);
+        fp = stream("23x");
+        assert(!read_ascii(fp, TYPE_INT, &number, 0) && number == 12);
+        fclose(fp);
+    }
 
     assert(copy_fixed_field(field, sizeof(field), "abcd", 0, 4));
     assert(strcmp(field, "abcd") == 0);
