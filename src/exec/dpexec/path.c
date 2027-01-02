@@ -26,46 +26,11 @@ char
 *_dxf_ExPathStrPrepend (char *name, int instance, char *path)
 {
     static char localPath[EX_MAXPATH];
-    char *tail = localPath;
-    int l = strlen (name);
-    int np;
-
-    *(tail++) = EX_M_SEP;
-    strcpy (tail, name);
-    tail += l;
-    *(tail++) = EX_I_SEP;
-    if (instance < 0 || instance > 999)
-    {
-		/* sprintf automatically appends \0 to the end of a 
-		   string so why include it twice? */
-        /* was -- sprintf(tail, "%d\0", instance); */
-        sprintf(tail, "%d", instance);
-        l = strlen(tail);
-        tail += l;
-    } 
-    else if (instance > 99)
-    {
-	np = instance / 100;
-	*(tail++) = np + '0';
-	instance -= np * 100;
-	np = instance / 10;
-	*(tail++) = np + '0';
-	instance -= np * 10;
-	*(tail++) = instance + '0';
+    int written = snprintf(localPath, sizeof(localPath), "%c%s%c%d%s",
+                           EX_M_SEP, name, EX_I_SEP, instance, path ? path : "");
+    if (written < 0 || (size_t)written >= sizeof(localPath)) {
+        DXSetError(ERROR_BAD_PARAMETER, "executive path is too long");
+        return NULL;
     }
-    else if (instance > 9)
-    {
-	np = instance / 10;
-	*(tail++) = np + '0';
-	instance -= np * 10;
-	*(tail++) = instance + '0';
-    }
-    else
-	*(tail++) = instance + '0';
-    *(tail) = '\0';
-
-    if (path != NULL)
-	strcat(tail, path);
-
     return localPath;
 }

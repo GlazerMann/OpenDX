@@ -1745,15 +1745,8 @@ void DXExecThread::Version(void)
      *  (note the letter following the revision number)
      */
     fflush(stdout);
-    strcpy(buf, EX_NAME);
-    strcat(buf, ", threaded version ");
-    strcat(buf, DXD_VERSION_STRING);
-
-    strcat(buf, " (");
-    strcat(buf, __TIME__);
-    strcat(buf, ", ");
-    strcat(buf, __DATE__);
-    strcat(buf, ")\n");
+    snprintf(buf, sizeof(buf), "%s, threaded version %s (%s, %s)\n",
+             EX_NAME, DXD_VERSION_STRING, __TIME__, __DATE__);
     write(fileno(stdout),buf,strlen(buf));
 
     exit (0);

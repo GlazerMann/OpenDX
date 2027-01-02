@@ -7,6 +7,7 @@
 /***********************************************************************/
 
 #include <dxconfig.h>
+#include <dx/checkedstring.h>
 #include <limits.h>
 #include <stdio.h>
 
@@ -386,8 +387,7 @@ static int
 exGfuncFree (gfunc *p)
 {
     char        s[100];
-    strcpy (s, ">GfDel ");
-    strcat (s, p->name);
+    snprintf(s, sizeof(s), ">GfDel %s", p->name);
 
     ExDebug ("*1", "DELETING:  [%08x] %d::%s", p, p->cpath);
 
@@ -785,12 +785,18 @@ static void ExGraphTraverse (Program *p, node *n, int top, EXDictionary dict)
 				    (String) DXGetEnumeratedMember (info, i, NULL);
 				if (string == NULL)
 				    break;
-				len += strlen (DXGetString (string));
+				if (strlen(DXGetString(string)) > (size_t)(INT_MAX - 1 - len)) {
+                                    DXDelete((Object)info);
+                                    DXSetError(ERROR_BAD_PARAMETER, "import description is too long");
+                                    return;
+                                }
+                                len += strlen (DXGetString (string));
 			    }
 			    buffer = (char *) DXAllocateLocal (len + 1);
 			    if (buffer == NULL)
 			    {
 				DXWarning ("#4740");
+                                DXDelete((Object)info);
 				return;
 			    }
 			    buffer[0] = '\0';
@@ -801,7 +807,7 @@ static void ExGraphTraverse (Program *p, node *n, int top, EXDictionary dict)
 				if (string == NULL)
 				    break;
 				
-				strcat (p, DXGetString (string));
+				memcpy(p, DXGetString(string), strlen(DXGetString(string)) + 1);
 				p += strlen (p);
 			    }
 			    _dxf_ExSPack (PACK_IMPORTINFO, n->v.packet.number,
@@ -827,7 +833,7 @@ static void ExGraphTraverse (Program *p, node *n, int top, EXDictionary dict)
     }
 }
 
-static int ExParseExprLeaves (node *n, int loc, char *opstr, node *args)
+static int ExParseExprLeaves (node *n, int loc, char *opstr, size_t capacity, node *args)
 {
     char	*id;
     _op		op;
@@ -840,7 +846,8 @@ static int ExParseExprLeaves (node *n, int loc, char *opstr, node *args)
     if (n->type != NT_LOGICAL && n->type != NT_ARITHMETIC)
     {
 	sprintf (buf, "$%d", loc);
-	strcat (opstr, buf);
+	if (!dx_string_append(opstr, capacity, buf))
+        return -1;
 	args[loc].v.arg.val = n;
 	return (loc + 1);
     }
@@ -848,7 +855,8 @@ static int ExParseExprLeaves (node *n, int loc, char *opstr, node *args)
     op = n->v.expr.op;
     unary = (op == AO_NEGATE || op == LO_NOT);
 
-    strcat (opstr, "(");
+    if (!dx_string_append(opstr, capacity, "("))
+        return -1;
 
     /*
      * If we have a unary op it stores its single argument in the lhs rather
@@ -857,7 +865,8 @@ static int ExParseExprLeaves (node *n, int loc, char *opstr, node *args)
      */
 
     if (! unary)
-	loc = ExParseExprLeaves (n->v.expr.lhs, loc, opstr, args);
+	loc = ExParseExprLeaves (n->v.expr.lhs, loc, opstr, capacity, args);
+    if (loc < 0) return -1;
 
     switch (op)
     {
@@ -880,11 +889,14 @@ static int ExParseExprLeaves (node *n, int loc, char *opstr, node *args)
 	case AO_NEGATE:	id = " - " ;	break;
 	default:	id = " ?? ";	break;
     }
-    strcat (opstr, id);
+    if (!dx_string_append(opstr, capacity, id))
+        return -1;
 
     loc = ExParseExprLeaves (unary ? n->v.expr.lhs : n->v.expr.rhs,
-			     loc, opstr, args);
-    strcat (opstr, ")");
+			     loc, opstr, capacity, args);
+    if (loc < 0) return -1;
+    if (!dx_string_append(opstr, capacity, ")"))
+        return -1;
 
     return (loc);
 }
@@ -1005,7 +1017,8 @@ static void ExGraphExpression (Program *p, node *n, int top, list_int *out, EXDi
      * We reserve arg0 for the format string thus we must step forward by one.
      */
 
-    ExParseExprLeaves (n, 0, opstr, args + 1);
+    if (ExParseExprLeaves(n, 0, opstr, size, args + 1) < 0)
+        goto error;
 
     cons->v.constant.obj = (Array)DXNewString(opstr);
     if (!cons->v.constant.obj)

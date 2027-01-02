@@ -482,8 +482,7 @@ static node *ExExtractAttrs(char *attrstr)
    char formatstr[MAX_ATTRLEN+3];
 
    if ((curr_attr=strstr(attrstr, ATTR_DIREROUTE)))  {
-       strcpy (formatstr, ATTR_DIREROUTE);
-       strcat (formatstr, ":%d");
+       snprintf(formatstr, sizeof(formatstr), "%s:%%d", ATTR_DIREROUTE);
        if (sscanf (curr_attr, formatstr, &tmp) == 1) {
            attr_node = ExCreateAttrNode (ATTR_DIREROUTE, tmp);
            LIST_APPEND (attrlist, attr_node);
@@ -491,8 +490,7 @@ static node *ExExtractAttrs(char *attrstr)
    }
 
    if ((curr_attr=strstr(attrstr, ATTR_CACHE)))  {
-       strcpy (formatstr, ATTR_CACHE);
-       strcat (formatstr, ":%d");
+       snprintf(formatstr, sizeof(formatstr), "%s:%%d", ATTR_CACHE);
        if (sscanf (curr_attr, formatstr, &tmp) == 1) {
            attr_node = ExCreateAttrNode (ATTR_CACHE, tmp);
            LIST_APPEND (attrlist, attr_node);
@@ -500,8 +498,7 @@ static node *ExExtractAttrs(char *attrstr)
    }
 
    if ((curr_attr=strstr(attrstr, ATTR_RERUNKEY)))  {
-       strcpy (formatstr, ATTR_RERUNKEY);
-       strcat (formatstr, ":%d");
+       snprintf(formatstr, sizeof(formatstr), "%s:%%d", ATTR_RERUNKEY);
        if (sscanf (curr_attr, formatstr, &tmp) == 1) {
            attr_node = ExCreateAttrNode (ATTR_RERUNKEY, tmp);
            LIST_APPEND (attrlist, attr_node);
