@@ -2000,11 +2000,11 @@ error:
 {\
     int		arg1	= (int) input.rvalue;\
     int		arg2	= arg1 == input.fsize - 1 ? arg1 : arg1 + 1;\
-    float 	delta	= input.rvalue - (float) arg1;\
-    float	ds;\
+    double 	delta	= input.rvalue - (double) arg1;\
+    double	ds;\
     for (i = from; i < to; i++)\
     {\
-	register float	sum;\
+	register double	sum;\
 	register int	change;\
 	register _TYPE	tmp;\
 	register _TYPE	*sort	= (_TYPE *) _sort;\
@@ -2027,8 +2027,8 @@ error:
 		    }\
 		}\
 	    }\
-	    ds  = (float) sort[arg2] - (float) sort[arg1];\
-	    sum = (float) sort[arg1] + delta * ds;\
+	    ds = (double) sort[arg2];\
+	    sum = delta == 0 ? sort[arg1] : (1-delta)*sort[arg1] + delta*ds;\
 	    *input.dst._L = (_TYPE) sum;\
 	}\
     }\
