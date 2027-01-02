@@ -42,7 +42,9 @@ Prerequisites
 * For bootstrapping from Git: Autoconf 2.69 or later, Automake, Libtool,
   and pkg-config (or pkgconf, including its pkg.m4 macro).
 * The development headers and libraries required for core OpenDX
-  (including Motif, X11, and OpenGL/Mesa; see README).
+  (including Motif, X11, and OpenGL/Mesa; see README). For an X11/Motif
+  build using only the built-in software renderer, use --without-opengl
+  and omit the OpenGL/GLU development dependencies.
 * For dxhdf5: HDF5 development headers and libraries, including the C++
   interface (H5Cpp.h, libhdf5_cpp, and libhdf5). The HDF5 installation
   must be compatible with the compilers used for OpenDX and dxhdf5.

@@ -78,7 +78,9 @@ Prerequisites:
               As such, some type of OpenGL libraries and headers must be
               present at build time. If you cannot locate your OpenGL
               libraries, Mesa3D <www.mesa3d.org>, an open source OpenGL
-              compatible software library, will work.
+              compatible software library, will work. Alternatively, use
+              --without-opengl to retain the X11/Motif GUI and build only
+              OpenDX's built-in software renderer, without GL or GLU.
 
     For Windows builds:
 	Cygwin  - If you're interested in building your own Window's version,

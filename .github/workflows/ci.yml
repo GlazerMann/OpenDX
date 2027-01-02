@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        configuration: [minimal, image-and-data-formats]
+        configuration: [minimal, image-and-data-formats, software-gui]
     env:
       CONFIGURATION: ${{ matrix.configuration }}
       CC: gcc-13
@@ -65,7 +65,12 @@ jobs:
             flex bison pkg-config \
             libmotif-dev libx11-dev libxt-dev libxext-dev libxmu-dev \
             libxpm-dev libxinerama-dev libxi-dev libsm-dev libice-dev \
-            libgl1-mesa-dev libglu1-mesa-dev libjpeg-dev zlib1g-dev
+            libjpeg-dev zlib1g-dev
+          if [[ "$CONFIGURATION" == software-gui ]]; then
+            sudo apt-get install -y --no-install-recommends xvfb xauth xdotool
+          else
+            sudo apt-get install -y --no-install-recommends libgl1-mesa-dev libglu1-mesa-dev
+          fi
           if [[ "$CONFIGURATION" == image-and-data-formats ]]; then
             sudo apt-get install -y --no-install-recommends \
               libtiff-dev libnetcdf-dev libmagickcore-6.q16-dev
@@ -87,6 +92,9 @@ jobs:
             options+=(--without-tiff --without-netcdf --without-magick
                       --enable-template-line-mapping)
           fi
+          if [[ "$CONFIGURATION" == software-gui ]]; then
+            options+=(--without-opengl)
+          fi
           if ! ../configure "${options[@]}"; then
             if [[ -f config.log ]]; then
               tail -n 200 config.log
@@ -95,9 +103,26 @@ jobs:
           fi
           # These probes are optional to configure; do not allow a requested
           # dependency to silently disappear from the build.
-          for feature in HAVE_LIBXM HAVE_LIBGL HAVE_LIBGLU; do
-            grep -Eq "^#define $feature 1( |$)" include/dxconfig.h
-          done
+          grep -Eq '^#define HAVE_LIBXM 1( |$)' include/dxconfig.h
+          if grep -Eq '^#define DX_HEADLESS 1( |$)' include/dxconfig.h; then
+            echo "Unexpected headless build" >&2
+            exit 1
+          fi
+          if [[ "$CONFIGURATION" == software-gui ]]; then
+            grep -Eq '^#define DX_NO_OPENGL 1( |$)' include/dxconfig.h
+            if grep -Eq '^#define HAVE_LIB(GL|GLU|HCLGLX|HCLGLU|GLWSTATI) 1( |$)' include/dxconfig.h; then
+              echo "Unexpected OpenGL library in software GUI build" >&2
+              exit 1
+            fi
+          else
+            for feature in HAVE_LIBGL HAVE_LIBGLU; do
+              grep -Eq "^#define $feature 1( |$)" include/dxconfig.h
+            done
+            if grep -Eq '^#define DX_NO_OPENGL 1( |$)' include/dxconfig.h; then
+              echo "Unexpected disabled OpenGL renderer" >&2
+              exit 1
+            fi
+          fi
           if [[ "$CONFIGURATION" == image-and-data-formats ]]; then
             for feature in HAVE_LIBTIFF HAVE_LIBNETCDF HAVE_LIBMAGICK; do
               grep -Eq "^#define $feature 1( |$)" include/dxconfig.h
@@ -112,6 +137,10 @@ jobs:
         working-directory: build
         run: |
           make -j2
+          if [[ "$CONFIGURATION" == software-gui ]]; then
+            test ! -e src/exec/hwrender/libHW.la
+            test ! -e src/exec/hwrender/opengl/libOPENGL.la
+          fi
           if [[ "$CONFIGURATION" == minimal ]]; then
             grep -Eq '^#line [0-9]+ "arrayClass.X"$' src/exec/libdx/arrayClass.c
             grep -Eq '^#line [0-9]+ "triangle.Z"$' src/exec/libdx/triangle.c
@@ -131,6 +160,47 @@ jobs:
         run: bash scripts/ci-smoke-test.sh "$RUNNER_TEMP/opendx-stage/usr/local/dx"
       - name: Test headless executive modules
         run: python3 tests/executive/test_modules.py "$RUNNER_TEMP/opendx-stage/usr/local/dx"
+      - name: Verify software-only GUI linkage and window startup
+        if: matrix.configuration == 'software-gui'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DXROOT="$RUNNER_TEMP/opendx-stage/usr/local/dx"
+          export DXEXECROOT="$DXROOT"
+          # Check direct dependencies even if the hosted runner has Mesa installed.
+          # Xvfb itself may use Mesa; OpenDX must not link it.
+          for executable in "$DXROOT/bin_linux/dxui" "$DXROOT/bin_linux/dxexec" \
+                            "$DXROOT/bin_linux/builder"; do
+            test -x "$executable"
+          done
+          find "$DXROOT/bin_linux" "$DXROOT/lib_linux" -type f \
+            -exec file {} + | awk -F: '/ELF.*(executable|shared object)/ {print $1}' > "$RUNNER_TEMP/opendx-elf-files"
+          test -s "$RUNNER_TEMP/opendx-elf-files"
+          grep -Fx "$DXROOT/bin_linux/dxui" "$RUNNER_TEMP/opendx-elf-files"
+          grep -Fx "$DXROOT/bin_linux/dxexec" "$RUNNER_TEMP/opendx-elf-files"
+          while IFS= read -r binary; do
+            deps=$(readelf -d "$binary")
+            if grep -E 'NEEDED.*\[lib(GL[^]]*|OpenGL[^]]*|EGL[^]]*|GLES[^]]*)\.so' <<<"$deps"; then
+              echo "Unexpected graphics library in $binary" >&2
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/opendx-elf-files"
+          # Exercise X11 Display on a server that exposes no GLX extension.
+          xvfb-run -a -s "-screen 0 1280x1024x24 -noreset -extension GLX" \
+            python3 tests/executive/test_software_display.py "$DXROOT"
+          # Start Motif on a server with no GLX extension as well.
+          timeout 60 xvfb-run -a -s "-screen 0 1280x1024x24 -extension GLX" bash -ec '
+            "$DXROOT/bin_linux/dxui" &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            for i in {1..40}; do
+              kill -0 "$pid"
+              if xdotool search --onlyvisible --class "[Dd][Xx]"; then break; fi
+              sleep 1
+            done
+            xdotool search --onlyvisible --class "[Dd][Xx]"
+            kill -0 "$pid"
+          '
       - name: Uninstall staged files
         working-directory: build
         run: |

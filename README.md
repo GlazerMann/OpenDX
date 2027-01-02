@@ -101,6 +101,13 @@ Run `autoreconf -fi` in each package directory when building from Git.
 To install without Autotools, use the attached package tarballs on the
 [releases page](https://github.com/GlazerMann/OpenDX/releases).
 
+To keep the X11/Motif GUI but omit OpenGL and GLU, configure with
+`--with-x --without-opengl`. OpenDX uses its built-in software renderer
+(including X11 image display); hardware rendering is disabled. OpenGL
+development headers and libraries are not required. X11 and Motif
+development dependencies are still required. The default GUI build
+continues to include OpenGL hardware rendering.
+
 For a batch-only build, pass `--without-x` to `configure`. The build includes
 the executive and software rendering to files. It omits the X11/Motif GUI and
 GLX rendering. On MSYS2 UCRT64, run the installed

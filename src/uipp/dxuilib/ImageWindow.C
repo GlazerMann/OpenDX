@@ -3300,7 +3300,9 @@ boolean ImageWindow::associateNode(Node *n)
 		this->displayRotationGlobeCmd->activate();
 		this->renderingOptionsCmd->activate();
 		this->softwareCmd->activate();
+#ifndef DX_NO_OPENGL
 		this->hardwareCmd->activate();
+#endif
 		this->upNoneCmd->activate();
 		this->upDotsCmd->activate();
 		this->upBoxCmd->activate();
@@ -5562,6 +5564,9 @@ ConstraintDirection ImageWindow::getConstraint()
 
 void ImageWindow::setSoftware(boolean sw)
 {
+#ifdef DX_NO_OPENGL
+    sw = TRUE;
+#endif
     long glob;
     Pixel p[4];
     long l[4];
