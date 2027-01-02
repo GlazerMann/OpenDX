@@ -75,7 +75,7 @@ void SADialog::saveFile(const char *string)
     // 
     ext = strrstr(file, (char *)GenExtension);
     if (!ext || (strlen(ext) != len))
-	strcat(file,GenExtension);
+	memcpy(file + strlen(file), GenExtension, strlen(GenExtension) + 1);
     
     if(this->gmw->saveGAR(file))
 	if(this->cmd)

@@ -8,6 +8,7 @@
 
 #include <dxconfig.h>
 #include <string>
+#include <vector>
 
 #include <defines.h>
 
@@ -2452,7 +2453,7 @@ int	ndx, ndim;
 char	line[4096];
 int	lineno = 0;
 char	*str;
-int	cur_size, i;
+int	i;
 Boolean	grid;
 Boolean	series		= False;
 Boolean	layout		= False;
@@ -2497,10 +2498,7 @@ Boolean	recsep		= False;
 	    while((line[ndx++] != '=') && line[ndx]);
 	    SkipWhiteSpace(line, ndx);
 
-	    cur_size = STRLEN(line);
-	    str = (char *)CALLOC(cur_size, sizeof(char));
-
-	    strcat(str, &line[ndx]);
+	    std::string positionText(&line[ndx]);
 
 	    // Concat the positions together (they may be on more than 1 line)
 	    while(from->getline(line, 4096))
@@ -2513,14 +2511,15 @@ Boolean	recsep		= False;
 		}
 		else
 		{
-		    cur_size += STRLEN(line)+1;
-		    str = (char *)REALLOC(str, cur_size);
-		    strcat(str, line);
+		    positionText += line;
 		}
 	    }
 
 	    //
 	    // Now we have one continuous string to process.
+        std::vector<char> positionBytes(positionText.begin(), positionText.end());
+        positionBytes.push_back('\0');
+        str = &positionBytes[0];
 	    //
 	    ndx = 0;
             SkipWhiteSpace(str, ndx);
@@ -4711,12 +4710,10 @@ extern "C" void GARMainWindow_FileSelectCB(Widget, XtPointer clientData, XtPoint
 	char *path = GetDirname(str);
 	if(STRLEN(path) > 0)
 	{
-	    char filter[256];
+	    std::string filter = path;
 	    XmTextSetString(ft, path);
-	    filter[0] = '\0';
-	    strcat(filter, path);
-	    strcat(filter,"/*");
-	    XmString xmstr = XmStringCreateSimple(filter);
+	    filter += "/*";
+	    XmString xmstr = XmStringCreateSimple(const_cast<char *>(filter.c_str()));
 	    XmFileSelectionDoSearch(fsd_w, xmstr);
 	    XmStringFree(xmstr);
 	}
@@ -7168,7 +7165,7 @@ void GARMainWindow::parseType(char *line)
     int i;
     int ndx;
     char *str;
-    char final_str[256];
+    std::string final_str;
     int n = numFields(line);
     int list_size = this->fieldList.getSize();
     if(list_size == 0)
@@ -7187,19 +7184,19 @@ void GARMainWindow::parseType(char *line)
     for(i = 0; i < list_size; i++)
     {
 	field = (Field *)this->fieldList.getElement(i+1);
-	final_str[0] = '\0';
+	final_str.clear();
 	str = this->nextItem(line, ndx);
-	strcat(final_str, str);
+	final_str += str;
 	delete str;
-	if(EqualString("signed",    final_str) || 
-	   EqualString("unsigned",  final_str))
+	if(EqualString("signed",    final_str.c_str()) ||
+	   EqualString("unsigned",  final_str.c_str()))
 	{
 	    str = this->nextItem(line, ndx);
-	    strcat(final_str, " ");
-	    strcat(final_str, str);
+	    final_str += " ";
+	    final_str += str;
 	    delete str;
 	}
-	field->setType(final_str);
+	field->setType(const_cast<char *>(final_str.c_str()));
     }
 }
 void GARMainWindow::parseInterleaving(char *line)
@@ -7457,14 +7454,13 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
 {
     char *str;
     char *tmpstr;
-    char *posstr;
+    std::string posstr;
     int i;
     int j;
     int maxnum = 1;
     int ndx;
     int tmpndx;
     int num_elements;
-    int cur_size;
     Boolean get_rest = False;
     Boolean regular = False;
     Boolean explicitly = False;
@@ -7477,10 +7473,7 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
     while((line[ndx++] != '=') && line[ndx]);
     SkipWhiteSpace(line, ndx);
 
-    cur_size = STRLEN(line);
-    str = (char *)CALLOC(cur_size, sizeof(char));
-
-    strcat(str, &line[ndx]);
+    std::string positionText(&line[ndx]);
 
     while(from->getline(line, 4096))
     {
@@ -7492,14 +7485,15 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
 	}
 	else
 	{
-	    cur_size += STRLEN(line)+1;
-	    str = (char *)REALLOC(str, cur_size);
-	    strcat(str, line);
+	    positionText += line;
 	}
     }
 
     //
     // Now we have one continuous string to process.
+        std::vector<char> positionBytes(positionText.begin(), positionText.end());
+        positionBytes.push_back('\0');
+        str = &positionBytes[0];
     ndx = 0;
     SkipWhiteSpace(str, ndx);
     if(IsToken(str, "regular", ndx))
@@ -7622,34 +7616,34 @@ void GARMainWindow::parsePositions(std::istream *from, char *line)
 	       num_elements = atoi(tmpstr);
 	       delete tmpstr;
            }
-	   posstr = (char *)CALLOC(15*num_elements, sizeof(char));
+	   posstr.clear();
 	   for(j = 0; j < num_elements; j++)
 	   {
 	       tmpstr = nextItem(str, ndx);
-	       strcat(posstr, tmpstr);
+	       posstr += tmpstr;
 	       if(j < num_elements-1)
-	    	   strcat(posstr, ", ");
+                posstr += ", ";
 	       delete tmpstr;
 	   }
-	   XmTextSetString(this->position_text[i], posstr);
-	   FREE(posstr);
+	   XmTextSetString(this->position_text[i], const_cast<char *>(posstr.c_str()));
+
        }
     }
     else
     {
        XtVaGetValues(this->positions_om[0], XmNmenuHistory, &w, NULL);
        num_elements = maxnum;
-       posstr = (char *)CALLOC(15*num_elements, sizeof(char));
+       posstr.clear();
        for(j = 0; j < num_elements; j++)
        {
            tmpstr = nextItem(str, ndx);
-           strcat(posstr, tmpstr);
+           posstr += tmpstr;
            if(j < num_elements-1)
-   	      strcat(posstr, ", ");
+                posstr += ", ";
 	   delete tmpstr;
        }
-       XmTextSetString(this->position_text[0], posstr);
-       FREE(posstr);
+       XmTextSetString(this->position_text[0], const_cast<char *>(posstr.c_str()));
+
     }
 }
 void GARMainWindow::parseDependency(char *line)
@@ -7803,25 +7797,22 @@ void GARMainWindow::parseRecordSep(char *line)
 }
 void GARMainWindow::parseComment(char *line)
 {
-    char new_string[4096];
+    std::string new_string;
     int ndx = 0;
-
-    new_string[0] = '\0';
 
     if(STRLEN(this->comment_text) > 0)
     {
-	strcat(new_string, this->comment_text);
-	strcat(new_string, "\n");
+	new_string += this->comment_text;
+	new_string += "\n";
     }
 
     while((line[ndx++] != '#') && line[ndx]);
     SkipWhiteSpace(line, ndx);
-    strcat(new_string, &line[ndx]);
+    new_string += &line[ndx];
 
-    ASSERT(STRLEN(new_string) < 4096);
     if(this->comment_text)
         delete this->comment_text;
-    this->comment_text = DuplicateString(new_string);
+    this->comment_text = DuplicateString(new_string.c_str());
 
     //
     // managing a TextEditDialog installs the new text...

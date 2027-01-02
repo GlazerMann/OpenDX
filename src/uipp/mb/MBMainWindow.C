@@ -3846,25 +3846,22 @@ void MBMainWindow::parseParamDependency(MBParameter *param, char *line)
 }
 void MBMainWindow::parseComment(char *line)
 {
-    char new_string[4096];
+    std::string new_string;
     int ndx = 0;
-
-    new_string[0] = '\0';
 
     if(STRLEN(this->comment_text) > 0)
     {
-	strcat(new_string, this->comment_text);
-	strcat(new_string, "\n");
+	new_string += this->comment_text;
+	new_string += "\n";
     }
 
     while((line[ndx++] != '#') && line[ndx]);
     SkipWhiteSpace(line, ndx);
-    strcat(new_string, &line[ndx]);
+    new_string += &line[ndx];
 
-    ASSERT(STRLEN(new_string) < 4096);
     if(this->comment_text)
         delete this->comment_text;
-    this->comment_text = DuplicateString(new_string);
+    this->comment_text = DuplicateString(new_string.c_str());
 
     if(this->comment_dialog->isManaged())
 	this->comment_dialog->installEditorText(this->comment_text);
