@@ -8,6 +8,11 @@ on:
     # Weekly, aligned with the main CodeQL workflow.
     - cron: "23 2 * * 2"
   workflow_dispatch:
+    inputs:
+      full_build:
+        description: Use the standard GUI build instead of the compact profile
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -24,3 +29,4 @@ jobs:
     with:
       category: "/language:c-cpp/query-set:uncontrolled-allocation-size"
       query_id: 'cpp/uncontrolled-allocation-size'
+      compact_build: ${{ !(github.event_name == 'workflow_dispatch' && inputs.full_build) }}

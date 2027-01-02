@@ -8,6 +8,11 @@ on:
     # Weekly, aligned with the main CodeQL workflow.
     - cron: "23 2 * * 2"
   workflow_dispatch:
+    inputs:
+      full_build:
+        description: Use the standard GUI build instead of the compact profile
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -24,3 +29,4 @@ jobs:
     with:
       category: "/language:c-cpp/query-set:path-injection"
       query_id: 'cpp/path-injection'
+      compact_build: ${{ !(github.event_name == 'workflow_dispatch' && inputs.full_build) }}
