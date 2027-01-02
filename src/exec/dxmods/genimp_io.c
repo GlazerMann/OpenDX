@@ -52,7 +52,8 @@ static Error advance_fixed_offset(size_t *offset, int count, int width);
 static Error skip_header(FILE *fp,struct header *); 
 static Error skip_bdata(FILE *fp, int toskip);
 static Error skip_ascii(FILE *fp, int num);
-static Error doread(void *p, int size, int cnt, FILE* fp);
+static Error doread(void *p, size_t capacity, int bytes, FILE *fp);
+static Error binary_length(int count, int components, int width, int *total);
 static Error skip_numchar( FILE *, int, char **);
 static void add_parse_message(char *op, int s, int f, int item, int comp);
 static void *reorderData(void *data, int f);
@@ -392,8 +393,10 @@ static int FgetBinaryData(FILE *fp, void **data, int size)
  
   size = _dxfnumGridPoints(0);		/* all fields same size */
 
-  for( len=j=0; j<_dxd_gi_numflds; j++)
-      len += _dxd_gi_var[j]->databytes * _dxd_gi_var[j]->datadim;
+  for (len = j = 0; j < _dxd_gi_numflds; ++j)
+      if (!binary_length(1, _dxd_gi_var[j]->datadim,
+                         _dxd_gi_var[j]->databytes, &len))
+          goto error;
  
   if (!(p = (char *)DXAllocate(len)) )
       goto error;
@@ -408,13 +411,13 @@ static int FgetBinaryData(FILE *fp, void **data, int size)
       for(i=0; i<size; i++)
 	{
 	  if (_dxd_gi_whichser[s] == OFF)  {
-              if (!skip_bdata(fp, len*size)) {
+              if (!skip_bdata(fp, len)) {
 		  op = "skip";
 		  goto parse_error;
 	      }
 	      continue;
 	  } else { 
-              if (!doread(p, 1, len, fp)) {
+              if (!doread(p, len, len, fp)) {
 		  op = "read";
 		  goto parse_error;
 	      }
@@ -656,13 +659,17 @@ parse_error:
 */
 static int RgetBinaryData(FILE *fp, void **data, int size)
 {
-  int i, j, k, maxlen, len, step, d, incd, s;
+  int i, j, k, maxlen, len, step, incd, s;
+  size_t d;
   char *p=NULL, *op;
   struct header rec_sep;
   int maxseries;
   
   for(maxlen=j=0; j<_dxd_gi_numflds; j++) {
-	  len = size * _dxd_gi_var[j]->datadim * _dxd_gi_var[j]->databytes;
+          len = 0;
+          if (!binary_length(_dxfnumGridPoints(j), 1,
+                             _dxd_gi_var[j]->databytes, &len))
+              goto error;
 	  maxlen =  (len > maxlen ? len : maxlen);
   }
   if (!(p = (char *)DXAllocate(maxlen)))
@@ -680,7 +687,9 @@ static int RgetBinaryData(FILE *fp, void **data, int size)
           incd = _dxd_gi_var[j]->datadim;
           for(k=0; k<_dxd_gi_var[j]->datadim; k++) {
 	     d = k;
- 	     len = size * _dxd_gi_var[j]->databytes;
+             len = 0;
+             if (!binary_length(size, 1, _dxd_gi_var[j]->databytes, &len))
+                 goto error;
              if (_dxd_gi_whichser[s]==OFF || _dxd_gi_whichflds[j]==OFF){
                   if(!(skip_bdata(fp, len))) {
                      op = "skip";
@@ -688,7 +697,7 @@ static int RgetBinaryData(FILE *fp, void **data, int size)
                   }
              }
              else {
-                  if (!doread(p, 1, len, fp)) {
+                  if (!doread(p, maxlen, len, fp)) {
                       op = "read";
                       goto parse_error;
                   }
@@ -941,7 +950,10 @@ static int VgetBinaryData(FILE *fp, void **data, int size)
       for (s = 0; s < _dxd_gi_series; s++)
 	{
 	  step = s*_dxd_gi_numflds;
-	  len = _dxd_gi_var[j]->databytes * _dxd_gi_var[j]->datadim * size;
+	  len = 0;
+          if (!binary_length(size, _dxd_gi_var[j]->datadim,
+                             _dxd_gi_var[j]->databytes, &len))
+              return ERROR;
 	  if (_dxd_gi_whichser[s] == OFF || _dxd_gi_whichflds[j] == OFF)
 	    {
 	      if(!(skip_bdata(fp, len))) {
@@ -949,7 +961,7 @@ static int VgetBinaryData(FILE *fp, void **data, int size)
 		goto error;
   	      }
 	    }
-	  else if(!doread(data[step+j], 1, len, fp)) {
+	  else if(!doread(data[step+j], len, len, fp)) {
  	    op = "read";
 	    goto error;
 	  }
@@ -1151,7 +1163,10 @@ static int RVgetBinaryData(FILE *fp, void **data, int size)
       for(j=0; j<_dxd_gi_numflds; j++)
 	{
 	  size = _dxfnumGridPoints(j);
-	  len = _dxd_gi_var[j]->databytes * _dxd_gi_var[j]->datadim * size;
+	  len = 0;
+          if (!binary_length(size, _dxd_gi_var[j]->datadim,
+                             _dxd_gi_var[j]->databytes, &len))
+              return ERROR;
 	  if (_dxd_gi_whichser[s] == OFF || _dxd_gi_whichflds[j] == OFF)
 	    {
 	      if(!(skip_bdata(fp, len))) {
@@ -1159,7 +1174,7 @@ static int RVgetBinaryData(FILE *fp, void **data, int size)
 		goto error;
 	      }
 	    }
-	  else if(!doread(data[step+j], 1, len, fp)) {
+	  else if(!doread(data[step+j], len, len, fp)) {
  	    op = "read";
 	    goto error;
 	  }
@@ -1510,7 +1525,7 @@ static Error
 skip_header(FILE *fp, struct header *head) 
 {
   int i, c;
-  char s[MAX_DSTR];
+
 
 
     switch (head->type) {
@@ -1529,21 +1544,22 @@ skip_header(FILE *fp, struct header *head)
         }
         break;
     case SKIP_LINES:
-        for (i=0; i<head->size; )  {
-        if (!fgets(s, MAX_DSTR, fp)){
-            DXSetError(ERROR_MISSING_DATA,"#10910","lines");
+        if (head->size < 0) {
+            DXSetError(ERROR_DATA_INVALID, "Negative header line count");
             goto error;
         }
-        if (s[strlen(s)-1] == '\n')
-            i++;
+        for (i = 0; i < head->size; ) {
+            c = getc(fp);
+            if (c == EOF) {
+                DXSetError(ERROR_MISSING_DATA, "#10910", "lines");
+                goto error;
+            }
+            if (c == '\n')
+                ++i;
         }
         break;
     case SKIP_BYTES:
-        if (fseek(fp, head->size, 1) != 0){
-          DXSetError(ERROR_MISSING_DATA,"#10910","byte");
-          goto error;
-        }
-        break;
+        return skip_bdata(fp, head->size);
     case SKIP_NOTHING:
         break;
     default:
@@ -1561,46 +1577,50 @@ skip_header(FILE *fp, struct header *head)
  * Skip some bytes in a file.
  * Returns OK/ERROR, and sets error code on ERROR.
  */
-static Error 
-skip_bdata(FILE *fp, int toskip)
+static Error binary_length(int count, int components, int width, int *total)
 {
-
-  if (_dxd_gi_format == BINARY && toskip != 0) {
-      if (fseek(fp, toskip, 1) != 0) {
-          DXSetError(ERROR_MISSING_DATA,"#10911",
-			ftell(fp) + toskip);
-	  goto error;
-	}
+    if (count < 0 || components <= 0 || width <= 0 || *total < 0 ||
+        count > (INT_MAX - *total) / components / width) {
+        DXSetError(ERROR_DATA_INVALID, "Invalid General Array binary record length");
+        return ERROR;
     }
-
-  return OK;
-
- error:
-  return ERROR;
-}
-/*
- * Do fread()s until we are sure we either have all the data or
- * we hit an end of file.
- */
-static Error
-doread(void *p, int size, int cnt, FILE* fp)
-{
-    int left,n;
-
-    for (left=cnt*size; left>0 ; ) {
-	  n = fread((char*)p, 1, left, fp);
-	  if (n == 0) {
-	      DXSetError(ERROR_MISSING_DATA,"#10898","data file");
-	      goto error;
-	  }
-	  left -= n;
-	  p = (char*)p + n;
-    } 
-
+    *total += count * components * width;
     return OK;
+}
 
-error:
-    return ERROR;
+/* Read through skipped bytes. Seeking past EOF can succeed on regular files. */
+static Error skip_bdata(FILE *fp, int toskip)
+{
+    unsigned char scratch[8192];
+    if (toskip < 0) {
+        DXSetError(ERROR_DATA_INVALID, "Negative binary skip length");
+        return ERROR;
+    }
+    while (toskip > 0) {
+        int n = toskip > (int)sizeof(scratch) ? (int)sizeof(scratch) : toskip;
+        if (!doread(scratch, sizeof(scratch), n, fp))
+            return ERROR;
+        toskip -= n;
+    }
+    return OK;
+}
+
+static Error doread(void *p, size_t capacity, int bytes, FILE *fp)
+{
+    size_t used = 0;
+    if (bytes < 0 || (size_t)bytes > capacity || (bytes && !p)) {
+        DXSetError(ERROR_DATA_INVALID, "Invalid binary input buffer size");
+        return ERROR;
+    }
+    while (used < (size_t)bytes) {
+        size_t n = fread((char *)p + used, 1, (size_t)bytes - used, fp);
+        if (!n || ferror(fp)) {
+            DXSetError(ERROR_MISSING_DATA, "Incomplete binary input");
+            return ERROR;
+        }
+        used += n;
+    }
+    return OK;
 }
 
 /*
